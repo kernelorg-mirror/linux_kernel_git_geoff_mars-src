@@ -1,0 +1,134 @@
+/*
+ * Copyright 2008 Sony Corporation of America
+ *
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining
+ * a copy of this Library and associated documentation files (the
+ * "Library"), to deal in the Library without restriction, including
+ * without limitation the rights to use, copy, modify, merge, publish,
+ * distribute, sublicense, and/or sell copies of the Library, and to
+ * permit persons to whom the Library is furnished to do so, subject to
+ * the following conditions:
+ *
+ *  The above copyright notice and this permission notice shall be 
+ *  included in all copies or substantial portions of the Library.
+ *
+ *  If you modify the Library, you may copy and distribute your modified 
+ *  version of the Library in object code or as an executable provided 
+ *  that you also do one of the following:
+ *
+ *   Accompany the modified version of the Library with the complete 
+ *   corresponding machine-readable source code for the modified version 
+ *   of the Library; or,
+ *
+ *   Accompany the modified version of the Library with a written offer 
+ *   for a complete machine-readable copy of the corresponding source 
+ *   code of the modified version of the Library.
+ *
+ *
+ * THE LIBRARY IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+ * EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+ * MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+ * IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+ * CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+ * TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+ * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
+ */
+
+MARS Library README
+
+Index
+=====
+	* Overview
+	* Building Source
+	* Installing Library
+	* Using Library
+
+
+Overview
+========
+The MARS (Multicore Application Runtime System) provides an API to easily manage
+and create user programs that will be scheduled to run on various MPUs of a
+multicore-core environment with minimal runtime support required of the host.
+
+For more specific details, please refer to the MARS Reference Manual
+documentation that is generated from the build.
+
+/mars-lib
+|
+|---/include		Include directory
+|   |
+|   |---/mars		MARS include sub-directory
+|	|
+|	|---/common	All common header files shared by both host and MPU
+|	|
+|	|---/host	All host specific header files
+|	|
+|	|---/mpu	All MPU specific header files
+|
+|---/src		Source directory
+    |
+    |---/host		All host source files
+    |   |
+    |   |---/lib	Source files for host side MARS library
+    |
+    |---/mpu		All MPU source files
+        |
+        |---/kernel	Source files for MPU MARS kernel
+        |
+        |---/lib	Source files for MPU side MARS library
+
+
+Building Source
+================
+Run configure and make
+----------------------
+To build the MARS library source, you need to first run ./configure from the
+top-level directory, and then do a ./make. The build supports both native and
+cross compiling.
+
+You need to specify whether you are building libraries for a 32-bit host or
+64-bit host.
+
+32-bit host
+---------------------
+[mars-lib]$ ./configure --host=ppu --libdir="/usr/lib"
+[mars-lib]$ make HOST_FLAGS=-m32
+
+64-bit host
+---------------------
+[mars-lib]$ ./configure --host=ppu --libdir="/usr/lib64"
+[mars-lib]$ make HOST_FLAGS=-m64
+
+The '--libdir' option to './configure' specifies the target directory to where
+the compiled libraries will be installed. Make sure to specify the correct path
+to the target userland path when doing a cross compile.
+
+
+Installing Library
+==================
+After building of the library is complete, you need to install the library to
+the system standard paths. As an alternative you can also choose to install the
+library using the RPMs explained in the previous section.
+
+[mars-lib]$ make install
+
+When installation is complete, the MARS library files can be found in the
+following locations:
+
+MARS host includes:	/usr/include
+MARS host libraries:	/usr/lib or /usr/lib64
+MARS MPU includes:	/usr/mpu/include
+MARS MPU libraries:	/usr/mpu/lib
+
+
+Using Library
+=============
+Using the library is a matter of including the MARS library headers in your
+programs and linking the appropriate MARS library and C runtime.
+
+For more information regarding MARS library usage, please refer to the MARS Docs
+package.
+
+For sample code that shows usage of the MARS library, please refer to the MARS
+Samples package.
