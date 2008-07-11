@@ -50,7 +50,7 @@ extern struct spe_program_handle mars_kernel_entry;
 
 static int num_mpus_max(void)
 {
-	return spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, 0);
+	return spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
 }
 
 static void *mpu_context_thread(void *arg)
