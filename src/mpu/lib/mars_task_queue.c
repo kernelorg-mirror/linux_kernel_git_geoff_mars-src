@@ -183,11 +183,11 @@ static int push(uint64_t queue_ea, const void *data,
 		}
 
 		/* check if push wait list full */
-		MARS_CHECK_CLEANUP_RET(
-			queue.push_wait_count < MARS_TASK_QUEUE_WAIT_MAX,
+		if (queue.push_wait_count == MARS_TASK_QUEUE_WAIT_MAX) {
 			mars_mutex_unlock_put(queue_ea,
-				(struct mars_mutex *)&queue),
-			MARS_ERROR_LIMIT);
+				(struct mars_mutex *)&queue);
+			return MARS_ERROR_LIMIT;
+		}
 
 		/* add id to push wait list */
 		queue.push_wait_id[queue.push_wait_count]
@@ -320,11 +320,11 @@ static int pop(uint64_t queue_ea, void *data,
 		}
 
 		/* check if pop wait list full */
-		MARS_CHECK_CLEANUP_RET(
-			queue.pop_wait_count < MARS_TASK_QUEUE_WAIT_MAX,
+		if (queue.pop_wait_count == MARS_TASK_QUEUE_WAIT_MAX) {
 			mars_mutex_unlock_put(queue_ea,
-				(struct mars_mutex *)&queue),
-			MARS_ERROR_LIMIT);
+				(struct mars_mutex *)&queue);
+			return MARS_ERROR_LIMIT;
+		}
 
 		/* add id to pop wait list */
 		queue.pop_wait_id[queue.pop_wait_count]
