@@ -35,6 +35,8 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <sched.h>
+
 #include "mars/mars_task_queue.h"
 #include "mars/mars_workload_queue.h"
 #include "mars/mars.h"
@@ -168,10 +170,12 @@ static int push(struct mars_task_queue *queue, const void *data, int try)
 
 	do {
 		/* wait until queue is not full */
-		while (*(volatile uint32_t *)&queue->count == queue->depth) {
+		while (queue->count == queue->depth) {
 			/* only try so return busy */
 			if (try)
 				return MARS_ERROR_BUSY;
+
+			sched_yield();
 		}
 
 		mars_mutex_lock((struct mars_mutex *)queue);
@@ -245,10 +249,12 @@ static int pop(struct mars_task_queue *queue, void *data, int peek, int try)
 
 	do {
 		/* wait until queue has data */
-		while (!*(volatile uint32_t *)&queue->count) {
+		while (!queue->count) {
 			/* only try so return busy */
 			if (try)
 				return MARS_ERROR_BUSY;
+
+			sched_yield();
 		}
 
 		mars_mutex_lock((struct mars_mutex *)queue);
