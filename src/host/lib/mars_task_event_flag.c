@@ -35,6 +35,8 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <sched.h>
+
 #include "mars/mars_task_event_flag.h"
 #include "mars/mars_workload_queue.h"
 #include "mars/mars.h"
@@ -173,14 +175,12 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 		/* check condition based on wait mode */
 		switch (mask_mode) {
 		case MARS_TASK_EVENT_FLAG_MASK_OR:
-			while ((*(volatile uint32_t *)
-				&event_flag->bits | mask) == 0) {
-			}
+			while ((event_flag->bits | mask) == 0)
+				sched_yield();
 			break;
 		case MARS_TASK_EVENT_FLAG_MASK_AND:
-			while ((*(volatile uint32_t *)
-				&event_flag->bits & mask) != mask) {
-			}
+			while ((event_flag->bits & mask) != mask)
+				sched_yield();
 			break;
 		}
 
