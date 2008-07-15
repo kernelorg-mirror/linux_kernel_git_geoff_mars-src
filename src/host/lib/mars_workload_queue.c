@@ -35,6 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <sched.h>
 #include <unistd.h>
 #include <string.h>
 
@@ -194,9 +195,8 @@ int workload_queue_wait(struct mars_workload_queue *queue, uint16_t id)
 	MARS_CHECK_RET(queue->block[block].state[index] !=
 			MARS_WORKLOAD_STATE_NONE, MARS_ERROR_STATE);
 
-	while (*(volatile uint8_t *)&queue->block[block].state[index] !=
-		MARS_WORKLOAD_STATE_FINISHED) {
-	}
+	while (queue->block[block].state[index] != MARS_WORKLOAD_STATE_FINISHED)
+		sched_yield();
 
 	return MARS_SUCCESS;
 }
