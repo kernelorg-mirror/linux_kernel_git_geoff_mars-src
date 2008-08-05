@@ -10,19 +10,19 @@
  * permit persons to whom the Library is furnished to do so, subject to
  * the following conditions:
  *
- *  The above copyright notice and this permission notice shall be 
+ *  The above copyright notice and this permission notice shall be
  *  included in all copies or substantial portions of the Library.
  *
- *  If you modify the Library, you may copy and distribute your modified 
- *  version of the Library in object code or as an executable provided 
+ *  If you modify the Library, you may copy and distribute your modified
+ *  version of the Library in object code or as an executable provided
  *  that you also do one of the following:
  *
- *   Accompany the modified version of the Library with the complete 
- *   corresponding machine-readable source code for the modified version 
+ *   Accompany the modified version of the Library with the complete
+ *   corresponding machine-readable source code for the modified version
  *   of the Library; or,
  *
- *   Accompany the modified version of the Library with a written offer 
- *   for a complete machine-readable copy of the corresponding source 
+ *   Accompany the modified version of the Library with a written offer
+ *   for a complete machine-readable copy of the corresponding source
  *   code of the modified version of the Library.
  *
  *
