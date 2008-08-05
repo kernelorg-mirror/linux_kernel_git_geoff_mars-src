@@ -174,7 +174,7 @@ int workload_schedule(uint16_t workload_id, void *args, uint8_t priority)
 		queue_block.state[index] = MARS_WORKLOAD_STATE_READY;
 		queue_block.priority[index] = priority;
 		queue_block.counter[index] = MARS_WORKLOAD_COUNTER_MIN;
-		queue_block.signal[index] = 0;
+		queue_block.signal[index] = MARS_WORKLOAD_SIGNAL_OFF;
 		queue_block.wait[index] = MARS_WORKLOAD_ID_NONE;
 
 		/* attempt to write back workload queue block to cache line */
@@ -284,7 +284,7 @@ int workload_signal_send(uint16_t workload_id)
 		}
 
 		/* set the workload signal */
-		queue_block.signal[index] = 1;
+		queue_block.signal[index] = MARS_WORKLOAD_SIGNAL_ON;
 
 		/* attempt to write back workload queue block to cache line */
 		status = atomic_put(&queue_block,
@@ -333,7 +333,7 @@ int workload_signal_try_wait(void)
 			MARS_ERROR_STATE);
 
 	/* return busy if task has not received signal */
-	if (!queue_block.signal[index])
+	if (queue_block.signal[index] != MARS_WORKLOAD_SIGNAL_ON)
 		return MARS_ERROR_BUSY;
 
 	return MARS_SUCCESS;

@@ -95,8 +95,9 @@ static int search_block(struct mars_workload_queue_block *block)
 					block->state[i] =
 						MARS_WORKLOAD_STATE_READY;
 				}
-			} else if (block->signal[i]) {
-				block->signal[i] = 0;
+			} else if (block->signal[i] ==
+				MARS_WORKLOAD_SIGNAL_ON) {
+				block->signal[i] = MARS_WORKLOAD_SIGNAL_OFF;
 				block->state[i] = MARS_WORKLOAD_STATE_READY;
 				i--;
 			}
