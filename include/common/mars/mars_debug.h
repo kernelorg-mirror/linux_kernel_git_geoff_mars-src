@@ -180,18 +180,6 @@ extern "C" {
 	__PRINT__("===\n");\
 }
 
-#define MARS_PRINT_WORKLOAD_CONTEXT(workload_context) {\
-	__PRINT__("===\n");\
-	__PRINT__("- Workload Context (%p)\n", (workload_context));\
-	__PRINT__("-  type:  %d\n",(workload_context)->type);\
-	switch ((workload_context)->type) {\
-	case MARS_WORKLOAD_TYPE_TASK:\
-	MARS_PRINT_TASK_CONTEXT(&(workload_context)->type_context.task);\
-	break;\
-	}\
-	__PRINT__("===\n");\
-}
-
 #define MARS_PRINT_WORKLOAD_QUEUE_HEADER(queue_header) {\
 	__PRINT__("===\n");\
 	__PRINT__("- Workload Queue Header (%p)\n", (queue_header));\

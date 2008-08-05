@@ -233,8 +233,6 @@ int scheduler(void)
 {
 	int status;
 
-	MARS_TIMER_START(Scheduler);
-
 	/* dma in queue header */
 	mars_dma_get_and_wait(&queue_header,
 			kernel_params.workload_queue_ea +
@@ -256,8 +254,6 @@ int scheduler(void)
 	/* return idle status if no workload was reserved */
 	if (status == MARS_WORKLOAD_RESERVED_NONE)
 		return MARS_KERNEL_STATUS_IDLE;
-
-	MARS_TIMER_STOP(Scheduler);
 
 	/* run the reserved workload */
 	workload_run();
