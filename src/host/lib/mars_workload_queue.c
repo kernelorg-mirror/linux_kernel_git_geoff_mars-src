@@ -109,7 +109,7 @@ int workload_queue_add(struct mars_workload_queue *queue, uint16_t *id,
 
 	/* update workload queue header info */
 	queue->block[block].state[index] = MARS_WORKLOAD_STATE_FINISHED;
-	queue->block[block].priority[index] = 0;
+	queue->block[block].priority[index] = MARS_WORKLOAD_PRIORITY_MIN;
 	queue->block[block].counter[index] = 0;
 	queue->block[block].signal[index] = 0;
 	queue->block[block].wait[index] = MARS_WORKLOAD_ID_NONE;
