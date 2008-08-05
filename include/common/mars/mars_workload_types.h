@@ -59,6 +59,9 @@ extern "C" {
 #define MARS_WORKLOAD_PRIORITY_MIN		0x00	/* minimum priority */
 #define MARS_WORKLOAD_PRIORITY_MAX		0xff	/* maximum priority */
 
+#define MARS_WORKLOAD_COUNTER_MIN		0x0000	/* minimum counter */
+#define MARS_WORKLOAD_COUNTER_MAX		0xffff	/* maximum counter */
+
 #define MARS_WORKLOAD_MAX			1024	/* wl max */
 #define MARS_WORKLOAD_PER_BLOCK			16	/* wl per block */
 #define MARS_WORKLOAD_NUM_BLOCKS		64	/* wl max / per block */
@@ -88,7 +91,7 @@ struct mars_workload_queue_header {
 struct mars_workload_queue_block {
 	uint8_t state[MARS_WORKLOAD_PER_BLOCK];
 	uint8_t priority[MARS_WORKLOAD_PER_BLOCK];
-	uint8_t counter[MARS_WORKLOAD_PER_BLOCK];
+	uint16_t counter[MARS_WORKLOAD_PER_BLOCK];
 	uint8_t signal[MARS_WORKLOAD_PER_BLOCK];
 	uint16_t wait[MARS_WORKLOAD_PER_BLOCK];
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_BLOCK_ALIGN)));

@@ -173,7 +173,7 @@ int workload_schedule(uint16_t workload_id, void *args, uint8_t priority)
 
 		queue_block.state[index] = MARS_WORKLOAD_STATE_READY;
 		queue_block.priority[index] = priority;
-		queue_block.counter[index] = 0;
+		queue_block.counter[index] = MARS_WORKLOAD_COUNTER_MIN;
 		queue_block.signal[index] = 0;
 		queue_block.wait[index] = MARS_WORKLOAD_ID_NONE;
 

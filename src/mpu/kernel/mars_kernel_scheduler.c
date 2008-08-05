@@ -73,7 +73,8 @@ static int search_block(struct mars_workload_queue_block *block)
 				index = i;
 				max_count = block->counter[i];
 			}
-			block->counter[i]++;
+			if (block->counter[i] < MARS_WORKLOAD_COUNTER_MAX)
+				block->counter[i]++;
 			break;
 		case MARS_WORKLOAD_STATE_WAITING:
 			if (block->wait[i] != MARS_WORKLOAD_ID_NONE) {
@@ -131,7 +132,7 @@ static int reserve_block(int block)
 			queue_block.state[index] = MARS_WORKLOAD_STATE_RUNNING;
 
 			/* reset the counter for reserved workload */
-			queue_block.counter[index] = 0;
+			queue_block.counter[index] = MARS_WORKLOAD_COUNTER_MIN;
 		}
 
 		/* attempt to write back workload queue block to cache line */

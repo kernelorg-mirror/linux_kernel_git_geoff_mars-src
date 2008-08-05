@@ -110,7 +110,7 @@ int workload_queue_add(struct mars_workload_queue *queue, uint16_t *id,
 	/* update workload queue header info */
 	queue->block[block].state[index] = MARS_WORKLOAD_STATE_FINISHED;
 	queue->block[block].priority[index] = MARS_WORKLOAD_PRIORITY_MIN;
-	queue->block[block].counter[index] = 0;
+	queue->block[block].counter[index] = MARS_WORKLOAD_COUNTER_MIN;
 	queue->block[block].signal[index] = 0;
 	queue->block[block].wait[index] = MARS_WORKLOAD_ID_NONE;
 	queue->header.count++;
@@ -138,7 +138,7 @@ int workload_queue_remove(struct mars_workload_queue *queue, uint16_t id,
 	/* update workload queue info */
 	queue->block[block].state[index] = MARS_WORKLOAD_STATE_NONE;
 	queue->block[block].priority[index] = MARS_WORKLOAD_PRIORITY_MIN;
-	queue->block[block].counter[index] = 0;
+	queue->block[block].counter[index] = MARS_WORKLOAD_COUNTER_MIN;
 	queue->block[block].signal[index] = 0;
 	queue->block[block].wait[index] = MARS_WORKLOAD_ID_NONE;
 	queue->header.count--;
@@ -178,7 +178,7 @@ int workload_queue_schedule(struct mars_workload_queue *queue, uint16_t id,
 
 	queue->block[block].state[index] = MARS_WORKLOAD_STATE_READY;
 	queue->block[block].priority[index] = priority;
-	queue->block[block].counter[index] = 0;
+	queue->block[block].counter[index] = MARS_WORKLOAD_COUNTER_MIN;
 	queue->block[block].signal[index] = 0;
 	queue->block[block].wait[index] = MARS_WORKLOAD_ID_NONE;
 
