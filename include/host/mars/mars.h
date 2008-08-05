@@ -83,7 +83,7 @@ struct mars_context {
 	struct mars_mutex *mutex;
 	/* process queue where process requests are added */
 	struct mars_workload_queue *workload_queue;
-	/* array of spu context threads */
+	/* array of mpu context threads */
 	pthread_t *mpu_context_threads;
 	/* num of mpu context threads */
 	unsigned int mpu_context_count;
