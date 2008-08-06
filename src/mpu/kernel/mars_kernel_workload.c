@@ -65,7 +65,7 @@ void workload_run(void)
 	workload_state = MARS_WORKLOAD_STATE_RUNNING;
 
 	/* workload type specific handling */
-	switch(workload.type) {
+	switch (workload.type) {
 	case MARS_WORKLOAD_TYPE_TASK:
 		task_run(&workload.type_context.task);
 		break;
@@ -78,7 +78,7 @@ void workload_stop(void)
 	workload_state = MARS_WORKLOAD_STATE_FINISHED;
 
 	/* workload type specific handling */
-	switch(workload.type) {
+	switch (workload.type) {
 	case MARS_WORKLOAD_TYPE_TASK:
 		task_stop(&workload.type_context.task);
 		break;
@@ -91,7 +91,7 @@ void workload_save(void)
 	workload_state = MARS_WORKLOAD_STATE_READY;
 
 	/* workload type specific handling */
-	switch(workload.type) {
+	switch (workload.type) {
 	case MARS_WORKLOAD_TYPE_TASK:
 		/* save non-volatile registers */
 		registers_save();
@@ -108,7 +108,7 @@ void workload_restore(void)
 	workload_state = MARS_WORKLOAD_STATE_RUNNING;
 
 	/* workload type specific handling */
-	switch(workload.type) {
+	switch (workload.type) {
 	case MARS_WORKLOAD_TYPE_TASK:
 		/* restore the task context from main memory */
 		task_restore(&workload.type_context.task);
@@ -158,7 +158,7 @@ int workload_schedule(uint16_t workload_id, void *args, uint8_t priority)
 					MARS_DMA_TAG);
 
 		/* workload type specific handling */
-		switch(schedule_workload.type) {
+		switch (schedule_workload.type) {
 		case MARS_WORKLOAD_TYPE_TASK:
 			task_schedule(&schedule_workload.type_context.task,
 					(struct mars_task_args *)args);
@@ -308,7 +308,7 @@ void workload_signal_wait(void)
 	workload_state = MARS_WORKLOAD_STATE_WAITING;
 
 	/* workload type specific handling */
-	switch(workload.type) {
+	switch (workload.type) {
 	case MARS_WORKLOAD_TYPE_TASK:
 		/* save non-volatile registers */
 		registers_save();
