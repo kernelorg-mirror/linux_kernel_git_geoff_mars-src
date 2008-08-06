@@ -180,6 +180,7 @@ int workload_queue_schedule(struct mars_workload_queue *queue, uint16_t id,
 	queue->block[block].priority[index] = priority;
 	queue->block[block].counter[index] = 0;
 	queue->block[block].signal[index] = 0;
+	queue->block[block].wait[index] = MARS_WORKLOAD_ID_NONE;
 
 	return MARS_SUCCESS;
 }
