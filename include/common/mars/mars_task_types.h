@@ -78,7 +78,7 @@ extern "C" {
  * \ingroup group_mars_task
  * \brief Context structure size
  */
-#define MARS_TASK_CONTEXT_SIZE			112
+#define MARS_TASK_CONTEXT_SIZE			128
 
 /**
  * \ingroup group_mars_task
@@ -156,6 +156,7 @@ struct mars_task_context {
 	uint32_t stack;			/* stack pointer of exec */
 	uint32_t context_save_size;	/* context save size */
 	uint64_t context_save_area;	/* context save area */
+	uint8_t pad[24];		/* padding */
 } __attribute__((aligned(MARS_TASK_CONTEXT_ALIGN)));
 
 #if defined(__cplusplus)

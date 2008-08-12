@@ -43,6 +43,7 @@
 struct mars_workload_queue_header queue_header;
 struct mars_workload_queue_block queue_block;
 struct mars_workload_context workload;
+uint8_t workload_type;
 uint8_t workload_state;
 uint16_t workload_index;
 uint64_t workload_ea;
@@ -198,10 +199,9 @@ int reserve_workload(void)
 	if (index < 0)
 		return MARS_WORKLOAD_RESERVED_NONE;
 
-	/* set workload index based on workload block and index */
+	/* set global workload info based on workload block and index */
 	workload_index = MARS_WORKLOAD_PER_BLOCK * block + index;
-
-	/* calculate context ea from workload index */
+	workload_type = queue_block.type[index];
 	workload_ea = queue_header.context_ea +
 			workload_index * sizeof(struct mars_workload_context);
 

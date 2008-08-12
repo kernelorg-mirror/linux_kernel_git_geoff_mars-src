@@ -40,6 +40,7 @@
 extern struct mars_workload_queue_header queue_header;
 extern struct mars_workload_queue_block queue_block;
 extern struct mars_workload_context workload;
+extern uint8_t workload_type;
 extern uint8_t workload_state;
 extern uint16_t workload_index;
 extern uint64_t workload_ea;
@@ -65,9 +66,9 @@ void workload_run(void)
 	workload_state = MARS_WORKLOAD_STATE_RUNNING;
 
 	/* workload type specific handling */
-	switch (workload.type) {
+	switch (workload_type) {
 	case MARS_WORKLOAD_TYPE_TASK:
-		task_run(&workload.type_context.task);
+		task_run((struct mars_task_context *)&workload);
 		break;
 	}
 }
@@ -78,9 +79,9 @@ void workload_stop(void)
 	workload_state = MARS_WORKLOAD_STATE_FINISHED;
 
 	/* workload type specific handling */
-	switch (workload.type) {
+	switch (workload_type) {
 	case MARS_WORKLOAD_TYPE_TASK:
-		task_stop(&workload.type_context.task);
+		task_stop((struct mars_task_context *)&workload);
 		break;
 	}
 }
@@ -91,13 +92,13 @@ void workload_save(void)
 	workload_state = MARS_WORKLOAD_STATE_READY;
 
 	/* workload type specific handling */
-	switch (workload.type) {
+	switch (workload_type) {
 	case MARS_WORKLOAD_TYPE_TASK:
 		/* save non-volatile registers */
 		registers_save();
 
 		/* save the task context to main memory */
-		task_save(&workload.type_context.task);
+		task_save((struct mars_task_context *)&workload);
 		break;
 	}
 }
@@ -108,10 +109,10 @@ void workload_restore(void)
 	workload_state = MARS_WORKLOAD_STATE_RUNNING;
 
 	/* workload type specific handling */
-	switch (workload.type) {
+	switch (workload_type) {
 	case MARS_WORKLOAD_TYPE_TASK:
 		/* restore the task context from main memory */
-		task_restore(&workload.type_context.task);
+		task_restore((struct mars_task_context *)&workload);
 
 		/* restore non-volatile registers */
 		registers_restore();
@@ -125,6 +126,7 @@ int workload_schedule(uint16_t workload_id, void *args, uint8_t priority)
 	MARS_CHECK_RET(workload_id != workload_index, MARS_ERROR_PARAMS);
 
 	struct mars_workload_context schedule_workload;
+	uint8_t schedule_workload_type;
 	uint64_t schedule_workload_ea;
 
 	int block = workload_id / MARS_WORKLOAD_PER_BLOCK;
@@ -147,7 +149,8 @@ int workload_schedule(uint16_t workload_id, void *args, uint8_t priority)
 			return MARS_ERROR_STATE;
 		}
 
-		/* calculate context ea from workload id */
+		/* get information of workload to schedule */
+		schedule_workload_type = queue_block.type[index];
 		schedule_workload_ea = queue_header.context_ea +
 			workload_id * sizeof(struct mars_workload_context);
 
@@ -158,9 +161,10 @@ int workload_schedule(uint16_t workload_id, void *args, uint8_t priority)
 					MARS_DMA_TAG);
 
 		/* workload type specific handling */
-		switch (schedule_workload.type) {
+		switch (schedule_workload_type) {
 		case MARS_WORKLOAD_TYPE_TASK:
-			task_schedule(&schedule_workload.type_context.task,
+			task_schedule((struct mars_task_context *)
+					&schedule_workload,
 					(struct mars_task_args *)args);
 			break;
 		}
@@ -308,13 +312,13 @@ void workload_signal_wait(void)
 	workload_state = MARS_WORKLOAD_STATE_WAITING;
 
 	/* workload type specific handling */
-	switch (workload.type) {
+	switch (workload_type) {
 	case MARS_WORKLOAD_TYPE_TASK:
 		/* save non-volatile registers */
 		registers_save();
 
 		/* save the task context to main memory */
-		task_save(&workload.type_context.task);
+		task_save((struct mars_task_context *)&workload);
 		break;
 	}
 }

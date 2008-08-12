@@ -47,7 +47,7 @@ extern "C" {
 int workload_queue_initialize(struct mars_workload_queue *queue);
 int workload_queue_finalize(struct mars_workload_queue *queue);
 int workload_queue_add(struct mars_workload_queue *queue, uint16_t *id,
-			struct mars_workload_context *workload);
+			struct mars_workload_context *workload, uint8_t type);
 int workload_queue_remove(struct mars_workload_queue *queue, uint16_t id,
 			struct mars_workload_context *workload);
 int workload_queue_context(struct mars_workload_queue *queue, uint16_t id,

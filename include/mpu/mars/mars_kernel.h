@@ -49,6 +49,7 @@ extern "C" {
 #include "mars/mars_error.h"
 #include "mars/mars_kernel_types.h"
 #include "mars/mars_workload_types.h"
+#include "mars/mars_task_types.h"
 
 #define MARS_KERNEL_STATUS_BUSY		0x0
 #define MARS_KERNEL_STATUS_IDLE		0x1

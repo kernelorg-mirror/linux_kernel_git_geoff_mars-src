@@ -43,18 +43,17 @@ extern "C" {
 #endif
 
 #include <stdint.h>
-#include "mars/mars_task_types.h"
-
-#define MARS_WORKLOAD_TYPE_UNKNOWN		0x0	/* workload undefined */
-#define MARS_WORKLOAD_TYPE_TASK			0x1	/* workload type task */
 
 #define MARS_WORKLOAD_ID_NONE			0xffff	/* workload id none */
+
+#define MARS_WORKLOAD_TYPE_NONE			0x00	/* workload undefined */
+#define MARS_WORKLOAD_TYPE_TASK			0x01	/* workload type */
 
 #define MARS_WORKLOAD_STATE_NONE		0x00	/* workload undefined */
 #define MARS_WORKLOAD_STATE_READY		0x01	/* ready to schedule */
 #define MARS_WORKLOAD_STATE_WAITING		0x02	/* waiting for sync */
-#define MARS_WORKLOAD_STATE_RUNNING		0x04	/* currently running */
-#define MARS_WORKLOAD_STATE_FINISHED		0x08	/* not allow schedule */
+#define MARS_WORKLOAD_STATE_RUNNING		0x03	/* currently running */
+#define MARS_WORKLOAD_STATE_FINISHED		0x04	/* not allow schedule */
 
 #define MARS_WORKLOAD_PRIORITY_MIN		0x00	/* minimum priority */
 #define MARS_WORKLOAD_PRIORITY_MAX		0xff	/* maximum priority */
@@ -69,6 +68,7 @@ extern "C" {
 #define MARS_WORKLOAD_PER_BLOCK			16	/* wl per block */
 #define MARS_WORKLOAD_NUM_BLOCKS		64	/* wl max / per block */
 
+#define MARS_WORKLOAD_CONTEXT_SIZE		128	/* size of 128 bytes */
 #define MARS_WORKLOAD_CONTEXT_ALIGN		128	/* align to 128 bytes */
 #define MARS_WORKLOAD_QUEUE_HEADER_ALIGN	128	/* align to 128 bytes */
 #define MARS_WORKLOAD_QUEUE_BLOCK_ALIGN		128	/* align to 128 bytes */
@@ -76,10 +76,7 @@ extern "C" {
 
 /* mars workload context */
 struct mars_workload_context {
-	uint8_t type;
-	union {
-		struct mars_task_context task;
-	} type_context;
+	uint8_t context[MARS_WORKLOAD_CONTEXT_SIZE];
 } __attribute__((aligned(MARS_WORKLOAD_CONTEXT_ALIGN)));
 
 /* 128 byte workload queue header structure */
@@ -92,6 +89,7 @@ struct mars_workload_queue_header {
 
 /* 128 byte workload queue block structure */
 struct mars_workload_queue_block {
+	uint8_t type[MARS_WORKLOAD_PER_BLOCK];
 	uint8_t state[MARS_WORKLOAD_PER_BLOCK];
 	uint8_t priority[MARS_WORKLOAD_PER_BLOCK];
 	uint16_t counter[MARS_WORKLOAD_PER_BLOCK];

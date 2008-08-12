@@ -36,7 +36,7 @@
  */
 
 #include "mars/mars_task.h"
-#include "mars/mars_workload_types.h"
+#include "mars/mars_task_types.h"
 #include "mars/mars_syscalls.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
@@ -50,8 +50,9 @@ int mars_task_yield(void)
 {
 	struct mars_task_context *task;
 
+	task = (struct mars_task_context *)mars_get_workload_context();
+
 	/* make sure task context has a context save area */
-	task = &mars_get_workload_context()->type_context.task;
 	MARS_CHECK_RET(task->context_save_size && task->context_save_area,
 			MARS_ERROR_FORMAT);
 
@@ -76,8 +77,9 @@ int mars_task_wait(struct mars_task_id *id)
 	int ret;
 	struct mars_task_context *task;
 
+	task = (struct mars_task_context *)mars_get_workload_context();
+
 	/* make sure task context has a context save area */
-	task = &mars_get_workload_context()->type_context.task;
 	MARS_CHECK_RET(task->context_save_size && task->context_save_area,
 			MARS_ERROR_FORMAT);
 
@@ -103,11 +105,18 @@ uint32_t mars_task_get_kernel_id(void)
 
 const struct mars_task_id *mars_task_get_id(void)
 {
-	return &mars_get_workload_context()->type_context.task.id;
+	struct mars_task_context *task;
+
+	task = (struct mars_task_context *)mars_get_workload_context();
+
+	return &task->id;
 }
 
 const char *mars_task_get_name(void)
 {
-	return (const char *)
-		&mars_get_workload_context()->type_context.task.id.name;
+	struct mars_task_context *task;
+
+	task = (struct mars_task_context *)mars_get_workload_context();
+
+	return (const char *)task->id.name;
 }

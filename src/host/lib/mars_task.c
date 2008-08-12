@@ -54,22 +54,21 @@ int mars_task_initialize(struct mars_context *mars,
 	MARS_CHECK_RET(params, MARS_ERROR_NULL);
 
 	int ret;
-	struct mars_workload_context workload;
-	struct mars_task_context *task = &workload.type_context.task;
+	struct mars_task_context task;
 
 	/* initialize task context */
-	task->id.mars_context_ea = (uint64_t)(uintptr_t)mars;
+	task.id.mars_context_ea = (uint64_t)(uintptr_t)mars;
 
 	/* parse the elf parameter */
-	ret = mars_elf_parse(params->elf_image, &task->exec, &task->exec_size,
-				&task->bss_size, &task->vaddr, &task->entry);
+	ret = mars_elf_parse(params->elf_image, &task.exec, &task.exec_size,
+				&task.bss_size, &task.vaddr, &task.entry);
 	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
 
 	/* copy the task name into task id */
 	if (params->name) {
 		MARS_CHECK_RET(strlen(params->name) < MARS_TASK_NAME_LEN_MAX,
 				MARS_ERROR_PARAMS);
-		strcpy((char *)&task->id.name, params->name);
+		strcpy((char *)&task.id.name, params->name);
 	}
 
 	/* allocate the task context area if specified */
@@ -77,32 +76,30 @@ int mars_task_initialize(struct mars_context *mars,
 		MARS_CHECK_RET(params->context_save_size <=
 			MARS_TASK_CONTEXT_SAVE_SIZE_MAX, MARS_ERROR_PARAMS);
 
-		task->context_save_size =
+		task.context_save_size =
 			params->context_save_size;
-		task->context_save_area = (uint64_t)(uintptr_t)
+		task.context_save_area = (uint64_t)(uintptr_t)
 			memalign(MARS_TASK_CONTEXT_SAVE_ALIGN,
-				task->context_save_size);
+				task.context_save_size);
 
-		MARS_CHECK_RET(task->context_save_area, MARS_ERROR_MEMORY);
+		MARS_CHECK_RET(task.context_save_area, MARS_ERROR_MEMORY);
 	} else {
-		task->context_save_size = 0;
-		task->context_save_area = 0;
+		task.context_save_size = 0;
+		task.context_save_area = 0;
 	}
 
 	mars_mutex_lock(mars->mutex);
 
-	/* set the workload context type to type task */
-	workload.type = MARS_WORKLOAD_TYPE_TASK;
-
-	/* add the workload to the workload queue */
-	ret = workload_queue_add(mars->workload_queue, &task->id.workload_id,
-				&workload);
+	/* add the task to the workload queue */
+	ret = workload_queue_add(mars->workload_queue, &task.id.workload_id,
+				(struct mars_workload_context *)&task,
+				MARS_WORKLOAD_TYPE_TASK);
 	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS,
-				free((void *)task->context_save_area), ret);
-	MARS_PRINT_WORKLOAD_CONTEXT(&workload);
+				free((void *)task.context_save_area), ret);
+	MARS_PRINT_TASK_CONTEXT(&task);
 
 	/* copy the task id into return id */
-	*id = task->id;
+	*id = task.id;
 
 	mars_mutex_unlock(mars->mutex);
 
@@ -119,23 +116,22 @@ int mars_task_finalize(struct mars_task_id *id)
 
 	int ret;
 	struct mars_context *mars = (struct mars_context *)id->mars_context_ea;
-	struct mars_workload_context workload;
-	struct mars_task_context *task = &workload.type_context.task;
+	struct mars_task_context task;
 
 	mars_mutex_lock(mars->mutex);
 
-	/* remove the workload from the workload queue */
+	/* remove the task from the workload queue */
 	ret = workload_queue_remove(mars->workload_queue, id->workload_id,
-				&workload);
+				(struct mars_workload_context *)&task);
 	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
 
 	/* free the allocated task context area if it has one */
-	if (task->context_save_size)
-		free((void *)task->context_save_area);
+	if (task.context_save_size)
+		free((void *)task.context_save_area);
 
 	mars_mutex_unlock(mars->mutex);
 
-	MARS_PRINT("Finalize Task Context %d\n", task->id.workload_id);
+	MARS_PRINT("Finalize Task Context %d\n", task.id.workload_id);
 
 	return MARS_SUCCESS;
 }
@@ -150,18 +146,16 @@ int mars_task_schedule(struct mars_task_id *id,
 
 	int ret;
 	struct mars_context *mars = (struct mars_context *)id->mars_context_ea;
-	struct mars_workload_context *workload = NULL;
 	struct mars_task_context *task = NULL;
 
 	mars_mutex_lock(mars->mutex);
 
 	/* get workload context pointer from the workload queue */
 	ret = workload_queue_context(mars->workload_queue, id->workload_id,
-				&workload);
+				(struct mars_workload_context **)&task);
 	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
 
 	/* initialize task specific context variables */
-	task = &workload->type_context.task;
 	task->stack = 0;
 	if (args)
 		memcpy(&task->args, args, sizeof(struct mars_task_args));

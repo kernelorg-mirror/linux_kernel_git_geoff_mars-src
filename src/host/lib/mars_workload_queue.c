@@ -69,13 +69,12 @@ int workload_queue_finalize(struct mars_workload_queue *queue)
 }
 
 int workload_queue_add(struct mars_workload_queue *queue, uint16_t *id,
-			struct mars_workload_context *workload)
+			struct mars_workload_context *workload, uint8_t type)
 {
 	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
 	MARS_CHECK_RET(workload, MARS_ERROR_NULL);
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);
-	MARS_CHECK_RET(workload->type == MARS_WORKLOAD_TYPE_TASK,
-			MARS_ERROR_PARAMS);
+	MARS_CHECK_RET(type == MARS_WORKLOAD_TYPE_TASK, MARS_ERROR_PARAMS);
 	MARS_CHECK_RET(queue->header.count < MARS_WORKLOAD_MAX,
 			MARS_ERROR_LIMIT);
 
@@ -108,6 +107,7 @@ int workload_queue_add(struct mars_workload_queue *queue, uint16_t *id,
 		sizeof(struct mars_workload_context));
 
 	/* update workload queue header info */
+	queue->block[block].type[index] = type;
 	queue->block[block].state[index] = MARS_WORKLOAD_STATE_FINISHED;
 	queue->block[block].priority[index] = MARS_WORKLOAD_PRIORITY_MIN;
 	queue->block[block].counter[index] = MARS_WORKLOAD_COUNTER_MIN;
@@ -136,6 +136,7 @@ int workload_queue_remove(struct mars_workload_queue *queue, uint16_t id,
 		sizeof(struct mars_workload_context));
 
 	/* update workload queue info */
+	queue->block[block].type[index] = MARS_WORKLOAD_TYPE_NONE;
 	queue->block[block].state[index] = MARS_WORKLOAD_STATE_NONE;
 	queue->block[block].priority[index] = MARS_WORKLOAD_PRIORITY_MIN;
 	queue->block[block].counter[index] = MARS_WORKLOAD_COUNTER_MIN;
