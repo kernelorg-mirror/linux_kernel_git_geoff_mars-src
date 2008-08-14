@@ -39,6 +39,9 @@
 SUBDIRS = include src
 
 EXTRA_DIST = \
+	bootstrap \
+	configure.ac.in \
+	config.sub.patch \
 	COPYING \
 	INSTALL \
 	README \
