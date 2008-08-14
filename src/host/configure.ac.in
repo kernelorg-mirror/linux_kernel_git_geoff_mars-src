@@ -36,21 +36,12 @@
 #  LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
 #
 
-AC_INIT(mpu, 08.06.26, Yuji Mano <yuji.mano@am.sony.com>)
+AC_INIT(host, @version@, Yuji Mano <yuji.mano@am.sony.com>)
 
-host_alias=spu
+host_alias=ppu
 AC_SUBST(host_alias)
 
-libdir=${prefix}/spu/lib
-ac_configure_args="$ac_configure_args --libdir $libdir"
-
 AC_CONFIG_AUX_DIR([.])
-
-AC_PROG_CC(spu-gcc)
-AC_PROG_CXX(spu-g++)
-AC_PROG_LD(spu-ld)
-AM_PROG_AS(spu-as)
-AC_PATH_TOOL(PPU_EMBEDSPU, ppu-embedspu)
 
 AC_PROG_LIBTOOL
 AM_INIT_AUTOMAKE
@@ -58,7 +49,6 @@ AM_INIT_AUTOMAKE
 AC_CONFIG_HEADERS(config.h)
 AC_CONFIG_FILES([
 	Makefile
-	kernel/Makefile
 	lib/Makefile
 ])
 

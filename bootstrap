@@ -1,4 +1,5 @@
-## configure.ac -- Process this file with autoconf to produce configure
+#! /bin/bash
+#  bootstrap -- Use this script to create generated files from a VCS checkout
 #
 #  Copyright 2008 Sony Corporation of America
 #
@@ -36,28 +37,33 @@
 #  LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
 #
 
-AC_INIT(mars, 08.06.26, Yuji Mano <yuji.mano@am.sony.com>)
-
-AC_PREFIX_DEFAULT(/usr)
-
-if test "x${prefix}" = "xNONE"; then
-	prefix=$ac_default_prefix
-	ac_configure_args="$ac_configure_args --prefix $prefix"
+if [ $VERSION ]; then
+	version=$VERSION
+	echo "VERSION =" $version
+elif [ -f VERSION ]; then
+	version=`cat VERSION`
+	echo "VERSION =" $version
+else
+	version=""
+	echo "No VERSION file found!"
 fi
 
-AM_INIT_AUTOMAKE
-AC_PROG_LIBTOOL
+version_maj=$(echo ${version} | sed -e 's/\.[0-9.]*//')
+version_min=$(echo ${version} | sed -e 's/^[0-9]*\.//' | sed -e 's/\.[0-9]*$//')
+version_rev=$(echo ${version} | sed -e 's/[0-9.]*\.//')
 
-AC_CONFIG_HEADERS(config.h)
-AC_CONFIG_FILES([
-	Makefile
-	include/Makefile
-	src/Makefile
-])
+sed -e s,@version@,${version},g \
+	configure.ac.in > configure.ac
 
-AC_CONFIG_SUBDIRS([
-	src/host
-	src/mpu
-])
+aclocal
+libtoolize --force --copy
+autoheader
+automake --foreign --add-missing --copy
+autoconf
 
-AC_OUTPUT
+pushd src/host && ./bootstrap $version && popd
+pushd src/mpu && ./bootstrap $version && popd
+
+if [ -e config.sub ]; then
+	patch -p1 < config.sub.patch
+fi

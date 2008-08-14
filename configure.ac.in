@@ -36,20 +36,28 @@
 #  LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
 #
 
-AC_INIT(host, 08.06.26, Yuji Mano <yuji.mano@am.sony.com>)
+AC_INIT(mars, @version@, Yuji Mano <yuji.mano@am.sony.com>)
 
-host_alias=ppu
-AC_SUBST(host_alias)
+AC_PREFIX_DEFAULT(/usr)
 
-AC_CONFIG_AUX_DIR([.])
+if test "x${prefix}" = "xNONE"; then
+	prefix=$ac_default_prefix
+	ac_configure_args="$ac_configure_args --prefix $prefix"
+fi
 
-AC_PROG_LIBTOOL
 AM_INIT_AUTOMAKE
+AC_PROG_LIBTOOL
 
 AC_CONFIG_HEADERS(config.h)
 AC_CONFIG_FILES([
 	Makefile
-	lib/Makefile
+	include/Makefile
+	src/Makefile
+])
+
+AC_CONFIG_SUBDIRS([
+	src/host
+	src/mpu
 ])
 
 AC_OUTPUT
