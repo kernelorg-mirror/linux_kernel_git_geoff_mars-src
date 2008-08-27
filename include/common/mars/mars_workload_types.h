@@ -61,8 +61,8 @@ extern "C" {
 #define MARS_WORKLOAD_COUNTER_MIN		0x0000	/* minimum counter */
 #define MARS_WORKLOAD_COUNTER_MAX		0xffff	/* maximum counter */
 
-#define MARS_WORKLOAD_SIGNAL_ON			1	/* signal set on */
-#define MARS_WORKLOAD_SIGNAL_OFF		0	/* signal set off */
+#define MARS_WORKLOAD_SIGNAL_ON			0x1	/* signal set on */
+#define MARS_WORKLOAD_SIGNAL_OFF		0x0	/* signal set off */
 
 #define MARS_WORKLOAD_MAX			1024	/* wl max */
 #define MARS_WORKLOAD_PER_BLOCK			16	/* wl per block */
@@ -70,9 +70,10 @@ extern "C" {
 
 #define MARS_WORKLOAD_CONTEXT_SIZE		128	/* size of 128 bytes */
 #define MARS_WORKLOAD_CONTEXT_ALIGN		128	/* align to 128 bytes */
+#define MARS_WORKLOAD_QUEUE_ALIGN		128	/* align to 128 bytes */
 #define MARS_WORKLOAD_QUEUE_HEADER_ALIGN	128	/* align to 128 bytes */
 #define MARS_WORKLOAD_QUEUE_BLOCK_ALIGN		128	/* align to 128 bytes */
-#define MARS_WORKLOAD_QUEUE_ALIGN		128	/* align to 128 bytes */
+#define MARS_WORKLOAD_QUEUE_BLOCK_BITS_ALIGN	8	/* align to 8 bytes */
 
 /* mars workload context */
 struct mars_workload_context {
@@ -87,14 +88,19 @@ struct mars_workload_queue_header {
 	uint8_t flag;
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_HEADER_ALIGN)));
 
+/* 8 byte workload queue block bits structure */
+struct mars_workload_queue_block_bits {
+	uint64_t type:4;
+	uint64_t state:4;
+	uint64_t priority:8;
+	uint64_t signal:1;
+	uint64_t wait:16;
+	uint64_t counter:16;
+} __attribute__((aligned(MARS_WORKLOAD_QUEUE_BLOCK_BITS_ALIGN)));
+
 /* 128 byte workload queue block structure */
 struct mars_workload_queue_block {
-	uint8_t type[MARS_WORKLOAD_PER_BLOCK];
-	uint8_t state[MARS_WORKLOAD_PER_BLOCK];
-	uint8_t priority[MARS_WORKLOAD_PER_BLOCK];
-	uint16_t counter[MARS_WORKLOAD_PER_BLOCK];
-	uint8_t signal[MARS_WORKLOAD_PER_BLOCK];
-	uint16_t wait[MARS_WORKLOAD_PER_BLOCK];
+	struct mars_workload_queue_block_bits bits[MARS_WORKLOAD_PER_BLOCK];
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_BLOCK_ALIGN)));
 
 /* mars workload queue structure */

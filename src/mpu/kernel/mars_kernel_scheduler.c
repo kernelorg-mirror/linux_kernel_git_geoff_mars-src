@@ -73,33 +73,34 @@ static int search_block(int block)
 	 * and pick the workload that has been waiting the longest
 	 */
 	for (i = 0; i < MARS_WORKLOAD_PER_BLOCK; i++) {
-		struct mars_workload_queue_block *p = &queue_block;
+		struct mars_workload_queue_block_bits *bits
+			= &queue_block.bits[i];
 
-		switch (p->state[i]) {
+		switch (bits->state) {
 		case MARS_WORKLOAD_STATE_READY:
 			/* priority greater than max priority so select */
-			if ((int)p->priority[i] > max_priority) {
+			if ((int)bits->priority > max_priority) {
 				index = i;
-				max_count = p->counter[i];
-				max_priority = p->priority[i];
+				max_count = bits->counter;
+				max_priority = bits->priority;
 			/* priority equal and wait counter greater so select */
-			} else if ((int)p->priority[i] == max_priority &&
-				(int)p->counter[i] > max_count) {
+			} else if ((int)bits->priority == max_priority &&
+				(int)bits->counter > max_count) {
 				index = i;
-				max_count = p->counter[i];
+				max_count = bits->counter;
 			}
 			/* increment wait counter without overflowing */
-			if (p->counter[i] < MARS_WORKLOAD_COUNTER_MAX)
-				p->counter[i]++;
+			if (bits->counter < MARS_WORKLOAD_COUNTER_MAX)
+				bits->counter++;
 			break;
 		case MARS_WORKLOAD_STATE_WAITING:
 			/* waiting for workload to finish so check status */
-			if (p->wait[i] != MARS_WORKLOAD_ID_NONE) {
+			if (bits->wait != MARS_WORKLOAD_ID_NONE) {
 				struct mars_workload_queue_block wait_block;
 				struct mars_workload_queue_block *p_wait_block;
 
-				int bl = p->wait[i] / MARS_WORKLOAD_PER_BLOCK;
-				int id = p->wait[i] % MARS_WORKLOAD_PER_BLOCK;
+				int bl = bits->wait / MARS_WORKLOAD_PER_BLOCK;
+				int id = bits->wait % MARS_WORKLOAD_PER_BLOCK;
 
 				/* check if workload id is in the same block */
 				if (block != bl) {
@@ -109,19 +110,19 @@ static int search_block(int block)
 					p_wait_block = &wait_block;
 				} else {
 					/* set pointer to check current block */
-					p_wait_block = p;
+					p_wait_block = &queue_block;
 				}
 
 				/* check if workload is finished and reset */
-				if (p_wait_block->state[id] ==
+				if (p_wait_block->bits[id].state ==
 					MARS_WORKLOAD_STATE_FINISHED) {
-					p->wait[i] = MARS_WORKLOAD_ID_NONE;
-					p->state[i] = MARS_WORKLOAD_STATE_READY;
+					bits->wait = MARS_WORKLOAD_ID_NONE;
+					bits->state = MARS_WORKLOAD_STATE_READY;
 				}
 			/* waiting for signal so check signal bit and reset */
-			} else if (p->signal[i] == MARS_WORKLOAD_SIGNAL_ON) {
-				p->signal[i] = MARS_WORKLOAD_SIGNAL_OFF;
-				p->state[i] = MARS_WORKLOAD_STATE_READY;
+			} else if (bits->signal == MARS_WORKLOAD_SIGNAL_ON) {
+				bits->signal = MARS_WORKLOAD_SIGNAL_OFF;
+				bits->state = MARS_WORKLOAD_STATE_READY;
 				i--;
 			}
 			break;
@@ -153,10 +154,12 @@ static int reserve_block(int block)
 		index = search_block(block);
 		if (index >= 0) {
 			/* update the current state of the workload */
-			queue_block.state[index] = MARS_WORKLOAD_STATE_RUNNING;
+			queue_block.bits[index].state =
+				MARS_WORKLOAD_STATE_RUNNING;
 
 			/* reset the counter for reserved workload */
-			queue_block.counter[index] = MARS_WORKLOAD_COUNTER_MIN;
+			queue_block.bits[index].counter =
+				MARS_WORKLOAD_COUNTER_MIN;
 		}
 
 		/* attempt to write back workload queue block to cache line */
@@ -189,7 +192,7 @@ static void release_block(int block, int index)
 			sizeof(struct mars_workload_queue_block) * block);
 
 		/* update current workload state in workload queue block */
-		queue_block.state[index] = workload_state;
+		queue_block.bits[index].state = workload_state;
 
 		/* attempt to write back workload queue block to cache line */
 		status = atomic_put(&queue_block,
@@ -223,7 +226,7 @@ int reserve_workload(void)
 
 	/* set global workload info based on workload block and index */
 	workload_index = MARS_WORKLOAD_PER_BLOCK * block + index;
-	workload_type = queue_block.type[index];
+	workload_type = queue_block.bits[index].type;
 	workload_ea = queue_header.context_ea +
 			workload_index * sizeof(struct mars_workload_context);
 

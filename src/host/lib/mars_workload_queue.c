@@ -88,7 +88,7 @@ int workload_queue_add(struct mars_workload_queue *queue, uint16_t *id,
 
 		for (i = 0; i < MARS_WORKLOAD_NUM_BLOCKS; i++) {
 			for (j = 0; j < MARS_WORKLOAD_PER_BLOCK; j++) {
-				if (queue->block[i].state[j] ==
+				if (queue->block[i].bits[j].state ==
 					MARS_WORKLOAD_STATE_NONE) {
 					block = i;
 					index = j;
@@ -107,12 +107,12 @@ int workload_queue_add(struct mars_workload_queue *queue, uint16_t *id,
 		sizeof(struct mars_workload_context));
 
 	/* update workload queue header info */
-	queue->block[block].type[index] = type;
-	queue->block[block].state[index] = MARS_WORKLOAD_STATE_FINISHED;
-	queue->block[block].priority[index] = MARS_WORKLOAD_PRIORITY_MIN;
-	queue->block[block].counter[index] = MARS_WORKLOAD_COUNTER_MIN;
-	queue->block[block].signal[index] = MARS_WORKLOAD_SIGNAL_OFF;
-	queue->block[block].wait[index] = MARS_WORKLOAD_ID_NONE;
+	queue->block[block].bits[index].type = type;
+	queue->block[block].bits[index].state = MARS_WORKLOAD_STATE_FINISHED;
+	queue->block[block].bits[index].priority = MARS_WORKLOAD_PRIORITY_MIN;
+	queue->block[block].bits[index].counter = MARS_WORKLOAD_COUNTER_MIN;
+	queue->block[block].bits[index].signal = MARS_WORKLOAD_SIGNAL_OFF;
+	queue->block[block].bits[index].wait = MARS_WORKLOAD_ID_NONE;
 	queue->header.count++;
 
 	return MARS_SUCCESS;
@@ -128,7 +128,7 @@ int workload_queue_remove(struct mars_workload_queue *queue, uint16_t id,
 	int block = id / MARS_WORKLOAD_PER_BLOCK;
 	int index = id % MARS_WORKLOAD_PER_BLOCK;
 
-	MARS_CHECK_RET(queue->block[block].state[index] ==
+	MARS_CHECK_RET(queue->block[block].bits[index].state ==
 			MARS_WORKLOAD_STATE_FINISHED, MARS_ERROR_STATE);
 
 	/* copy workload context out from workload queue */
@@ -136,12 +136,12 @@ int workload_queue_remove(struct mars_workload_queue *queue, uint16_t id,
 		sizeof(struct mars_workload_context));
 
 	/* update workload queue info */
-	queue->block[block].type[index] = MARS_WORKLOAD_TYPE_NONE;
-	queue->block[block].state[index] = MARS_WORKLOAD_STATE_NONE;
-	queue->block[block].priority[index] = MARS_WORKLOAD_PRIORITY_MIN;
-	queue->block[block].counter[index] = MARS_WORKLOAD_COUNTER_MIN;
-	queue->block[block].signal[index] = MARS_WORKLOAD_SIGNAL_OFF;
-	queue->block[block].wait[index] = MARS_WORKLOAD_ID_NONE;
+	queue->block[block].bits[index].type = MARS_WORKLOAD_TYPE_NONE;
+	queue->block[block].bits[index].state = MARS_WORKLOAD_STATE_NONE;
+	queue->block[block].bits[index].priority = MARS_WORKLOAD_PRIORITY_MIN;
+	queue->block[block].bits[index].counter = MARS_WORKLOAD_COUNTER_MIN;
+	queue->block[block].bits[index].signal = MARS_WORKLOAD_SIGNAL_OFF;
+	queue->block[block].bits[index].wait = MARS_WORKLOAD_ID_NONE;
 	queue->header.count--;
 
 	return MARS_SUCCESS;
@@ -157,7 +157,7 @@ int workload_queue_context(struct mars_workload_queue *queue, uint16_t id,
 	int block = id / MARS_WORKLOAD_PER_BLOCK;
 	int index = id % MARS_WORKLOAD_PER_BLOCK;
 
-	MARS_CHECK_RET(queue->block[block].state[index] !=
+	MARS_CHECK_RET(queue->block[block].bits[index].state !=
 			MARS_WORKLOAD_STATE_NONE, MARS_ERROR_STATE);
 
 	*workload = &queue->context[id];
@@ -174,14 +174,14 @@ int workload_queue_schedule(struct mars_workload_queue *queue, uint16_t id,
 	int block = id / MARS_WORKLOAD_PER_BLOCK;
 	int index = id % MARS_WORKLOAD_PER_BLOCK;
 
-	MARS_CHECK_RET(queue->block[block].state[index] ==
+	MARS_CHECK_RET(queue->block[block].bits[index].state ==
 			MARS_WORKLOAD_STATE_FINISHED, MARS_ERROR_STATE);
 
-	queue->block[block].state[index] = MARS_WORKLOAD_STATE_READY;
-	queue->block[block].priority[index] = priority;
-	queue->block[block].counter[index] = MARS_WORKLOAD_COUNTER_MIN;
-	queue->block[block].signal[index] = MARS_WORKLOAD_SIGNAL_OFF;
-	queue->block[block].wait[index] = MARS_WORKLOAD_ID_NONE;
+	queue->block[block].bits[index].state = MARS_WORKLOAD_STATE_READY;
+	queue->block[block].bits[index].priority = priority;
+	queue->block[block].bits[index].counter = MARS_WORKLOAD_COUNTER_MIN;
+	queue->block[block].bits[index].signal = MARS_WORKLOAD_SIGNAL_OFF;
+	queue->block[block].bits[index].wait = MARS_WORKLOAD_ID_NONE;
 
 	return MARS_SUCCESS;
 }
@@ -194,10 +194,11 @@ int workload_queue_wait(struct mars_workload_queue *queue, uint16_t id)
 	int block = id / MARS_WORKLOAD_PER_BLOCK;
 	int index = id % MARS_WORKLOAD_PER_BLOCK;
 
-	MARS_CHECK_RET(queue->block[block].state[index] !=
+	MARS_CHECK_RET(queue->block[block].bits[index].state !=
 			MARS_WORKLOAD_STATE_NONE, MARS_ERROR_STATE);
 
-	while (queue->block[block].state[index] != MARS_WORKLOAD_STATE_FINISHED)
+	while (queue->block[block].bits[index].state !=
+		MARS_WORKLOAD_STATE_FINISHED)
 		sched_yield();
 
 	return MARS_SUCCESS;
@@ -211,10 +212,11 @@ int workload_queue_try_wait(struct mars_workload_queue *queue, uint16_t id)
 	int block = id / MARS_WORKLOAD_PER_BLOCK;
 	int index = id % MARS_WORKLOAD_PER_BLOCK;
 
-	MARS_CHECK_RET(queue->block[block].state[index] !=
+	MARS_CHECK_RET(queue->block[block].bits[index].state !=
 			MARS_WORKLOAD_STATE_NONE, MARS_ERROR_STATE);
 
-	if (queue->block[block].state[index] != MARS_WORKLOAD_STATE_FINISHED)
+	if (queue->block[block].bits[index].state !=
+		MARS_WORKLOAD_STATE_FINISHED)
 		return MARS_ERROR_BUSY;
 
 	return MARS_SUCCESS;
@@ -228,10 +230,10 @@ int workload_queue_signal_send(struct mars_workload_queue *queue, uint16_t id)
 	int block = id / MARS_WORKLOAD_PER_BLOCK;
 	int index = id % MARS_WORKLOAD_PER_BLOCK;
 
-	MARS_CHECK_RET(queue->block[block].state[index] !=
+	MARS_CHECK_RET(queue->block[block].bits[index].state !=
 			MARS_WORKLOAD_STATE_NONE, MARS_ERROR_STATE);
 
-	queue->block[block].signal[index] = MARS_WORKLOAD_SIGNAL_ON;
+	queue->block[block].bits[index].signal = MARS_WORKLOAD_SIGNAL_ON;
 
 	return MARS_SUCCESS;
 }
