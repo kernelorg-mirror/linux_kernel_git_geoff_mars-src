@@ -165,7 +165,7 @@ static int push(struct mars_task_queue *queue, const void *data, int try)
 	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
 	MARS_CHECK_RET(((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
 			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(queue->direction == MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
+	MARS_CHECK_RET(queue->direction == MARS_TASK_QUEUE_HOST_TO_MPU,
 			MARS_ERROR_STATE);
 
 	mars_mutex_lock((struct mars_mutex *)queue);
@@ -238,7 +238,7 @@ static int pop(struct mars_task_queue *queue, void *data, int peek, int try)
 	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
 	MARS_CHECK_RET(((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
 			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(queue->direction == MARS_TASK_EVENT_FLAG_MPU_TO_HOST,
+	MARS_CHECK_RET(queue->direction == MARS_TASK_QUEUE_MPU_TO_HOST,
 			MARS_ERROR_STATE);
 
 	mars_mutex_lock((struct mars_mutex *)queue);
