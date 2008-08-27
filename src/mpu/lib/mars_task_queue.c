@@ -113,17 +113,17 @@ int mars_task_queue_clear(uint64_t queue_ea)
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
 
-	/* clear the queue count and push/pop ea */
-	queue.count = 0;
-	queue.push_ea = queue.buffer_ea;
-	queue.pop_ea = queue.buffer_ea;
-
 	/* signal all waiting tasks that queue is ready for push */
 	for (i = 0; i < queue.push_wait_count; i++)
 		mars_signal_send(queue.push_wait_id[i]);
 
 	/* flush all ids from push wait list */
 	queue.push_wait_count = 0;
+
+	/* clear the queue count and push/pop ea */
+	queue.count = 0;
+	queue.push_ea = queue.buffer_ea;
+	queue.pop_ea = queue.buffer_ea;
 
 	mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 
@@ -132,16 +132,6 @@ int mars_task_queue_clear(uint64_t queue_ea)
 
 static void push_update(void)
 {
-	/* increment queue count */
-	queue.count++;
-
-	/* increment queue push ea */
-	queue.push_ea += queue.size;
-
-	/* wrap to front of queue if necessary */
-	if (queue.push_ea == queue.buffer_ea + (queue.size * queue.depth))
-		queue.push_ea = queue.buffer_ea;
-
 	/* signal waiting task that queue is ready for pop */
 	if (queue.pop_wait_count) {
 		/* signal waiting task */
@@ -152,6 +142,16 @@ static void push_update(void)
 		memmove(&queue.pop_wait_id[0], &queue.pop_wait_id[1],
 			sizeof(uint16_t) * queue.pop_wait_count);
 	}
+
+	/* increment queue count */
+	queue.count++;
+
+	/* increment queue push ea */
+	queue.push_ea += queue.size;
+
+	/* wrap to front of queue if necessary */
+	if (queue.push_ea == queue.buffer_ea + (queue.size * queue.depth))
+		queue.push_ea = queue.buffer_ea;
 }
 
 static int push(uint64_t queue_ea, const void *data,
@@ -262,16 +262,6 @@ int mars_task_queue_try_push_begin(uint64_t queue_ea, const void *data,
 
 static void pop_update(void)
 {
-	/* decrement queue count */
-	queue.count--;
-
-	/* increment queue pop ea */
-	queue.pop_ea += queue.size;
-
-	/* wrap to front of queue if necessary */
-	if (queue.pop_ea == queue.buffer_ea + (queue.size * queue.depth))
-		queue.pop_ea = queue.buffer_ea;
-
 	/* signal waiting task that queue is ready for push */
 	if (queue.push_wait_count) {
 		/* signal waiting task */
@@ -282,6 +272,16 @@ static void pop_update(void)
 		memmove(&queue.push_wait_id[0], &queue.push_wait_id[1],
 			sizeof(uint16_t) * queue.push_wait_count);
 	}
+
+	/* decrement queue count */
+	queue.count--;
+
+	/* increment queue pop ea */
+	queue.pop_ea += queue.size;
+
+	/* wrap to front of queue if necessary */
+	if (queue.pop_ea == queue.buffer_ea + (queue.size * queue.depth))
+		queue.pop_ea = queue.buffer_ea;
 }
 
 static int pop(uint64_t queue_ea, void *data,

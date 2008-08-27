@@ -114,11 +114,6 @@ int mars_task_queue_clear(struct mars_task_queue *queue)
 
 	mars_mutex_lock((struct mars_mutex *)queue);
 
-	/* clear the queue count and push/pop ea */
-	queue->count = 0;
-	queue->push_ea = queue->buffer_ea;
-	queue->pop_ea = queue->buffer_ea;
-
 	/* signal all waiting tasks that queue is ready for push */
 	for (i = 0; i < queue->push_wait_count; i++)
 		workload_queue_signal_send(
@@ -126,6 +121,11 @@ int mars_task_queue_clear(struct mars_task_queue *queue)
 
 	/* flush all ids from push wait list */
 	queue->push_wait_count = 0;
+
+	/* clear the queue count and push/pop ea */
+	queue->count = 0;
+	queue->push_ea = queue->buffer_ea;
+	queue->pop_ea = queue->buffer_ea;
 
 	mars_mutex_unlock((struct mars_mutex *)queue);
 
@@ -136,16 +136,6 @@ static void push_update(struct mars_task_queue *queue)
 {
 	struct mars_context *mars =
 			(struct mars_context *)queue->mars_context_ea;
-
-	/* increment queue count */
-	queue->count++;
-
-	/* increment queue push ea */
-	queue->push_ea += queue->size;
-
-	/* wrap to front of queue if necessary */
-	if (queue->push_ea == queue->buffer_ea + (queue->size * queue->depth))
-		queue->push_ea = queue->buffer_ea;
 
 	/* signal waiting task that queue is ready for pop */
 	if (queue->pop_wait_count) {
@@ -158,6 +148,16 @@ static void push_update(struct mars_task_queue *queue)
 		memmove(&queue->pop_wait_id[0], &queue->pop_wait_id[1],
 			sizeof(uint16_t) * queue->pop_wait_count);
 	}
+
+	/* increment queue count */
+	queue->count++;
+
+	/* increment queue push ea */
+	queue->push_ea += queue->size;
+
+	/* wrap to front of queue if necessary */
+	if (queue->push_ea == queue->buffer_ea + (queue->size * queue->depth))
+		queue->push_ea = queue->buffer_ea;
 }
 
 static int push(struct mars_task_queue *queue, const void *data, int try)
@@ -210,16 +210,6 @@ static void pop_update(struct mars_task_queue *queue)
 	struct mars_context *mars =
 			(struct mars_context *)queue->mars_context_ea;
 
-	/* decrement queue count */
-	queue->count--;
-
-	/* increment queue pop ea */
-	queue->pop_ea += queue->size;
-
-	/* wrap to front of queue if necessary */
-	if (queue->pop_ea == queue->buffer_ea + (queue->size * queue->depth))
-		queue->pop_ea = queue->buffer_ea;
-
 	/* signal waiting task that queue is ready for push */
 	if (queue->push_wait_count) {
 		/* signal waiting task */
@@ -231,6 +221,16 @@ static void pop_update(struct mars_task_queue *queue)
 		memmove(&queue->push_wait_id[0], &queue->push_wait_id[1],
 			sizeof(uint16_t) * queue->push_wait_count);
 	}
+
+	/* decrement queue count */
+	queue->count--;
+
+	/* increment queue pop ea */
+	queue->pop_ea += queue->size;
+
+	/* wrap to front of queue if necessary */
+	if (queue->pop_ea == queue->buffer_ea + (queue->size * queue->depth))
+		queue->pop_ea = queue->buffer_ea;
 }
 
 static int pop(struct mars_task_queue *queue, void *data, int peek, int try)
