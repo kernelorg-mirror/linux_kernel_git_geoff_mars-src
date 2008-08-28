@@ -226,6 +226,10 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
 		return MARS_SUCCESS;
 	}
 
+	/* clear event if clear mode is auto */
+	if (event_flag.clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO)
+		event_flag.bits &= ~mask;
+
 	mars_mutex_unlock_put(event_flag_ea, (struct mars_mutex *)&event_flag);
 
 	return MARS_SUCCESS;
