@@ -35,8 +35,9 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <ppu_intrinsics.h>
+
 #include "mars/mars_mutex.h"
-#include "mars/mars_atomic.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
@@ -47,6 +48,7 @@ int mars_mutex_initialize(struct mars_mutex *mutex)
 			MARS_ERROR_ALIGN);
 
 	mutex->lock = MARS_MUTEX_UNLOCKED;
+	__lwsync();
 
 	return MARS_SUCCESS;
 }
@@ -59,10 +61,10 @@ int mars_mutex_lock(struct mars_mutex *mutex)
 
 	do {
 		do {
-		} while (atomic_get(&mutex->lock) == MARS_MUTEX_LOCKED);
-	} while (!atomic_put(&mutex->lock, MARS_MUTEX_LOCKED));
+		} while (__lwarx(&mutex->lock) == MARS_MUTEX_LOCKED);
+	} while (!__stwcx(&mutex->lock, MARS_MUTEX_LOCKED));
 
-	atomic_sync();
+	__isync();
 
 	return MARS_SUCCESS;
 }
@@ -74,6 +76,7 @@ int mars_mutex_unlock(struct mars_mutex *mutex)
 			MARS_ERROR_ALIGN);
 	MARS_CHECK_RET(mutex->lock == MARS_MUTEX_LOCKED, MARS_ERROR_STATE);
 
+	__lwsync();
 	mutex->lock = MARS_MUTEX_UNLOCKED;
 
 	return MARS_SUCCESS;

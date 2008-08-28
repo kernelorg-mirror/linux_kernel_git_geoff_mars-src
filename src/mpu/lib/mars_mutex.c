@@ -35,8 +35,9 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <spu_mfcio.h>
+
 #include "mars/mars_mutex.h"
-#include "mars/mars_atomic.h"
 #include "mars/mars_dma.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
@@ -76,23 +77,34 @@ int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 	MARS_CHECK_RET(((uintptr_t)mutex & MARS_MUTEX_ALIGN_MASK) == 0,
 			MARS_ERROR_ALIGN);
 
-	int status;
+	int status, mask;
 
-	atomic_event_setup();
+	/* save event mask */
+	mask = spu_read_event_mask();
+
+	/* set event mask for the lost event */
+	spu_write_event_mask(MFC_LLR_LOST_EVENT);
 
 	do {
-		atomic_get(mutex, mutex_ea);
+		mfc_getllar(mutex, mutex_ea, 0, 0);
+		mfc_read_atomic_status();
 
 		if (mutex->lock == MARS_MUTEX_LOCKED) {
-			atomic_event_wait();
-			status = 1;
+			spu_read_event_status();
+			spu_write_event_ack(MFC_LLR_LOST_EVENT);
+			status = MFC_PUTLLC_STATUS;
 		} else {
 			mutex->lock = MARS_MUTEX_LOCKED;
-			status = atomic_put(mutex, mutex_ea);
+			mfc_putllc(mutex, mutex_ea, 0, 0);
+			status = mfc_read_atomic_status() & MFC_PUTLLC_STATUS;
 		}
 	} while (status);
 
-	atomic_event_restore();
+	/* restore event mask */
+	spu_write_event_mask(mask);
+
+	/* clear any remnant lost event */
+	spu_write_event_ack(MFC_LLR_LOST_EVENT);
 
 	return MARS_SUCCESS;
 }
