@@ -120,7 +120,7 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 		/* check condition based on wait mode */
 		switch (event_flag->wait_mask_mode[i]) {
 		case MARS_TASK_EVENT_FLAG_MASK_OR:
-			if ((bits | event_flag->wait_mask[i]) == 0)
+			if ((bits & event_flag->wait_mask[i]) == 0)
 				continue;
 			break;
 		case MARS_TASK_EVENT_FLAG_MASK_AND:
@@ -176,9 +176,9 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 	/* check condition based on wait mode */
 	switch (mask_mode) {
 	case MARS_TASK_EVENT_FLAG_MASK_OR:
-		while ((event_flag->bits | mask) == 0) {
+		while ((event_flag->bits & mask) == 0) {
 			mars_mutex_unlock((struct mars_mutex *)event_flag);
-			while ((event_flag->bits | mask) == 0)
+			while ((event_flag->bits & mask) == 0)
 				sched_yield();
 			mars_mutex_lock((struct mars_mutex *)event_flag);
 		}
@@ -220,7 +220,7 @@ int mars_task_event_flag_try_wait(struct mars_task_event_flag *event_flag,
 	/* check condition based on wait mode */
 	switch (mask_mode) {
 	case MARS_TASK_EVENT_FLAG_MASK_OR:
-		if ((event_flag->bits | mask) == 0) {
+		if ((event_flag->bits & mask) == 0) {
 			mars_mutex_unlock((struct mars_mutex *)event_flag);
 			return MARS_ERROR_BUSY;
 		}
