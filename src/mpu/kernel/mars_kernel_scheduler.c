@@ -271,10 +271,6 @@ int scheduler(void)
 	if (queue_header.flag == MARS_FLAG_EXIT)
 		return MARS_KERNEL_STATUS_EXIT;
 
-	/* queue empty so return idle*/
-	if (!queue_header.count)
-		return MARS_KERNEL_STATUS_IDLE;
-
 	/* reserve next workload to run or return idle status if none found */
 	status = reserve_workload();
 

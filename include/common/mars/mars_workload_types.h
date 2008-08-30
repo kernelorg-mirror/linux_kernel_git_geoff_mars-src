@@ -50,10 +50,13 @@ extern "C" {
 #define MARS_WORKLOAD_TYPE_TASK			0x01	/* workload type */
 
 #define MARS_WORKLOAD_STATE_NONE		0x00	/* workload undefined */
-#define MARS_WORKLOAD_STATE_READY		0x01	/* ready to schedule */
-#define MARS_WORKLOAD_STATE_WAITING		0x02	/* waiting for sync */
-#define MARS_WORKLOAD_STATE_RUNNING		0x03	/* currently running */
-#define MARS_WORKLOAD_STATE_FINISHED		0x04	/* not allow schedule */
+#define MARS_WORKLOAD_STATE_ADDING		0x01	/* adding now */
+#define MARS_WORKLOAD_STATE_REMOVING		0x02	/* removing now */
+#define MARS_WORKLOAD_STATE_SCHEDULING		0x03	/* scheduling now */
+#define MARS_WORKLOAD_STATE_READY		0x04	/* ready to schedule */
+#define MARS_WORKLOAD_STATE_WAITING		0x05	/* waiting for sync */
+#define MARS_WORKLOAD_STATE_RUNNING		0x06	/* currently running */
+#define MARS_WORKLOAD_STATE_FINISHED		0x07	/* not allow schedule */
 
 #define MARS_WORKLOAD_PRIORITY_MIN		0x00	/* minimum priority */
 #define MARS_WORKLOAD_PRIORITY_MAX		0xff	/* maximum priority */
@@ -84,7 +87,6 @@ struct mars_workload_context {
 struct mars_workload_queue_header {
 	uint64_t queue_ea;
 	uint64_t context_ea;
-	uint32_t count;
 	uint8_t flag;
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_HEADER_ALIGN)));
 
