@@ -137,75 +137,40 @@ static int search_block(int block)
 
 static int reserve_block(int block)
 {
-	int status;
 	int index;
-
-	atomic_event_setup();
-
-	/* attempt to reserve workload block until successful */
-	do {
-		/* reserve cache line of workload queue block */
-		atomic_get(&queue_block,
-			queue_header.queue_ea +
+	uint64_t block_ea = queue_header.queue_ea +
 			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+			sizeof(struct mars_workload_queue_block) * block;
 
-		/* set the workload index */
-		index = search_block(block);
-		if (index >= 0) {
-			/* update the current state of the workload */
-			queue_block.bits[index].state =
-				MARS_WORKLOAD_STATE_RUNNING;
+	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
-			/* reset the counter for reserved workload */
-			queue_block.bits[index].counter =
-				MARS_WORKLOAD_COUNTER_MIN;
-		}
+	/* set the workload index */
+	index = search_block(block);
+	if (index >= 0) {
+		/* update the current state of the workload */
+		queue_block.bits[index].state = MARS_WORKLOAD_STATE_RUNNING;
 
-		/* attempt to write back workload queue block to cache line */
-		status = atomic_put(&queue_block,
-			queue_header.queue_ea +
-			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+		/* reset the counter for reserved workload */
+		queue_block.bits[index].counter = MARS_WORKLOAD_COUNTER_MIN;
+	}
 
-		/* write back failed so wait until reservation is lost */
-		if (status)
-			atomic_event_wait();
-	} while (status);
-
-	atomic_event_restore();
+	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	return index;
 }
 
 static void release_block(int block, int index)
 {
-	int status;
-
-	atomic_event_setup();
-
-	do {
-		/* reserve cache line of workload queue block */
-		atomic_get(&queue_block,
-			queue_header.queue_ea +
+	uint64_t block_ea = queue_header.queue_ea +
 			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+			sizeof(struct mars_workload_queue_block) * block;
 
-		/* update current workload state in workload queue block */
-		queue_block.bits[index].state = workload_state;
+	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
-		/* attempt to write back workload queue block to cache line */
-		status = atomic_put(&queue_block,
-			queue_header.queue_ea +
-			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+	/* update current workload state in workload queue block */
+	queue_block.bits[index].state = workload_state;
 
-		/* write back failed so wait until reservation is lost */
-		if (status)
-			atomic_event_wait();
-	} while (status);
-
-	atomic_event_restore();
+	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 }
 
 int reserve_workload(void)

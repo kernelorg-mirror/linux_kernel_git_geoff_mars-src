@@ -54,10 +54,13 @@ mars_kernel_CFLAGS = \
 	-Wmissing-declarations
 
 mars_kernel_LDFLAGS = \
+	-L../lib \
 	-Wl,--defsym=__stack=0x0fff0 \
 	-Wl,-gc-sections \
 	-Wl,-N \
 	-Wl,-s
+
+mars_kernel_LDADD = -lmars
 
 mars_kernel_SOURCES = \
 	mars_kernel.c \

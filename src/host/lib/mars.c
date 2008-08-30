@@ -156,16 +156,6 @@ int mars_initialize(struct mars_context *mars, struct mars_params *params)
 	MARS_CHECK_CLEANUP_RET(mars->kernel_params, mars_finalize(mars),
 				MARS_ERROR_MEMORY);
 
-	/* allocate mutex */
-	mars->mutex = (struct mars_mutex *)
-		memalign(MARS_MUTEX_ALIGN, sizeof(struct mars_mutex));
-	MARS_CHECK_CLEANUP_RET(mars->mutex, mars_finalize(mars),
-				MARS_ERROR_MEMORY);
-
-	/* initialize mutex */
-	ret = mars_mutex_initialize(mars->mutex);
-	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS, mars_finalize(mars), ret);
-
 	/* allocate workload queue */
 	mars->workload_queue = (struct mars_workload_queue *)
 		memalign(MARS_WORKLOAD_QUEUE_ALIGN,
@@ -211,7 +201,6 @@ int mars_finalize(struct mars_context *mars)
 	/* free allocated memory */
 	free(mars->params);
 	free(mars->kernel_params);
-	free(mars->mutex);
 	free(mars->workload_queue);
 	free(mars->mpu_context_threads);
 

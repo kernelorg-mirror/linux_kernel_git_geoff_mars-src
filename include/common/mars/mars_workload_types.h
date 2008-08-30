@@ -67,9 +67,9 @@ extern "C" {
 #define MARS_WORKLOAD_SIGNAL_ON			0x1	/* signal set on */
 #define MARS_WORKLOAD_SIGNAL_OFF		0x0	/* signal set off */
 
-#define MARS_WORKLOAD_MAX			1024	/* wl max */
-#define MARS_WORKLOAD_PER_BLOCK			16	/* wl per block */
-#define MARS_WORKLOAD_NUM_BLOCKS		64	/* wl max / per block */
+#define MARS_WORKLOAD_PER_BLOCK			15	/* wl/block */
+#define MARS_WORKLOAD_NUM_BLOCKS		100	/* total blocks */
+#define MARS_WORKLOAD_MAX			1500	/* blocks * wl/block */
 
 #define MARS_WORKLOAD_CONTEXT_SIZE		128	/* size of 128 bytes */
 #define MARS_WORKLOAD_CONTEXT_ALIGN		128	/* align to 128 bytes */
@@ -85,6 +85,8 @@ struct mars_workload_context {
 
 /* 128 byte workload queue header structure */
 struct mars_workload_queue_header {
+	uint32_t lock;
+	uint32_t pad;
 	uint64_t queue_ea;
 	uint64_t context_ea;
 	uint8_t flag;
@@ -102,6 +104,8 @@ struct mars_workload_queue_block_bits {
 
 /* 128 byte workload queue block structure */
 struct mars_workload_queue_block {
+	uint32_t lock;
+	uint32_t pad;
 	struct mars_workload_queue_block_bits bits[MARS_WORKLOAD_PER_BLOCK];
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_BLOCK_ALIGN)));
 

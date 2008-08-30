@@ -131,69 +131,52 @@ int workload_schedule(uint16_t workload_id, void *args, uint8_t priority)
 
 	int block = workload_id / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_id % MARS_WORKLOAD_PER_BLOCK;
-	int status;
 
-	atomic_event_setup();
-
-	/* attempt to schedule workload until successful */
-	do {
-		/* reserve cache line of workload queue block */
-		atomic_get(&queue_block,
-			queue_header.queue_ea +
+	uint64_t block_ea = queue_header.queue_ea +
 			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+			sizeof(struct mars_workload_queue_block) * block;
 
-		/* make sure workload is in the correct state */
-		if (queue_block.bits[index].state !=
-			MARS_WORKLOAD_STATE_FINISHED) {
-			atomic_event_restore();
-			return MARS_ERROR_STATE;
-		}
+	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
-		/* get information of workload to schedule */
-		schedule_workload_type = queue_block.bits[index].type;
-		schedule_workload_ea = queue_header.context_ea +
+	/* make sure workload is in the correct state */
+	if (queue_block.bits[index].state != MARS_WORKLOAD_STATE_FINISHED) {
+		mars_mutex_unlock_put(block_ea,
+			(struct mars_mutex *)&queue_block);
+		return MARS_ERROR_STATE;
+	}
+
+	/* get information of workload to schedule */
+	schedule_workload_type = queue_block.bits[index].type;
+	schedule_workload_ea = queue_header.context_ea +
 			workload_id * sizeof(struct mars_workload_context);
 
-		/* dma the workload context code into LS from main memory */
-		mars_dma_get_and_wait((void *)&schedule_workload,
-					schedule_workload_ea,
-					sizeof(struct mars_workload_context),
-					MARS_DMA_TAG);
+	/* dma the workload context code into LS from main memory */
+	mars_dma_get_and_wait((void *)&schedule_workload,
+				schedule_workload_ea,
+				sizeof(struct mars_workload_context),
+				MARS_DMA_TAG);
 
-		/* workload type specific handling */
-		switch (schedule_workload_type) {
-		case MARS_WORKLOAD_TYPE_TASK:
-			task_schedule((struct mars_task_context *)
-					&schedule_workload,
-					(struct mars_task_args *)args);
-			break;
-		}
+	/* workload type specific handling */
+	switch (schedule_workload_type) {
+	case MARS_WORKLOAD_TYPE_TASK:
+		task_schedule((struct mars_task_context *)&schedule_workload,
+				(struct mars_task_args *)args);
+		break;
+	}
 
-		/* dma the workload context code into main memory from LS */
-		mars_dma_put_and_wait((void *)&schedule_workload,
-					schedule_workload_ea,
-					sizeof(struct mars_workload_context),
-					MARS_DMA_TAG);
+	/* dma the workload context code into main memory from LS */
+	mars_dma_put_and_wait((void *)&schedule_workload,
+				schedule_workload_ea,
+				sizeof(struct mars_workload_context),
+				MARS_DMA_TAG);
 
-		queue_block.bits[index].state = MARS_WORKLOAD_STATE_READY;
-		queue_block.bits[index].priority = priority;
-		queue_block.bits[index].counter = MARS_WORKLOAD_COUNTER_MIN;
-		queue_block.bits[index].signal = MARS_WORKLOAD_SIGNAL_OFF;
-		queue_block.bits[index].wait = MARS_WORKLOAD_ID_NONE;
+	queue_block.bits[index].state = MARS_WORKLOAD_STATE_READY;
+	queue_block.bits[index].priority = priority;
+	queue_block.bits[index].counter = MARS_WORKLOAD_COUNTER_MIN;
+	queue_block.bits[index].signal = MARS_WORKLOAD_SIGNAL_OFF;
+	queue_block.bits[index].wait = MARS_WORKLOAD_ID_NONE;
 
-		/* attempt to write back workload queue block to cache line */
-		status = atomic_put(&queue_block,
-			queue_header.queue_ea +
-			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
-
-		/* write back failed so wait until reservation is lost */
-		if (status)
-			atomic_event_wait();
-	} while (status);
-
-	atomic_event_restore();
+	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	return MARS_SUCCESS;
 }
@@ -205,38 +188,24 @@ int workload_wait(uint16_t workload_id)
 
 	int block = workload_index / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_index % MARS_WORKLOAD_PER_BLOCK;
-	int status;
 
-	atomic_event_setup();
-
-	/* attempt to update workload queue block until successful */
-	do {
-		atomic_get(&queue_block,
-			queue_header.queue_ea +
+	uint64_t block_ea = queue_header.queue_ea +
 			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+			sizeof(struct mars_workload_queue_block) * block;
 
-		/* make sure workload is initialized */
-		if (queue_block.bits[index].state == MARS_WORKLOAD_STATE_NONE) {
-			atomic_event_restore();
-			return MARS_ERROR_STATE;
-		}
+	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
-		/* set the workload id to wait for */
-		queue_block.bits[index].wait = workload_id;
+	/* make sure workload is initialized */
+	if (queue_block.bits[index].state == MARS_WORKLOAD_STATE_NONE) {
+		mars_mutex_unlock_put(block_ea,
+			(struct mars_mutex *)&queue_block);
+		return MARS_ERROR_STATE;
+	}
 
-		/* attempt to write back workload queue block to cache line */
-		status = atomic_put(&queue_block,
-			queue_header.queue_ea +
-			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+	/* set the workload id to wait for */
+	queue_block.bits[index].wait = workload_id;
 
-		/* write back failed so wait until reservation is lost */
-		if (status)
-			atomic_event_wait();
-	} while (status);
-
-	atomic_event_restore();
+	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	return MARS_SUCCESS;
 }
@@ -249,14 +218,19 @@ int workload_try_wait(uint16_t workload_id)
 	int block = workload_id / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_id % MARS_WORKLOAD_PER_BLOCK;
 
-	atomic_get(&queue_block,
-		queue_header.queue_ea +
-		offsetof(struct mars_workload_queue, block) +
-		sizeof(struct mars_workload_queue_block) * block);
+	uint64_t block_ea = queue_header.queue_ea +
+			offsetof(struct mars_workload_queue, block) +
+			sizeof(struct mars_workload_queue_block) * block;
 
-	MARS_CHECK_RET(queue_block.bits[index].state !=
-			MARS_WORKLOAD_STATE_NONE,
-			MARS_ERROR_STATE);
+	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
+
+	MARS_CHECK_CLEANUP_RET(queue_block.bits[index].state !=
+		MARS_WORKLOAD_STATE_NONE,
+		mars_mutex_unlock_put(block_ea,
+			(struct mars_mutex *)&queue_block),
+		MARS_ERROR_STATE);
+
+	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	if (queue_block.bits[index].state != MARS_WORKLOAD_STATE_FINISHED)
 		return MARS_ERROR_BUSY;
@@ -271,39 +245,24 @@ int workload_signal_send(uint16_t workload_id)
 
 	int block = workload_id / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_id % MARS_WORKLOAD_PER_BLOCK;
-	int status;
 
-	atomic_event_setup();
-
-	/* attempt to update workload queue block until successful */
-	do {
-		/* reserve cache line of workload queue block */
-		atomic_get(&queue_block,
-			queue_header.queue_ea +
+	uint64_t block_ea = queue_header.queue_ea +
 			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+			sizeof(struct mars_workload_queue_block) * block;
 
-		/* make sure workload is initialized */
-		if (queue_block.bits[index].state == MARS_WORKLOAD_STATE_NONE) {
-			atomic_event_restore();
-			return MARS_ERROR_STATE;
-		}
+	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
-		/* set the workload signal */
-		queue_block.bits[index].signal = MARS_WORKLOAD_SIGNAL_ON;
+	/* make sure workload is initialized */
+	if (queue_block.bits[index].state == MARS_WORKLOAD_STATE_NONE) {
+		mars_mutex_unlock_put(block_ea,
+			(struct mars_mutex *)&queue_block);
+		return MARS_ERROR_STATE;
+	}
 
-		/* attempt to write back workload queue block to cache line */
-		status = atomic_put(&queue_block,
-			queue_header.queue_ea +
-			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block);
+	/* set the workload signal */
+	queue_block.bits[index].signal = MARS_WORKLOAD_SIGNAL_ON;
 
-		/* write back failed so wait until reservation is lost */
-		if (status)
-			atomic_event_wait();
-	} while (status);
-
-	atomic_event_restore();
+	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	return MARS_SUCCESS;
 }
@@ -330,14 +289,19 @@ int workload_signal_try_wait(void)
 	int block = workload_index / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_index % MARS_WORKLOAD_PER_BLOCK;
 
-	atomic_get(&queue_block,
-		queue_header.queue_ea +
-		offsetof(struct mars_workload_queue, block) +
-		sizeof(struct mars_workload_queue_block) * block);
+	uint64_t block_ea = queue_header.queue_ea +
+			offsetof(struct mars_workload_queue, block) +
+			sizeof(struct mars_workload_queue_block) * block;
 
-	MARS_CHECK_RET(queue_block.bits[index].state !=
-			MARS_WORKLOAD_STATE_NONE,
-			MARS_ERROR_STATE);
+	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
+
+	MARS_CHECK_CLEANUP_RET(queue_block.bits[index].state !=
+		MARS_WORKLOAD_STATE_NONE,
+		mars_mutex_unlock_put(block_ea,
+			(struct mars_mutex *)&queue_block),
+		MARS_ERROR_STATE);
+
+	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	/* return busy if task has not received signal */
 	if (queue_block.bits[index].signal != MARS_WORKLOAD_SIGNAL_ON)

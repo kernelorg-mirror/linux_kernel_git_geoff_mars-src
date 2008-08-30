@@ -79,8 +79,6 @@ struct mars_context {
 	struct mars_params *params;
 	/* parameters for the MARS kernel */
 	struct mars_kernel_params *kernel_params;
-	/* mutex for the MARS context */
-	struct mars_mutex *mutex;
 	/* process queue where process requests are added */
 	struct mars_workload_queue *workload_queue;
 	/* array of mpu context threads */
