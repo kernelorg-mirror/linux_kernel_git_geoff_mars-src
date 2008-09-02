@@ -50,14 +50,14 @@ int mars_task_barrier_initialize(struct mars_context *mars,
 			== 0, MARS_ERROR_ALIGN);
 	MARS_CHECK_RET(total <= MARS_TASK_BARRIER_WAIT_MAX, MARS_ERROR_PARAMS);
 
-	int i;
-
 	mars_mutex_initialize((struct mars_mutex *)barrier);
 	mars_mutex_lock((struct mars_mutex *)barrier);
 
 	barrier->mars_context_ea = (uint64_t)(uintptr_t)mars;
 	barrier->total = total;
-	barrier->count = 0;
+	barrier->notified_count = 0;
+	barrier->waited_count = 0;
+	barrier->notify_wait_count = 0;
 	barrier->wait_count = 0;
 
 	mars_mutex_unlock((struct mars_mutex *)barrier);

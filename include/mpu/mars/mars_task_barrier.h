@@ -66,16 +66,30 @@ int mars_task_barrier_initialize(uint64_t barrier_ea, uint32_t total);
 
 /**
  * \ingroup group_mars_task_barrier
- * \brief [MPU] Notifies a task barrier.
+ * \brief [MPU] Notifies a task barrier. (Blocking)
  *
  * \param[in] barrier_ea	- ea of initialized barrier instance
  * \return
  *	MARS_SUCCESS		- successfully notified barrier
  * \n	MARS_ERROR_NULL		- ea is 0
  * \n	MARS_ERROR_ALIGN	- ea not properly aligned
- * \n	MARS_ERROR_LIMIT	- total notifications already received
+ * \n	MARS_ERROR_LIMIT	- maximum number of tasks already waiting
+ * \n	MARS_ERROR_FORMAT	- no context save area specified
  */
 int mars_task_barrier_notify(uint64_t barrier_ea);
+
+/**
+ * \ingroup group_mars_task_barrier
+ * \brief [MPU] Notifies a task barrier. (Non-Blocking)
+ *
+ * \param[in] barrier_ea	- ea of initialized barrier instance
+ * \return
+ *	MARS_SUCCESS		- successfully notified barrier
+ * \n	MARS_ERROR_NULL		- ea is 0
+ * \n	MARS_ERROR_ALIGN	- ea not properly aligned
+ * \n	MARS_ERROR_BUSY		- previous waits have not completed
+ */
+int mars_task_barrier_try_notify(uint64_t barrier_ea);
 
 /**
  * \ingroup group_mars_task_barrier
