@@ -70,7 +70,6 @@ libmars_la_LDFLAGS = \
 
 libmars_la_SOURCES = \
 	mars.c \
-	mars_elf.c \
 	mars_mutex.c \
 	mars_workload_queue.c \
 	mars_task.c \

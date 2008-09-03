@@ -107,6 +107,12 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task
+ * \brief Virtual Address of task elf
+ */
+#define MARS_TASK_ELF_VADDR			0x10000
+
+/**
+ * \ingroup group_mars_task
  * \brief MARS task argument structure
  *
  * This structure is initialized by the user and within the

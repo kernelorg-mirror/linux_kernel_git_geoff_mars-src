@@ -79,7 +79,6 @@ EXTRA_DIST = \
 	common/mars/mars_debug.h \
 	common/mars/mars_kernel_types.h \
 	common/mars/mars_workload_types.h \
-	host/mars/mars_elf.h \
 	host/mars/mars_timer.h \
 	host/mars/mars_workload_queue.h \
 	mpu/mars/mars_dma.h \

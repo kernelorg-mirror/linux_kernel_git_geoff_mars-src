@@ -35,13 +35,13 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <elf.h>
 #include <string.h>
 #include <malloc.h>
 
 #include "mars/mars_task.h"
 #include "mars/mars_workload_queue.h"
 #include "mars/mars.h"
-#include "mars/mars_elf.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
@@ -52,9 +52,17 @@ int mars_task_initialize(struct mars_context *mars,
 	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);
 	MARS_CHECK_RET(params, MARS_ERROR_NULL);
+	MARS_CHECK_RET(params->elf_image, MARS_ERROR_PARAMS);
 
 	int ret;
 	struct mars_task_context *task;
+	Elf32_Ehdr *ehdr = (Elf32_Ehdr *)params->elf_image;
+	Elf32_Phdr *phdr = (Elf32_Phdr *)((void *)ehdr + ehdr->e_phoff);
+
+	//MARS_CHECK_RET(ehdr->e_phnum == 1, MARS_ERROR_FORMAT);
+	MARS_CHECK_RET(phdr->p_type == PT_LOAD, MARS_ERROR_FORMAT);
+	MARS_CHECK_RET(phdr->p_vaddr == MARS_TASK_ELF_VADDR,
+			MARS_ERROR_FORMAT);
 
 	/* initialize task context */
 	id->mars_context_ea = (uint64_t)(uintptr_t)mars;
@@ -75,13 +83,12 @@ int mars_task_initialize(struct mars_context *mars,
 	/* initialize task specific id */
 	memcpy(&task->id, id, sizeof(struct mars_task_id));
 
-	/* parse the elf parameter */
-	ret = mars_elf_parse(params->elf_image, &task->exec, &task->exec_size,
-				&task->bss_size, &task->vaddr, &task->entry);
-	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS,
-			workload_queue_add_cancel(mars->workload_queue,
-				id->workload_id),
-			ret);
+	/* initialize the elf parameters */
+	task->exec = (uint64_t)(uintptr_t)((void *)ehdr + phdr->p_offset);
+	task->exec_size = phdr->p_filesz;
+	task->bss_size = phdr->p_memsz - phdr->p_filesz;
+	task->vaddr = phdr->p_vaddr;
+	task->entry = ehdr->e_entry;
 
 	/* allocate the task context area if specified */
 	if (params->context_save_size) {
