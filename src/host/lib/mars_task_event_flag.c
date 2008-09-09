@@ -36,6 +36,7 @@
  */
 
 #include <sched.h>
+#include <string.h>
 
 #include "mars/mars_task_event_flag.h"
 #include "mars/mars_workload_queue.h"
@@ -105,7 +106,7 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 	int ret;
 	int i;
 	struct mars_context *mars =
-			(struct mars_context *)event_flag->mars_context_ea;
+		(void *)(uintptr_t)event_flag->mars_context_ea;
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 

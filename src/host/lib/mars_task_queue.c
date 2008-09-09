@@ -36,6 +36,7 @@
  */
 
 #include <sched.h>
+#include <string.h>
 
 #include "mars/mars_task_queue.h"
 #include "mars/mars_workload_queue.h"
@@ -110,7 +111,7 @@ int mars_task_queue_clear(struct mars_task_queue *queue)
 
 	int i;
 	struct mars_context *mars =
-			(struct mars_context *)queue->mars_context_ea;
+			(void *)(uintptr_t)queue->mars_context_ea;
 
 	mars_mutex_lock((struct mars_mutex *)queue);
 
@@ -135,7 +136,7 @@ int mars_task_queue_clear(struct mars_task_queue *queue)
 static void push_update(struct mars_task_queue *queue)
 {
 	struct mars_context *mars =
-			(struct mars_context *)queue->mars_context_ea;
+			(void *)(uintptr_t)queue->mars_context_ea;
 
 	/* signal waiting task that queue is ready for pop */
 	if (queue->pop_wait_count) {
@@ -185,7 +186,7 @@ static int push(struct mars_task_queue *queue, const void *data, int try)
 	}
 
 	/* copy data into queue */
-	memcpy((void *)queue->push_ea, data, queue->size);
+	memcpy((void *)(uintptr_t)queue->push_ea, data, queue->size);
 
 	/* update queue data */
 	push_update(queue);
@@ -207,8 +208,7 @@ int mars_task_queue_try_push(struct mars_task_queue *queue, const void *data)
 
 static void pop_update(struct mars_task_queue *queue)
 {
-	struct mars_context *mars =
-			(struct mars_context *)queue->mars_context_ea;
+	struct mars_context *mars = (void *)(uintptr_t)queue->mars_context_ea;
 
 	/* signal waiting task that queue is ready for push */
 	if (queue->push_wait_count) {
@@ -258,7 +258,7 @@ static int pop(struct mars_task_queue *queue, void *data, int peek, int try)
 	}
 
 	/* copy data from queue */
-	memcpy(data, (void *)queue->pop_ea, queue->size);
+	memcpy(data, (void *)(uintptr_t)queue->pop_ea, queue->size);
 
 	/* update queue data only if this is not a peek operation */
 	if (!peek)

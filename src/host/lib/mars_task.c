@@ -134,7 +134,7 @@ int mars_task_finalize(struct mars_task_id *id)
 
 	int ret;
 	struct mars_task_context *task;
-	struct mars_context *mars = (struct mars_context *)id->mars_context_ea;
+	struct mars_context *mars = (void *)(uintptr_t)id->mars_context_ea;
 
 	/* begin process to remove the task from the workload queue */
 	ret = workload_queue_remove_begin(mars->workload_queue, id->workload_id,
@@ -143,7 +143,7 @@ int mars_task_finalize(struct mars_task_id *id)
 
 	/* free the allocated task context area if it has one */
 	if (task->context_save_size)
-		free((void *)task->context_save_area);
+		free((void *)(uintptr_t)task->context_save_area);
 
 	/* end process to remove the task from the workload queue */
 	ret = workload_queue_remove_end(mars->workload_queue, id->workload_id);
@@ -164,7 +164,7 @@ int mars_task_schedule(struct mars_task_id *id,
 
 	int ret;
 	struct mars_task_context *task;
-	struct mars_context *mars = (struct mars_context *)id->mars_context_ea;
+	struct mars_context *mars = (void *)(uintptr_t)id->mars_context_ea;
 
 	/* begin process to schedule the workload in the workload queue */
 	ret = workload_queue_schedule_begin(mars->workload_queue,
@@ -195,7 +195,7 @@ int mars_task_wait(struct mars_task_id *id)
 
 	int ret;
 	struct mars_task_context *task;
-	struct mars_context *mars = (struct mars_context *)id->mars_context_ea;
+	struct mars_context *mars = (void *)(uintptr_t)id->mars_context_ea;
 
 	/* blocking wait for workload completion */
 	ret = workload_queue_wait(mars->workload_queue, id->workload_id,
@@ -213,7 +213,7 @@ int mars_task_try_wait(struct mars_task_id *id)
 
 	int ret;
 	struct mars_task_context *task;
-	struct mars_context *mars = (struct mars_context *)id->mars_context_ea;
+	struct mars_context *mars = (void *)(uintptr_t)id->mars_context_ea;
 
 	/* non-blocking wait for workload completion */
 	ret = workload_queue_try_wait(mars->workload_queue, id->workload_id,

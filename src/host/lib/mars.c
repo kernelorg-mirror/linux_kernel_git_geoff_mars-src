@@ -48,7 +48,7 @@
 
 extern struct spe_program_handle mars_kernel_entry;
 
-static int num_mpus_max(void)
+static unsigned int num_mpus_max(void)
 {
 	return spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
 }
@@ -77,7 +77,8 @@ static void *mpu_context_thread(void *arg)
 	return (void *)MARS_SUCCESS;
 }
 
-static int create_mpu_contexts(struct mars_context *mars, int num_mpu_contexts)
+static int create_mpu_contexts(struct mars_context *mars,
+				unsigned int num_mpu_contexts)
 {
 	MARS_ASSERT(mars);
 
