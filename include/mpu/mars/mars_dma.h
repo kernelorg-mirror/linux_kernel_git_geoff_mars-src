@@ -67,6 +67,8 @@ static inline unsigned int _list_init(mfc_list_element_t *list,
 		unsigned int block_size;
 		block_size = (size < MARS_DMA_SIZE_MAX) ?
 				size : MARS_DMA_SIZE_MAX;
+		list[count].notify = 0;
+		list[count].reserved = 0;
 		list[count].size = block_size;
 		list[count].eal = eal;
 		size -= block_size;
