@@ -38,10 +38,6 @@
 #ifndef MARS_KERNEL_TYPES_H
 #define MARS_KERNEL_TYPES_H
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <stdint.h>
 
 #define MARS_KERNEL_PARAMS_ALIGN	128
@@ -52,9 +48,5 @@ struct mars_kernel_params {
 	uint64_t mars_context_ea;
 	uint64_t workload_queue_ea;
 } __attribute__((aligned(MARS_KERNEL_PARAMS_ALIGN)));
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

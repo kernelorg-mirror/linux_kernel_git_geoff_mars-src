@@ -44,11 +44,11 @@
  * \brief [MPU] MARS Mutex API
  */
 
+#include <mars/mars_mutex_types.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-#include "mars/mars_mutex_types.h"
 
 /**
  * \ingroup group_mars_mutex

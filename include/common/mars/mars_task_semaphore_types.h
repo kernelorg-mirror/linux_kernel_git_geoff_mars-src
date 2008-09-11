@@ -44,10 +44,6 @@
  * \brief MARS Task Semaphore Types
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <stdint.h>
 
 /**
@@ -92,9 +88,5 @@ struct mars_task_semaphore {
 	uint16_t wait_id[MARS_TASK_SEMAPHORE_WAIT_MAX];
 	uint64_t mars_context_ea;
 } __attribute__((aligned(MARS_TASK_SEMAPHORE_ALIGN)));
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

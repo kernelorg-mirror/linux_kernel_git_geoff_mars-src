@@ -38,10 +38,6 @@
 #ifndef MARS_KERNEL_H
 #define MARS_KERNEL_H
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <stdint.h>
 
 #include "mars/mars_dma.h"
@@ -78,6 +74,11 @@ struct mars_kernel_syscalls {
 };
 
 typedef void (*mars_entry)(void *workload_args, void *kernel_syscalls);
+
+#if defined(__cplusplus)
+extern "C" {
+#endif
+
 void mars_reentry(void);
 
 /* kernel scheduler function */

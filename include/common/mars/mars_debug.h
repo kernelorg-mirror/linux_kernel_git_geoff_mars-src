@@ -42,10 +42,6 @@
  * \brief MARS Debug Macros
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <stdio.h>
 
 #define MARS_DEBUG_ENABLE_PRINT		0
@@ -294,10 +290,6 @@ extern "C" {
 #else
 #define MARS_TIMER_START(id)
 #define MARS_TIMER_STOP(id)
-#endif
-
-#if defined(__cplusplus)
-}
 #endif
 
 #endif

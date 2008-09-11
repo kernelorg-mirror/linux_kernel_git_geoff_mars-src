@@ -43,14 +43,8 @@
  * \brief MARS Timer API [MPU]
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <spu_intrinsics.h>
 #include "mars/mars_debug.h"
-
-static const unsigned int mars_timebase = 79800000;
 
 /*
  * \ingroup group_mars_timer
@@ -70,6 +64,12 @@ struct mars_timer {
 	unsigned int start;	/**< internal - start time */
 	unsigned int end;	/**< internal - stop time */
 };
+
+#if defined(__cplusplus)
+extern "C" {
+#endif
+
+static const unsigned int mars_timebase = 79800000;
 
 /*
  * \ingroup group_mars_timer
@@ -115,5 +115,9 @@ static inline void mars_timer_stop(struct mars_timer *timer)
 	timer->ms = timer->s * 1.0e3;
 	timer->us = timer->s * 1.0e6;
 }
+
+#if defined(__cplusplus)
+}
+#endif
 
 #endif

@@ -43,10 +43,6 @@
  * \brief MARS Error Values
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 /**
  * \brief MARS error values
  *
@@ -67,9 +63,5 @@ enum {
 	MARS_ERROR_FORMAT,	/**< invalid format specified */
 	MARS_ERROR_BUSY		/**< operation returned due to being busy */
 };
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

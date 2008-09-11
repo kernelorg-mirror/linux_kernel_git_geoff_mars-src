@@ -44,10 +44,6 @@
  * \brief MARS Task Event Flag Types
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <stdint.h>
 
 /**
@@ -138,9 +134,5 @@ struct mars_task_event_flag {
 	uint8_t wait_mask_mode[MARS_TASK_EVENT_FLAG_WAIT_MAX + 1];
 	uint64_t mars_context_ea;
 } __attribute__((aligned(MARS_TASK_EVENT_FLAG_ALIGN)));
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

@@ -44,11 +44,11 @@
  * \brief [MPU] MARS Task Queue API
  */
 
+#include <mars/mars_task_queue_types.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-#include "mars/mars_task_queue_types.h"
 
 /**
  * \ingroup group_mars_task_queue

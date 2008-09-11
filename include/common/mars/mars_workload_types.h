@@ -38,10 +38,6 @@
 #ifndef MARS_WORKLOAD_TYPES_H
 #define MARS_WORKLOAD_TYPES_H
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <stdint.h>
 
 #define MARS_WORKLOAD_ID_NONE			0xffff	/* workload id none */
@@ -139,9 +135,5 @@ struct mars_workload_queue {
 	struct mars_workload_queue_block block[MARS_WORKLOAD_NUM_BLOCKS];
 	struct mars_workload_context context[MARS_WORKLOAD_MAX];
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_ALIGN)));
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

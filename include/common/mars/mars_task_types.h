@@ -44,10 +44,6 @@
  * \brief MARS Task Types
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <stdint.h>
 
 /**
@@ -165,9 +161,5 @@ struct mars_task_context {
 	int32_t exit_code;		/* exit code */
 	uint8_t pad[20];		/* padding */
 } __attribute__((aligned(MARS_TASK_CONTEXT_ALIGN)));
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

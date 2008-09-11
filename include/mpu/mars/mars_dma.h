@@ -44,10 +44,6 @@
  * \brief [MPU] MARS DMA API
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <spu_mfcio.h>
 #include "mars/mars_debug.h"
 
@@ -56,6 +52,10 @@ extern "C" {
 #define MARS_DMA_ALIGN_MASK	0xf	/* dma 16 byte alignment mask */
 #define MARS_DMA_SIZE_MASK	0xf	/* dma 16 byte size mask */
 #define MARS_DMA_SIZE_MAX	16384	/* dma single tranfer size max 16KB */
+
+#if defined(__cplusplus)
+extern "C" {
+#endif
 
 /* size max 16 KB */
 static inline unsigned int _list_init(mfc_list_element_t *list,

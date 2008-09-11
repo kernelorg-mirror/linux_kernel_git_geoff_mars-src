@@ -44,13 +44,13 @@
  * \brief [host] MARS Task Queue Flag API
  */
 
+#include <mars/mars_task_queue_types.h>
+
+struct mars_context;
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-#include "mars/mars_task_queue_types.h"
-
-struct mars_context;
 
 /**
  * \ingroup group_mars_task_queue

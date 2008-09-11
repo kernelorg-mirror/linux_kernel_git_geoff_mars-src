@@ -38,11 +38,11 @@
 #ifndef MARS_SYSCALLS_H
 #define MARS_SYSCALLS_H
 
+#include <stdint.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-#include <stdint.h>
 
 uint64_t mars_get_mars_context_ea(void);
 uint32_t mars_get_kernel_id(void);

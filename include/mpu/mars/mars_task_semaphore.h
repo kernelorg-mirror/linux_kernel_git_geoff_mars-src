@@ -44,11 +44,11 @@
  * \brief [MPU] MARS Task Semaphore API
  */
 
+#include <mars/mars_task_semaphore_types.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-#include "mars/mars_task_semaphore_types.h"
 
 /**
  * \ingroup group_mars_task_semaphore

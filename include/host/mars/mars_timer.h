@@ -43,10 +43,6 @@
  * \brief [host] MARS Timer API
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <sys/time.h>
 #include "mars/mars_debug.h"
 
@@ -68,6 +64,10 @@ struct mars_timer {
 	unsigned long long start;	/**< internal - start time */
 	unsigned long long end;		/**< internal - stop time */
 };
+
+#if defined(__cplusplus)
+extern "C" {
+#endif
 
 /*
  * \ingroup group_mars_timer

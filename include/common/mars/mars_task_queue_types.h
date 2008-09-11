@@ -44,10 +44,6 @@
  * \brief MARS Task Queue Types
  */
 
-#if defined(__cplusplus)
-extern "C" {
-#endif
-
 #include <stdint.h>
 
 /**
@@ -155,9 +151,5 @@ struct mars_task_queue {
 	uint16_t pop_wait_id[MARS_TASK_QUEUE_WAIT_MAX];
 	uint64_t mars_context_ea;
 } __attribute__((aligned(MARS_TASK_QUEUE_ALIGN)));
-
-#if defined(__cplusplus)
-}
-#endif
 
 #endif

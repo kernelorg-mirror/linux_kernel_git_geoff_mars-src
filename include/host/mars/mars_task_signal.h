@@ -44,11 +44,11 @@
  * \brief [host] MARS Task Signal API
  */
 
+#include <mars/mars_task_types.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-#include "mars/mars_task_types.h"
 
 /**
  * \ingroup group_mars_task_signal

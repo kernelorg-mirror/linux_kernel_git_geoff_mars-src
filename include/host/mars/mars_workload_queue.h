@@ -38,11 +38,11 @@
 #ifndef MARS_WORKLOAD_QUEUE_H
 #define MARS_WORKLOAD_QUEUE_H
 
+#include "mars/mars_workload_types.h"
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-#include "mars/mars_workload_types.h"
 
 int workload_queue_initialize(struct mars_workload_queue *queue);
 int workload_queue_finalize(struct mars_workload_queue *queue);

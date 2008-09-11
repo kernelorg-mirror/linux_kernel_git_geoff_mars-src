@@ -44,11 +44,11 @@
  * \brief [MPU] MARS Task Barrier API
  */
 
+#include <mars/mars_task_barrier_types.h>
+
 #if defined(__cplusplus)
 extern "C" {
 #endif
-
-#include "mars/mars_task_barrier_types.h"
 
 /**
  * \ingroup group_mars_task_barrier
