@@ -44,9 +44,6 @@ extern "C" {
 
 #include <stdint.h>
 
-#define MARS_FLAG_NONE			0x0
-#define MARS_FLAG_EXIT			0x1
-
 #define MARS_KERNEL_PARAMS_ALIGN	128
 
 /* mars kernel parameters */

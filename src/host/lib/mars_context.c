@@ -106,6 +106,10 @@ static int destroy_mpu_contexts(struct mars_context *mars)
 	void *p_ret;
 	unsigned int i;
 
+	/* shutdown the workload queue so mpu context threads exit */
+	ret = workload_queue_exit(mars->workload_queue);
+	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
+
 	/* join all mpu context threads */
 	for (i = 0; i < mars->mpu_context_count; i++) {
 		ret = pthread_join(mars->mpu_context_threads[i], &p_ret);
@@ -150,15 +154,15 @@ int mars_initialize(struct mars_context *mars, uint32_t num_mpus)
 	MARS_CHECK_CLEANUP_RET(mars->workload_queue, mars_finalize(mars),
 				MARS_ERROR_MEMORY);
 
-	/* initialize workload queue */
-	ret = workload_queue_initialize(mars->workload_queue);
-	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS, mars_finalize(mars), ret);
-
 	/* allocate mpu context thread array */
 	mars->mpu_context_threads = (pthread_t *)
 		malloc(sizeof(pthread_t) * num_mpus);
 	MARS_CHECK_CLEANUP_RET(mars->mpu_context_threads, mars_finalize(mars),
 				MARS_ERROR_MEMORY);
+
+	/* initialize workload queue */
+	ret = workload_queue_initialize(mars->workload_queue);
+	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS, mars_finalize(mars), ret);
 
 	/* create contexts */
 	ret = create_mpu_contexts(mars, num_mpus);
@@ -173,22 +177,22 @@ int mars_finalize(struct mars_context *mars)
 
 	int ret;
 
-	/* finalize workload queue */
-	if (mars->workload_queue) {
-		ret = workload_queue_finalize(mars->workload_queue);
-		MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
-	}
-
 	/* destroy contexts */
 	if (mars->mpu_context_count) {
 		ret = destroy_mpu_contexts(mars);
 		MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
 	}
 
+	/* finalize workload queue */
+	if (mars->workload_queue) {
+		ret = workload_queue_finalize(mars->workload_queue);
+		MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
+	}
+
 	/* free allocated memory */
-	free(mars->kernel_params);
-	free(mars->workload_queue);
 	free(mars->mpu_context_threads);
+	free(mars->workload_queue);
+	free(mars->kernel_params);
 
 	/* zero context */
 	memset(mars, 0, sizeof(struct mars_context));

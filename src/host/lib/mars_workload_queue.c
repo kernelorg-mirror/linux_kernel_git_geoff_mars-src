@@ -51,9 +51,9 @@ int workload_queue_initialize(struct mars_workload_queue *queue)
 	int block;
 	int index;
 
+	queue->header.flag = MARS_WORKLOAD_QUEUE_FLAG_NONE;
 	queue->header.queue_ea = (uint64_t)(uintptr_t)queue;
 	queue->header.context_ea = (uint64_t)(uintptr_t)&queue->context;
-	queue->header.flag = MARS_FLAG_NONE;
 
 	/* initialize workload queue blocks */
 	for (block = 0; block < MARS_WORKLOAD_NUM_BLOCKS; block++) {
@@ -109,7 +109,14 @@ int workload_queue_finalize(struct mars_workload_queue *queue)
 	/* found some task left in workload queue */
 	MARS_CHECK_RET(id < MARS_WORKLOAD_MAX, MARS_ERROR_STATE);
 
-	queue->header.flag = MARS_FLAG_EXIT;
+	return MARS_SUCCESS;
+}
+
+int workload_queue_exit(struct mars_workload_queue *queue)
+{
+	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
+
+	queue->header.flag = MARS_WORKLOAD_QUEUE_FLAG_EXIT;
 
 	return MARS_SUCCESS;
 }

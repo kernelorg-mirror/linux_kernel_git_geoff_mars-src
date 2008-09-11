@@ -236,7 +236,7 @@ int scheduler(void)
 			MARS_DMA_TAG);
 
 	/* return exit status if exit flag is set from host */
-	if (queue_header.flag == MARS_FLAG_EXIT)
+	if (queue_header.flag == MARS_WORKLOAD_QUEUE_FLAG_EXIT)
 		return MARS_KERNEL_STATUS_EXIT;
 
 	/* reserve next workload to run or return idle status if none found */
