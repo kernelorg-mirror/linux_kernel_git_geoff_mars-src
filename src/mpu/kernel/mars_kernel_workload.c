@@ -55,9 +55,33 @@ uint64_t workload_get_ea(void)
 	return workload_ea;
 }
 
-struct mars_workload_context *workload_get_context(void)
+struct mars_workload_context *workload_get(void)
 {
 	return &workload;
+}
+
+struct mars_workload_context *workload_get_by_id(uint16_t workload_id)
+{
+	MARS_CHECK_RET(workload_id < MARS_WORKLOAD_MAX, NULL);
+
+	static struct mars_workload_context requested_workload;
+	uint64_t requested_workload_ea;
+
+	/* workload id is same as current workload so return local copy */
+	if (workload_id == workload_index)
+		return &workload;
+
+	/* get ea of workload to get */
+	requested_workload_ea = queue_header.context_ea +
+			workload_id * sizeof(struct mars_workload_context);
+
+	/* dma the workload context code into LS from main memory */
+	mars_dma_get_and_wait((void *)&requested_workload,
+				requested_workload_ea,
+				sizeof(struct mars_workload_context),
+				MARS_DMA_TAG);
+
+	return &requested_workload;
 }
 
 void workload_exec(void)

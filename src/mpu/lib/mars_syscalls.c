@@ -60,9 +60,14 @@ uint64_t mars_get_workload_ea(void)
 	return (*mars_kernel_syscalls->get_workload_ea)();
 }
 
-struct mars_workload_context *mars_get_workload_context(void)
+struct mars_workload_context *mars_get_workload(void)
 {
-	return (*mars_kernel_syscalls->get_workload_context)();
+	return (*mars_kernel_syscalls->get_workload)();
+}
+
+struct mars_workload_context *mars_get_workload_by_id(uint16_t workload_id)
+{
+	return (*mars_kernel_syscalls->get_workload_by_id)(workload_id);
 }
 
 void mars_init(void)

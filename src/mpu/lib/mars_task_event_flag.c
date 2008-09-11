@@ -172,7 +172,7 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
 	int wait = 0;
 	struct mars_task_context *task;
 
-	task = (struct mars_task_context *)mars_get_workload_context();
+	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
 	MARS_CHECK_RET(task->context_save_size && task->context_save_area,

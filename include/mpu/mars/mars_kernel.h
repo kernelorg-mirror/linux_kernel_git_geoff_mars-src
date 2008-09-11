@@ -62,7 +62,9 @@ struct mars_kernel_syscalls {
 	uint32_t (*get_kernel_id)(void);
 	uint16_t (*get_workload_id)(void);
 	uint64_t (*get_workload_ea)(void);
-	struct mars_workload_context *(*get_workload_context)(void);
+	struct mars_workload_context *(*get_workload)(void);
+	struct mars_workload_context *(*get_workload_by_id)
+		(uint16_t workload_id);
 
 	void (*init)(void);
 	void (*exit)(void);
@@ -86,7 +88,8 @@ uint64_t syscall_get_mars_context_ea(void);
 uint32_t syscall_get_kernel_id(void);
 uint16_t syscall_get_workload_id(void);
 uint64_t syscall_get_workload_ea(void);
-struct mars_workload_context *syscall_get_workload_context(void);
+struct mars_workload_context *syscall_get_workload(void);
+struct mars_workload_context *syscall_get_workload_by_id(uint16_t workload_id);
 
 void syscall_setup(void);
 void syscall_init(void);
@@ -107,7 +110,8 @@ void registers_restore(void);
 /* workload specific functions */
 uint16_t workload_get_id(void);
 uint64_t workload_get_ea(void);
-struct mars_workload_context * workload_get_context(void);
+struct mars_workload_context *workload_get(void);
+struct mars_workload_context *workload_get_by_id(uint16_t workload_id);
 
 void workload_exec(void);
 void workload_exit(void);

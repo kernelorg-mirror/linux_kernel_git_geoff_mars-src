@@ -53,7 +53,8 @@ void syscall_setup(void)
 	kernel_syscalls.get_kernel_id		= syscall_get_kernel_id;
 	kernel_syscalls.get_workload_id		= syscall_get_workload_id;
 	kernel_syscalls.get_workload_ea		= syscall_get_workload_ea;
-	kernel_syscalls.get_workload_context	= syscall_get_workload_context;
+	kernel_syscalls.get_workload		= syscall_get_workload;
+	kernel_syscalls.get_workload_by_id	= syscall_get_workload_by_id;
 	kernel_syscalls.init			= syscall_init;
 	kernel_syscalls.exit			= syscall_exit;
 	kernel_syscalls.yield			= syscall_yield;
@@ -85,9 +86,14 @@ uint64_t syscall_get_workload_ea(void)
 	return workload_get_ea();
 }
 
-struct mars_workload_context *syscall_get_workload_context(void)
+struct mars_workload_context *syscall_get_workload(void)
 {
-	return workload_get_context();
+	return workload_get();
+}
+
+struct mars_workload_context *syscall_get_workload_by_id(uint16_t workload_id)
+{
+	return workload_get_by_id(workload_id);
 }
 
 void syscall_init(void)
