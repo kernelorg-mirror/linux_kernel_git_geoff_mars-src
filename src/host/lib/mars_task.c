@@ -45,8 +45,7 @@
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-int mars_task_initialize(struct mars_context *mars,
-			struct mars_task_id *id,
+int mars_task_initialize(struct mars_context *mars, struct mars_task_id *id,
 			struct mars_task_params *params)
 {
 	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
@@ -154,8 +153,7 @@ int mars_task_finalize(struct mars_task_id *id)
 	return MARS_SUCCESS;
 }
 
-int mars_task_schedule(struct mars_task_id *id,
-			struct mars_task_args *args,
+int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 			uint8_t priority)
 {
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);

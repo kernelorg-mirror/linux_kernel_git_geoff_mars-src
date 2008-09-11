@@ -38,9 +38,9 @@
 #include <string.h>
 #include "mars/mars_kernel.h"
 
-extern void *process_stack;
+extern void *workload_stack;
 
-void task_run(struct mars_task_context *task)
+void task_exec(struct mars_task_context *task)
 {
 	MARS_ASSERT(task);
 
@@ -62,19 +62,19 @@ void task_run(struct mars_task_context *task)
 	}
 }
 
-void task_stop(struct mars_task_context *task)
+void task_exit(struct mars_task_context *task)
 {
 	MARS_ASSERT(task);
 }
 
-void task_save(struct mars_task_context *task)
+void task_yield(struct mars_task_context *task)
 {
 	MARS_ASSERT(task);
 	MARS_ASSERT(task->context_save_area);
 	MARS_ASSERT(task->context_save_size);
 
-	/* save process stack pointer */
-	task->stack = (uint32_t)process_stack;
+	/* save workload stack pointer */
+	task->stack = (uint32_t)workload_stack;
 
 	/* dma context into context save area in host storage */
 	mars_dma_large_put_and_wait((void *)task->vaddr,
@@ -83,14 +83,14 @@ void task_save(struct mars_task_context *task)
 					MARS_DMA_TAG);
 }
 
-void task_restore(struct mars_task_context *task)
+void task_resume(struct mars_task_context *task)
 {
 	MARS_ASSERT(task);
 	MARS_ASSERT(task->context_save_area);
 	MARS_ASSERT(task->context_save_size);
 
-	/* restore process stack pointer */
-	process_stack = (void *)task->stack;
+	/* restore workload stack pointer */
+	workload_stack = (void *)task->stack;
 
 	/* dma context to mpu storage from context save area in host storage */
 	mars_dma_large_get_and_wait((void *)task->vaddr,

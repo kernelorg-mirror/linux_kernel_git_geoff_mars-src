@@ -249,8 +249,8 @@ int scheduler(void)
 	if (status == MARS_WORKLOAD_RESERVED_NONE)
 		return MARS_KERNEL_STATUS_IDLE;
 
-	/* run the reserved workload */
-	workload_run();
+	/* execute the reserved workload */
+	workload_exec();
 
 	/* release reservation of current workload */
 	release_workload();

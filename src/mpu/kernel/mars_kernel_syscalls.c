@@ -40,7 +40,7 @@
 struct mars_kernel_syscalls kernel_syscalls;
 
 void *kernel_stack;
-void *process_stack;
+void *workload_stack;
 
 void mars_reentry(void)
 {
@@ -115,31 +115,31 @@ void syscall_exit(void)
 		"lqa	$sp, kernel_stack;"
 	);
 
-	/* exit current process */
-	workload_stop();
+	/* exit current workload */
+	workload_exit();
 }
 
 void syscall_yield(void)
 {
-	/* save process stack and restore kernel stack */
+	/* save workload stack and restore kernel stack */
 	asm volatile (
-		"stqa	$sp, process_stack;"
+		"stqa	$sp, workload_stack;"
 		"lqa	$sp, kernel_stack;"
 	);
 
-	/* save current process */
-	workload_save();
+	/* yield current workload */
+	workload_yield();
 }
 
 void syscall_resume(void)
 {
-	/* restore current process */
-	workload_restore();
+	/* resume current workload */
+	workload_resume();
 
-	/* save kernel stack and restore process stack */
+	/* save kernel stack and restore workload stack */
 	asm volatile (
 		"stqa	$sp, kernel_stack;"
-		"lqa	$sp, process_stack;"
+		"lqa	$sp, workload_stack;"
 	);
 }
 
@@ -165,9 +165,9 @@ int syscall_signal_send(uint16_t workload_id)
 
 void syscall_signal_wait(void)
 {
-	/* save process stack and restore kernel stack */
+	/* save workload stack and restore kernel stack */
 	asm volatile (
-		"stqa	$sp, process_stack;"
+		"stqa	$sp, workload_stack;"
 		"lqa	$sp, kernel_stack;"
 	);
 

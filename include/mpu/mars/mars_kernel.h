@@ -109,10 +109,10 @@ uint16_t workload_get_id(void);
 uint64_t workload_get_ea(void);
 struct mars_workload_context * workload_get_context(void);
 
-void workload_run(void);
-void workload_stop(void);
-void workload_save(void);
-void workload_restore(void);
+void workload_exec(void);
+void workload_exit(void);
+void workload_yield(void);
+void workload_resume(void);
 int workload_schedule(uint16_t workload_id, void *args, uint8_t priority);
 int workload_wait(uint16_t workload_id);
 int workload_try_wait(uint16_t workload_id);
@@ -121,10 +121,10 @@ void workload_signal_wait(void);
 int workload_signal_try_wait(void);
 
 /* task specific functions */
-void task_run(struct mars_task_context *task);
-void task_stop(struct mars_task_context *task);
-void task_save(struct mars_task_context *task);
-void task_restore(struct mars_task_context *task);
+void task_exec(struct mars_task_context *task);
+void task_exit(struct mars_task_context *task);
+void task_yield(struct mars_task_context *task);
+void task_resume(struct mars_task_context *task);
 void task_schedule(struct mars_task_context *task, struct mars_task_args *args);
 
 extern struct mars_kernel_params kernel_params;

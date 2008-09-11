@@ -60,7 +60,7 @@ struct mars_workload_context *workload_get_context(void)
 	return &workload;
 }
 
-void workload_run(void)
+void workload_exec(void)
 {
 	/* set current workload state to running */
 	workload_state = MARS_WORKLOAD_STATE_RUNNING;
@@ -68,12 +68,12 @@ void workload_run(void)
 	/* workload type specific handling */
 	switch (workload_type) {
 	case MARS_WORKLOAD_TYPE_TASK:
-		task_run((struct mars_task_context *)&workload);
+		task_exec((struct mars_task_context *)&workload);
 		break;
 	}
 }
 
-void workload_stop(void)
+void workload_exit(void)
 {
 	/* set current workload state to finished */
 	workload_state = MARS_WORKLOAD_STATE_FINISHED;
@@ -81,12 +81,12 @@ void workload_stop(void)
 	/* workload type specific handling */
 	switch (workload_type) {
 	case MARS_WORKLOAD_TYPE_TASK:
-		task_stop((struct mars_task_context *)&workload);
+		task_exit((struct mars_task_context *)&workload);
 		break;
 	}
 }
 
-void workload_save(void)
+void workload_yield(void)
 {
 	/* set current workload state to ready */
 	workload_state = MARS_WORKLOAD_STATE_READY;
@@ -97,13 +97,13 @@ void workload_save(void)
 		/* save non-volatile registers */
 		registers_save();
 
-		/* save the task context to main memory */
-		task_save((struct mars_task_context *)&workload);
+		/* yield the task context */
+		task_yield((struct mars_task_context *)&workload);
 		break;
 	}
 }
 
-void workload_restore(void)
+void workload_resume(void)
 {
 	/* set current workload state to running */
 	workload_state = MARS_WORKLOAD_STATE_RUNNING;
@@ -111,8 +111,8 @@ void workload_restore(void)
 	/* workload type specific handling */
 	switch (workload_type) {
 	case MARS_WORKLOAD_TYPE_TASK:
-		/* restore the task context from main memory */
-		task_restore((struct mars_task_context *)&workload);
+		/* resume the task context */
+		task_resume((struct mars_task_context *)&workload);
 
 		/* restore non-volatile registers */
 		registers_restore();
@@ -289,8 +289,8 @@ void workload_signal_wait(void)
 		/* save non-volatile registers */
 		registers_save();
 
-		/* save the task context to main memory */
-		task_save((struct mars_task_context *)&workload);
+		/* yield the task context */
+		task_yield((struct mars_task_context *)&workload);
 		break;
 	}
 }

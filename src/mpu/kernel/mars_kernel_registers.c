@@ -39,9 +39,9 @@
 
 void registers_save(void)
 {
-	/* push non-volatile registers on to the stack */
+	/* push non-volatile registers on to the workload stack */
 	asm volatile (
-		"lqa	$75, process_stack;"
+		"lqa	$75, workload_stack;"
 
 		"stqd	$80, -16($75);"
 		"stqd	$81, -32($75);"
@@ -96,9 +96,9 @@ void registers_save(void)
 
 void registers_restore(void)
 {
-	/* pop non-volatile registers from saved process stack */
+	/* pop non-volatile registers from saved workload stack */
 	asm volatile (
-		"lqa	$75, process_stack;"
+		"lqa	$75, workload_stack;"
 
 		"lqd	$80, -16($75);"
 		"lqd	$81, -32($75);"
