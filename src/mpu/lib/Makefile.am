@@ -36,15 +36,52 @@
 #  LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
 #
 
+extra_cppflags =
+extra_cflags =
+extra_ldflags =
+
+if DEBUG
+ extra_cppflags += "-DDEBUG"
+else
+ extra_cppflags += "-DNDEBUG"
+endif
+
+if MARS_PLATFORM_CELL
+endif
+
+if MARS_PLATFORM_SPURSENGINE
+endif
+
 MAINTAINERCLEANFILES = Makefile.in
 
-lib_LIBRARIES = libmars.a
+pkginclude_HEADERS = \
+	$(srcdir)/../../../include/common/mars/mars_error.h \
+	$(srcdir)/../../../include/common/mars/mars_mutex_types.h \
+	$(srcdir)/../../../include/common/mars/mars_task_types.h \
+	$(srcdir)/../../../include/common/mars/mars_task_barrier_types.h \
+	$(srcdir)/../../../include/common/mars/mars_task_event_flag_types.h \
+	$(srcdir)/../../../include/common/mars/mars_task_queue_types.h \
+	$(srcdir)/../../../include/common/mars/mars_task_semaphore_types.h \
+	$(srcdir)/../../../include/mpu/mars/mars.h \
+	$(srcdir)/../../../include/mpu/mars/mars_mutex.h \
+	$(srcdir)/../../../include/mpu/mars/mars_task.h \
+	$(srcdir)/../../../include/mpu/mars/mars_task_barrier.h \
+	$(srcdir)/../../../include/mpu/mars/mars_task_event_flag.h \
+	$(srcdir)/../../../include/mpu/mars/mars_task_queue.h \
+	$(srcdir)/../../../include/mpu/mars/mars_task_semaphore.h \
+	$(srcdir)/../../../include/mpu/mars/mars_task_signal.h
 
-libmars_a_CPPFLAGS = \
+EXTRA_DIST = \
+	$(srcdir)/../../../include/mpu/mars/mars_dma.h \
+	$(srcdir)/../../../include/mpu/mars/mars_timer.h
+
+AM_CPPFLAGS = \
+	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/mpu \
 	-I$(srcdir)/../../../include/common
 
-libmars_a_CFLAGS = \
+AM_CFLAGS = \
+	-W \
 	-Wall \
 	-Wunused \
 	-Winline \
@@ -52,6 +89,8 @@ libmars_a_CFLAGS = \
 	-Wstrict-prototypes \
 	-Wmissing-prototypes \
 	-Wmissing-declarations
+
+lib_LIBRARIES = libmars.a
 
 libmars_a_SOURCES = \
 	mars_entry.S \

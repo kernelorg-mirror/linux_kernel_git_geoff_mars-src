@@ -39,15 +39,10 @@
 
 version="$1"
 
-sed -e s,@version@,${version},g \
-	configure.ac.in > configure.ac
+sed -e s,@version@,${version},g configure.ac.in > configure.ac
 
 aclocal
 libtoolize --force --copy
 autoheader
 automake --foreign --add-missing --copy
 autoconf
-
-if [ -e config.sub ]; then
-	patch -p1 < config.sub.patch
-fi

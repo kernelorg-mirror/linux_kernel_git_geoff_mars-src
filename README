@@ -37,24 +37,14 @@
 
 MARS Library README
 
-Index
-=====
-	* Overview
-	* Building Source
-	* Installing Library
-	* Using Library
-
-
 Overview
 ========
-The MARS (Multicore Application Runtime System) provides an API to easily manage
+
+The MARS (Multicore Application Runtime System) provides an API to manage
 and create user programs that will be scheduled to run on various MPUs of a
 multicore-core environment with minimal runtime support required of the host.
 
-For more specific details, please refer to the MARS Reference Manual
-documentation that is generated from the build.
-
-/mars-lib
+/mars
 |
 |---/include		Include directory
 |   |
@@ -81,54 +71,35 @@ documentation that is generated from the build.
 
 Building Source
 ================
-Run configure and make
-----------------------
-To build the MARS library source, you need to first run ./configure from the
-top-level directory, and then do a ./make. The build supports both native and
-cross compiling.
 
-You need to specify whether you are building libraries for a 32-bit host or
-64-bit host.
+* See the source file INSTALL for generic build info.
 
-32-bit host
----------------------
-[mars-lib]$ ./configure --host=ppu --libdir="/usr/lib"
-[mars-lib]$ make HOST_FLAGS=-m32
+* The configure scripts require the option --with-mars-platform.  Currently,
+only the Cell Broadband Engine (--with-mars-platfrom=cell) is supported.
 
-64-bit host
----------------------
-[mars-lib]$ ./configure --host=ppu --libdir="/usr/lib64"
-[mars-lib]$ make HOST_FLAGS=-m64
+* Use the prefixes PPU_ and SPU_ on command line variables to the top level
+configure to specify variables for the different Cell toolchains.
 
-The '--libdir' option to './configure' specifies the target directory to where
-the compiled libraries will be installed. Make sure to specify the correct path
-to the target userland path when doing a cross compile.
+* When building 64-bit libraries for a powerpc host it is customary to use
+the --libdir configure option to install the libraries in a EPREFIX/lib64
+directory.  Run configure with the --help option for more info.
 
+For example, when using the Cell SDK toolchains use options similar to these:
 
-Installing Library
-==================
-After building of the library is complete, you need to install the library to
-the system standard paths. As an alternative you can also choose to install the
-library using the RPMs explained in the previous section.
+32-bit powerpc host
+-------------------
+  ./configure \
+    --with-mars-platform=cell \
+    PPU_EMBEDSPU=ppu-embedspu \
+    PPU_CC=ppu-gcc PPU_CFLAGS="-O3 -funroll-loops -m32" \
+    SPU_CC=spu-gcc SPU_CFLAGS="-O3 -funroll-loops"
 
-[mars-lib]$ make install
+64-bit powerpc host
+-------------------
+  ./configure \
+    --libdir="/usr/lib64" \
+    --with-mars-platform=cell \
+    PPU_EMBEDSPU=ppu-embedspu \
+    PPU_CC=ppu-gcc PPU_CFLAGS="-O3 -funroll-loops -m64" \
+    SPU_CC=spu-gcc SPU_CFLAGS="-O3 -funroll-loops"
 
-When installation is complete, the MARS library files can be found in the
-following locations:
-
-MARS host includes:	/usr/include
-MARS host libraries:	/usr/lib or /usr/lib64
-MARS MPU includes:	/usr/mpu/include
-MARS MPU libraries:	/usr/mpu/lib
-
-
-Using Library
-=============
-Using the library is a matter of including the MARS library headers in your
-programs and linking the appropriate MARS library and C runtime.
-
-For more information regarding MARS library usage, please refer to the MARS Docs
-package.
-
-For sample code that shows usage of the MARS library, please refer to the MARS
-Samples package.

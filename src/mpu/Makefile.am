@@ -38,9 +38,6 @@
 
 SUBDIRS = lib kernel
 
-EXTRA_DIST = \
-	bootstrap \
-	configure.ac.in \
-	config.sub.patch
+EXTRA_DIST = bootstrap configure.ac.in
 
 MAINTAINERCLEANFILES = Makefile.in

@@ -36,15 +36,44 @@
 #  LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
 #
 
+extra_cppflags =
+extra_cflags =
+extra_ldflags =
+
+if DEBUG
+ extra_cppflags += "-DDEBUG"
+ # debug kernel is 64K
+ extra_ldflags += -Wl,--defsym=__stack=0x0fff0
+else
+ extra_cppflags += "-DNDEBUG"
+ # release kernel is 16K
+ # ** todo **
+ extra_ldflags += -Wl,--defsym=__stack=0x0fff0
+endif
+
+if MARS_PLATFORM_CELL
+endif
+
+if MARS_PLATFORM_SPURSENGINE
+endif
+
 MAINTAINERCLEANFILES = Makefile.in
 
-noinst_PROGRAMS = mars_kernel mars_kernel.eo
+EXTRA_DIST = \
+	$(srcdir)/../../../include/mpu/mars/mars_kernel.h \
+	$(srcdir)/../../../include/mpu/mars/mars_syscalls.h
 
-mars_kernel_CPPFLAGS = \
+AM_CPPFLAGS = \
+	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/mpu \
 	-I$(srcdir)/../../../include/common
 
-mars_kernel_CFLAGS = \
+AM_CCASFLAGS = \
+	$(extra_cppflags)
+
+AM_CFLAGS = \
+	$(extra_cflags) \
+	-W \
 	-Wall \
 	-Wunused \
 	-Winline \
@@ -53,11 +82,14 @@ mars_kernel_CFLAGS = \
 	-Wmissing-prototypes \
 	-Wmissing-declarations
 
-mars_kernel_LDFLAGS = \
-	-Wl,--defsym=__stack=0x0fff0 \
+AM_LDFLAGS = \
+	$(extra_ldflags) \
+	-Wl,-Map -Wl,$@.map -Wl,--cref \
 	-Wl,-gc-sections \
 	-Wl,-N \
 	-Wl,-s
+
+noinst_PROGRAMS = mars-kernel
 
 mars_kernel_LDADD = $(builddir)/../lib/libmars.a
 
@@ -69,6 +101,4 @@ mars_kernel_SOURCES = \
 	mars_kernel_task.c \
 	mars_kernel_workload.c
 
-mars_kernel_eo_SOURCES =
-mars_kernel.eo: mars_kernel
-	$(PPU_EMBEDSPU) $(HOST_FLAGS) mars_kernel_entry mars_kernel mars_kernel.eo
+CLEANFILES = *.map

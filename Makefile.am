@@ -36,15 +36,8 @@
 #  LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
 #
 
-SUBDIRS = include src
+SUBDIRS = src/mpu src/host/lib
 
-EXTRA_DIST = \
-	bootstrap \
-	configure.ac.in \
-	config.sub.patch \
-	COPYING \
-	INSTALL \
-	README \
-	VERSION
+EXTRA_DIST = bootstrap configure.ac.in
 
 MAINTAINERCLEANFILES = Makefile.in
