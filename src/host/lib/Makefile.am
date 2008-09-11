@@ -69,7 +69,7 @@ libmars_la_LDFLAGS = \
 	-Wl,../../mpu/kernel/mars_kernel.eo
 
 libmars_la_SOURCES = \
-	mars.c \
+	mars_context.c \
 	mars_mutex.c \
 	mars_workload_queue.c \
 	mars_task.c \

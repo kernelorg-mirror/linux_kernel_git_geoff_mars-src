@@ -36,7 +36,8 @@
  */
 
 #include "mars/mars_task_signal.h"
-#include "mars/mars.h"
+#include "mars/mars_workload_queue.h"
+#include "mars/mars_context.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 #include "mars/mars_workload_queue.h"

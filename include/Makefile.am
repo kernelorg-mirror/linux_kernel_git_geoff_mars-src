@@ -50,6 +50,7 @@ host_HEADERS = \
 	common/mars/mars_task_queue_types.h \
 	common/mars/mars_task_semaphore_types.h \
 	host/mars/mars.h \
+	host/mars/mars_context.h \
 	host/mars/mars_mutex.h \
 	host/mars/mars_task.h \
 	host/mars/mars_task_barrier.h \
