@@ -64,6 +64,8 @@ void task_exec(struct mars_task_context *task)
 
 void task_exit(struct mars_task_context *task)
 {
+	(void)task;
+
 	MARS_ASSERT(task);
 }
 
