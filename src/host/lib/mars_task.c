@@ -185,7 +185,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 	return MARS_SUCCESS;
 }
 
-int mars_task_wait(struct mars_task_id *id)
+int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 {
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);
 	MARS_CHECK_RET(id->mars_context_ea, MARS_ERROR_PARAMS);
@@ -200,10 +200,14 @@ int mars_task_wait(struct mars_task_id *id)
 				(struct mars_workload_context **)&task);
 	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
 
+	/* exit_code requested so return it to caller */
+	if (exit_code)
+		*exit_code = task->exit_code;
+
 	return MARS_SUCCESS;
 }
 
-int mars_task_try_wait(struct mars_task_id *id)
+int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 {
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);
 	MARS_CHECK_RET(id->mars_context_ea, MARS_ERROR_PARAMS);
@@ -217,6 +221,10 @@ int mars_task_try_wait(struct mars_task_id *id)
 	ret = workload_queue_try_wait(mars->workload_queue, id->workload_id,
 				(struct mars_workload_context **)&task);
 	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
+
+	/* exit_code requested so return it to caller */
+	if (exit_code)
+		*exit_code = task->exit_code;
 
 	return MARS_SUCCESS;
 }

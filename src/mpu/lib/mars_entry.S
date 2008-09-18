@@ -80,4 +80,4 @@ mars_entry:
 	brsl	$lr, mars_task_main
 
 	/* call kernel syscall exit */
-	br	mars_exit
+	br	mars_task_exit

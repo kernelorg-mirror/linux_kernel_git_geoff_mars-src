@@ -41,8 +41,15 @@
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-void mars_task_exit(void)
+void mars_task_exit(int32_t exit_code)
 {
+	struct mars_task_context *task;
+
+	task = (struct mars_task_context *)mars_get_workload();
+
+	/* save the exit code in the task context */
+	task->exit_code = exit_code;
+
 	mars_exit();
 }
 
@@ -61,8 +68,7 @@ int mars_task_yield(void)
 	return MARS_SUCCESS;
 }
 
-int mars_task_schedule(struct mars_task_id *id,
-			struct mars_task_args *args,
+int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 			uint8_t priority)
 {
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);
@@ -70,7 +76,7 @@ int mars_task_schedule(struct mars_task_id *id,
 	return mars_schedule(id->workload_id, args, priority);
 }
 
-int mars_task_wait(struct mars_task_id *id)
+int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 {
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);
 
@@ -88,14 +94,38 @@ int mars_task_wait(struct mars_task_id *id)
 
 	mars_signal_wait();
 
+	/* exit code requested so get it from the task context and return it */
+	if (exit_code) {
+		task = (struct mars_task_context *)
+			mars_get_workload_by_id(id->workload_id);
+		MARS_CHECK_RET(task, MARS_ERROR_INTERNAL);
+
+		*exit_code = task->exit_code;
+	}
+
 	return MARS_SUCCESS;
 }
 
-int mars_task_try_wait(struct mars_task_id *id)
+int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 {
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);
 
-	return mars_try_wait(id->workload_id);
+	int ret;
+	struct mars_task_context *task;
+
+	ret = mars_try_wait(id->workload_id);
+	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
+
+	/* exit code requested so get it from the task context and return it */
+	if (exit_code) {
+		task = (struct mars_task_context *)
+			mars_get_workload_by_id(id->workload_id);
+		MARS_CHECK_RET(task, MARS_ERROR_INTERNAL);
+
+		*exit_code = task->exit_code;
+	}
+
+	return MARS_SUCCESS;
 }
 
 uint32_t mars_task_get_kernel_id(void)

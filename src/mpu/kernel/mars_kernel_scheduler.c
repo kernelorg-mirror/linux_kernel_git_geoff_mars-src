@@ -217,11 +217,8 @@ void release_workload(void)
 	int block = workload_index / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_index % MARS_WORKLOAD_PER_BLOCK;
 
-	/* dma updated workload context back to main memory if not finished */
-	if (workload_state != MARS_WORKLOAD_STATE_FINISHED) {
-		mars_dma_put_and_wait(&workload, workload_ea,
+	mars_dma_put_and_wait(&workload, workload_ea,
 			sizeof(struct mars_workload_context), MARS_DMA_TAG);
-	}
 
 	/* release block reservation */
 	release_block(block, index);

@@ -179,13 +179,14 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
  * This function will block until the scheduled task specified is finished.
  *
  * \param[in] id		- pointer to task id to wait for
+ * \param[in] exit_code		- pointer to variable to store task exit code
  * \return
  *	MARS_SUCCESS		- task execution finished
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_PARAMS	- bad task id specified
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  */
-int mars_task_wait(struct mars_task_id *id);
+int mars_task_wait(struct mars_task_id *id, int32_t *exit_code);
 
 /**
  * \ingroup group_mars_task
@@ -195,6 +196,7 @@ int mars_task_wait(struct mars_task_id *id);
  * or not and return immediately without blocking.
  *
  * \param[in] id		- pointer to task id to wait for
+ * \param[in] exit_code		- pointer to variable to store task exit code
  * \return
  *	MARS_SUCCESS		- task execution finished
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -202,7 +204,7 @@ int mars_task_wait(struct mars_task_id *id);
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  * \n	MARS_ERROR_BUSY		- task has not yet finished execution
  */
-int mars_task_try_wait(struct mars_task_id *id);
+int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code);
 
 #if defined(__cplusplus)
 }
