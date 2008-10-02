@@ -44,34 +44,42 @@
 extern "C" {
 #endif
 
-int workload_queue_create(struct mars_workload_queue **queue);
-int workload_queue_destroy(struct mars_workload_queue *queue);
-int workload_queue_exit(struct mars_workload_queue *queue);
+int mars_workload_queue_create(struct mars_workload_queue **queue);
+int mars_workload_queue_destroy(struct mars_workload_queue *queue);
+int mars_workload_queue_exit(struct mars_workload_queue *queue);
 
-int workload_queue_add_begin(struct mars_workload_queue *queue, uint16_t *id,
-				uint8_t type,
+int mars_workload_queue_add_begin(struct mars_workload_queue *queue,
+				uint16_t *id, uint8_t type,
 				struct mars_workload_context **workload);
-int workload_queue_add_end(struct mars_workload_queue *queue, uint16_t id);
-int workload_queue_add_cancel(struct mars_workload_queue *queue, uint16_t id);
-
-int workload_queue_remove_begin(struct mars_workload_queue *queue, uint16_t id,
-				struct mars_workload_context **workload);
-int workload_queue_remove_end(struct mars_workload_queue *queue, uint16_t id);
-int workload_queue_remove_cancel(struct mars_workload_queue *queue,
+int mars_workload_queue_add_end(struct mars_workload_queue *queue,
+				uint16_t id);
+int mars_workload_queue_add_cancel(struct mars_workload_queue *queue,
 				uint16_t id);
 
-int workload_queue_schedule_begin(struct mars_workload_queue *queue,
+int mars_workload_queue_remove_begin(struct mars_workload_queue *queue,
+				uint16_t id,
+				struct mars_workload_context **workload);
+int mars_workload_queue_remove_end(struct mars_workload_queue *queue,
+				uint16_t id);
+int mars_workload_queue_remove_cancel(struct mars_workload_queue *queue,
+				uint16_t id);
+
+int mars_workload_queue_schedule_begin(struct mars_workload_queue *queue,
 				uint16_t id, uint8_t priority,
 				struct mars_workload_context **workload);
-int workload_queue_schedule_end(struct mars_workload_queue *queue, uint16_t id);
-int workload_queue_schedule_cancel(struct mars_workload_queue *queue,
+int mars_workload_queue_schedule_end(struct mars_workload_queue *queue,
+				uint16_t id);
+int mars_workload_queue_schedule_cancel(struct mars_workload_queue *queue,
 				uint16_t id);
 
-int workload_queue_wait(struct mars_workload_queue *queue, uint16_t id,
-			struct mars_workload_context **workload);
-int workload_queue_try_wait(struct mars_workload_queue *queue, uint16_t id,
-			struct mars_workload_context **workload);
-int workload_queue_signal_send(struct mars_workload_queue *queue, uint16_t id);
+int mars_workload_queue_wait(struct mars_workload_queue *queue,
+				uint16_t id,
+				struct mars_workload_context **workload);
+int mars_workload_queue_try_wait(struct mars_workload_queue *queue,
+				uint16_t id,
+				struct mars_workload_context **workload);
+int mars_workload_queue_signal_send(struct mars_workload_queue *queue,
+				uint16_t id);
 
 #if defined(__cplusplus)
 }

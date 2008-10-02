@@ -148,8 +148,8 @@ int mars_task_queue_clear(struct mars_task_queue *queue)
 
 	/* signal all waiting tasks that queue is ready for push */
 	for (i = 0; i < queue->push_wait_count; i++)
-		workload_queue_signal_send(
-			mars->workload_queue, queue->push_wait_id[0]);
+		mars_workload_queue_signal_send(mars->workload_queue,
+			queue->push_wait_id[0]);
 
 	/* flush all ids from push wait list */
 	queue->push_wait_count = 0;
@@ -171,7 +171,7 @@ static void push_update(struct mars_task_queue *queue)
 	/* signal waiting task that queue is ready for pop */
 	if (queue->pop_wait_count) {
 		/* signal waiting task */
-		workload_queue_signal_send(mars->workload_queue,
+		mars_workload_queue_signal_send(mars->workload_queue,
 			queue->pop_wait_id[0]);
 
 		/* flush id from pop wait list */
@@ -245,7 +245,7 @@ static void pop_update(struct mars_task_queue *queue)
 	/* signal waiting task that queue is ready for push */
 	if (queue->push_wait_count) {
 		/* signal waiting task */
-		workload_queue_signal_send(mars->workload_queue,
+		mars_workload_queue_signal_send(mars->workload_queue,
 			queue->push_wait_id[0]);
 
 		/* flush id from push wait list */

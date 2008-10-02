@@ -155,7 +155,7 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 		}
 
 		/* signal the task to go to ready state */
-		ret = workload_queue_signal_send(mars->workload_queue,
+		ret = mars_workload_queue_signal_send(mars->workload_queue,
 			event_flag->wait_id[i]);
 		if (ret != MARS_SUCCESS)
 			return ret;

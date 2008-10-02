@@ -55,7 +55,8 @@ int mars_task_signal_send(struct mars_task_id *id)
 		return MARS_ERROR_PARAMS;
 
 	/* send signal to workload */
-	ret = workload_queue_signal_send(mars->workload_queue, id->workload_id);
+	ret = mars_workload_queue_signal_send(mars->workload_queue,
+		id->workload_id);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
