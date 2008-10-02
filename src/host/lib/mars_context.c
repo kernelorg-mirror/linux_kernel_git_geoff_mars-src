@@ -84,9 +84,9 @@ static int create_mpu_contexts(struct mars_context *mars, uint32_t num_mpus)
 		struct mars_kernel_params *params = &mars->kernel_params[i];
 		params->id = i;
 		params->mars_context_ea =
-				(uint64_t)(uintptr_t)mars;
+				mars_ptr_to_ea(mars);
 		params->workload_queue_ea =
-				(uint64_t)(uintptr_t)mars->workload_queue;
+				mars_ptr_to_ea(mars->workload_queue);
 
 		ret = pthread_create(&mars->mpu_context_threads[i], NULL,
 				mpu_context_thread, params);

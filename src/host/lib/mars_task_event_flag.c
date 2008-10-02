@@ -65,7 +65,7 @@ int mars_task_event_flag_initialize(struct mars_context *mars,
 	mars_mutex_initialize((struct mars_mutex *)event_flag);
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 
-	event_flag->mars_context_ea = (uint64_t)(uintptr_t)mars;
+	event_flag->mars_context_ea = mars_ptr_to_ea(mars);
 	event_flag->bits = 0;
 	event_flag->direction = direction;
 	event_flag->clear_mode = clear_mode;
@@ -105,8 +105,7 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 
 	int ret;
 	int i;
-	struct mars_context *mars =
-		(void *)(uintptr_t)event_flag->mars_context_ea;
+	struct mars_context *mars = mars_ea_to_ptr(event_flag->mars_context_ea);
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 

@@ -36,6 +36,7 @@
  */
 
 #include "mars/mars_task_barrier.h"
+#include "mars/mars_context.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
@@ -53,7 +54,7 @@ int mars_task_barrier_initialize(struct mars_context *mars,
 	mars_mutex_initialize((struct mars_mutex *)barrier);
 	mars_mutex_lock((struct mars_mutex *)barrier);
 
-	barrier->mars_context_ea = (uint64_t)(uintptr_t)mars;
+	barrier->mars_context_ea = mars_ptr_to_ea(mars);
 	barrier->total = total;
 	barrier->notified_count = 0;
 	barrier->waited_count = 0;

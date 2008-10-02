@@ -41,6 +41,7 @@
 
 #include "mars/mars_workload_queue.h"
 #include "mars/mars_kernel_types.h"
+#include "mars/mars_context.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
@@ -53,8 +54,8 @@ int workload_queue_initialize(struct mars_workload_queue *queue)
 	int index;
 
 	queue->header.flag = MARS_WORKLOAD_QUEUE_FLAG_NONE;
-	queue->header.queue_ea = (uint64_t)(uintptr_t)queue;
-	queue->header.context_ea = (uint64_t)(uintptr_t)&queue->context;
+	queue->header.queue_ea = mars_ptr_to_ea(queue);
+	queue->header.context_ea = mars_ptr_to_ea(&queue->context);
 
 	/* initialize workload queue blocks */
 	for (block = 0; block < MARS_WORKLOAD_NUM_BLOCKS; block++) {

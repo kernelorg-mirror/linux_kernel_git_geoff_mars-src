@@ -70,10 +70,10 @@ int mars_task_queue_initialize(struct mars_context *mars,
 	mars_mutex_initialize((struct mars_mutex *)queue);
 	mars_mutex_lock((struct mars_mutex *)queue);
 
-	queue->mars_context_ea = (uint64_t)(uintptr_t)mars;
-	queue->buffer_ea = (uint64_t)(uintptr_t)buffer;
-	queue->push_ea = queue->buffer_ea;
-	queue->pop_ea = queue->buffer_ea;
+	queue->mars_context_ea = mars_ptr_to_ea(mars);
+	queue->buffer_ea = mars_ptr_to_ea(buffer);
+	queue->push_ea = mars_ptr_to_ea(buffer);
+	queue->pop_ea = mars_ptr_to_ea(buffer);
 	queue->size = size;
 	queue->depth = depth;
 	queue->direction = direction;
@@ -110,8 +110,7 @@ int mars_task_queue_clear(struct mars_task_queue *queue)
 			MARS_ERROR_ALIGN);
 
 	int i;
-	struct mars_context *mars =
-			(void *)(uintptr_t)queue->mars_context_ea;
+	struct mars_context *mars = mars_ea_to_ptr(queue->mars_context_ea);
 
 	mars_mutex_lock((struct mars_mutex *)queue);
 
@@ -135,8 +134,7 @@ int mars_task_queue_clear(struct mars_task_queue *queue)
 
 static void push_update(struct mars_task_queue *queue)
 {
-	struct mars_context *mars =
-			(void *)(uintptr_t)queue->mars_context_ea;
+	struct mars_context *mars = mars_ea_to_ptr(queue->mars_context_ea);
 
 	/* signal waiting task that queue is ready for pop */
 	if (queue->pop_wait_count) {
@@ -186,7 +184,7 @@ static int push(struct mars_task_queue *queue, const void *data, int try)
 	}
 
 	/* copy data into queue */
-	memcpy((void *)(uintptr_t)queue->push_ea, data, queue->size);
+	memcpy(mars_ea_to_ptr(queue->push_ea), data, queue->size);
 
 	/* update queue data */
 	push_update(queue);
@@ -208,7 +206,7 @@ int mars_task_queue_try_push(struct mars_task_queue *queue, const void *data)
 
 static void pop_update(struct mars_task_queue *queue)
 {
-	struct mars_context *mars = (void *)(uintptr_t)queue->mars_context_ea;
+	struct mars_context *mars = mars_ea_to_ptr(queue->mars_context_ea);
 
 	/* signal waiting task that queue is ready for push */
 	if (queue->push_wait_count) {
@@ -258,7 +256,7 @@ static int pop(struct mars_task_queue *queue, void *data, int peek, int try)
 	}
 
 	/* copy data from queue */
-	memcpy(data, (void *)(uintptr_t)queue->pop_ea, queue->size);
+	memcpy(data, mars_ea_to_ptr(queue->pop_ea), queue->size);
 
 	/* update queue data only if this is not a peek operation */
 	if (!peek)

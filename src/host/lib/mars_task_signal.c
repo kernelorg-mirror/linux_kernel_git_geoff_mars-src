@@ -40,7 +40,6 @@
 #include "mars/mars_context.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
-#include "mars/mars_workload_queue.h"
 
 int mars_task_signal_send(struct mars_task_id *id)
 {
@@ -48,7 +47,7 @@ int mars_task_signal_send(struct mars_task_id *id)
 	MARS_CHECK_RET(id->mars_context_ea, MARS_ERROR_PARAMS);
 
 	int ret;
-	struct mars_context *mars = (void *)(uintptr_t)id->mars_context_ea;
+	struct mars_context *mars = mars_ea_to_ptr(id->mars_context_ea);
 
 	ret = workload_queue_signal_send(mars->workload_queue, id->workload_id);
 	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);

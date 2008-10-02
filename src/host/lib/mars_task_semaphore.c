@@ -38,6 +38,7 @@
 #include <stdlib.h>
 
 #include "mars/mars_task_semaphore.h"
+#include "mars/mars_context.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
@@ -56,7 +57,7 @@ int mars_task_semaphore_initialize(struct mars_context *mars,
 	mars_mutex_initialize((struct mars_mutex *)semaphore);
 	mars_mutex_lock((struct mars_mutex *)semaphore);
 
-	semaphore->mars_context_ea = (uint64_t)(uintptr_t)mars;
+	semaphore->mars_context_ea = mars_ptr_to_ea(mars);
 	semaphore->count = count;
 	semaphore->wait_count = 0;
 

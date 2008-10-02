@@ -69,6 +69,16 @@ struct mars_context {
 extern "C" {
 #endif
 
+static inline void *mars_ea_to_ptr(uint64_t ea)
+{
+	return (void *)(uintptr_t)ea;
+}
+
+static inline uint64_t mars_ptr_to_ea(void *ptr)
+{
+	return (uint64_t)(uintptr_t)ptr;
+}
+
 /**
  * \ingroup group_mars_context
  * \brief [host] Initializes a single MARS context.
