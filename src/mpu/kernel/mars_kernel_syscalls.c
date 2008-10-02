@@ -37,33 +37,31 @@
 
 #include "mars/mars_kernel.h"
 
-struct mars_kernel_syscalls kernel_syscalls;
-
 void *kernel_stack;
 void *workload_stack;
+
+struct mars_kernel_syscalls kernel_syscalls =
+{
+	syscall_get_mars_context_ea,
+	syscall_get_kernel_id,
+	syscall_get_workload_id,
+	syscall_get_workload_ea,
+	syscall_get_workload,
+	syscall_get_workload_by_id,
+	syscall_init,
+	syscall_exit,
+	syscall_yield,
+	syscall_schedule,
+	syscall_wait,
+	syscall_try_wait,
+	syscall_signal_send,
+	syscall_signal_wait,
+	syscall_signal_try_wait
+};
 
 void mars_reentry(void)
 {
 	syscall_resume();
-}
-
-void syscall_setup(void)
-{
-	kernel_syscalls.get_mars_context_ea	= syscall_get_mars_context_ea;
-	kernel_syscalls.get_kernel_id		= syscall_get_kernel_id;
-	kernel_syscalls.get_workload_id		= syscall_get_workload_id;
-	kernel_syscalls.get_workload_ea		= syscall_get_workload_ea;
-	kernel_syscalls.get_workload		= syscall_get_workload;
-	kernel_syscalls.get_workload_by_id	= syscall_get_workload_by_id;
-	kernel_syscalls.init			= syscall_init;
-	kernel_syscalls.exit			= syscall_exit;
-	kernel_syscalls.yield			= syscall_yield;
-	kernel_syscalls.schedule		= syscall_schedule;
-	kernel_syscalls.wait			= syscall_wait;
-	kernel_syscalls.try_wait		= syscall_try_wait;
-	kernel_syscalls.signal_send		= syscall_signal_send;
-	kernel_syscalls.signal_wait		= syscall_signal_wait;
-	kernel_syscalls.signal_try_wait		= syscall_signal_try_wait;
 }
 
 uint64_t syscall_get_mars_context_ea(void)

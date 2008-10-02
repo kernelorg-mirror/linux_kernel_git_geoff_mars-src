@@ -49,8 +49,6 @@ int main(unsigned long long mpu_context_id, unsigned long long kernel_params_ea)
 
 	int exit_flag = 0;
 
-	syscall_setup();
-
 	mars_dma_get_and_wait(&kernel_params, kernel_params_ea,
 		sizeof(struct mars_kernel_params), MARS_DMA_TAG);
 

@@ -92,7 +92,6 @@ uint64_t syscall_get_workload_ea(void);
 struct mars_workload_context *syscall_get_workload(void);
 struct mars_workload_context *syscall_get_workload_by_id(uint16_t workload_id);
 
-void syscall_setup(void);
 void syscall_init(void);
 void syscall_exit(void);
 void syscall_yield(void);
