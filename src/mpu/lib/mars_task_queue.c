@@ -299,7 +299,7 @@ static int pop(uint64_t queue_ea, void *data,
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_area,
+	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
 			MARS_ERROR_FORMAT);
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);

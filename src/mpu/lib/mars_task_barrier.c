@@ -78,7 +78,7 @@ int mars_task_barrier_notify(uint64_t barrier_ea)
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_area,
+	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
 			MARS_ERROR_FORMAT);
 
 	mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
@@ -160,7 +160,7 @@ int mars_task_barrier_wait(uint64_t barrier_ea)
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_area,
+	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
 			MARS_ERROR_FORMAT);
 
 	mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);

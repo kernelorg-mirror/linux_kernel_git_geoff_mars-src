@@ -47,7 +47,7 @@ void task_exec(struct mars_task_context *task)
 	if (!task->stack) {
 		/* dma the exec code into mpu storage from host storage */
 		mars_dma_large_get_and_wait((void *)task->vaddr,
-					task->exec,
+					task->exec_ea,
 					task->exec_size,
 					MARS_DMA_TAG);
 
@@ -72,7 +72,7 @@ void task_exit(struct mars_task_context *task)
 void task_yield(struct mars_task_context *task)
 {
 	MARS_ASSERT(task);
-	MARS_ASSERT(task->context_save_area);
+	MARS_ASSERT(task->context_save_ea);
 	MARS_ASSERT(task->context_save_size);
 
 	/* save workload stack pointer */
@@ -80,7 +80,7 @@ void task_yield(struct mars_task_context *task)
 
 	/* dma context into context save area in host storage */
 	mars_dma_large_put_and_wait((void *)task->vaddr,
-					task->context_save_area,
+					task->context_save_ea,
 					task->context_save_size,
 					MARS_DMA_TAG);
 }
@@ -88,7 +88,7 @@ void task_yield(struct mars_task_context *task)
 void task_resume(struct mars_task_context *task)
 {
 	MARS_ASSERT(task);
-	MARS_ASSERT(task->context_save_area);
+	MARS_ASSERT(task->context_save_ea);
 	MARS_ASSERT(task->context_save_size);
 
 	/* restore workload stack pointer */
@@ -96,7 +96,7 @@ void task_resume(struct mars_task_context *task)
 
 	/* dma context to mpu storage from context save area in host storage */
 	mars_dma_large_get_and_wait((void *)task->vaddr,
-					task->context_save_area,
+					task->context_save_ea,
 					task->context_save_size,
 					MARS_DMA_TAG);
 }

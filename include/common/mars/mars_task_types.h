@@ -150,14 +150,14 @@ struct mars_task_id {
 struct mars_task_context {
 	struct mars_task_id id;		/* task id */
 	struct mars_task_args args;	/* task args */
-	uint64_t exec;			/* ea of exec */
+	uint64_t exec_ea;		/* ea of exec */
 	uint32_t exec_size;		/* size of text and data of exec */
 	uint32_t bss_size;		/* size of bss in memory of exec */
 	uint32_t vaddr;			/* vaddr address of exec */
 	uint32_t entry;			/* entry address of exec */
 	uint32_t stack;			/* stack pointer of exec */
 	uint32_t context_save_size;	/* context save size */
-	uint64_t context_save_area;	/* context save area */
+	uint64_t context_save_ea;	/* context save ea */
 	int32_t exit_code;		/* exit code */
 	uint8_t pad[20];		/* padding */
 } __attribute__((aligned(MARS_TASK_CONTEXT_ALIGN)));

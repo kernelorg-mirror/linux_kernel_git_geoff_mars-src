@@ -89,7 +89,7 @@ int mars_task_initialize(struct mars_context *mars,
 	memcpy(&task->id, id, sizeof(struct mars_task_id));
 
 	/* initialize the elf parameters */
-	task->exec = mars_ptr_to_ea((void *)ehdr + phdr->p_offset);
+	task->exec_ea = mars_ptr_to_ea((void *)ehdr + phdr->p_offset);
 	task->exec_size = phdr->p_filesz;
 	task->bss_size = phdr->p_memsz - phdr->p_filesz;
 	task->vaddr = phdr->p_vaddr;
@@ -98,16 +98,16 @@ int mars_task_initialize(struct mars_context *mars,
 	/* allocate the task context area if specified */
 	if (context_save_size) {
 		task->context_save_size = context_save_size;
-		task->context_save_area = mars_ptr_to_ea(memalign(
+		task->context_save_ea = mars_ptr_to_ea(memalign(
 			MARS_TASK_CONTEXT_SAVE_ALIGN, task->context_save_size));
 
-		MARS_CHECK_CLEANUP_RET(task->context_save_area,
+		MARS_CHECK_CLEANUP_RET(task->context_save_ea,
 			workload_queue_add_cancel(mars->workload_queue,
 				id->workload_id),
 			MARS_ERROR_MEMORY);
 	} else {
 		task->context_save_size = 0;
-		task->context_save_area = 0;
+		task->context_save_ea = 0;
 	}
 
 	/* end process to add the task to the workload queue */
@@ -144,7 +144,7 @@ int mars_task_finalize(struct mars_task_id *id)
 
 	/* free the allocated task context area if it has one */
 	if (task->context_save_size)
-		free(mars_ea_to_ptr(task->context_save_area));
+		free(mars_ea_to_ptr(task->context_save_ea));
 
 	/* end process to remove the task from the workload queue */
 	ret = workload_queue_remove_end(mars->workload_queue, id->workload_id);

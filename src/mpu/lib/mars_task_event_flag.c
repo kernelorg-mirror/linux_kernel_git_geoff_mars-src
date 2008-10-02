@@ -175,7 +175,7 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_area,
+	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
 			MARS_ERROR_FORMAT);
 
 	mars_mutex_lock_get(event_flag_ea, (struct mars_mutex *)&event_flag);

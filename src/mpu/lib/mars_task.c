@@ -60,7 +60,7 @@ int mars_task_yield(void)
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_area,
+	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
 			MARS_ERROR_FORMAT);
 
 	mars_yield();
@@ -86,7 +86,7 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_area,
+	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
 			MARS_ERROR_FORMAT);
 
 	ret = mars_wait(id->workload_id);
