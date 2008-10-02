@@ -101,7 +101,7 @@ static inline uint64_t mars_ptr_to_ea(void *ptr)
  * \n	MARS_ERROR_MEMORY	- not enough memory
  * \n	MARS_ERROR_INTERNAL	- some internal error occurred
  */
-int mars_initialize(struct mars_context *ctx, uint32_t num_mpus);
+int mars_context_create(struct mars_context **mars, uint32_t num_mpus);
 
 /**
  * \ingroup group_mars_context
@@ -118,7 +118,7 @@ int mars_initialize(struct mars_context *ctx, uint32_t num_mpus);
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_STATE	- workload queue is not empty
  */
-int mars_finalize(struct mars_context *ctx);
+int mars_context_destroy(struct mars_context *mars);
 
 #if defined(__cplusplus)
 }

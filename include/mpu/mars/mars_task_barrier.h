@@ -52,20 +52,6 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_barrier
- * \brief [MPU] Initializes a task barrier.
- *
- * \param[out] barrier_ea	- ea of barrier instance to initialize
- * \param[in] total		- number of notifies before barrier released
- * \return
- *	MARS_SUCCESS		- successfully initialized barrier
- * \n	MARS_ERROR_NULL		- ea is 0
- * \n	MARS_ERROR_ALIGN	- ea not properly aligned
- * \n	MARS_ERROR_PARAMS	- total exceeds allowed limit
- */
-int mars_task_barrier_initialize(uint64_t barrier_ea, uint32_t total);
-
-/**
- * \ingroup group_mars_task_barrier
  * \brief [MPU] Notifies a task barrier. (Blocking)
  *
  * \param[in] barrier_ea	- ea of initialized barrier instance

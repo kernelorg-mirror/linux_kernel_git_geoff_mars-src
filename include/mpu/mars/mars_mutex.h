@@ -52,21 +52,6 @@ extern "C" {
 
 /**
  * \ingroup group_mars_mutex
- * \brief [MPU] Initializes a mutex.
- *
- * This function initializes a mutex instance that can be locked or unlocked
- * from both host and MPU to restrict concurrent accesses.
- *
- * \param[in] mutex_ea		-ea of mutex instance to initialize
- * \return
- *	MARS_SUCCESS		- successfully initialized mutex
- * \n	MARS_ERROR_NULL		- ea is 0
- * \n	MARS_ERROR_ALIGN	- ea not aligned properly
- */
-int mars_mutex_initialize(uint64_t mutex_ea);
-
-/**
- * \ingroup group_mars_mutex
  * \brief [MPU] Locks a mutex.
  *
  * This function locks a mutex and blocks other requests to lock it.

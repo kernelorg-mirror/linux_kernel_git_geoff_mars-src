@@ -52,23 +52,6 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief [MPU] Initializes a task event flag.
- *
- * \param[out] event_flag_ea	- ea of event flag instance to initialize
- * \param[in] direction		- direction of the event flag
- * \param[in] clear_mode	- behavior of how the event flag is cleared
- * \return
- *	MARS_SUCCESS		- successfully initialized event flag
- * \n	MARS_ERROR_NULL		- ea is 0
- * \n	MARS_ERROR_ALIGN	- ea not aligned properly
- * \n	MARS_ERROR_PARAMS	- invalid direction or clear mode specified
- */
-int mars_task_event_flag_initialize(uint64_t event_flag_ea,
-				uint8_t direction,
-				uint8_t clear_mode);
-
-/**
- * \ingroup group_mars_task_event_flag
  * \brief [MPU] Clears the bits specified in the task event flag.
  *
  * \param[in] event_flag_ea	- ea of initialized event flag instance

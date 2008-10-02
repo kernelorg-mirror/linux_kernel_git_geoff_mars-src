@@ -54,20 +54,31 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_semaphore
- * \brief [host] Initializes a task semaphore.
+ * \brief [host] Creates a task semaphore.
  *
- * \param[in] mars		- pointer to initialized MARS context
- * \param[out] semaphore	- pointer to semaphore instance to initialize
+ * \param[in] mars		- pointer to MARS context
+ * \param[out] semaphore	- address of pointer to semaphore instance
  * \param[in] count		- initial number of task accesses allowed
  * \return
- *	MARS_SUCCESS		- successfully initialized semaphore
+ *	MARS_SUCCESS		- successfully created semaphore
  * \n	MARS_ERROR_NULL		- null pointer is specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  * \n	MARS_ERROR_PARAMS	- count exceeds allowed limit
  */
-int mars_task_semaphore_initialize(struct mars_context *mars,
-				struct mars_task_semaphore *semaphore,
+int mars_task_semaphore_create(struct mars_context *mars,
+				struct mars_task_semaphore **semaphore,
 				int32_t count);
+
+/**
+ * \ingroup group_mars_task_semaphore
+ * \brief [host] Destroys a task semaphore.
+ *
+ * \param[in] semaphore		- pointer to semaphore instance
+ * \return
+ *	MARS_SUCCESS		- successfully destroyed semaphore
+ * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_ALIGN	- instance not properly aligned
+ */
+int mars_task_semaphore_destroy(struct mars_task_semaphore *semaphore);
 
 #if defined(__cplusplus)
 }

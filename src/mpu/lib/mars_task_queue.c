@@ -47,45 +47,6 @@
 
 static struct mars_task_queue queue;
 
-int mars_task_queue_initialize(uint64_t queue_ea,
-				uint64_t buffer_ea,
-				uint32_t size,
-				uint32_t depth,
-				uint8_t direction)
-{
-	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET(buffer_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((queue_ea & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET((buffer_ea & MARS_TASK_QUEUE_BUFFER_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET((size & MARS_TASK_QUEUE_ENTRY_SIZE_MASK) == 0 &&
-			size <= MARS_TASK_QUEUE_ENTRY_SIZE_MAX,
-			MARS_ERROR_PARAMS);
-	MARS_CHECK_RET(direction == MARS_TASK_QUEUE_HOST_TO_MPU ||
-			direction == MARS_TASK_QUEUE_MPU_TO_HOST ||
-			direction == MARS_TASK_QUEUE_MPU_TO_MPU,
-			MARS_ERROR_PARAMS);
-
-	mars_mutex_initialize(queue_ea);
-	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
-
-	queue.mars_context_ea = mars_get_mars_context_ea();
-	queue.buffer_ea = buffer_ea;
-	queue.push_ea = queue.buffer_ea;
-	queue.pop_ea = queue.buffer_ea;
-	queue.size = size;
-	queue.depth = depth;
-	queue.direction = direction;
-	queue.count = 0;
-	queue.push_wait_count = 0;
-	queue.pop_wait_count = 0;
-
-	mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
-
-	return MARS_SUCCESS;
-}
-
 int mars_task_queue_count(uint64_t queue_ea, uint32_t *count)
 {
 	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);

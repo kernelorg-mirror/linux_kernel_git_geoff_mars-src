@@ -37,6 +37,7 @@
 
 #include <sched.h>
 #include <string.h>
+#include <malloc.h>
 
 #include "mars/mars_task_event_flag.h"
 #include "mars/mars_workload_queue.h"
@@ -45,15 +46,13 @@
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-int mars_task_event_flag_initialize(struct mars_context *mars,
-				struct mars_task_event_flag *event_flag,
+int mars_task_event_flag_create(struct mars_context *mars,
+				struct mars_task_event_flag **event_flag_ret,
 				uint8_t direction,
 				uint8_t clear_mode)
 {
 	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
-	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)event_flag & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
+	MARS_CHECK_RET(event_flag_ret, MARS_ERROR_NULL);
 	MARS_CHECK_RET(direction == MARS_TASK_EVENT_FLAG_HOST_TO_MPU ||
 			direction == MARS_TASK_EVENT_FLAG_MPU_TO_HOST ||
 			direction == MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
@@ -62,8 +61,13 @@ int mars_task_event_flag_initialize(struct mars_context *mars,
 			clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_MANUAL,
 			MARS_ERROR_PARAMS);
 
-	mars_mutex_initialize((struct mars_mutex *)event_flag);
-	mars_mutex_lock((struct mars_mutex *)event_flag);
+	struct mars_task_event_flag *event_flag;
+
+	event_flag = (struct mars_task_event_flag *)
+		memalign(MARS_TASK_EVENT_FLAG_ALIGN, MARS_TASK_EVENT_FLAG_SIZE);
+	MARS_CHECK_RET(event_flag, MARS_ERROR_MEMORY);
+
+	mars_mutex_reset((struct mars_mutex *)event_flag);
 
 	event_flag->mars_context_ea = mars_ptr_to_ea(mars);
 	event_flag->bits = 0;
@@ -71,7 +75,16 @@ int mars_task_event_flag_initialize(struct mars_context *mars,
 	event_flag->clear_mode = clear_mode;
 	event_flag->wait_count = 0;
 
-	mars_mutex_unlock((struct mars_mutex *)event_flag);
+	*event_flag_ret = event_flag;
+
+	return MARS_SUCCESS;
+}
+
+int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag)
+{
+	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
+
+	free(event_flag);
 
 	return MARS_SUCCESS;
 }
@@ -80,8 +93,6 @@ int mars_task_event_flag_clear(struct mars_task_event_flag *event_flag,
 				uint32_t bits)
 {
 	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)event_flag & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 
@@ -100,8 +111,6 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 	MARS_CHECK_RET(event_flag->mars_context_ea, MARS_ERROR_NULL);
 	MARS_CHECK_RET(event_flag->direction ==
 			MARS_TASK_EVENT_FLAG_HOST_TO_MPU, MARS_ERROR_STATE);
-	MARS_CHECK_RET(((uintptr_t)event_flag & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
 
 	int ret;
 	int i;
@@ -164,8 +173,6 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 	MARS_CHECK_RET(mask_mode == MARS_TASK_EVENT_FLAG_MASK_OR ||
 			mask_mode == MARS_TASK_EVENT_FLAG_MASK_AND,
 			MARS_ERROR_PARAMS);
-	MARS_CHECK_RET(((uintptr_t)event_flag & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 
@@ -212,8 +219,6 @@ int mars_task_event_flag_try_wait(struct mars_task_event_flag *event_flag,
 	MARS_CHECK_RET(mask_mode == MARS_TASK_EVENT_FLAG_MASK_OR ||
 			mask_mode == MARS_TASK_EVENT_FLAG_MASK_AND,
 			MARS_ERROR_PARAMS);
-	MARS_CHECK_RET(((uintptr_t)event_flag & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 

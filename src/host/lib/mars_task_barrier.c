@@ -35,24 +35,29 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <malloc.h>
+
 #include "mars/mars_task_barrier.h"
 #include "mars/mars_context.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-int mars_task_barrier_initialize(struct mars_context *mars,
-				struct mars_task_barrier *barrier,
+int mars_task_barrier_create(struct mars_context *mars,
+				struct mars_task_barrier **barrier_ret,
 				uint32_t total)
 {
 	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
-	MARS_CHECK_RET(barrier, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)barrier & MARS_TASK_BARRIER_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
+	MARS_CHECK_RET(barrier_ret, MARS_ERROR_NULL);
 	MARS_CHECK_RET(total <= MARS_TASK_BARRIER_WAIT_MAX, MARS_ERROR_PARAMS);
 
-	mars_mutex_initialize((struct mars_mutex *)barrier);
-	mars_mutex_lock((struct mars_mutex *)barrier);
+	struct mars_task_barrier *barrier;
+
+	barrier = (struct mars_task_barrier *)
+		memalign(MARS_TASK_BARRIER_ALIGN, MARS_TASK_BARRIER_SIZE);
+	MARS_CHECK_RET(barrier, MARS_ERROR_MEMORY);
+
+	mars_mutex_reset((struct mars_mutex *)barrier);
 
 	barrier->mars_context_ea = mars_ptr_to_ea(mars);
 	barrier->total = total;
@@ -61,7 +66,16 @@ int mars_task_barrier_initialize(struct mars_context *mars,
 	barrier->notify_wait_count = 0;
 	barrier->wait_count = 0;
 
-	mars_mutex_unlock((struct mars_mutex *)barrier);
+	*barrier_ret = barrier;
+
+	return MARS_SUCCESS;
+}
+
+int mars_task_barrier_destroy(struct mars_task_barrier *barrier)
+{
+	MARS_CHECK_RET(barrier, MARS_ERROR_NULL);
+
+	free(barrier);
 
 	return MARS_SUCCESS;
 }

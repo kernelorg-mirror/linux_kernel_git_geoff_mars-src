@@ -44,20 +44,6 @@
 
 static struct mars_mutex mutex;
 
-int mars_mutex_initialize(uint64_t mutex_ea)
-{
-	MARS_CHECK_RET(mutex_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((mutex_ea & MARS_MUTEX_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
-	mutex.lock = MARS_MUTEX_UNLOCKED;
-
-	mars_dma_put_and_wait(&mutex, mutex_ea, sizeof(struct mars_mutex),
-		MARS_DMA_TAG);
-
-	return MARS_SUCCESS;
-}
-
 int mars_mutex_lock(uint64_t mutex_ea)
 {
 	return mars_mutex_lock_get(mutex_ea, &mutex);

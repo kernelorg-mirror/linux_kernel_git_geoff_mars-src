@@ -45,14 +45,14 @@
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-int mars_task_initialize(struct mars_context *mars,
-			struct mars_task_id *id,
+int mars_task_create(struct mars_context *mars,
+			struct mars_task_id *id_ret,
 			const char *name,
 			const void *elf_image,
 			uint32_t context_save_size)
 {
 	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
-	MARS_CHECK_RET(id, MARS_ERROR_NULL);
+	MARS_CHECK_RET(id_ret, MARS_ERROR_NULL);
 	MARS_CHECK_RET(elf_image, MARS_ERROR_NULL);
 	MARS_CHECK_RET(!name || strlen(name) < MARS_TASK_NAME_LEN_MAX,
 			MARS_ERROR_PARAMS);
@@ -60,6 +60,7 @@ int mars_task_initialize(struct mars_context *mars,
 			MARS_ERROR_PARAMS);
 
 	int ret;
+	uint16_t workload_id;
 	struct mars_task_context *task;
 	struct mars_workload_context *workload;
 	Elf32_Ehdr *ehdr = (Elf32_Ehdr *)elf_image;
@@ -70,23 +71,19 @@ int mars_task_initialize(struct mars_context *mars,
 	MARS_CHECK_RET(phdr->p_vaddr == MARS_TASK_ELF_VADDR,
 			MARS_ERROR_FORMAT);
 
-	/* initialize task context */
-	id->mars_context_ea = mars_ptr_to_ea(mars);
-
-	/* copy the task name into task id */
-	if (name)
-		strcpy((char *)&id->name, name);
-
 	/* begin process to add the task to the workload queue */
-	ret = workload_queue_add_begin(mars->workload_queue, &id->workload_id,
+	ret = workload_queue_add_begin(mars->workload_queue, &workload_id,
 				MARS_WORKLOAD_TYPE_TASK, &workload);
 	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
 
 	/* cast workload context to task context */
 	task = (struct mars_task_context *)workload;
 
-	/* initialize task specific id */
-	memcpy(&task->id, id, sizeof(struct mars_task_id));
+	/* initialize task id */
+	task->id.mars_context_ea = mars_ptr_to_ea(mars);
+	task->id.workload_id = workload_id;
+	if (name)
+		strcpy((char *)task->id.name, name);
 
 	/* initialize the elf parameters */
 	task->exec_ea = mars_ptr_to_ea((void *)ehdr + phdr->p_offset);
@@ -103,7 +100,7 @@ int mars_task_initialize(struct mars_context *mars,
 
 		MARS_CHECK_CLEANUP_RET(task->context_save_ea,
 			workload_queue_add_cancel(mars->workload_queue,
-				id->workload_id),
+				workload_id),
 			MARS_ERROR_MEMORY);
 	} else {
 		task->context_save_size = 0;
@@ -111,19 +108,22 @@ int mars_task_initialize(struct mars_context *mars,
 	}
 
 	/* end process to add the task to the workload queue */
-	ret = workload_queue_add_end(mars->workload_queue, id->workload_id);
+	ret = workload_queue_add_end(mars->workload_queue, workload_id);
 	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS,
 			workload_queue_add_cancel(mars->workload_queue,
-				id->workload_id),
+				workload_id),
 			ret);
 
-	MARS_PRINT("Initialize Task Context %d\n", task->id.workload_id);
+	/* return id to caller */
+	*id_ret = task->id;
+
+	MARS_PRINT("Initialize Task Context %d\n", workload_id);
 	MARS_PRINT_TASK_CONTEXT(&task);
 
 	return MARS_SUCCESS;
 }
 
-int mars_task_finalize(struct mars_task_id *id)
+int mars_task_destroy(struct mars_task_id *id)
 {
 	MARS_CHECK_RET(id, MARS_ERROR_NULL);
 	MARS_CHECK_RET(id->mars_context_ea, MARS_ERROR_PARAMS);

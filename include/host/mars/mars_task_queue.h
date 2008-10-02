@@ -71,12 +71,13 @@ extern "C" {
  * \n	MARS_ERROR_PARAMS	- depth exceeds allowed limit
  * \n	MARS_ERROR_PARAMS	- invalid direction specified
  */
-int mars_task_queue_initialize(struct mars_context *mars,
-				struct mars_task_queue *queue,
-				void *buffer,
+int mars_task_queue_create(struct mars_context *mars,
+				struct mars_task_queue **queue,
 				uint32_t size,
 				uint32_t depth,
 				uint8_t direction);
+
+int mars_task_queue_destroy(struct mars_task_queue *queue);
 
 /**
  * \ingroup group_mars_task_queue

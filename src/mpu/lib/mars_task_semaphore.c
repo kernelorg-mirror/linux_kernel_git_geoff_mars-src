@@ -47,26 +47,6 @@
 
 static struct mars_task_semaphore semaphore;
 
-int mars_task_semaphore_initialize(uint64_t semaphore_ea, int32_t count)
-{
-	MARS_CHECK_RET(semaphore_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((semaphore_ea & MARS_TASK_SEMAPHORE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(abs(count) <= MARS_TASK_SEMAPHORE_WAIT_MAX,
-			MARS_ERROR_PARAMS);
-
-	mars_mutex_initialize(semaphore_ea);
-	mars_mutex_lock_get(semaphore_ea, (struct mars_mutex *)&semaphore);
-
-	semaphore.mars_context_ea = mars_get_mars_context_ea();
-	semaphore.count = count;
-	semaphore.wait_count = 0;
-
-	mars_mutex_unlock_put(semaphore_ea, (struct mars_mutex *)&semaphore);
-
-	return MARS_SUCCESS;
-}
-
 int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 {
 	MARS_CHECK_RET(semaphore_ea, MARS_ERROR_NULL);

@@ -35,17 +35,43 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <malloc.h>
 #include <ppu_intrinsics.h>
 
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-int mars_mutex_initialize(struct mars_mutex *mutex)
+int mars_mutex_create(struct mars_mutex **mutex_ret)
+{
+	MARS_CHECK_RET(mutex_ret, MARS_ERROR_NULL);
+
+	struct mars_mutex *mutex;
+
+	mutex = (struct mars_mutex *)
+		memalign(MARS_MUTEX_ALIGN, sizeof(struct mars_mutex));
+	MARS_CHECK_RET(mutex, MARS_ERROR_MEMORY);
+
+	mutex->lock = MARS_MUTEX_UNLOCKED;
+	__lwsync();
+
+	*mutex_ret = mutex;
+
+	return MARS_SUCCESS;
+}
+
+int mars_mutex_destroy(struct mars_mutex *mutex)
 {
 	MARS_CHECK_RET(mutex, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)mutex & MARS_MUTEX_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
+
+	free(mutex);
+
+	return MARS_SUCCESS;
+}
+
+int mars_mutex_reset(struct mars_mutex *mutex)
+{
+	MARS_CHECK_RET(mutex, MARS_ERROR_NULL);
 
 	mutex->lock = MARS_MUTEX_UNLOCKED;
 	__lwsync();
@@ -56,8 +82,6 @@ int mars_mutex_initialize(struct mars_mutex *mutex)
 int mars_mutex_lock(struct mars_mutex *mutex)
 {
 	MARS_CHECK_RET(mutex, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)mutex & MARS_MUTEX_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
 
 	do {
 		do {
@@ -72,8 +96,6 @@ int mars_mutex_lock(struct mars_mutex *mutex)
 int mars_mutex_unlock(struct mars_mutex *mutex)
 {
 	MARS_CHECK_RET(mutex, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)mutex & MARS_MUTEX_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
 	MARS_CHECK_RET(mutex->lock == MARS_MUTEX_LOCKED, MARS_ERROR_STATE);
 
 	__lwsync();

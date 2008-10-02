@@ -46,35 +46,6 @@
 
 static struct mars_task_event_flag event_flag;
 
-int mars_task_event_flag_initialize(uint64_t event_flag_ea,
-				uint8_t direction,
-				uint8_t clear_mode)
-{
-	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(direction == MARS_TASK_EVENT_FLAG_HOST_TO_MPU ||
-			direction == MARS_TASK_EVENT_FLAG_MPU_TO_HOST ||
-			direction == MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
-			MARS_ERROR_PARAMS);
-	MARS_CHECK_RET (clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO ||
-			clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_MANUAL,
-			MARS_ERROR_PARAMS);
-
-	mars_mutex_initialize(event_flag_ea);
-	mars_mutex_lock_get(event_flag_ea, (struct mars_mutex *)&event_flag);
-
-	event_flag.mars_context_ea = mars_get_mars_context_ea();
-	event_flag.bits = 0;
-	event_flag.direction = direction;
-	event_flag.clear_mode = clear_mode;
-	event_flag.wait_count = 0;
-
-	mars_mutex_unlock_put(event_flag_ea, (struct mars_mutex *)&event_flag);
-
-	return MARS_SUCCESS;
-}
-
 int mars_task_event_flag_clear(uint64_t event_flag_ea, uint32_t bits)
 {
 	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);

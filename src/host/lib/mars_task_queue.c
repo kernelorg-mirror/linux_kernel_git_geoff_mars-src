@@ -37,6 +37,7 @@
 
 #include <sched.h>
 #include <string.h>
+#include <malloc.h>
 
 #include "mars/mars_task_queue.h"
 #include "mars/mars_workload_queue.h"
@@ -45,20 +46,14 @@
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-int mars_task_queue_initialize(struct mars_context *mars,
-				struct mars_task_queue *queue,
-				void *buffer,
+int mars_task_queue_create(struct mars_context *mars,
+				struct mars_task_queue **queue_ret,
 				uint32_t size,
 				uint32_t depth,
 				uint8_t direction)
 {
 	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
-	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
-	MARS_CHECK_RET(buffer, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(((uintptr_t)buffer & MARS_TASK_QUEUE_BUFFER_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
+	MARS_CHECK_RET(queue_ret, MARS_ERROR_NULL);
 	MARS_CHECK_RET((size & MARS_TASK_QUEUE_ENTRY_SIZE_MASK) == 0 &&
 			size <= MARS_TASK_QUEUE_ENTRY_SIZE_MAX,
 			MARS_ERROR_PARAMS);
@@ -67,8 +62,17 @@ int mars_task_queue_initialize(struct mars_context *mars,
 			direction == MARS_TASK_QUEUE_MPU_TO_MPU,
 			MARS_ERROR_PARAMS);
 
-	mars_mutex_initialize((struct mars_mutex *)queue);
-	mars_mutex_lock((struct mars_mutex *)queue);
+	struct mars_task_queue *queue;
+	void *buffer;
+
+	queue = (struct mars_task_queue *)
+		memalign(MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
+	MARS_CHECK_RET(queue, MARS_ERROR_MEMORY);
+
+	buffer = memalign(MARS_TASK_QUEUE_BUFFER_ALIGN, size * depth);
+	MARS_CHECK_CLEANUP_RET(buffer, free(queue), MARS_ERROR_MEMORY);
+
+	mars_mutex_reset((struct mars_mutex *)queue);
 
 	queue->mars_context_ea = mars_ptr_to_ea(mars);
 	queue->buffer_ea = mars_ptr_to_ea(buffer);
@@ -81,7 +85,16 @@ int mars_task_queue_initialize(struct mars_context *mars,
 	queue->push_wait_count = 0;
 	queue->pop_wait_count = 0;
 
-	mars_mutex_unlock((struct mars_mutex *)queue);
+	*queue_ret = queue;
+
+	return MARS_SUCCESS;
+}
+
+int mars_task_queue_destroy(struct mars_task_queue *queue)
+{
+	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
+
+	free(queue);
 
 	return MARS_SUCCESS;
 }

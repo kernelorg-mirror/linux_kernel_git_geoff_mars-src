@@ -52,20 +52,6 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_semaphore
- * \brief [MPU] Initializes a task semaphore.
- *
- * \param[out] semaphore_ea	- ea of semaphore instance to initialize
- * \param[in] count		- initial number of task accesses allowed
- * \return
- *	MARS_SUCCESS		- successfully initialized semaphore
- * \n	MARS_ERROR_NULL		- ea is 0
- * \n	MARS_ERROR_ALIGN	- ea not aligned properly
- * \n	MARS_ERROR_PARAMS	- count exceeds allowed limit
- */
-int mars_task_semaphore_initialize(uint64_t semaphore_ea, int32_t count);
-
-/**
- * \ingroup group_mars_task_semaphore
  * \brief [MPU] Acquires a task semaphore. (Blocking)
  *
  * \param[in] semaphore_ea	- ea of initialized semaphore instance

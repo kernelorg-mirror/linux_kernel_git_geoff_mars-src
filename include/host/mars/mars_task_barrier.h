@@ -65,9 +65,11 @@ extern "C" {
  * \n	MARS_ERROR_ALIGN	- instance not properly aligned
  * \n	MARS_ERROR_PARAMS	- total exceeds allowed limit
  */
-int mars_task_barrier_initialize(struct mars_context *mars,
-				struct mars_task_barrier *barrier,
+int mars_task_barrier_create(struct mars_context *mars,
+				struct mars_task_barrier **barrier,
 				uint32_t total);
+
+int mars_task_barrier_destroy(struct mars_task_barrier *barrier);
 
 #if defined(__cplusplus)
 }

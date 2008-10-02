@@ -38,6 +38,7 @@
 #include <sched.h>
 #include <unistd.h>
 #include <string.h>
+#include <malloc.h>
 
 #include "mars/mars_workload_queue.h"
 #include "mars/mars_kernel_types.h"
@@ -46,26 +47,31 @@
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-int workload_queue_initialize(struct mars_workload_queue *queue)
+int workload_queue_create(struct mars_workload_queue **queue_ret)
 {
-	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
+	MARS_CHECK_RET(queue_ret, MARS_ERROR_NULL);
 
 	int block;
 	int index;
 
+	struct mars_workload_queue *queue;
+
+	/* allocate */
+	queue = (struct mars_workload_queue *)memalign(
+		MARS_WORKLOAD_QUEUE_ALIGN, sizeof(struct mars_workload_queue));
+	MARS_CHECK_RET(queue, MARS_ERROR_MEMORY);
+
+	/* initialize workload queue header */
 	queue->header.flag = MARS_WORKLOAD_QUEUE_FLAG_NONE;
 	queue->header.queue_ea = mars_ptr_to_ea(queue);
 	queue->header.context_ea = mars_ptr_to_ea(&queue->context);
 
 	/* initialize workload queue blocks */
 	for (block = 0; block < MARS_WORKLOAD_NUM_BLOCKS; block++) {
-		struct mars_workload_queue_block *p = &queue->block[block];
-
-		mars_mutex_initialize((struct mars_mutex *)p);
-		mars_mutex_lock((struct mars_mutex *)p);
+		mars_mutex_reset((struct mars_mutex *)&queue->block[block]);
 
 		for (index = 0; index < MARS_WORKLOAD_PER_BLOCK; index++) {
-			uint64_t *bits = &p->bits[index];
+			uint64_t *bits = &queue->block[block].bits[index];
 
 			MARS_BITS_SET(bits, TYPE,
 				MARS_WORKLOAD_TYPE_NONE);
@@ -80,14 +86,14 @@ int workload_queue_initialize(struct mars_workload_queue *queue)
 			MARS_BITS_SET(bits, WAIT_ID,
 				MARS_WORKLOAD_ID_NONE);
 		}
-
-		mars_mutex_unlock((struct mars_mutex *)p);
 	}
+
+	*queue_ret = queue;
 
 	return MARS_SUCCESS;
 }
 
-int workload_queue_finalize(struct mars_workload_queue *queue)
+int workload_queue_destroy(struct mars_workload_queue *queue)
 {
 	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
 
@@ -110,6 +116,9 @@ int workload_queue_finalize(struct mars_workload_queue *queue)
 
 	/* found some task left in workload queue */
 	MARS_CHECK_RET(id < MARS_WORKLOAD_MAX, MARS_ERROR_STATE);
+
+	/* free allocated memory */
+	free(queue);
 
 	return MARS_SUCCESS;
 }

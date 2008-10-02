@@ -63,7 +63,11 @@ extern "C" {
  * \n	MARS_ERROR_NULL		- null pointer is specified
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  */
-int mars_mutex_initialize(struct mars_mutex *mutex);
+int mars_mutex_create(struct mars_mutex **mutex);
+
+int mars_mutex_destroy(struct mars_mutex *mutex);
+
+int mars_mutex_reset(struct mars_mutex *mutex);
 
 /**
  * \ingroup group_mars_mutex

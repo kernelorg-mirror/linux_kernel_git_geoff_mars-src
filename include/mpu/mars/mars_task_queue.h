@@ -52,30 +52,6 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [MPU] Initializes a task queue.
- *
- * \param[out] queue_ea		- ea of queue instance to initialize
- * \param[in] buffer_ea		- ea of data buffer
- * \param[in] size		- size of each data entry in data buffer
- * \param[in] depth		- maximum number of data entries in data buffer
- * \param[in] direction		- direction of the queue
- * \return
- *	MARS_SUCCESS		- successfully initialized queue
- * \n	MARS_ERROR_NULL		- ea is 0
- * \n	MARS_ERROR_ALIGN	- ea not aligned properly
- * \n	MARS_ERROR_PARAMS	- size is not multiple of 16 bytes or is greater
- *				  than 16KB maximum
- * \n	MARS_ERROR_PARAMS	- depth exceeds allowed limit
- * \n	MARS_ERROR_PARAMS	- invalid direction specified
- */
-int mars_task_queue_initialize(uint64_t queue_ea,
-				uint64_t buffer_ea,
-				uint32_t size,
-				uint32_t depth,
-				uint8_t direction);
-
-/**
- * \ingroup group_mars_task_queue
  * \brief [MPU] Returns the number of items in the task queue.
  *
  * \param[in] queue_ea		- ea of initialized queue instance

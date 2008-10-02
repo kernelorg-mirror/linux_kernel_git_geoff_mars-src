@@ -98,7 +98,7 @@ extern "C" {
  * \n	MARS_ERROR_MEMORY	- not enough memory
  * \n	MARS_ERROR_LIMIT	- task queue is currently full
  */
-int mars_task_initialize(struct mars_context *mars,
+int mars_task_create(struct mars_context *mars,
 			struct mars_task_id *id,
 			const char *name,
 			const void *elf_image,
@@ -123,7 +123,7 @@ int mars_task_initialize(struct mars_context *mars,
  * \n	MARS_ERROR_PARAMS	- bad task id specified
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  */
-int mars_task_finalize(struct mars_task_id *id);
+int mars_task_destroy(struct mars_task_id *id);
 
 /**
  * \ingroup group_mars_task

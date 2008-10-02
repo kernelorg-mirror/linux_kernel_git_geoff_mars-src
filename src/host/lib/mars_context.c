@@ -72,16 +72,22 @@ static void *mpu_context_thread(void *arg)
 	return (void *)MARS_SUCCESS;
 }
 
-static int create_mpu_contexts(struct mars_context *mars, uint32_t num_mpus)
+static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 {
 	MARS_ASSERT(mars);
 
 	int ret;
 	unsigned int i;
 
+	/* allocate mpu context thread array */
+	mars->mpu_context_threads = (pthread_t *)
+		malloc(sizeof(pthread_t) * num_mpus);
+	MARS_CHECK_RET(mars->mpu_context_threads, MARS_ERROR_MEMORY);
+
 	/* create threads for each mpu context */
 	for (i = 0; i < num_mpus; i++) {
 		struct mars_kernel_params *params = &mars->kernel_params[i];
+
 		params->id = i;
 		params->mars_context_ea =
 				mars_ptr_to_ea(mars);
@@ -98,7 +104,7 @@ static int create_mpu_contexts(struct mars_context *mars, uint32_t num_mpus)
 	return MARS_SUCCESS;
 }
 
-static int destroy_mpu_contexts(struct mars_context *mars)
+static int mpu_contexts_destroy(struct mars_context *mars)
 {
 	MARS_ASSERT(mars);
 
@@ -116,17 +122,21 @@ static int destroy_mpu_contexts(struct mars_context *mars)
 		MARS_CHECK_RET(!ret && !p_ret, MARS_ERROR_INTERNAL);
 	}
 
+	/* free mpu context thread array */
+	free(mars->mpu_context_threads);
+
 	return MARS_SUCCESS;
 }
 
-int mars_initialize(struct mars_context *mars, uint32_t num_mpus)
+int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus)
 {
-	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
+	MARS_CHECK_RET(mars_ret, MARS_ERROR_NULL);
 
-	MARS_PRINT("Initialize MARS Context (%p)\n", mars);
+	MARS_PRINT("Created MARS Context (%p)\n", mars);
 
 	int ret;
 	int num_mpus_max;
+	struct mars_context *mars;
 
 	/* check max available mpus */
 	num_mpus_max = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
@@ -137,6 +147,10 @@ int mars_initialize(struct mars_context *mars, uint32_t num_mpus)
 	if (!num_mpus)
 		num_mpus = num_mpus_max;
 
+	/* allocate */
+	mars = malloc(sizeof(struct mars_context));
+	MARS_CHECK_RET(mars, MARS_ERROR_MEMORY);
+
 	/* zero context */
 	memset(mars, 0, sizeof(struct mars_context));
 
@@ -144,60 +158,51 @@ int mars_initialize(struct mars_context *mars, uint32_t num_mpus)
 	mars->kernel_params = (struct mars_kernel_params *)
 		memalign(MARS_KERNEL_PARAMS_ALIGN,
 			sizeof(struct mars_kernel_params) * num_mpus);
-	MARS_CHECK_CLEANUP_RET(mars->kernel_params, mars_finalize(mars),
+	MARS_CHECK_CLEANUP_RET(mars->kernel_params,
+				mars_context_destroy(mars),
 				MARS_ERROR_MEMORY);
 
-	/* allocate workload queue */
-	mars->workload_queue = (struct mars_workload_queue *)
-		memalign(MARS_WORKLOAD_QUEUE_ALIGN,
-			sizeof(struct mars_workload_queue));
-	MARS_CHECK_CLEANUP_RET(mars->workload_queue, mars_finalize(mars),
-				MARS_ERROR_MEMORY);
+	/* create workload queue */
+	ret = workload_queue_create(&mars->workload_queue);
+	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS,
+				mars_context_destroy(mars),
+				ret);
 
-	/* allocate mpu context thread array */
-	mars->mpu_context_threads = (pthread_t *)
-		malloc(sizeof(pthread_t) * num_mpus);
-	MARS_CHECK_CLEANUP_RET(mars->mpu_context_threads, mars_finalize(mars),
-				MARS_ERROR_MEMORY);
+	/* create mpu contexts */
+	ret = mpu_contexts_create(mars, num_mpus);
+	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS,
+				mars_context_destroy(mars),
+				ret);
 
-	/* initialize workload queue */
-	ret = workload_queue_initialize(mars->workload_queue);
-	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS, mars_finalize(mars), ret);
-
-	/* create contexts */
-	ret = create_mpu_contexts(mars, num_mpus);
-	MARS_CHECK_CLEANUP_RET(ret == MARS_SUCCESS, mars_finalize(mars), ret);
+	/* return mars context pointer */
+	*mars_ret = mars;
 
 	return MARS_SUCCESS;
 }
 
-int mars_finalize(struct mars_context *mars)
+int mars_context_destroy(struct mars_context *mars)
 {
 	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
 
 	int ret;
 
-	/* destroy contexts */
+	/* destroy mpu contexts */
 	if (mars->mpu_context_count) {
-		ret = destroy_mpu_contexts(mars);
+		ret = mpu_contexts_destroy(mars);
 		MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
 	}
 
-	/* finalize workload queue */
+	/* destroy workload queue */
 	if (mars->workload_queue) {
-		ret = workload_queue_finalize(mars->workload_queue);
+		ret = workload_queue_destroy(mars->workload_queue);
 		MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
 	}
 
 	/* free allocated memory */
-	free(mars->mpu_context_threads);
-	free(mars->workload_queue);
 	free(mars->kernel_params);
+	free(mars);
 
-	/* zero context */
-	memset(mars, 0, sizeof(struct mars_context));
-
-	MARS_PRINT("Finalize MARS Context (%p)\n", mars);
+	MARS_PRINT("Destroyed MARS Context (%p)\n", mars);
 
 	return MARS_SUCCESS;
 }

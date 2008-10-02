@@ -36,6 +36,7 @@
  */
 
 #include <stdlib.h>
+#include <malloc.h>
 
 #include "mars/mars_task_semaphore.h"
 #include "mars/mars_context.h"
@@ -43,25 +44,37 @@
 #include "mars/mars_error.h"
 #include "mars/mars_debug.h"
 
-int mars_task_semaphore_initialize(struct mars_context *mars,
-				struct mars_task_semaphore *semaphore,
+int mars_task_semaphore_create(struct mars_context *mars,
+				struct mars_task_semaphore **semaphore_ret,
 				int32_t count)
 {
 	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
-	MARS_CHECK_RET(semaphore, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)semaphore & MARS_TASK_SEMAPHORE_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
+	MARS_CHECK_RET(semaphore_ret, MARS_ERROR_NULL);
 	MARS_CHECK_RET(abs(count) < MARS_TASK_SEMAPHORE_WAIT_MAX,
 			MARS_ERROR_PARAMS);
 
-	mars_mutex_initialize((struct mars_mutex *)semaphore);
-	mars_mutex_lock((struct mars_mutex *)semaphore);
+	struct mars_task_semaphore *semaphore;
+
+	semaphore = (struct mars_task_semaphore *)
+		memalign(MARS_TASK_SEMAPHORE_ALIGN, MARS_TASK_SEMAPHORE_SIZE);
+	MARS_CHECK_RET(semaphore, MARS_ERROR_MEMORY);
+
+	mars_mutex_reset((struct mars_mutex *)semaphore);
 
 	semaphore->mars_context_ea = mars_ptr_to_ea(mars);
 	semaphore->count = count;
 	semaphore->wait_count = 0;
 
-	mars_mutex_unlock((struct mars_mutex *)semaphore);
+	*semaphore_ret = semaphore;
+
+	return MARS_SUCCESS;
+}
+
+int mars_task_semaphore_destroy(struct mars_task_semaphore *semaphore)
+{
+	MARS_CHECK_RET(semaphore, MARS_ERROR_NULL);
+
+	free(semaphore);
 
 	return MARS_SUCCESS;
 }

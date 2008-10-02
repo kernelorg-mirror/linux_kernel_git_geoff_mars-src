@@ -44,28 +44,6 @@
 
 static struct mars_task_barrier barrier;
 
-int mars_task_barrier_initialize(uint64_t barrier_ea, uint32_t total)
-{
-	MARS_CHECK_RET(barrier_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(total <= MARS_TASK_BARRIER_WAIT_MAX, MARS_ERROR_PARAMS);
-
-	mars_mutex_initialize(barrier_ea);
-	mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
-
-	barrier.mars_context_ea = mars_get_mars_context_ea();
-	barrier.total = total;
-	barrier.notified_count = 0;
-	barrier.waited_count = 0;
-	barrier.notify_wait_count = 0;
-	barrier.wait_count = 0;
-
-	mars_mutex_unlock_put(barrier_ea, (struct mars_mutex *)&barrier);
-
-	return MARS_SUCCESS;
-}
-
 int mars_task_barrier_notify(uint64_t barrier_ea)
 {
 	MARS_CHECK_RET(barrier_ea, MARS_ERROR_NULL);

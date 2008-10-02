@@ -66,10 +66,12 @@ extern "C" {
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  * \n	MARS_ERROR_PARAMS	- invalid direction or clear mode specified
  */
-int mars_task_event_flag_initialize(struct mars_context *mars,
-				struct mars_task_event_flag *event_flag,
+int mars_task_event_flag_create(struct mars_context *mars,
+				struct mars_task_event_flag **event_flag,
 				uint8_t direction,
 				uint8_t clear_mode);
+
+int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag);
 
 /**
  * \ingroup group_mars_task_event_flag
