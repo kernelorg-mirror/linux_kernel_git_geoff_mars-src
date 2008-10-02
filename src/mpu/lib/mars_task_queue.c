@@ -43,16 +43,18 @@
 #include "mars/mars_dma.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 static struct mars_task_queue queue;
 
 int mars_task_queue_count(uint64_t queue_ea, uint32_t *count)
 {
-	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET(count, MARS_ERROR_NULL);
-	MARS_CHECK_RET((queue_ea & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
+	/* check function params */
+	if (!queue_ea)
+		return MARS_ERROR_NULL;
+	if (!count)
+		return MARS_ERROR_NULL;
+	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
 
@@ -66,11 +68,13 @@ int mars_task_queue_count(uint64_t queue_ea, uint32_t *count)
 
 int mars_task_queue_clear(uint64_t queue_ea)
 {
-	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((queue_ea & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	int i;
+
+	/* check function params */
+	if (!queue_ea)
+		return MARS_ERROR_NULL;
+	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
 
@@ -118,21 +122,24 @@ static void push_update(void)
 static int push(uint64_t queue_ea, const void *data,
 		int try, int begin, uint32_t tag)
 {
-	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(((uintptr_t)data & MARS_TASK_QUEUE_ENTRY_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(tag <= MARS_DMA_TAG_MAX, MARS_ERROR_PARAMS);
+	/* check function params */
+	if (!queue_ea)
+		return MARS_ERROR_NULL;
+	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if ((uintptr_t)data & MARS_TASK_QUEUE_ENTRY_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (tag > MARS_DMA_TAG_MAX)
+		return MARS_ERROR_PARAMS;
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
 
 	/* check for valid direction */
-	MARS_CHECK_CLEANUP_RET(
-		queue.direction == MARS_TASK_QUEUE_MPU_TO_HOST ||
-		queue.direction == MARS_TASK_QUEUE_MPU_TO_MPU,
-		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue),
-		MARS_ERROR_STATE);
+	if (queue.direction != MARS_TASK_QUEUE_MPU_TO_HOST &&
+		queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU) {
+		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
+		return MARS_ERROR_STATE;
+	}
 
 	/* queue is full so wait */
 	while (queue.count == queue.depth) {
@@ -194,10 +201,13 @@ int mars_task_queue_push_begin(uint64_t queue_ea, const void *data,
 
 int mars_task_queue_push_end(uint64_t queue_ea, uint32_t tag)
 {
-	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(tag <= MARS_DMA_TAG_MAX, MARS_ERROR_PARAMS);
+	/* check function params */
+	if (!queue_ea)
+		return MARS_ERROR_NULL;
+	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (tag > MARS_DMA_TAG_MAX)
+		return MARS_ERROR_PARAMS;
 
 	/* wait for dma completion */
 	mars_dma_wait(tag);
@@ -248,29 +258,33 @@ static void pop_update(void)
 static int pop(uint64_t queue_ea, void *data,
 		int peek, int try, int begin, uint32_t tag)
 {
-	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(((uintptr_t)data & MARS_TASK_QUEUE_ENTRY_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(tag <= MARS_DMA_TAG_MAX, MARS_ERROR_PARAMS);
-
 	struct mars_task_context *task;
 
+	/* check function params */
+	if (!queue_ea)
+		return MARS_ERROR_NULL;
+	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if ((uintptr_t)data & MARS_TASK_QUEUE_ENTRY_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (tag > MARS_DMA_TAG_MAX)
+		return MARS_ERROR_PARAMS;
+
+	/* get task context */
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
-			MARS_ERROR_FORMAT);
+	if (!task->context_save_size || !task->context_save_ea)
+		return MARS_ERROR_FORMAT;
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
 
 	/* check for valid direction */
-	MARS_CHECK_CLEANUP_RET(
-		queue.direction == MARS_TASK_QUEUE_HOST_TO_MPU ||
-		queue.direction == MARS_TASK_QUEUE_MPU_TO_MPU,
-		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue),
-		MARS_ERROR_STATE);
+	if (queue.direction != MARS_TASK_QUEUE_HOST_TO_MPU &&
+		queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU) {
+		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
+		return MARS_ERROR_STATE;
+	}
 
 	/* queue is empty so wait */
 	while (!queue.count) {
@@ -332,10 +346,13 @@ int mars_task_queue_pop_begin(uint64_t queue_ea, void *data, uint32_t tag)
 
 int mars_task_queue_pop_end(uint64_t queue_ea, uint32_t tag)
 {
-	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(tag <= MARS_DMA_TAG_MAX, MARS_ERROR_PARAMS);
+	/* check function params */
+	if (!queue_ea)
+		return MARS_ERROR_NULL;
+	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (tag > MARS_DMA_TAG_MAX)
+		return MARS_ERROR_PARAMS;
 
 	/* wait for dma completion */
 	mars_dma_wait(tag);
@@ -370,10 +387,13 @@ int mars_task_queue_peek_begin(uint64_t queue_ea, void *data, uint32_t tag)
 
 int mars_task_queue_peek_end(uint64_t queue_ea, uint32_t tag)
 {
-	MARS_CHECK_RET(queue_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
-			== 0, MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(tag <= MARS_DMA_TAG_MAX, MARS_ERROR_PARAMS);
+	/* check function params */
+	if (!queue_ea)
+		return MARS_ERROR_NULL;
+	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (tag > MARS_DMA_TAG_MAX)
+		return MARS_ERROR_PARAMS;
 
 	/* wait for dma completion */
 	mars_dma_wait(tag);

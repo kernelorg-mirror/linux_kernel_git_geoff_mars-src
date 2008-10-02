@@ -43,32 +43,34 @@
 #include "mars/mars_syscalls.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 static struct mars_task_semaphore semaphore;
 
 int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 {
-	MARS_CHECK_RET(semaphore_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((semaphore_ea & MARS_TASK_SEMAPHORE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	struct mars_task_context *task;
 
+	/* check function params */
+	if (!semaphore_ea)
+		return MARS_ERROR_NULL;
+	if (semaphore_ea & MARS_TASK_SEMAPHORE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+
+	/* get task context */
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
-			MARS_ERROR_FORMAT);
+	if (!task->context_save_size || !task->context_save_ea)
+		return MARS_ERROR_FORMAT;
 
 	mars_mutex_lock_get(semaphore_ea, (struct mars_mutex *)&semaphore);
 
 	/* check if semaphore wait limit reached */
-	MARS_CHECK_CLEANUP_RET(
-		semaphore.wait_count < MARS_TASK_SEMAPHORE_WAIT_MAX,
+	if (semaphore.wait_count == MARS_TASK_SEMAPHORE_WAIT_MAX) {
 		mars_mutex_unlock_put(semaphore_ea,
-				(struct mars_mutex *)&semaphore),
-		MARS_ERROR_LIMIT);
+			(struct mars_mutex *)&semaphore);
+		return MARS_ERROR_LIMIT;
+	}
 
 	if (semaphore.count <= 0) {
 		/* add id to wait list */
@@ -95,9 +97,11 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 
 int mars_task_semaphore_release(uint64_t semaphore_ea)
 {
-	MARS_CHECK_RET(semaphore_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((semaphore_ea & MARS_TASK_SEMAPHORE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
+	/* check function params */
+	if (!semaphore_ea)
+		return MARS_ERROR_NULL;
+	if (semaphore_ea & MARS_TASK_SEMAPHORE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock_get(semaphore_ea, (struct mars_mutex *)&semaphore);
 

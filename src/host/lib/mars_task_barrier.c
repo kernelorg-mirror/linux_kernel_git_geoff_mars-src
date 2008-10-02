@@ -41,24 +41,30 @@
 #include "mars/mars_context.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 int mars_task_barrier_create(struct mars_context *mars,
 				struct mars_task_barrier **barrier_ret,
 				uint32_t total)
 {
-	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
-	MARS_CHECK_RET(barrier_ret, MARS_ERROR_NULL);
-	MARS_CHECK_RET(total <= MARS_TASK_BARRIER_WAIT_MAX, MARS_ERROR_PARAMS);
-
 	struct mars_task_barrier *barrier;
 
+	/* check function params */
+	if (!mars)
+		return MARS_ERROR_NULL;
+	if (!barrier_ret)
+		return MARS_ERROR_NULL;
+	if (total > MARS_TASK_BARRIER_WAIT_MAX)
+		return MARS_ERROR_PARAMS;
+
+	/* allocate barrier instance */
 	barrier = (struct mars_task_barrier *)
 		memalign(MARS_TASK_BARRIER_ALIGN, MARS_TASK_BARRIER_SIZE);
-	MARS_CHECK_RET(barrier, MARS_ERROR_MEMORY);
+	if (!barrier)
+		return MARS_ERROR_MEMORY;
 
 	mars_mutex_reset((struct mars_mutex *)barrier);
 
+	/* initialize barrier instance */
 	barrier->mars_context_ea = mars_ptr_to_ea(mars);
 	barrier->total = total;
 	barrier->notified_count = 0;
@@ -66,6 +72,7 @@ int mars_task_barrier_create(struct mars_context *mars,
 	barrier->notify_wait_count = 0;
 	barrier->wait_count = 0;
 
+	/* return barrier instance pointer */
 	*barrier_ret = barrier;
 
 	return MARS_SUCCESS;
@@ -73,7 +80,9 @@ int mars_task_barrier_create(struct mars_context *mars,
 
 int mars_task_barrier_destroy(struct mars_task_barrier *barrier)
 {
-	MARS_CHECK_RET(barrier, MARS_ERROR_NULL);
+	/* check function params */
+	if (!barrier)
+		return MARS_ERROR_NULL;
 
 	free(barrier);
 

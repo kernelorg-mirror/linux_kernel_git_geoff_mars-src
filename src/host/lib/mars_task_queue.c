@@ -44,7 +44,6 @@
 #include "mars/mars_context.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 int mars_task_queue_create(struct mars_context *mars,
 				struct mars_task_queue **queue_ret,
@@ -52,28 +51,37 @@ int mars_task_queue_create(struct mars_context *mars,
 				uint32_t depth,
 				uint8_t direction)
 {
-	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
-	MARS_CHECK_RET(queue_ret, MARS_ERROR_NULL);
-	MARS_CHECK_RET((size & MARS_TASK_QUEUE_ENTRY_SIZE_MASK) == 0 &&
-			size <= MARS_TASK_QUEUE_ENTRY_SIZE_MAX,
-			MARS_ERROR_PARAMS);
-	MARS_CHECK_RET(direction == MARS_TASK_QUEUE_HOST_TO_MPU ||
-			direction == MARS_TASK_QUEUE_MPU_TO_HOST ||
-			direction == MARS_TASK_QUEUE_MPU_TO_MPU,
-			MARS_ERROR_PARAMS);
-
 	struct mars_task_queue *queue;
 	void *buffer;
 
+	/* check function params */
+	if (!mars)
+		return MARS_ERROR_NULL;
+	if (!queue_ret)
+		return MARS_ERROR_NULL;
+	if (size & MARS_TASK_QUEUE_ENTRY_SIZE_MASK)
+		return MARS_ERROR_PARAMS;
+	if (size > MARS_TASK_QUEUE_ENTRY_SIZE_MAX)
+		return MARS_ERROR_PARAMS;
+	if (direction != MARS_TASK_QUEUE_HOST_TO_MPU &&
+		direction != MARS_TASK_QUEUE_MPU_TO_HOST &&
+		direction != MARS_TASK_QUEUE_MPU_TO_MPU)
+		return MARS_ERROR_PARAMS;
+
+	/* allocate queue instance */
 	queue = (struct mars_task_queue *)
 		memalign(MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
-	MARS_CHECK_RET(queue, MARS_ERROR_MEMORY);
+	if (!queue)
+		return MARS_ERROR_MEMORY;
 
+	/* allocate queue buffer instance */
 	buffer = memalign(MARS_TASK_QUEUE_BUFFER_ALIGN, size * depth);
-	MARS_CHECK_CLEANUP_RET(buffer, free(queue), MARS_ERROR_MEMORY);
+	if (!buffer)
+		return MARS_ERROR_MEMORY;
 
 	mars_mutex_reset((struct mars_mutex *)queue);
 
+	/* initialize queue instance */
 	queue->mars_context_ea = mars_ptr_to_ea(mars);
 	queue->buffer_ea = mars_ptr_to_ea(buffer);
 	queue->push_ea = mars_ptr_to_ea(buffer);
@@ -85,6 +93,7 @@ int mars_task_queue_create(struct mars_context *mars,
 	queue->push_wait_count = 0;
 	queue->pop_wait_count = 0;
 
+	/* return queue instance pointer */
 	*queue_ret = queue;
 
 	return MARS_SUCCESS;
@@ -92,7 +101,9 @@ int mars_task_queue_create(struct mars_context *mars,
 
 int mars_task_queue_destroy(struct mars_task_queue *queue)
 {
-	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
+	/* check function params */
+	if (!queue)
+		return MARS_ERROR_NULL;
 
 	free(queue);
 
@@ -101,10 +112,13 @@ int mars_task_queue_destroy(struct mars_task_queue *queue)
 
 int mars_task_queue_count(struct mars_task_queue *queue, uint32_t *count)
 {
-	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
-	MARS_CHECK_RET(count, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
+	/* check function params */
+	if (!queue)
+		return MARS_ERROR_NULL;
+	if (!count)
+		return MARS_ERROR_NULL;
+	if ((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock((struct mars_mutex *)queue);
 
@@ -118,14 +132,19 @@ int mars_task_queue_count(struct mars_task_queue *queue, uint32_t *count)
 
 int mars_task_queue_clear(struct mars_task_queue *queue)
 {
-	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	int i;
-	struct mars_context *mars = mars_ea_to_ptr(queue->mars_context_ea);
+	struct mars_context *mars;
+
+	/* check function params */
+	if (!queue)
+		return MARS_ERROR_NULL;
+	if ((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock((struct mars_mutex *)queue);
+
+	/* get mars context pointer */
+	mars = mars_ea_to_ptr(queue->mars_context_ea);
 
 	/* signal all waiting tasks that queue is ready for push */
 	for (i = 0; i < queue->push_wait_count; i++)
@@ -174,11 +193,13 @@ static void push_update(struct mars_task_queue *queue)
 
 static int push(struct mars_task_queue *queue, const void *data, int try)
 {
-	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(queue->direction == MARS_TASK_QUEUE_HOST_TO_MPU,
-			MARS_ERROR_STATE);
+	/* check function params */
+	if (!queue)
+		return MARS_ERROR_NULL;
+	if ((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (queue->direction != MARS_TASK_QUEUE_HOST_TO_MPU)
+		return MARS_ERROR_STATE;
 
 	mars_mutex_lock((struct mars_mutex *)queue);
 
@@ -246,11 +267,13 @@ static void pop_update(struct mars_task_queue *queue)
 
 static int pop(struct mars_task_queue *queue, void *data, int peek, int try)
 {
-	MARS_CHECK_RET(queue, MARS_ERROR_NULL);
-	MARS_CHECK_RET(((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-	MARS_CHECK_RET(queue->direction == MARS_TASK_QUEUE_MPU_TO_HOST,
-			MARS_ERROR_STATE);
+	/* check function params */
+	if (!queue)
+		return MARS_ERROR_NULL;
+	if ((uintptr_t)queue & MARS_TASK_QUEUE_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (queue->direction != MARS_TASK_QUEUE_MPU_TO_HOST)
+		return MARS_ERROR_STATE;
 
 	mars_mutex_lock((struct mars_mutex *)queue);
 

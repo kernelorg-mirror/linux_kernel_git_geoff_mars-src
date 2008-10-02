@@ -39,11 +39,12 @@
 #include "mars/mars_task_types.h"
 #include "mars/mars_syscalls.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 int mars_task_signal_send(struct mars_task_id *id)
 {
-	MARS_CHECK_RET(id, MARS_ERROR_NULL);
+	/* check function params */
+	if (!id)
+		return MARS_ERROR_NULL;
 
 	return mars_signal_send(id->workload_id);
 }
@@ -52,11 +53,12 @@ int mars_task_signal_wait(void)
 {
 	struct mars_task_context *task;
 
+	/* get task context */
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
-			MARS_ERROR_FORMAT);
+	if (!task->context_save_size || !task->context_save_ea)
+		return MARS_ERROR_FORMAT;
 
 	mars_signal_wait();
 

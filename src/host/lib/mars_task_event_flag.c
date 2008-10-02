@@ -44,37 +44,43 @@
 #include "mars/mars_context.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 int mars_task_event_flag_create(struct mars_context *mars,
 				struct mars_task_event_flag **event_flag_ret,
 				uint8_t direction,
 				uint8_t clear_mode)
 {
-	MARS_CHECK_RET(mars, MARS_ERROR_NULL);
-	MARS_CHECK_RET(event_flag_ret, MARS_ERROR_NULL);
-	MARS_CHECK_RET(direction == MARS_TASK_EVENT_FLAG_HOST_TO_MPU ||
-			direction == MARS_TASK_EVENT_FLAG_MPU_TO_HOST ||
-			direction == MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
-			MARS_ERROR_PARAMS);
-	MARS_CHECK_RET(clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO ||
-			clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_MANUAL,
-			MARS_ERROR_PARAMS);
-
 	struct mars_task_event_flag *event_flag;
 
+	/* check function params */
+	if (!mars)
+		return MARS_ERROR_NULL;
+	if (!event_flag_ret)
+		return MARS_ERROR_NULL;
+	if (direction != MARS_TASK_EVENT_FLAG_HOST_TO_MPU &&
+		direction != MARS_TASK_EVENT_FLAG_MPU_TO_HOST &&
+		direction != MARS_TASK_EVENT_FLAG_MPU_TO_MPU)
+		return MARS_ERROR_PARAMS;
+	if (clear_mode != MARS_TASK_EVENT_FLAG_CLEAR_AUTO &&
+		clear_mode != MARS_TASK_EVENT_FLAG_CLEAR_MANUAL)
+		return MARS_ERROR_PARAMS;
+
+	/* allocate event flag instance */
 	event_flag = (struct mars_task_event_flag *)
 		memalign(MARS_TASK_EVENT_FLAG_ALIGN, MARS_TASK_EVENT_FLAG_SIZE);
-	MARS_CHECK_RET(event_flag, MARS_ERROR_MEMORY);
+	if (!event_flag)
+		return MARS_ERROR_MEMORY;
 
 	mars_mutex_reset((struct mars_mutex *)event_flag);
 
+	/* intialize event flag instance */
 	event_flag->mars_context_ea = mars_ptr_to_ea(mars);
 	event_flag->bits = 0;
 	event_flag->direction = direction;
 	event_flag->clear_mode = clear_mode;
 	event_flag->wait_count = 0;
 
+	/* return event flag instance pointer */
 	*event_flag_ret = event_flag;
 
 	return MARS_SUCCESS;
@@ -82,7 +88,9 @@ int mars_task_event_flag_create(struct mars_context *mars,
 
 int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag)
 {
-	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
+	/* check function params */
+	if (!event_flag)
+		return MARS_ERROR_NULL;
 
 	free(event_flag);
 
@@ -92,7 +100,8 @@ int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag)
 int mars_task_event_flag_clear(struct mars_task_event_flag *event_flag,
 				uint32_t bits)
 {
-	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
+	if (!event_flag)
+		return MARS_ERROR_NULL;
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 
@@ -107,16 +116,22 @@ int mars_task_event_flag_clear(struct mars_task_event_flag *event_flag,
 int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 				uint32_t bits)
 {
-	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
-	MARS_CHECK_RET(event_flag->mars_context_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET(event_flag->direction ==
-			MARS_TASK_EVENT_FLAG_HOST_TO_MPU, MARS_ERROR_STATE);
-
 	int ret;
 	int i;
-	struct mars_context *mars = mars_ea_to_ptr(event_flag->mars_context_ea);
+	struct mars_context *mars;
+
+	/* check function params */
+	if (!event_flag)
+		return MARS_ERROR_NULL;
+	if (!event_flag->mars_context_ea)
+		return MARS_ERROR_NULL;
+	if (event_flag->direction != MARS_TASK_EVENT_FLAG_HOST_TO_MPU)
+		return MARS_ERROR_STATE;
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
+
+	/* get mars context pointer */
+	mars = mars_ea_to_ptr(event_flag->mars_context_ea);
 
 	/* set the necessary bits */
 	event_flag->bits |= bits;
@@ -142,7 +157,8 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 		/* signal the task to go to ready state */
 		ret = workload_queue_signal_send(mars->workload_queue,
 			event_flag->wait_id[i]);
-		MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
+		if (ret != MARS_SUCCESS)
+			return ret;
 
 		/* flush id from wait list */
 		event_flag->wait_count--;
@@ -167,12 +183,14 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 				uint32_t mask, uint8_t mask_mode,
 				uint32_t *bits)
 {
-	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
-	MARS_CHECK_RET(event_flag->direction ==
-			MARS_TASK_EVENT_FLAG_MPU_TO_HOST, MARS_ERROR_STATE);
-	MARS_CHECK_RET(mask_mode == MARS_TASK_EVENT_FLAG_MASK_OR ||
-			mask_mode == MARS_TASK_EVENT_FLAG_MASK_AND,
-			MARS_ERROR_PARAMS);
+	/* check function params */
+	if (!event_flag)
+		return MARS_ERROR_NULL;
+	if (event_flag->direction != MARS_TASK_EVENT_FLAG_MPU_TO_HOST)
+		return MARS_ERROR_STATE;
+	if (mask_mode != MARS_TASK_EVENT_FLAG_MASK_OR &&
+		mask_mode != MARS_TASK_EVENT_FLAG_MASK_AND)
+		return MARS_ERROR_PARAMS;
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 
@@ -213,12 +231,14 @@ int mars_task_event_flag_try_wait(struct mars_task_event_flag *event_flag,
 				uint32_t mask, uint8_t mask_mode,
 				uint32_t *bits)
 {
-	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
-	MARS_CHECK_RET(event_flag->direction ==
-			MARS_TASK_EVENT_FLAG_MPU_TO_HOST, MARS_ERROR_STATE);
-	MARS_CHECK_RET(mask_mode == MARS_TASK_EVENT_FLAG_MASK_OR ||
-			mask_mode == MARS_TASK_EVENT_FLAG_MASK_AND,
-			MARS_ERROR_PARAMS);
+	/* check function params */
+	if (!event_flag)
+		return MARS_ERROR_NULL;
+	if (event_flag->direction != MARS_TASK_EVENT_FLAG_MPU_TO_HOST)
+		return MARS_ERROR_STATE;
+	if (mask_mode != MARS_TASK_EVENT_FLAG_MASK_OR &&
+		mask_mode != MARS_TASK_EVENT_FLAG_MASK_AND)
+		return MARS_ERROR_PARAMS;
 
 	mars_mutex_lock((struct mars_mutex *)event_flag);
 

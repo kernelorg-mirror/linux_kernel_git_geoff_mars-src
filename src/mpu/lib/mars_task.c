@@ -39,7 +39,6 @@
 #include "mars/mars_task_types.h"
 #include "mars/mars_syscalls.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 void mars_task_exit(int32_t exit_code)
 {
@@ -57,11 +56,12 @@ int mars_task_yield(void)
 {
 	struct mars_task_context *task;
 
+	/* get task context */
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
-			MARS_ERROR_FORMAT);
+	if (!task->context_save_size || !task->context_save_ea)
+		return MARS_ERROR_FORMAT;
 
 	mars_yield();
 
@@ -71,26 +71,32 @@ int mars_task_yield(void)
 int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 			uint8_t priority)
 {
-	MARS_CHECK_RET(id, MARS_ERROR_NULL);
+	/* check function params */
+	if (!id)
+		return MARS_ERROR_NULL;
 
 	return mars_schedule(id->workload_id, args, priority);
 }
 
 int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 {
-	MARS_CHECK_RET(id, MARS_ERROR_NULL);
-
 	int ret;
 	struct mars_task_context *task;
 
+	/* check function params */
+	if (!id)
+		return MARS_ERROR_NULL;
+
+	/* get task context */
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
-			MARS_ERROR_FORMAT);
+	if (!task->context_save_size || !task->context_save_ea)
+		return MARS_ERROR_FORMAT;
 
 	ret = mars_wait(id->workload_id);
-	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
+	if (ret != MARS_SUCCESS)
+		return ret;
 
 	mars_signal_wait();
 
@@ -98,7 +104,8 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	if (exit_code) {
 		task = (struct mars_task_context *)
 			mars_get_workload_by_id(id->workload_id);
-		MARS_CHECK_RET(task, MARS_ERROR_INTERNAL);
+		if (!task)
+			return MARS_ERROR_INTERNAL;
 
 		*exit_code = task->exit_code;
 	}
@@ -108,19 +115,23 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 
 int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 {
-	MARS_CHECK_RET(id, MARS_ERROR_NULL);
-
 	int ret;
 	struct mars_task_context *task;
 
+	/* check function params */
+	if (!id)
+		return MARS_ERROR_NULL;
+
 	ret = mars_try_wait(id->workload_id);
-	MARS_CHECK_RET(ret == MARS_SUCCESS, ret);
+	if (ret != MARS_SUCCESS)
+		return ret;
 
 	/* exit code requested so get it from the task context and return it */
 	if (exit_code) {
 		task = (struct mars_task_context *)
 			mars_get_workload_by_id(id->workload_id);
-		MARS_CHECK_RET(task, MARS_ERROR_INTERNAL);
+		if (!task)
+			return MARS_ERROR_INTERNAL;
 
 		*exit_code = task->exit_code;
 	}

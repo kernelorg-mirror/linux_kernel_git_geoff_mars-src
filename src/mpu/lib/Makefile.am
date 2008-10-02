@@ -72,8 +72,7 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/mpu/mars/mars_task_signal.h
 
 EXTRA_DIST = \
-	$(srcdir)/../../../include/mpu/mars/mars_dma.h \
-	$(srcdir)/../../../include/mpu/mars/mars_timer.h
+	$(srcdir)/../../../include/mpu/mars/mars_dma.h
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \

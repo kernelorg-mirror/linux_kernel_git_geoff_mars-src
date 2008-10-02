@@ -40,24 +40,26 @@
 #include "mars/mars_syscalls.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 static struct mars_task_barrier barrier;
 
 int mars_task_barrier_notify(uint64_t barrier_ea)
 {
-	MARS_CHECK_RET(barrier_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	int i;
 	struct mars_task_context *task;
 
+	/* check function params */
+	if (!barrier_ea)
+		return MARS_ERROR_NULL;
+	if (barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+
+	/* get task context */
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
-			MARS_ERROR_FORMAT);
+	if (!task->context_save_size || !task->context_save_ea)
+		return MARS_ERROR_FORMAT;
 
 	mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 
@@ -69,7 +71,7 @@ int mars_task_barrier_notify(uint64_t barrier_ea)
 		barrier.notify_wait_count++;
 
 		mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier);
+			(struct mars_mutex *)&barrier);
 
 		/* wait for signal */
 		mars_signal_wait();
@@ -95,18 +97,20 @@ int mars_task_barrier_notify(uint64_t barrier_ea)
 
 int mars_task_barrier_try_notify(uint64_t barrier_ea)
 {
-	MARS_CHECK_RET(barrier_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	int i;
+
+	/* check function params */
+	if (!barrier_ea)
+		return MARS_ERROR_NULL;
+	if (barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 
 	/* previous barrier wait not complete so return busy */
 	if (barrier.notified_count == barrier.total) {
 		mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier);
+			(struct mars_mutex *)&barrier);
 		return MARS_ERROR_BUSY;
 	}
 
@@ -128,26 +132,30 @@ int mars_task_barrier_try_notify(uint64_t barrier_ea)
 
 int mars_task_barrier_wait(uint64_t barrier_ea)
 {
-	MARS_CHECK_RET(barrier_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	int i;
 	struct mars_task_context *task;
 
+	/* check function params */
+	if (!barrier_ea)
+		return MARS_ERROR_NULL;
+	if (barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+
+	/* get task context */
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
-			MARS_ERROR_FORMAT);
+	if (!task->context_save_size || !task->context_save_ea)
+		return MARS_ERROR_FORMAT;
 
 	mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 
 	/* check if barrier wait limit reached */
-	MARS_CHECK_CLEANUP_RET(barrier.wait_count < barrier.total,
+	if (barrier.wait_count == barrier.total) {
 		mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier),
-		MARS_ERROR_LIMIT);
+			(struct mars_mutex *)&barrier);
+		return MARS_ERROR_LIMIT;
+	}
 
 	/* not all tasks notified barrier so need to wait */
 	if (barrier.notified_count != barrier.total) {
@@ -156,7 +164,7 @@ int mars_task_barrier_wait(uint64_t barrier_ea)
 		barrier.wait_count++;
 
 		mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier);
+			(struct mars_mutex *)&barrier);
 
 		/* wait for signal */
 		mars_signal_wait();
@@ -185,18 +193,20 @@ int mars_task_barrier_wait(uint64_t barrier_ea)
 
 int mars_task_barrier_try_wait(uint64_t barrier_ea)
 {
-	MARS_CHECK_RET(barrier_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	int i;
+
+	/* check function params */
+	if (!barrier_ea)
+		return MARS_ERROR_NULL;
+	if (barrier_ea & MARS_TASK_BARRIER_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 
 	/* not all tasks notified barrier so return busy */
 	if (barrier.notified_count != barrier.total) {
 		mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier);
+			(struct mars_mutex *)&barrier);
 		return MARS_ERROR_BUSY;
 	}
 

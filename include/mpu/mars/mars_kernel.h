@@ -39,10 +39,10 @@
 #define MARS_KERNEL_H
 
 #include <stdint.h>
+#include <stddef.h>
 
 #include "mars/mars_dma.h"
 #include "mars/mars_mutex.h"
-#include "mars/mars_timer.h"
 #include "mars/mars_error.h"
 #include "mars/mars_kernel_types.h"
 #include "mars/mars_workload_types.h"

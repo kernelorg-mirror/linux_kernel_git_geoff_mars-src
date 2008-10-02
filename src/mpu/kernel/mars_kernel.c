@@ -40,7 +40,6 @@
 #include "mars/mars_kernel.h"
 #include "mars/mars_dma.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 struct mars_kernel_params kernel_params;
 
@@ -53,10 +52,7 @@ int main(unsigned long long mpu_context_id, unsigned long long kernel_params_ea)
 	syscall_setup();
 
 	mars_dma_get_and_wait(&kernel_params, kernel_params_ea,
-			sizeof(struct mars_kernel_params), MARS_DMA_TAG);
-
-	MARS_PRINT_KERNEL_PARAMS(&kernel_params);
-	MARS_PRINT("Kernel Started\n");
+		sizeof(struct mars_kernel_params), MARS_DMA_TAG);
 
 	while (!exit_flag) {
 		int status = scheduler();
@@ -71,8 +67,6 @@ int main(unsigned long long mpu_context_id, unsigned long long kernel_params_ea)
 			break;
 		}
 	}
-
-	MARS_PRINT("Kernel Finished\n");
 
 	return MARS_SUCCESS;
 }

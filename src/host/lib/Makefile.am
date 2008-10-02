@@ -77,9 +77,7 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/host/mars/mars_task_signal.h
 
 EXTRA_DIST += \
-	$(srcdir)/../../../include/host/mars/mars_timer.h \
 	$(srcdir)/../../../include/host/mars/mars_workload_queue.h \
-	$(srcdir)/../../../include/common/mars/mars_debug.h \
 	$(srcdir)/../../../include/common/mars/mars_kernel_types.h \
 	$(srcdir)/../../../include/common/mars/mars_workload_types.h
 

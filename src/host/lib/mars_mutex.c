@@ -40,17 +40,18 @@
 
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 int mars_mutex_create(struct mars_mutex **mutex_ret)
 {
-	MARS_CHECK_RET(mutex_ret, MARS_ERROR_NULL);
-
 	struct mars_mutex *mutex;
+
+	if (!mutex_ret)
+		return MARS_ERROR_NULL;
 
 	mutex = (struct mars_mutex *)
 		memalign(MARS_MUTEX_ALIGN, sizeof(struct mars_mutex));
-	MARS_CHECK_RET(mutex, MARS_ERROR_MEMORY);
+	if (!mutex)
+		return MARS_ERROR_MEMORY;
 
 	mutex->lock = MARS_MUTEX_UNLOCKED;
 	__lwsync();
@@ -62,7 +63,8 @@ int mars_mutex_create(struct mars_mutex **mutex_ret)
 
 int mars_mutex_destroy(struct mars_mutex *mutex)
 {
-	MARS_CHECK_RET(mutex, MARS_ERROR_NULL);
+	if (!mutex)
+		return MARS_ERROR_NULL;
 
 	free(mutex);
 
@@ -71,7 +73,8 @@ int mars_mutex_destroy(struct mars_mutex *mutex)
 
 int mars_mutex_reset(struct mars_mutex *mutex)
 {
-	MARS_CHECK_RET(mutex, MARS_ERROR_NULL);
+	if (!mutex)
+		return MARS_ERROR_NULL;
 
 	mutex->lock = MARS_MUTEX_UNLOCKED;
 	__lwsync();
@@ -81,7 +84,8 @@ int mars_mutex_reset(struct mars_mutex *mutex)
 
 int mars_mutex_lock(struct mars_mutex *mutex)
 {
-	MARS_CHECK_RET(mutex, MARS_ERROR_NULL);
+	if (!mutex)
+		return MARS_ERROR_NULL;
 
 	do {
 		do {
@@ -95,8 +99,10 @@ int mars_mutex_lock(struct mars_mutex *mutex)
 
 int mars_mutex_unlock(struct mars_mutex *mutex)
 {
-	MARS_CHECK_RET(mutex, MARS_ERROR_NULL);
-	MARS_CHECK_RET(mutex->lock == MARS_MUTEX_LOCKED, MARS_ERROR_STATE);
+	if (!mutex)
+		return MARS_ERROR_NULL;
+	if (mutex->lock != MARS_MUTEX_LOCKED)
+		return MARS_ERROR_STATE;
 
 	__lwsync();
 	mutex->lock = MARS_MUTEX_UNLOCKED;

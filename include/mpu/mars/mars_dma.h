@@ -44,8 +44,8 @@
  * \brief [MPU] MARS DMA API
  */
 
+#include <assert.h>
 #include <spu_mfcio.h>
-#include "mars/mars_debug.h"
 
 #define MARS_DMA_TAG		31	/* dma tag reserved for MARS */
 #define MARS_DMA_TAG_MAX	31	/* dma tag 0~31 */
@@ -113,12 +113,8 @@ static inline void _mars_dma_large_put(const void *ls, uint64_t ea,
  */
 static inline void mars_dma_wait(uint32_t tag)
 {
-#if MARS_DEBUG_ENABLE_DMA_VERBOSE
-	MARS_PRINTF("tag=%d\n", tag);
-#endif
-#if MARS_DEBUG_ENABLE_DMA_ASSERTS
-	MARS_ASSERT(tag <= MARS_DMA_TAG_MAX);
-#endif
+	assert(tag <= MARS_DMA_TAG_MAX);
+
 	mfc_write_tag_mask(1 << tag);
 	mfc_write_tag_update_all();
 	mfc_read_tag_status();
@@ -149,16 +145,12 @@ static inline void mars_dma_wait(uint32_t tag)
 static inline void mars_dma_get(void *ls, uint64_t ea,
 					uint32_t size, uint32_t tag)
 {
-#if MARS_DEBUG_ENABLE_DMA_VERBOSE
-	MARS_PRINTF("ls=%p ea=%#llx size=%d tag=%d\n", ls, ea, size, tag);
-#endif
-#if MARS_DEBUG_ENABLE_DMA_ASSERTS
-	MARS_ASSERT(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT((size & MARS_DMA_SIZE_MASK) == 0);
-	MARS_ASSERT(size && size <= MARS_DMA_SIZE_MAX);
-	MARS_ASSERT(tag <= MARS_DMA_TAG_MAX);
-#endif
+	assert(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
+	assert(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
+	assert((size & MARS_DMA_SIZE_MASK) == 0);
+	assert(size && size <= MARS_DMA_SIZE_MAX);
+	assert(tag <= MARS_DMA_TAG_MAX);
+
 	mfc_get((volatile void *)ls, ea, size, tag, 0, 0);
 }
 
@@ -208,16 +200,12 @@ static inline void mars_dma_get_and_wait(void *ls, uint64_t ea,
 static inline void mars_dma_put(const void *ls, uint64_t ea,
 					uint32_t size, uint32_t tag)
 {
-#if MARS_DEBUG_ENABLE_DMA_VERBOSE
-	MARS_PRINTF("ls=%p ea=%#llx size=%d tag=%d\n", ls, ea, size, tag);
-#endif
-#if MARS_DEBUG_ENABLE_DMA_ASSERTS
-	MARS_ASSERT(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT((size & MARS_DMA_SIZE_MASK) == 0);
-	MARS_ASSERT(size && size <= MARS_DMA_SIZE_MAX);
-	MARS_ASSERT(tag <= MARS_DMA_TAG_MAX);
-#endif
+	assert(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
+	assert(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
+	assert((size & MARS_DMA_SIZE_MASK) == 0);
+	assert(size && size <= MARS_DMA_SIZE_MAX);
+	assert(tag <= MARS_DMA_TAG_MAX);
+
 	spu_dsync();
 	mfc_put((volatile void *)ls, ea, size, tag, 0, 0);
 }
@@ -267,15 +255,11 @@ static inline void mars_dma_put_and_wait(const void *ls, uint64_t ea,
 static inline void mars_dma_small_get(void *ls, uint64_t ea,
 					uint32_t size, uint32_t tag)
 {
-#if MARS_DEBUG_ENABLE_DMA_VERBOSE
-	MARS_PRINTF("ls=%p ea=%#llx size=%d tag=%d\n", ls, ea, size, tag);
-#endif
-#if MARS_DEBUG_ENABLE_DMA_ASSERTS
-	MARS_ASSERT(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(size == 1 || size == 2 || size == 4 || size == 8);
-	MARS_ASSERT(tag <= MARS_DMA_TAG_MAX);
-#endif
+	assert(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
+	assert(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
+	assert(size == 1 || size == 2 || size == 4 || size == 8);
+	assert(tag <= MARS_DMA_TAG_MAX);
+
 	mfc_get(ls, ea, size, tag, 0, 0);
 }
 
@@ -324,15 +308,11 @@ static inline void mars_dma_small_get_and_wait(void *ls, uint64_t ea,
 static inline void mars_dma_small_put(const void *ls, uint64_t ea,
 					uint32_t size, uint32_t tag)
 {
-#if MARS_DEBUG_ENABLE_DMA_VERBOSE
-	MARS_PRINTF("ls=%p ea=%#llx size=%d tag=%d\n", ls, ea, size, tag);
-#endif
-#if MARS_DEBUG_ENABLE_DMA_ASSERTS
-	MARS_ASSERT(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(size == 1 || size == 2 || size == 4 || size == 8);
-	MARS_ASSERT(tag <= MARS_DMA_TAG_MAX);
-#endif
+	assert(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
+	assert(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
+	assert(size == 1 || size == 2 || size == 4 || size == 8);
+	assert(tag <= MARS_DMA_TAG_MAX);
+
 	spu_dsync();
 	mfc_put((volatile void *)ls, ea, size, tag, 0, 0);
 }
@@ -383,15 +363,11 @@ static inline void mars_dma_small_put_and_wait(const void *ls, uint64_t ea,
 static inline void mars_dma_large_get(void *ls, uint64_t ea,
 					uint32_t size, uint32_t tag)
 {
-#if MARS_DEBUG_ENABLE_DMA_VERBOSE
-	MARS_PRINTF("ls=%p ea=%#llx size=%d tag=%d\n", ls, ea, size, tag);
-#endif
-#if MARS_DEBUG_ENABLE_DMA_ASSERTS
-	MARS_ASSERT(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(size);
-	MARS_ASSERT(tag <= MARS_DMA_TAG_MAX);
-#endif
+	assert(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
+	assert(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
+	assert(size);
+	assert(tag <= MARS_DMA_TAG_MAX);
+
 	_mars_dma_large_get(ls, ea, size, tag);
 }
 
@@ -441,15 +417,11 @@ static inline void mars_dma_large_get_and_wait(void *ls, uint64_t ea,
 static inline void mars_dma_large_put(const void *ls, uint64_t ea,
 					uint32_t size, uint32_t tag)
 {
-#if MARS_DEBUG_ENABLE_DMA_VERBOSE
-	MARS_PRINTF("ls=%p ea=%#llx size=%d tag=%d\n", ls, ea, size, tag);
-#endif
-#if MARS_DEBUG_ENABLE_DMA_ASSERTS
-	MARS_ASSERT(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
-	MARS_ASSERT(size);
-	MARS_ASSERT(tag <= MARS_DMA_TAG_MAX);
-#endif
+	assert(((uintptr_t)ls & MARS_DMA_ALIGN_MASK) == 0);
+	assert(((uintptr_t)ea & MARS_DMA_ALIGN_MASK) == 0);
+	assert(size);
+	assert(tag <= MARS_DMA_TAG_MAX);
+
 	_mars_dma_large_put(ls, ea, size, tag);
 }
 

@@ -99,7 +99,7 @@
  * \ingroup group_mars_task
  * \brief Max length of task name
  */
-#define MARS_TASK_NAME_LEN_MAX			22
+#define MARS_TASK_NAME_LEN_MAX			21
 
 /**
  * \ingroup group_mars_task
@@ -144,7 +144,7 @@ struct mars_task_args {
 struct mars_task_id {
 	uint64_t mars_context_ea;
 	uint16_t workload_id;
-	uint8_t name[MARS_TASK_NAME_LEN_MAX];
+	uint8_t name[MARS_TASK_NAME_LEN_MAX + 1];
 } __attribute__((aligned(MARS_TASK_ID_ALIGN)));
 
 struct mars_task_context {

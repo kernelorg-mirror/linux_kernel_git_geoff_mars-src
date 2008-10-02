@@ -42,15 +42,16 @@
 #include "mars/mars_syscalls.h"
 #include "mars/mars_mutex.h"
 #include "mars/mars_error.h"
-#include "mars/mars_debug.h"
 
 static struct mars_task_event_flag event_flag;
 
 int mars_task_event_flag_clear(uint64_t event_flag_ea, uint32_t bits)
 {
-	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
+	/* check function params */
+	if (!event_flag_ea)
+		return MARS_ERROR_NULL;
+	if (event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock_get(event_flag_ea, (struct mars_mutex *)&event_flag);
 
@@ -64,21 +65,23 @@ int mars_task_event_flag_clear(uint64_t event_flag_ea, uint32_t bits)
 
 int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 {
-	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET((event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	int i;
+
+	/* check function params */
+	if (!event_flag_ea)
+		return MARS_ERROR_NULL;
+	if (event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
 
 	mars_mutex_lock_get(event_flag_ea, (struct mars_mutex *)&event_flag);
 
 	/* check for valid direction */
-	MARS_CHECK_CLEANUP_RET(
-		event_flag.direction == MARS_TASK_EVENT_FLAG_MPU_TO_HOST ||
-		event_flag.direction == MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
+	if (event_flag.direction != MARS_TASK_EVENT_FLAG_MPU_TO_HOST &&
+		event_flag.direction != MARS_TASK_EVENT_FLAG_MPU_TO_MPU) {
 		mars_mutex_unlock_put(event_flag_ea,
-				(struct mars_mutex *)&event_flag),
-		MARS_ERROR_STATE);
+			(struct mars_mutex *)&event_flag);
+		return MARS_ERROR_STATE;
+	}
 
 	/* set the necessary bits */
 	event_flag.bits |= bits;
@@ -127,38 +130,41 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
 				uint32_t mask, uint8_t mask_mode,
 				uint32_t *bits)
 {
-	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET(mask_mode == MARS_TASK_EVENT_FLAG_MASK_OR ||
-			mask_mode == MARS_TASK_EVENT_FLAG_MASK_AND,
-			MARS_ERROR_PARAMS);
-	MARS_CHECK_RET((event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
-
 	int wait = 0;
 	struct mars_task_context *task;
 
+	/* check function params */
+	if (!event_flag_ea)
+		return MARS_ERROR_NULL;
+	if (event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (mask_mode != MARS_TASK_EVENT_FLAG_MASK_OR &&
+		mask_mode != MARS_TASK_EVENT_FLAG_MASK_AND)
+		return MARS_ERROR_PARAMS;
+
+	/* get task context */
 	task = (struct mars_task_context *)mars_get_workload();
 
 	/* make sure task context has a context save area */
-	MARS_CHECK_RET(task->context_save_size && task->context_save_ea,
-			MARS_ERROR_FORMAT);
+	if (!task->context_save_size || !task->context_save_ea)
+		return MARS_ERROR_FORMAT;
 
 	mars_mutex_lock_get(event_flag_ea, (struct mars_mutex *)&event_flag);
 
 	/* check if event flag wait limit reached */
-	MARS_CHECK_CLEANUP_RET(
-		event_flag.wait_count < MARS_TASK_EVENT_FLAG_WAIT_MAX,
+	if (event_flag.wait_count == MARS_TASK_EVENT_FLAG_WAIT_MAX) {
 		mars_mutex_unlock_put(event_flag_ea,
-				(struct mars_mutex *)&event_flag),
-		MARS_ERROR_LIMIT);
+			(struct mars_mutex *)&event_flag);
+		return MARS_ERROR_LIMIT;
+	}
 
 	/* check for valid direction */
-	MARS_CHECK_CLEANUP_RET(
-		event_flag.direction == MARS_TASK_EVENT_FLAG_HOST_TO_MPU ||
-		event_flag.direction == MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
+	if (event_flag.direction != MARS_TASK_EVENT_FLAG_HOST_TO_MPU &&
+		event_flag.direction != MARS_TASK_EVENT_FLAG_MPU_TO_MPU) {
 		mars_mutex_unlock_put(event_flag_ea,
-				(struct mars_mutex *)&event_flag),
-		MARS_ERROR_STATE);
+			(struct mars_mutex *)&event_flag);
+		return MARS_ERROR_STATE;
+	}
 
 	/* check condition based on wait mode */
 	switch (mask_mode) {
@@ -209,22 +215,24 @@ int mars_task_event_flag_try_wait(uint64_t event_flag_ea,
 				uint32_t mask, uint8_t mask_mode,
 				uint32_t *bits)
 {
-	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
-	MARS_CHECK_RET(mask_mode == MARS_TASK_EVENT_FLAG_MASK_OR ||
-			mask_mode == MARS_TASK_EVENT_FLAG_MASK_AND,
-			MARS_ERROR_PARAMS);
-	MARS_CHECK_RET((event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK) == 0,
-			MARS_ERROR_ALIGN);
+	/* check function params */
+	if (!event_flag_ea)
+		return MARS_ERROR_NULL;
+	if (event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK)
+		return MARS_ERROR_ALIGN;
+	if (mask_mode != MARS_TASK_EVENT_FLAG_MASK_OR &&
+		mask_mode != MARS_TASK_EVENT_FLAG_MASK_AND)
+		return MARS_ERROR_PARAMS;
 
 	mars_mutex_lock_get(event_flag_ea, (struct mars_mutex *)&event_flag);
 
 	/* check for valid direction */
-	MARS_CHECK_CLEANUP_RET(
-		event_flag.direction == MARS_TASK_EVENT_FLAG_HOST_TO_MPU ||
-		event_flag.direction == MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
+	if (event_flag.direction != MARS_TASK_EVENT_FLAG_HOST_TO_MPU &&
+		event_flag.direction != MARS_TASK_EVENT_FLAG_MPU_TO_MPU) {
 		mars_mutex_unlock_put(event_flag_ea,
-				(struct mars_mutex *)&event_flag),
-		MARS_ERROR_STATE);
+			(struct mars_mutex *)&event_flag);
+		return MARS_ERROR_STATE;
+	}
 
 	/* check condition based on wait mode */
 	switch (mask_mode) {

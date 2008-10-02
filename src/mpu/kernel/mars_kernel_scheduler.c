@@ -54,11 +54,11 @@ void release_workload(void);
 static inline void get_block(int block, struct mars_workload_queue_block *dst)
 {
 	mars_dma_get_and_wait(dst,
-			queue_header.queue_ea +
-			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block,
-			sizeof(struct mars_workload_queue_block),
-			MARS_DMA_TAG);
+		queue_header.queue_ea +
+		offsetof(struct mars_workload_queue, block) +
+		sizeof(struct mars_workload_queue_block) * block,
+		sizeof(struct mars_workload_queue_block),
+		MARS_DMA_TAG);
 }
 
 static int search_block(int block)
@@ -147,8 +147,8 @@ static int reserve_block(int block)
 {
 	int index;
 	uint64_t block_ea = queue_header.queue_ea +
-			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block;
+		offsetof(struct mars_workload_queue, block) +
+		sizeof(struct mars_workload_queue_block) * block;
 
 	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
@@ -172,8 +172,8 @@ static int reserve_block(int block)
 static void release_block(int block, int index)
 {
 	uint64_t block_ea = queue_header.queue_ea +
-			offsetof(struct mars_workload_queue, block) +
-			sizeof(struct mars_workload_queue_block) * block;
+		offsetof(struct mars_workload_queue, block) +
+		sizeof(struct mars_workload_queue_block) * block;
 
 	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
@@ -203,11 +203,11 @@ int reserve_workload(void)
 	workload_index = MARS_WORKLOAD_PER_BLOCK * block + index;
 	workload_type = MARS_BITS_GET(&queue_block.bits[index], TYPE);
 	workload_ea = queue_header.context_ea +
-			workload_index * sizeof(struct mars_workload_context);
+		workload_index * sizeof(struct mars_workload_context);
 
 	/* dma the workload context code into LS from main memory */
 	mars_dma_get_and_wait(&workload, workload_ea,
-			sizeof(struct mars_workload_context), MARS_DMA_TAG);
+		sizeof(struct mars_workload_context), MARS_DMA_TAG);
 
 	return MARS_WORKLOAD_RESERVED;
 }
@@ -218,7 +218,7 @@ void release_workload(void)
 	int index = workload_index % MARS_WORKLOAD_PER_BLOCK;
 
 	mars_dma_put_and_wait(&workload, workload_ea,
-			sizeof(struct mars_workload_context), MARS_DMA_TAG);
+		sizeof(struct mars_workload_context), MARS_DMA_TAG);
 
 	/* release block reservation */
 	release_block(block, index);
@@ -230,10 +230,10 @@ int scheduler(void)
 
 	/* dma in queue header */
 	mars_dma_get_and_wait(&queue_header,
-			kernel_params.workload_queue_ea +
-			offsetof(struct mars_workload_queue, header),
-			sizeof(struct mars_workload_queue_header),
-			MARS_DMA_TAG);
+		kernel_params.workload_queue_ea +
+		offsetof(struct mars_workload_queue, header),
+		sizeof(struct mars_workload_queue_header),
+		MARS_DMA_TAG);
 
 	/* return exit status if exit flag is set from host */
 	if (queue_header.flag == MARS_WORKLOAD_QUEUE_FLAG_EXIT)
