@@ -78,8 +78,7 @@ int mars_task_event_flag_initialize(uint64_t event_flag_ea,
  * \n	MARS_ERROR_NULL		- ea is 0\n
  * \n	MARS_ERROR_ALIGN	- ea not aligned properly
  */
-int mars_task_event_flag_clear(uint64_t event_flag_ea,
-				uint32_t bits);
+int mars_task_event_flag_clear(uint64_t event_flag_ea, uint32_t bits);
 
 /**
  * \ingroup group_mars_task_event_flag
@@ -93,8 +92,7 @@ int mars_task_event_flag_clear(uint64_t event_flag_ea,
  * \n	MARS_ERROR_ALIGN	- ea not aligned properly
  * \n	MARS_ERROR_STATE	- invalid direction
  */
-int mars_task_event_flag_set(uint64_t event_flag_ea,
-				uint32_t bits);
+int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits);
 
 /**
  * \ingroup group_mars_task_event_flag
@@ -103,6 +101,7 @@ int mars_task_event_flag_set(uint64_t event_flag_ea,
  * \param[in] event_flag_ea	- ea of initialized event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
+ * \param[out] bits		- pointer to instance to store bits upon release
  * \return
  *	MARS_SUCCESS		- successfully received event
  * \n	MARS_ERROR_NULL		- ea is 0
@@ -113,8 +112,8 @@ int mars_task_event_flag_set(uint64_t event_flag_ea,
  * \n	MARS_ERROR_FORMAT	- no context save area specified
  */
 int mars_task_event_flag_wait(uint64_t event_flag_ea,
-				uint32_t mask,
-				uint8_t mask_mode);
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits);
 
 /**
  * \ingroup group_mars_task_event_flag
@@ -123,6 +122,7 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
  * \param[in] event_flag_ea	- ea of initialized event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
+ * \param[out] bits		- pointer to instance to store bits upon release
  * \return
  *	MARS_SUCCESS		- successfully received event
  * \n	MARS_ERROR_NULL		- ea is 0
@@ -132,8 +132,8 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
  * \n	MARS_ERROR_BUSY		- event not yet received
  */
 int mars_task_event_flag_try_wait(uint64_t event_flag_ea,
-				uint32_t mask,
-				uint8_t mask_mode);
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits);
 
 #if defined(__cplusplus)
 }

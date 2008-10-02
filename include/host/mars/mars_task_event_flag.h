@@ -107,6 +107,7 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
  * \param[in] event_flag	- pointer to initialized event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
+ * \param[out] bits		- pointer to instance to store bits upon release
  * \return
  *	MARS_SUCCESS		- successfully received event
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -116,8 +117,8 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
  * \n	MARS_ERROR_LIMIT	- exceeded limit of max waiting tasks
  */
 int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
-				uint32_t mask,
-				uint8_t mask_mode);
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits);
 
 /**
  * \ingroup group_mars_task_event_flag
@@ -126,6 +127,7 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
  * \param[in] event_flag	- pointer to initialized event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
+ * \param[out] bits		- pointer to instance to store bits upon release
  * \return
  *	MARS_SUCCESS		- successfully received event
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -135,8 +137,8 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
  * \n	MARS_ERROR_BUSY		- event not yet received
  */
 int mars_task_event_flag_try_wait(struct mars_task_event_flag *event_flag,
-				uint32_t mask,
-				uint8_t mask_mode);
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits);
 
 #if defined(__cplusplus)
 }

@@ -75,8 +75,7 @@ int mars_task_event_flag_initialize(uint64_t event_flag_ea,
 	return MARS_SUCCESS;
 }
 
-int mars_task_event_flag_clear(uint64_t event_flag_ea,
-				uint32_t bits)
+int mars_task_event_flag_clear(uint64_t event_flag_ea, uint32_t bits)
 {
 	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
 	MARS_CHECK_RET((event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK) == 0,
@@ -92,8 +91,7 @@ int mars_task_event_flag_clear(uint64_t event_flag_ea,
 	return MARS_SUCCESS;
 }
 
-int mars_task_event_flag_set(uint64_t event_flag_ea,
-				uint32_t bits)
+int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 {
 	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
 	MARS_CHECK_RET((event_flag_ea & MARS_TASK_EVENT_FLAG_ALIGN_MASK) == 0,
@@ -132,10 +130,6 @@ int mars_task_event_flag_set(uint64_t event_flag_ea,
 			break;
 		}
 
-		/* clear event if clear mode is auto */
-		if (event_flag.clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO)
-			event_flag.bits &= ~event_flag.wait_mask[i];
-
 		/* signal the waiting tasks */
 		mars_signal_send(event_flag.wait_id[i]);
 
@@ -159,8 +153,8 @@ int mars_task_event_flag_set(uint64_t event_flag_ea,
 }
 
 int mars_task_event_flag_wait(uint64_t event_flag_ea,
-				uint32_t mask,
-				uint8_t mask_mode)
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits)
 {
 	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
 	MARS_CHECK_RET(mask_mode == MARS_TASK_EVENT_FLAG_MASK_OR ||
@@ -223,8 +217,13 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
 		/* wait for signal */
 		mars_signal_wait();
 
-		return MARS_SUCCESS;
+		mars_mutex_lock_get(event_flag_ea,
+				(struct mars_mutex *)&event_flag);
 	}
+
+	/* return bits if requested */
+	if (bits)
+		*bits = event_flag.bits;
 
 	/* clear event if clear mode is auto */
 	if (event_flag.clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO)
@@ -236,8 +235,8 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
 }
 
 int mars_task_event_flag_try_wait(uint64_t event_flag_ea,
-				uint32_t mask,
-				uint8_t mask_mode)
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits)
 {
 	MARS_CHECK_RET(event_flag_ea, MARS_ERROR_NULL);
 	MARS_CHECK_RET(mask_mode == MARS_TASK_EVENT_FLAG_MASK_OR ||
@@ -273,6 +272,10 @@ int mars_task_event_flag_try_wait(uint64_t event_flag_ea,
 		}
 		break;
 	}
+
+	/* return bits if requested */
+	if (bits)
+		*bits = event_flag.bits;
 
 	/* clear event if clear mode is auto */
 	if (event_flag.clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO)

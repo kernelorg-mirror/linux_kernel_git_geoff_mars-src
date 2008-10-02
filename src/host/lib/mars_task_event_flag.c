@@ -130,10 +130,6 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 			break;
 		}
 
-		/* clear event if clear mode is auto */
-		if (event_flag->clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO)
-			event_flag->bits &= ~event_flag->wait_mask[i];
-
 		/* signal the task to go to ready state */
 		ret = workload_queue_signal_send(mars->workload_queue,
 			event_flag->wait_id[i]);
@@ -159,8 +155,8 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 }
 
 int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
-				uint32_t mask,
-				uint8_t mask_mode)
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits)
 {
 	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
 	MARS_CHECK_RET(event_flag->direction ==
@@ -193,6 +189,10 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 		break;
 	}
 
+	/* return bits if requested */
+	if (bits)
+		*bits = event_flag->bits;
+
 	/* clear event if clear mode is auto */
 	if (event_flag->clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO)
 		event_flag->bits &= ~mask;
@@ -203,8 +203,8 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 }
 
 int mars_task_event_flag_try_wait(struct mars_task_event_flag *event_flag,
-				uint32_t mask,
-				uint8_t mask_mode)
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits)
 {
 	MARS_CHECK_RET(event_flag, MARS_ERROR_NULL);
 	MARS_CHECK_RET(event_flag->direction ==
@@ -232,6 +232,10 @@ int mars_task_event_flag_try_wait(struct mars_task_event_flag *event_flag,
 		}
 		break;
 	}
+
+	/* return bits if requested */
+	if (bits)
+		*bits = event_flag->bits;
 
 	/* clear event if clear mode is auto */
 	if (event_flag->clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO)
