@@ -54,16 +54,15 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief [host] Initializes a task event flag.
+ * \brief [host] Creates a task event flag.
  *
- * \param[in] mars		- pointer to initialized MARS context
- * \param[out] event_flag	- pointer to event flag instance to initialize
+ * \param[in] mars		- pointer to MARS context
+ * \param[out] event_flag	- address of pointer to event flag instance
  * \param[in] direction		- direction of the event flag
  * \param[in] clear_mode	- behavior of how the event flag is cleared
  * \return
- *	MARS_SUCCESS		- successfully initialized event flag
+ *	MARS_SUCCESS		- successfully created event flag
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  * \n	MARS_ERROR_PARAMS	- invalid direction or clear mode specified
  */
 int mars_task_event_flag_create(struct mars_context *mars,
@@ -71,13 +70,23 @@ int mars_task_event_flag_create(struct mars_context *mars,
 				uint8_t direction,
 				uint8_t clear_mode);
 
+/**
+ * \ingroup group_mars_task_event_flag
+ * \brief [host] Destroys a task event flag.
+ *
+ * \param[in] event_flag	- pointer to event flag instance
+ * \return
+ *	MARS_SUCCESS		- successfully destroyed event flag
+ * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_ALIGN	- instance not properly aligned
+ */
 int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag);
 
 /**
  * \ingroup group_mars_task_event_flag
  * \brief [host] Clears the bits specified in the task event flag.
  *
- * \param[in] event_flag	- pointer to initialized event flag instance
+ * \param[in] event_flag	- pointer to event flag instance
  * \param[in] bits		- bits to clear
  * \return
  *	MARS_SUCCESS		- successfully cleared event flag bits
@@ -91,7 +100,7 @@ int mars_task_event_flag_clear(struct mars_task_event_flag *event_flag,
  * \ingroup group_mars_task_event_flag
  * \brief [host] Sets the bits specified in the task event flag.
  *
- * \param[in] event_flag	- pointer to initialized event flag instance
+ * \param[in] event_flag	- pointer to event flag instance
  * \param[in] bits		- bits to set
  * \return
  *	MARS_SUCCESS		- successfully cleared event flag bits
@@ -106,7 +115,7 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
  * \ingroup group_mars_task_event_flag
  * \brief [host] Waits on a task event flag. (Blocking)
  *
- * \param[in] event_flag	- pointer to initialized event flag instance
+ * \param[in] event_flag	- pointer to event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
  * \param[out] bits		- pointer to instance to store bits upon release
@@ -126,7 +135,7 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
  * \ingroup group_mars_task_event_flag
  * \brief [host] Waits on a task event flag. (Non-Blocking)
  *
- * \param[in] event_flag	- pointer to initialized event flag instance
+ * \param[in] event_flag	- pointer to event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
  * \param[out] bits		- pointer to instance to store bits upon release

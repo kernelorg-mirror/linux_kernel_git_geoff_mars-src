@@ -54,18 +54,16 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Initializes a task queue.
+ * \brief [host] Creates a task queue.
  *
- * \param[in] mars		- pointer to initialized MARS context
- * \param[out] queue		- pointer to queue instance to initialize
- * \param[in] buffer		- pointer to data buffer managed by queue
+ * \param[in] mars		- pointer to MARS context
+ * \param[out] queue		- address of pointer to queue instance
  * \param[in] size		- size of each data entry in data buffer
  * \param[in] depth		- maximum number of data entries in data buffer
  * \param[in] direction		- direction of the event flag
  * \return
- *	MARS_SUCCESS		- successfully initialized queue
+ *	MARS_SUCCESS		- successfully created queue
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  * \n	MARS_ERROR_PARAMS	- size is not multiple of 16 bytes or is greater
  *				  than 16KB maximum
  * \n	MARS_ERROR_PARAMS	- depth exceeds allowed limit
@@ -77,18 +75,28 @@ int mars_task_queue_create(struct mars_context *mars,
 				uint32_t depth,
 				uint8_t direction);
 
+/**
+ * \ingroup group_mars_task_queue
+ * \brief [host] Destroys a task queue.
+ *
+ * \param[in] queue		- pointer to queue instance
+ * \return
+ *	MARS_SUCCESS		- successfully destroyed queue
+ * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_ALIGN	- instance not properly aligned
+ */
 int mars_task_queue_destroy(struct mars_task_queue *queue);
 
 /**
  * \ingroup group_mars_task_queue
  * \brief [host] Returns the number of items in the task queue.
  *
- * \param[in] queue		- pointer to initialized queue instance
+ * \param[in] queue		- pointer to queue instance
  * \param[out] count		- pointer to variable to store return count
  * \return
  *	MARS_SUCCESS		- successfully returned count
- * \n	MARS_ERROR_NULL		- ea is 0
- * \n	MARS_ERROR_ALIGN	- ea not aligned properly
+ * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  */
 int mars_task_queue_count(struct mars_task_queue *queue, uint32_t *count);
 
@@ -96,7 +104,7 @@ int mars_task_queue_count(struct mars_task_queue *queue, uint32_t *count);
  * \ingroup group_mars_task_queue
  * \brief [host] Clears the items in the task queue.
  *
- * \param[in] queue		- pointer to initialized queue instance
+ * \param[in] queue		- pointer to queue instance
  * \return
  *	MARS_SUCCESS		- successfully cleared queue
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -108,7 +116,7 @@ int mars_task_queue_clear(struct mars_task_queue *queue);
  * \ingroup group_mars_task_queue
  * \brief [host] Pushes the data specified into the task queue. (Blocking)
  *
- * \param[in] queue		- pointer to initialized queue instance
+ * \param[in] queue		- pointer to queue instance
  * \param[in] data		- address of data to be pushed into queue
  * \return
  *	MARS_SUCCESS		- successfully pushed data into queue
@@ -122,7 +130,7 @@ int mars_task_queue_push(struct mars_task_queue *queue, const void *data);
  * \ingroup group_mars_task_queue
  * \brief [host] Pushes the data specified into the task queue. (Non-Blocking)
  *
- * \param[in] queue		- pointer to initialized queue instance
+ * \param[in] queue		- pointer to queue instance
  * \param[in] data		- address of data to be pushed into queue
  * \return
  *	MARS_SUCCESS		- successfully pushed data into queue
@@ -137,7 +145,7 @@ int mars_task_queue_try_push(struct mars_task_queue *queue, const void *data);
  * \ingroup group_mars_task_queue
  * \brief [host] Pops data from a task queue. (Blocking)
  *
- * \param[in] queue		- pointer to initialized task instance
+ * \param[in] queue		- pointer to task instance
  * \param[in] data		- address of data to be popped from queue
  * \return
  *	MARS_SUCCESS		- successfully received event
@@ -151,7 +159,7 @@ int mars_task_queue_pop(struct mars_task_queue *queue, void *data);
  * \ingroup group_mars_task_queue
  * \brief [host] Pops data from a task queue. (Non-Blocking)
  *
- * \param[in] queue		- pointer to initialized task instance
+ * \param[in] queue		- pointer to task instance
  * \param[in] data		- address of data to be popped from queue
  * \return
  *	MARS_SUCCESS		- successfully received event
@@ -166,7 +174,7 @@ int mars_task_queue_try_pop(struct mars_task_queue *queue, void *data);
  * \ingroup group_mars_task_queue
  * \brief [host] Pops data from a task queue without removing it. (Blocking)
  *
- * \param[in] queue		- pointer to initialized task instance
+ * \param[in] queue		- pointer to task instance
  * \param[in] data		- address of data to be popped from queue
  * \return
  *	MARS_SUCCESS		- successfully received event
@@ -181,7 +189,7 @@ int mars_task_queue_peek(struct mars_task_queue *queue, void *data);
  * \ingroup group_mars_task_queue
  * \brief [host] Pops data from a task queue without removing it. (Non-Blocking)
  *
- * \param[in] queue		- pointer to initialized task instance
+ * \param[in] queue		- pointer to task instance
  * \param[in] data		- address of data to be popped from queue
  * \return
  *	MARS_SUCCESS		- successfully received event

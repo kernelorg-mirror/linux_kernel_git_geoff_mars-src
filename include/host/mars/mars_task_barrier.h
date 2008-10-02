@@ -54,21 +54,30 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_barrier
- * \brief [host] Initializes a task barrier.
+ * \brief [host] Creates a task barrier.
  *
- * \param[in] mars		- pointer to initialized MARS context
- * \param[out] barrier		- pointer to barrier instance to initialize
+ * \param[in] mars		- pointer to MARS context
+ * \param[out] barrier		- address of pointer to barrier instance
  * \param[in] total		- number of notifies before barrier released
  * \return
- *	MARS_SUCCESS		- successfully initialized barrier
+ *	MARS_SUCCESS		- successfully created barrier
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not properly aligned
  * \n	MARS_ERROR_PARAMS	- total exceeds allowed limit
  */
 int mars_task_barrier_create(struct mars_context *mars,
 				struct mars_task_barrier **barrier,
 				uint32_t total);
 
+/**
+ * \ingroup group_mars_task_barrier
+ * \brief [host] Destroys a task barrier.
+ *
+ * \param[in] barrier		- pointer to barrier instance
+ * \return
+ *	MARS_SUCCESS		- successfully destroyed barrier
+ * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_ALIGN	- instance not properly aligned
+ */
 int mars_task_barrier_destroy(struct mars_task_barrier *barrier);
 
 #if defined(__cplusplus)

@@ -58,18 +58,17 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task
- * \brief [host] Initializes a MARS task.
+ * \brief [host] Creates a MARS task.
  *
- * This function initializes a single task and adds it the MARS context's
+ * This function creates a single task and adds it the MARS context's
  * workload queue.
- * Upon success, the specified id structure params will hold the initilized
- * task's id information.
+ * Upon success, a valid task id will be returned.
  * You must call \ref mars_task_schedule in order for it to be scheduled for
  * execution by the kernel.
- * The task is in the finished state upon creation and may be finalized by
- * \ref mars_task_finalize without ever being scheduled for execution.
+ * The task is in the finished state upon creation and may be destroyed by
+ * \ref mars_task_destroy without ever being scheduled for execution.
  *
- * When initializing a MARS task, you must specify its parameters:
+ * When creating a MARS task, you must specify its parameters:
  * \n
  * - \e name: The name is optional, but if specified to other than NULL its
  *	length must not exceed \ref MARS_TASK_NAME_LEN_MAX.
@@ -86,13 +85,13 @@ extern "C" {
  *	that will enter that task into a wait state. Currently either 0 or
  *	\ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX must be specified.
  *
- * \param[in] mars		- pointer to initialized MARS context
- * \param[out] id		- pointer to task id to be initialized
+ * \param[in] mars		- pointer to MARS context
+ * \param[out] id		- address of pointer to task id instance
  * \param[in] name		- name of task
  * \param[in] elf_image		- address of MPU program elf image
  * \param[in] context_save_size - size of context save area allocated for task
  * \return
- *	MARS_SUCCESS		- successfully initialized MARS task
+ *	MARS_SUCCESS		- successfully created MARS task
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_PARAMS	- bad task params specified
  * \n	MARS_ERROR_MEMORY	- not enough memory
@@ -106,19 +105,19 @@ int mars_task_create(struct mars_context *mars,
 
 /**
  * \ingroup group_mars_task
- * \brief [host] Finalizes a MARS task.
+ * \brief [host] Destroys a MARS task.
  *
- * This function finalizes a task initialized by \ref mars_task_initialize.
- * The task will only be finalized if the task is in the finished state.
- * Once this function returns successfully and the task is finalized, the task
- * id should no longer be used.
- * If you want to make sure the task has finished before calling this function,
- * you can wait for task completion by calling \ref mars_task_wait or
+ * This function destroys a task created by \ref mars_task_create.
+ * The task will only be destroyed if the task is in the finished state.
+ * Once this function returns successfully and the task is destroyed, the task
+ * id is no longer valid.
+ * To guarantee the task has finished before calling this function, you should
+ * wait for task completion by calling \ref mars_task_wait or
  * \ref mars_task_try_wait.
  *
- * \param[in] id		- pointer to task id to finalize
+ * \param[in] id		- pointer to task id instance
  * \return
- *	MARS_SUCCESS		- successfully finalized MARS task
+ *	MARS_SUCCESS		- successfully destroyed MARS task
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_PARAMS	- bad task id specified
  * \n	MARS_ERROR_STATE	- task is in an invalid state
@@ -146,7 +145,7 @@ int mars_task_destroy(struct mars_task_id *id);
  *      higher priority will be prioritized during scheduling if both tasks are
  *      ready to run at the time of scheduling.
  *
- * \param[out] id		- pointer to task id to schedule
+ * \param[out] id		- pointer to task id instance
  * \param[in] args		- pointer to task args to pass into task main
  * \param[in] priority		- priority of scheduling for the task
  * \return
@@ -164,7 +163,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
  *
  * This function will block until the scheduled task specified is finished.
  *
- * \param[in] id		- pointer to task id to wait for
+ * \param[in] id		- pointer to task id instance
  * \param[in] exit_code		- pointer to variable to store task exit code
  * \return
  *	MARS_SUCCESS		- task execution finished
@@ -181,7 +180,7 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code);
  * This function will check whether the scheduled task specified is finished
  * or not and return immediately without blocking.
  *
- * \param[in] id		- pointer to task id to wait for
+ * \param[in] id		- pointer to task id instance
  * \param[in] exit_code		- pointer to variable to store task exit code
  * \return
  *	MARS_SUCCESS		- task execution finished

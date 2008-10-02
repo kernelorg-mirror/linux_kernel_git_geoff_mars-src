@@ -69,33 +69,23 @@ struct mars_context {
 extern "C" {
 #endif
 
-static inline void *mars_ea_to_ptr(uint64_t ea)
-{
-	return (void *)(uintptr_t)ea;
-}
-
-static inline uint64_t mars_ptr_to_ea(void *ptr)
-{
-	return (uint64_t)(uintptr_t)ptr;
-}
-
 /**
  * \ingroup group_mars_context
- * \brief [host] Initializes a single MARS context.
+ * \brief [host] Creates a single MARS context.
  *
- * This function initializes a single MARS context. A MARS context must be
- * initialized before any of the MARS functionality can be used. This will
+ * This function creates a single MARS context. A MARS context must be
+ * created before any of the MARS functionality can be used. This will
  * create the MPU contexts that are each loaded with and run the MARS kernel.
  * The MARS kernel on each MPU will continue to run until the MARS context
- * is finalized through \ref mars_finalize.
+ * is destroyed through \ref mars_context_destroy.
  *
- * \note If there are multiple MARS contexts initialized in the system, then
+ * \note If there are multiple MARS contexts created in the system, then
  * each MARS context will suffer the large over head of MPU context switches.
  *
- * \param[out] ctx		- address of context instance to initialize
+ * \param[out] mars		- address of pointer to MARS context
  * \param[in] num_mpus		- number of mpus utilized by MARS context
  * \return
- *	MARS_SUCCESS		- successfully initialized MARS context
+ *	MARS_SUCCESS		- successfully created MARS context
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_PARAMS	- bad MARS params specified
  * \n	MARS_ERROR_MEMORY	- not enough memory
@@ -105,20 +95,31 @@ int mars_context_create(struct mars_context **mars, uint32_t num_mpus);
 
 /**
  * \ingroup group_mars_context
- * \brief [host] Finalizes a single MARS context.
+ * \brief [host] Destroys a single MARS context.
  *
- * This function finalizes a single MARS context that was previously
- * initialized by \ref mars_initialize. In order to successfully finalize
+ * This function destroys a single MARS context that was previously
+ * created by \ref mars_context_create. In order to successfully destroy
  * a MARS context, all workloads added to the workload queue must be
- * completed and finalized so that the workload queue is empty.
+ * completed and destroyed so that the workload queue is empty.
  *
- * \param[in] ctx		- address of context instance to finalize
+ * \param[in] mars		- pointer to MARS context
  * \return
- *	MARS_SUCCESS		- successfully finalized MARS context
+ *	MARS_SUCCESS		- successfully destroyed MARS context
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_STATE	- workload queue is not empty
  */
 int mars_context_destroy(struct mars_context *mars);
+
+
+static inline void *mars_ea_to_ptr(uint64_t ea)
+{
+	return (void *)(uintptr_t)ea;
+}
+
+static inline uint64_t mars_ptr_to_ea(void *ptr)
+{
+	return (uint64_t)(uintptr_t)ptr;
+}
 
 #if defined(__cplusplus)
 }
