@@ -63,6 +63,8 @@ struct mars_context {
 	pthread_t *mpu_context_threads;
 	/* num of mpu context threads */
 	uint32_t mpu_context_count;
+	/* reference count */
+	uint32_t reference_count;
 };
 
 #if defined(__cplusplus)
@@ -84,6 +86,7 @@ extern "C" {
  *
  * \param[out] mars		- address of pointer to MARS context
  * \param[in] num_mpus		- number of mpus utilized by MARS context
+ * \param[in] shared		- specifies if context is shared or not
  * \return
  *	MARS_SUCCESS		- successfully created MARS context
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -91,7 +94,7 @@ extern "C" {
  * \n	MARS_ERROR_MEMORY	- not enough memory
  * \n	MARS_ERROR_INTERNAL	- some internal error occurred
  */
-int mars_context_create(struct mars_context **mars, uint32_t num_mpus);
+int mars_context_create(struct mars_context **mars, uint32_t num_mpus, uint8_t shared);
 
 /**
  * \ingroup group_mars_context
