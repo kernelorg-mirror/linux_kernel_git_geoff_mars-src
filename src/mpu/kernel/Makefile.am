@@ -60,8 +60,8 @@ endif
 MAINTAINERCLEANFILES = Makefile.in
 
 EXTRA_DIST = \
-	$(srcdir)/../../../include/mpu/mars/mars_kernel.h \
-	$(srcdir)/../../../include/mpu/mars/mars_syscalls.h
+	$(srcdir)/../../../include/mpu/mars/kernel.h \
+	$(srcdir)/../../../include/mpu/mars/syscalls.h
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
@@ -94,11 +94,11 @@ noinst_PROGRAMS = mars-kernel
 mars_kernel_LDADD = $(builddir)/../lib/libmars.a
 
 mars_kernel_SOURCES = \
-	mars_kernel.c \
-	mars_kernel_registers.c \
-	mars_kernel_scheduler.c \
-	mars_kernel_syscalls.c \
-	mars_kernel_task.c \
-	mars_kernel_workload.c
+	kernel.c \
+	kernel_registers.c \
+	kernel_scheduler.c \
+	kernel_syscalls.c \
+	kernel_task.c \
+	kernel_workload.c
 
 CLEANFILES = *.map

@@ -55,24 +55,24 @@ endif
 MAINTAINERCLEANFILES = Makefile.in
 
 pkginclude_HEADERS = \
-	$(srcdir)/../../../include/common/mars/mars_error.h \
-	$(srcdir)/../../../include/common/mars/mars_mutex_types.h \
-	$(srcdir)/../../../include/common/mars/mars_task_types.h \
-	$(srcdir)/../../../include/common/mars/mars_task_barrier_types.h \
-	$(srcdir)/../../../include/common/mars/mars_task_event_flag_types.h \
-	$(srcdir)/../../../include/common/mars/mars_task_queue_types.h \
-	$(srcdir)/../../../include/common/mars/mars_task_semaphore_types.h \
+	$(srcdir)/../../../include/common/mars/error.h \
+	$(srcdir)/../../../include/common/mars/mutex_types.h \
+	$(srcdir)/../../../include/common/mars/task_types.h \
+	$(srcdir)/../../../include/common/mars/task_barrier_types.h \
+	$(srcdir)/../../../include/common/mars/task_event_flag_types.h \
+	$(srcdir)/../../../include/common/mars/task_queue_types.h \
+	$(srcdir)/../../../include/common/mars/task_semaphore_types.h \
 	$(srcdir)/../../../include/mpu/mars/mars.h \
-	$(srcdir)/../../../include/mpu/mars/mars_mutex.h \
-	$(srcdir)/../../../include/mpu/mars/mars_task.h \
-	$(srcdir)/../../../include/mpu/mars/mars_task_barrier.h \
-	$(srcdir)/../../../include/mpu/mars/mars_task_event_flag.h \
-	$(srcdir)/../../../include/mpu/mars/mars_task_queue.h \
-	$(srcdir)/../../../include/mpu/mars/mars_task_semaphore.h \
-	$(srcdir)/../../../include/mpu/mars/mars_task_signal.h
+	$(srcdir)/../../../include/mpu/mars/mutex.h \
+	$(srcdir)/../../../include/mpu/mars/task.h \
+	$(srcdir)/../../../include/mpu/mars/task_barrier.h \
+	$(srcdir)/../../../include/mpu/mars/task_event_flag.h \
+	$(srcdir)/../../../include/mpu/mars/task_queue.h \
+	$(srcdir)/../../../include/mpu/mars/task_semaphore.h \
+	$(srcdir)/../../../include/mpu/mars/task_signal.h
 
 EXTRA_DIST = \
-	$(srcdir)/../../../include/mpu/mars/mars_dma.h
+	$(srcdir)/../../../include/mpu/mars/dma.h
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
@@ -92,12 +92,12 @@ AM_CFLAGS = \
 lib_LIBRARIES = libmars.a
 
 libmars_a_SOURCES = \
-	mars_entry.S \
-	mars_mutex.c \
-	mars_syscalls.c \
-	mars_task.c \
-	mars_task_barrier.c \
-	mars_task_event_flag.c \
-	mars_task_queue.c \
-	mars_task_semaphore.c \
-	mars_task_signal.c
+	entry.S \
+	mutex.c \
+	syscalls.c \
+	task.c \
+	task_barrier.c \
+	task_event_flag.c \
+	task_queue.c \
+	task_semaphore.c \
+	task_signal.c

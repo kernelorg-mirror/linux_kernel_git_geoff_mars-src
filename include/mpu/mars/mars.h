@@ -44,8 +44,8 @@
  * \brief [MPU] MARS API
  */
 
-#include <mars/mars_error.h>
-#include <mars/mars_mutex.h>
-#include <mars/mars_task.h>
+#include <mars/error.h>
+#include <mars/mutex.h>
+#include <mars/task.h>
 
 #endif
