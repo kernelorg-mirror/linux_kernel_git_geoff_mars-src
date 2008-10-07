@@ -113,14 +113,10 @@ int mars_workload_queue_destroy(struct mars_workload_queue *queue)
 
 		if (MARS_BITS_GET(&queue->block[block].bits[index], STATE) !=
 			MARS_WORKLOAD_STATE_NONE)
-			break;
+			return MARS_ERROR_STATE;
 
 		id++;
 	}
-
-	/* found some task left in workload queue */
-	if (id >= MARS_WORKLOAD_MAX)
-		return MARS_ERROR_STATE;
 
 	/* free workload queue instance */
 	free(queue);
@@ -335,8 +331,8 @@ int mars_workload_queue_remove_end(struct mars_workload_queue *queue,
 	}
 
 	/* set state to none */
-	MARS_BITS_SET(&queue->block[block].bits[index], TYPE,
-		MARS_WORKLOAD_TYPE_NONE);
+	MARS_BITS_SET(&queue->block[block].bits[index], STATE,
+		MARS_WORKLOAD_STATE_NONE);
 
 	mars_mutex_unlock((struct mars_mutex *)&queue->block[block]);
 
@@ -369,7 +365,7 @@ int mars_workload_queue_remove_cancel(struct mars_workload_queue *queue,
 	}
 
 	/* set state back to finished */
-	MARS_BITS_SET(&queue->block[block].bits[index], TYPE,
+	MARS_BITS_SET(&queue->block[block].bits[index], STATE,
 		MARS_WORKLOAD_STATE_FINISHED);
 
 	mars_mutex_unlock((struct mars_mutex *)&queue->block[block]);
