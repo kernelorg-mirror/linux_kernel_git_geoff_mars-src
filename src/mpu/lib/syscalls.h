@@ -35,22 +35,10 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#ifndef MARS_KERNEL_H
-#define MARS_KERNEL_H
+#ifndef MARS_SYSCALLS_H
+#define MARS_SYSCALLS_H
 
 #include <stdint.h>
-#include <stddef.h>
-
-#include "mars/dma.h"
-#include "mars/mutex.h"
-#include "mars/error.h"
-#include "mars/kernel_types.h"
-#include "mars/workload_types.h"
-#include "mars/task_types.h"
-
-#define MARS_KERNEL_STATUS_BUSY		0x0
-#define MARS_KERNEL_STATUS_IDLE		0x1
-#define MARS_KERNEL_STATUS_EXIT		0x2
 
 /* mars kernel syscalls */
 struct mars_kernel_syscalls {
@@ -73,66 +61,26 @@ struct mars_kernel_syscalls {
 	int (*signal_try_wait)(void);
 };
 
-typedef void (*mars_entry)(void *workload_args, void *kernel_syscalls);
-
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
-void mars_reentry(void);
+uint64_t mars_get_mars_context_ea(void);
+uint32_t mars_get_kernel_id(void);
+uint16_t mars_get_workload_id(void);
+uint64_t mars_get_workload_ea(void);
+struct mars_workload_context *mars_get_workload(void);
+struct mars_workload_context *mars_get_workload_by_id(uint16_t workload_id);
 
-/* kernel scheduler function */
-int scheduler(void);
-
-/* kernel syscall functions */
-uint64_t syscall_get_mars_context_ea(void);
-uint32_t syscall_get_kernel_id(void);
-uint16_t syscall_get_workload_id(void);
-uint64_t syscall_get_workload_ea(void);
-struct mars_workload_context *syscall_get_workload(void);
-struct mars_workload_context *syscall_get_workload_by_id(uint16_t workload_id);
-
-void syscall_init(void);
-void syscall_exit(void);
-void syscall_yield(void);
-void syscall_resume(void);
-int syscall_schedule(uint16_t workload_id, void *args, uint8_t priority);
-int syscall_wait(uint16_t workload_id);
-int syscall_try_wait(uint16_t workload_id);
-int syscall_signal_send(uint16_t workload_id);
-void syscall_signal_wait(void);
-int syscall_signal_try_wait(void);
-
-/* register saving / restoring functions */
-void registers_save(void);
-void registers_restore(void);
-
-/* workload specific functions */
-uint16_t workload_get_id(void);
-uint64_t workload_get_ea(void);
-struct mars_workload_context *workload_get(void);
-struct mars_workload_context *workload_get_by_id(uint16_t workload_id);
-
-void workload_exec(void);
-void workload_exit(void);
-void workload_yield(void);
-void workload_resume(void);
-int workload_schedule(uint16_t workload_id, void *args, uint8_t priority);
-int workload_wait(uint16_t workload_id);
-int workload_try_wait(uint16_t workload_id);
-int workload_signal_send(uint16_t workload_id);
-void workload_signal_wait(void);
-int workload_signal_try_wait(void);
-
-/* task specific functions */
-void task_exec(struct mars_task_context *task);
-void task_exit(struct mars_task_context *task);
-void task_yield(struct mars_task_context *task);
-void task_resume(struct mars_task_context *task);
-void task_schedule(struct mars_task_context *task, struct mars_task_args *args);
-
-extern struct mars_kernel_params kernel_params;
-extern struct mars_kernel_syscalls kernel_syscalls;
+void mars_init(void);
+void mars_exit(void);
+void mars_yield(void);
+int mars_schedule(uint16_t workload_id, void *args, uint8_t priority);
+int mars_wait(uint16_t workload_id);
+int mars_try_wait(uint16_t workload_id);
+int mars_signal_send(uint16_t workload_id);
+void mars_signal_wait(void);
+int mars_signal_try_wait(void);
 
 #if defined(__cplusplus)
 }

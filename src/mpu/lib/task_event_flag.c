@@ -39,9 +39,10 @@
 
 #include "mars/task_event_flag.h"
 #include "mars/task_types.h"
-#include "mars/syscalls.h"
 #include "mars/mutex.h"
 #include "mars/error.h"
+
+#include "syscalls.h"
 
 static struct mars_task_event_flag event_flag;
 

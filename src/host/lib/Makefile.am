@@ -76,15 +76,12 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/host/mars/task_semaphore.h \
 	$(srcdir)/../../../include/host/mars/task_signal.h
 
-EXTRA_DIST += \
-	$(srcdir)/../../../include/host/mars/workload_queue.h \
-	$(srcdir)/../../../include/common/mars/kernel_types.h \
-	$(srcdir)/../../../include/common/mars/workload_types.h
-
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/host \
-	-I$(srcdir)/../../../include/common
+	-I$(srcdir)/../../../include/common \
+	-I$(srcdir)/../../../src/mpu/kernel \
+	-I$(srcdir)/../../../src/mpu/lib
 
 AM_CFLAGS = \
 	$(extra_cflags) \
@@ -105,13 +102,14 @@ lib_LTLIBRARIES = libmars.la
 libmars_la_SOURCES = \
 	context.c \
 	mutex.c \
-	workload_queue.c \
 	task.c \
 	task_barrier.c \
 	task_event_flag.c \
 	task_queue.c \
 	task_semaphore.c \
-	task_signal.c
+	task_signal.c \
+	workload_queue.c \
+	workload_queue.h
 
 libmars_la_DEPENDENCIES = mars-kernel.eo
 

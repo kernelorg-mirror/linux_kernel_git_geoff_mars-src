@@ -40,10 +40,11 @@
 #include <malloc.h>
 
 #include "mars/task_queue.h"
-#include "mars/workload_queue.h"
 #include "mars/context.h"
 #include "mars/mutex.h"
 #include "mars/error.h"
+
+#include "workload_queue.h"
 
 int mars_task_queue_create(struct mars_context *mars,
 				struct mars_task_queue **queue_ret,

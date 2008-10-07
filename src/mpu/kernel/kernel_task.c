@@ -36,7 +36,8 @@
  */
 
 #include <string.h>
-#include "mars/kernel.h"
+
+#include "kernel.h"
 
 extern void *workload_stack;
 

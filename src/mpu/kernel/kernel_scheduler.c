@@ -35,7 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include "mars/kernel.h"
+#include "kernel.h"
 
 #define MARS_WORKLOAD_RESERVED_NONE	0
 #define MARS_WORKLOAD_RESERVED		1

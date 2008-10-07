@@ -37,8 +37,9 @@
 
 #include "mars/task.h"
 #include "mars/task_types.h"
-#include "mars/syscalls.h"
 #include "mars/error.h"
+
+#include "syscalls.h"
 
 void mars_task_exit(int32_t exit_code)
 {

@@ -35,7 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include "mars/kernel.h"
+#include "kernel.h"
 
 void registers_save(void)
 {

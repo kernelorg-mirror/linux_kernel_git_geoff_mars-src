@@ -39,10 +39,11 @@
 
 #include "mars/task_queue.h"
 #include "mars/task_types.h"
-#include "mars/syscalls.h"
-#include "mars/dma.h"
 #include "mars/mutex.h"
 #include "mars/error.h"
+
+#include "dma.h"
+#include "syscalls.h"
 
 static struct mars_task_queue queue;
 

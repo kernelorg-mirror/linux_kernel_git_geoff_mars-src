@@ -37,9 +37,10 @@
 
 #include "mars/task_barrier.h"
 #include "mars/task_types.h"
-#include "mars/syscalls.h"
 #include "mars/mutex.h"
 #include "mars/error.h"
+
+#include "syscalls.h"
 
 static struct mars_task_barrier barrier;
 

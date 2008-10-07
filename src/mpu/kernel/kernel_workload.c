@@ -35,7 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include "mars/kernel.h"
+#include "kernel.h"
 
 extern struct mars_workload_queue_header queue_header;
 extern struct mars_workload_queue_block queue_block;

@@ -41,9 +41,10 @@
 #include <libspe2.h>
 
 #include "mars/context.h"
-#include "mars/workload_queue.h"
-#include "mars/kernel_types.h"
 #include "mars/error.h"
+
+#include "workload_queue.h"
+#include "kernel_types.h"
 
 extern struct spe_program_handle mars_kernel_entry;
 static struct mars_context *mars_shared_context;

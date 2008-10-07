@@ -37,9 +37,10 @@
 
 #include <stdlib.h>
 
-#include "mars/kernel.h"
-#include "mars/dma.h"
 #include "mars/error.h"
+
+#include "dma.h"
+#include "kernel.h"
 
 struct mars_kernel_params kernel_params;
 

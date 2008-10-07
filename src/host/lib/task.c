@@ -40,9 +40,10 @@
 #include <malloc.h>
 
 #include "mars/task.h"
-#include "mars/workload_queue.h"
 #include "mars/context.h"
 #include "mars/error.h"
+
+#include "workload_queue.h"
 
 int mars_task_create(struct mars_context *mars,
 			struct mars_task_id *id_ret,

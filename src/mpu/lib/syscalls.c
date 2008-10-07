@@ -35,8 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include "mars/syscalls.h"
-#include "mars/kernel.h"
+#include "syscalls.h"
 
 struct mars_kernel_syscalls *mars_kernel_syscalls;
 

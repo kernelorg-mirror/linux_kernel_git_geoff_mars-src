@@ -71,9 +71,6 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/mpu/mars/task_semaphore.h \
 	$(srcdir)/../../../include/mpu/mars/task_signal.h
 
-EXTRA_DIST = \
-	$(srcdir)/../../../include/mpu/mars/dma.h
-
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/mpu \
@@ -92,12 +89,15 @@ AM_CFLAGS = \
 lib_LIBRARIES = libmars.a
 
 libmars_a_SOURCES = \
+	dma.h \
 	entry.S \
 	mutex.c \
 	syscalls.c \
+	syscalls.h \
 	task.c \
 	task_barrier.c \
 	task_event_flag.c \
 	task_queue.c \
 	task_semaphore.c \
-	task_signal.c
+	task_signal.c \
+	workload_types.h
