@@ -53,7 +53,7 @@ int mars_task_barrier_create(struct mars_context *mars,
 		return MARS_ERROR_NULL;
 	if (!barrier_ret)
 		return MARS_ERROR_NULL;
-	if (total > MARS_TASK_BARRIER_WAIT_MAX)
+	if (!total || total > MARS_TASK_BARRIER_WAIT_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* allocate barrier instance */
