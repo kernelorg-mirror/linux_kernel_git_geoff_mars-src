@@ -83,7 +83,7 @@ int mars_task_create(struct mars_context *mars,
 
 	if (phdr->p_type != PT_LOAD)
 		return MARS_ERROR_FORMAT;
-	if (phdr->p_vaddr != MARS_TASK_ELF_VADDR)
+	if (phdr->p_vaddr != MARS_TASK_BASE_ADDR)
 		return MARS_ERROR_FORMAT;
 
 	/* begin process to add the task to the workload queue */

@@ -48,9 +48,9 @@
 
 /**
  * \ingroup group_mars_task
- * \brief Virtual Address of task elf
+ * \brief Base address of task elf
  */
-#define MARS_TASK_ELF_VADDR			0x10000
+#define MARS_TASK_BASE_ADDR			0x10000
 
 /**
  * \ingroup group_mars_task
@@ -130,7 +130,7 @@ struct mars_task_args {
  * to save and restore during a task context switch.
  */
 struct mars_task_context_save_unit {
-	/** address relative to the virtual address of task elf */
+	/** address relative to the base address of task */
 	uint32_t addr;
 	/** size of context save unit */
 	uint32_t size;
