@@ -54,19 +54,30 @@
 
 /**
  * \ingroup group_mars_task
+ * \brief Parameter for full context switch
+ */
+#define MARS_TASK_CONTEXT_SAVE_ALL		mars_task_context_save_all
+
+/**
+ * \ingroup group_mars_task
  * \brief Max length of task name
  */
 #define MARS_TASK_NAME_LEN_MAX			21
 
 /* internal task context defines */
-#define MARS_TASK_ID_SIZE			32
-#define MARS_TASK_ID_ALIGN			16
-#define MARS_TASK_ARGS_SIZE			32
-#define MARS_TASK_ARGS_ALIGN			16
-#define MARS_TASK_CONTEXT_SIZE			128
-#define MARS_TASK_CONTEXT_ALIGN			16
-#define MARS_TASK_CONTEXT_SAVE_ALIGN		128
-#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x30000
+#define MARS_TASK_ID_SIZE				32
+#define MARS_TASK_ID_ALIGN				16
+#define MARS_TASK_ARGS_SIZE				32
+#define MARS_TASK_ARGS_ALIGN				16
+#define MARS_TASK_CONTEXT_SIZE				128
+#define MARS_TASK_CONTEXT_ALIGN				16
+#define MARS_TASK_CONTEXT_SAVE_ALIGN			128
+#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX			0x30000
+#define MARS_TASK_CONTEXT_SAVE_UNIT_MAX			16
+#define MARS_TASK_CONTEXT_SAVE_UNIT_SIZE		8
+#define MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN		128
+#define MARS_TASK_CONTEXT_SAVE_UNIT_ADDR_ALIGN_MASK	0xf
+#define MARS_TASK_CONTEXT_SAVE_UNIT_SIZE_ALIGN_MASK	0xf
 
 /**
  * \ingroup group_mars_task
@@ -108,6 +119,25 @@ struct mars_task_args {
 	} type;
 } __attribute__((aligned(MARS_TASK_ARGS_ALIGN)));
 
+/**
+ * \ingroup group_mars_task
+ * \brief MARS task context save unit structure
+ *
+ * This structure is initialized by the user and passed into
+ * \ref mars_task_create for MARS task creation.
+ *
+ * A list of this structure determines what areas of MPU storage
+ * to save and restore during a task context switch.
+ */
+struct mars_task_context_save_unit {
+	/** address relative to the virtual address of task elf */
+	uint32_t addr;
+	/** size of context save unit */
+	uint32_t size;
+};
+
+extern const struct mars_task_context_save_unit mars_task_context_save_all[];
+
 struct mars_task_context {
 	struct mars_task_id id;		/* task id */
 	struct mars_task_args args;	/* task args */
@@ -117,10 +147,10 @@ struct mars_task_context {
 	uint32_t vaddr;			/* vaddr address of exec */
 	uint32_t entry;			/* entry address of exec */
 	uint32_t stack;			/* stack pointer of exec */
-	uint32_t context_save_size;	/* context save size */
-	uint64_t context_save_ea;	/* context save ea */
 	int32_t exit_code;		/* exit code */
-	uint8_t pad[20];		/* padding */
+	uint64_t context_save_area_ea;	/* ea of context save area */
+	uint64_t context_save_unit_ea;	/* ea of context save unit list */
+	uint8_t pad[16];		/* padding */
 } __attribute__((aligned(MARS_TASK_CONTEXT_ALIGN)));
 
 #endif

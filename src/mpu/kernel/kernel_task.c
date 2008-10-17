@@ -66,22 +66,66 @@ void task_exit(struct mars_task_context *task)
 
 void task_yield(struct mars_task_context *task)
 {
+	struct mars_task_context_save_unit
+		list[MARS_TASK_CONTEXT_SAVE_UNIT_MAX];
+	int i, offset = 0;
+
 	/* save workload stack pointer */
 	task->stack = (uint32_t)workload_stack;
 
-	/* dma context into context save area in host storage */
-	mars_dma_large_put_and_wait((void *)task->vaddr,
-		task->context_save_ea, task->context_save_size, MARS_DMA_TAG);
+	/* dma get context save unit list */
+	mars_dma_get_and_wait(list, task->context_save_unit_ea,
+		MARS_TASK_CONTEXT_SAVE_UNIT_SIZE *
+		MARS_TASK_CONTEXT_SAVE_UNIT_MAX, MARS_DMA_TAG);
+
+	/* loop through save unit list */
+	for (i = 0; i < MARS_TASK_CONTEXT_SAVE_UNIT_MAX; i++) {
+		/* list terminator so exit loop */
+		if (!list[i].size)
+			break;
+
+		/* request dma put of the context save unit specified */
+		mars_dma_large_put((void *)(task->vaddr + list[i].addr),
+			task->context_save_area_ea + offset,
+			list[i].size, MARS_DMA_TAG);
+
+		offset += list[i].size;
+	}
+
+	/* wait for all dmas to complete */
+	mars_dma_wait(MARS_DMA_TAG);
 }
 
 void task_resume(struct mars_task_context *task)
 {
+	struct mars_task_context_save_unit
+		list[MARS_TASK_CONTEXT_SAVE_UNIT_MAX];
+	int i, offset = 0;
+
 	/* restore workload stack pointer */
 	workload_stack = (void *)task->stack;
 
-	/* dma context to mpu storage from context save area in host storage */
-	mars_dma_large_get_and_wait((void *)task->vaddr,
-		task->context_save_ea, task->context_save_size, MARS_DMA_TAG);
+	/* dma save get context save unit list */
+	mars_dma_get_and_wait(list, task->context_save_unit_ea,
+		MARS_TASK_CONTEXT_SAVE_UNIT_SIZE *
+		MARS_TASK_CONTEXT_SAVE_UNIT_MAX, MARS_DMA_TAG);
+
+	/* loop through save unit list */
+	for (i = 0; i < MARS_TASK_CONTEXT_SAVE_UNIT_MAX; i++) {
+		/* list terminator so exit loop */
+		if (!list[i].size)
+			break;
+
+		/* request dma get of the context save unit specified */
+		mars_dma_large_get((void *)(task->vaddr + list[i].addr),
+			task->context_save_area_ea + offset,
+			list[i].size, MARS_DMA_TAG);
+
+		offset += list[i].size;
+	}
+
+	/* wait for all dmas to complete */
+	mars_dma_wait(MARS_DMA_TAG);
 }
 
 void task_schedule(struct mars_task_context *task, struct mars_task_args *args)

@@ -45,17 +45,27 @@
 
 #include "workload_queue.h"
 
+const struct mars_task_context_save_unit mars_task_context_save_all[] =
+{
+	{ .addr = 0, .size = MARS_TASK_CONTEXT_SAVE_SIZE_MAX },
+	{ .addr = 0, .size = 0 },
+};
+
 int mars_task_create(struct mars_context *mars,
-			struct mars_task_id *id_ret,
-			const char *name, const void *elf_image,
-			uint32_t context_save_size)
+		struct mars_task_id *id_ret,
+		const char *name, const void *elf_image,
+		const struct mars_task_context_save_unit *context_save_unit)
 {
 	int ret;
+	Elf32_Ehdr *ehdr;
+	Elf32_Phdr *phdr;
 	uint16_t workload_id;
 	struct mars_task_context *task;
 	struct mars_workload_context *workload;
-	Elf32_Ehdr *ehdr;
-	Elf32_Phdr *phdr;
+
+	int context_save_area_size = 0;
+	int context_save_unit_count = 1;
+	const struct mars_task_context_save_unit *p = context_save_unit;
 
 	/* check function params */
 	if (!mars)
@@ -65,8 +75,6 @@ int mars_task_create(struct mars_context *mars,
 	if (!elf_image)
 		return MARS_ERROR_NULL;
 	if (name && strlen(name) > MARS_TASK_NAME_LEN_MAX)
-		return MARS_ERROR_PARAMS;
-	if (context_save_size > MARS_TASK_CONTEXT_SAVE_SIZE_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* process elf header information */
@@ -100,35 +108,71 @@ int mars_task_create(struct mars_context *mars,
 	task->vaddr = phdr->p_vaddr;
 	task->entry = ehdr->e_entry;
 
-	/* allocate the task context area if specified */
-	if (context_save_size) {
-		task->context_save_size = context_save_size;
-		task->context_save_ea = mars_ptr_to_ea(memalign(
-			MARS_TASK_CONTEXT_SAVE_ALIGN, task->context_save_size));
-		if (!task->context_save_ea) {
-			mars_workload_queue_add_cancel(mars->workload_queue,
-				workload_id);
-			return MARS_ERROR_MEMORY;
-		}
-	} else {
-		task->context_save_size = 0;
-		task->context_save_ea = 0;
+	/* no context save - run complete */
+	if (!context_save_unit) {
+		task->context_save_unit_ea = 0;
+		task->context_save_area_ea = 0;
+		goto done;
 	}
 
+	/* calculate save unit count and save area size */
+	while (p->size) {
+		if (p->addr & MARS_TASK_CONTEXT_SAVE_UNIT_ADDR_ALIGN_MASK ||
+			p->size & MARS_TASK_CONTEXT_SAVE_UNIT_SIZE_ALIGN_MASK) {
+			ret = MARS_ERROR_PARAMS;
+			goto error_context_save_unit_addr_align;
+		}
+
+		context_save_area_size += context_save_unit->size;
+		context_save_unit_count++;
+		p++;
+
+		if (context_save_unit_count == MARS_TASK_CONTEXT_SAVE_UNIT_MAX)
+			break;
+	}
+
+	/* allocate context save unit storage */
+	task->context_save_unit_ea = mars_ptr_to_ea(memalign(
+		MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN,
+		context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE));
+	if (!task->context_save_unit_ea) {
+		ret = MARS_ERROR_MEMORY;
+		goto error_malloc_context_save_unit;
+	}
+
+	/* allocate context save area */
+	task->context_save_area_ea = mars_ptr_to_ea(memalign(
+		MARS_TASK_CONTEXT_SAVE_ALIGN, context_save_area_size));
+	if (!task->context_save_area_ea) {
+		ret = MARS_ERROR_MEMORY;
+		goto error_malloc_context_save_area;
+	}
+
+	/* copy the context save struct into allocated storage */
+	memcpy(mars_ea_to_ptr(task->context_save_unit_ea),
+		context_save_unit,
+		context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE);
+
+done:
 	/* end process to add the task to the workload queue */
 	ret = mars_workload_queue_add_end(mars->workload_queue, workload_id);
-	if (ret != MARS_SUCCESS) {
-		mars_workload_queue_add_cancel(mars->workload_queue,
-			workload_id);
-		if (context_save_size)
-			free(mars_ea_to_ptr(task->context_save_ea));
-		return ret;
-	}
+	if (ret != MARS_SUCCESS)
+		goto error_workload_queue_add_end;
 
 	/* return id to caller */
 	*id_ret = task->id;
 
 	return MARS_SUCCESS;
+
+error_workload_queue_add_end:
+	free(mars_ea_to_ptr(task->context_save_area_ea));
+error_malloc_context_save_area:
+	free(mars_ea_to_ptr(task->context_save_unit_ea));
+error_malloc_context_save_unit:
+error_context_save_unit_addr_align:
+	mars_workload_queue_add_cancel(mars->workload_queue, workload_id);
+
+	return ret;
 }
 
 int mars_task_destroy(struct mars_task_id *id)
@@ -159,8 +203,8 @@ int mars_task_destroy(struct mars_task_id *id)
 	task = (struct mars_task_context *)workload;
 
 	/* free the allocated task context area if it has one */
-	if (task->context_save_size)
-		free(mars_ea_to_ptr(task->context_save_ea));
+	if (task->context_save_area_ea)
+		free(mars_ea_to_ptr(task->context_save_area_ea));
 
 	/* end process to remove the task from the workload queue */
 	ret = mars_workload_queue_remove_end(mars->workload_queue,
