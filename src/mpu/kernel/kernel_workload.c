@@ -365,8 +365,6 @@ int workload_signal_try_wait(void)
 	/* check function params */
 	if (workload_index >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
-	if (workload_index == workload_index)
-		return MARS_ERROR_PARAMS;
 
 	/* calculate block/index from id */
 	block = workload_index / MARS_WORKLOAD_PER_BLOCK;
