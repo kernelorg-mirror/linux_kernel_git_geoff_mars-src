@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_queue
- * \brief [host] MARS Task Queue Flag API
+ * \brief <b>[host]</b> MARS Task Queue Flag API
  */
 
 #include <mars/task_queue_types.h>
@@ -54,11 +54,35 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Creates a task queue.
+ * \brief <b>[host]</b> Creates a task queue.
+ *
+ * This function will allocate an instance of the task queue.
+ * The queue allows for tasks to wait until data is available from a FIFO
+ * data queue.
+ * The queue should be used in pairs with various calls to push and pop the
+ * the queue
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e size
+ * - Specify the size of each data item in the queue.
+ * - The size needs to be a multiple of 16 bytes and no larger than
+ * \ref MARS_TASK_QUEUE_ENTRY_SIZE_MAX.
+ *
+ * \e depth
+ * - Specify the depth of the total queue.
+ * - The number specified here is the total number of data items the queue
+ * can hold at a time.
+ * - The size of the total queue is \e size * \e depth.
+ *
+ * \e direction
+ * - Specify the communication direction of the queue.
+ * - Must be one of \ref MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
+ * \ref MARS_TASK_EVENT_FLAG_MPU_TO_HOST, \ref MARS_TASK_EVENT_FLAG_MPU_TO_MPU.
  *
  * \param[in] mars		- pointer to MARS context
  * \param[out] queue		- address of pointer to queue instance
- * \param[in] size		- size of each data entry in data buffer
+ * \param[in] size		- size of each data item in data buffer
  * \param[in] depth		- maximum number of data entries in data buffer
  * \param[in] direction		- direction of the event flag
  * \return
@@ -77,7 +101,10 @@ int mars_task_queue_create(struct mars_context *mars,
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Destroys a task queue.
+ * \brief <b>[host]</b> Destroys a task queue.
+ *
+ * This function will free any resources allocated during creation of the task
+ * queue.
  *
  * \param[in] queue		- pointer to queue instance
  * \return
@@ -89,7 +116,10 @@ int mars_task_queue_destroy(struct mars_task_queue *queue);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Returns the number of items in the task queue.
+ * \brief <b>[host]</b> Returns the number of data items in the task queue.
+ *
+ * This function will return the total number of data items in the queue at the
+ * time of the call.
  *
  * \param[in] queue		- pointer to queue instance
  * \param[out] count		- pointer to variable to store return count
@@ -102,7 +132,11 @@ int mars_task_queue_count(struct mars_task_queue *queue, uint32_t *count);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Clears the items in the task queue.
+ * \brief <b>[host]</b> Clears the data items in the task queue.
+ *
+ * This function will clear all data items currently in the queue.
+ * Tasks waiting to pop data from the queue will remain waiting.
+ * Tasks waiting to push data into the queue will resume.
  *
  * \param[in] queue		- pointer to queue instance
  * \return
@@ -114,7 +148,19 @@ int mars_task_queue_clear(struct mars_task_queue *queue);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Pushes the data specified into the task queue. (Blocking)
+ * \brief <b>[host]</b> Pushes the data specified into the task queue.
+ *
+ * This function will push the data specified into the queue.
+ * The task waiting longest to pop data from the queue can resume.
+ *
+ * If the queue is full at the time of this call, this function will block until
+ * there is room in the queue to push the data.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e data
+ * - Specify the pointer to user data to copy into the queue.
+ * - The size of data should be equal to the size specified at queue creation.
  *
  * \param[in] queue		- pointer to queue instance
  * \param[in] data		- address of data to be pushed into queue
@@ -128,7 +174,19 @@ int mars_task_queue_push(struct mars_task_queue *queue, const void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Pushes the data specified into the task queue. (Non-Blocking)
+ * \brief <b>[host]</b> Pushes the data specified into the task queue.
+ *
+ * This function will push the data specified into the queue.
+ * The task waiting longest to pop data from the queue can resume.
+ *
+ * If the queue is full at the time of this call, this function will not block
+ * and returns immediately with \ref MARS_ERROR_BUSY.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e data
+ * - Specify the pointer to user data to copy into the queue.
+ * - The size of data should be equal to the size specified at queue creation.
  *
  * \param[in] queue		- pointer to queue instance
  * \param[in] data		- address of data to be pushed into queue
@@ -143,7 +201,19 @@ int mars_task_queue_try_push(struct mars_task_queue *queue, const void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Pops data from a task queue. (Blocking)
+ * \brief <b>[host]</b> Pops data from a task queue.
+ *
+ * This function will pop data from the queue.
+ *
+ * If the queue is empty at the time of this call, this function will block
+ * until there is data to be popped from the queue.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e data
+ * - Specify the pointer to some allocated memory to copy the popped data.
+ * - The size of the allocated memory area should be equal to the size specified
+ * at queue creation.
  *
  * \param[in] queue		- pointer to task instance
  * \param[in] data		- address of data to be popped from queue
@@ -157,7 +227,19 @@ int mars_task_queue_pop(struct mars_task_queue *queue, void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Pops data from a task queue. (Non-Blocking)
+ * \brief <b>[host]</b> Pops data from a task queue.
+ *
+ * This function will pop data from the queue.
+ *
+ * If the queue is empty at the time of this call, this function will not block
+ * and returns immediately with \ref MARS_ERROR_BUSY.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e data
+ * - Specify the pointer to some allocated memory to copy the popped data.
+ * - The size of the allocated memory area should be equal to the size specified
+ * at queue creation.
  *
  * \param[in] queue		- pointer to task instance
  * \param[in] data		- address of data to be popped from queue
@@ -172,7 +254,20 @@ int mars_task_queue_try_pop(struct mars_task_queue *queue, void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Pops data from a task queue without removing it. (Blocking)
+ * \brief <b>[host]</b> Pops data from a task queue without removing it.
+ *
+ * This function will retrieve data from the queue without removing it from the
+ * queue.
+ *
+ * If the queue is empty at the time of this call, this function will block
+ * until there is data to be retrieved from the queue.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e data
+ * - Specify the pointer to some allocated memory to copy the popped data.
+ * - The size of the allocated memory area should be equal to the size specified
+ * at queue creation.
  *
  * \param[in] queue		- pointer to task instance
  * \param[in] data		- address of data to be popped from queue
@@ -180,14 +275,25 @@ int mars_task_queue_try_pop(struct mars_task_queue *queue, void *data);
  *	MARS_SUCCESS		- successfully received event
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
- * \n	MARS_ERROR_LIMIT	- exceeded limit of max waiting tasks
  * \n	MARS_ERROR_STATE	- invalid direction
  */
 int mars_task_queue_peek(struct mars_task_queue *queue, void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief [host] Pops data from a task queue without removing it. (Non-Blocking)
+ * \brief <b>[host]</b> Pops data from a task queue without removing it.
+ *
+ * This function will retrieve data from the queue.
+ *
+ * If the queue is empty at the time of this call, this function will not block
+ * and returns immediately with \ref MARS_ERROR_BUSY.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e data
+ * - Specify the pointer to some allocated memory to copy the popped data.
+ * - The size of the allocated memory area should be equal to the size specified
+ * at queue creation.
  *
  * \param[in] queue		- pointer to task instance
  * \param[in] data		- address of data to be popped from queue

@@ -48,27 +48,14 @@
 
 /**
  * \ingroup group_mars_task_semaphore
- * \brief Size of task semaphore structure
- */
-#define MARS_TASK_SEMAPHORE_SIZE		128
-
-/**
- * \ingroup group_mars_task_semaphore
- * \brief Alignment of task semaphore structure
- */
-#define MARS_TASK_SEMAPHORE_ALIGN		128
-
-/**
- * \ingroup group_mars_task_semaphore
- * \brief Alignment mask of task semaphore structure
- */
-#define MARS_TASK_SEMAPHORE_ALIGN_MASK		0x7f
-
-/**
- * \ingroup group_mars_task_semaphore
  * \brief Maximum task accesses allowed for single semaphore
  */
 #define MARS_TASK_SEMAPHORE_WAIT_MAX		55
+
+/* internal defines */
+#define MARS_TASK_SEMAPHORE_SIZE		128
+#define MARS_TASK_SEMAPHORE_ALIGN		128
+#define MARS_TASK_SEMAPHORE_ALIGN_MASK		0x7f
 
 /**
  * \ingroup group_mars_task_semaphore
@@ -76,10 +63,6 @@
  *
  * An instance of this structure must be created when using any of the
  * MARS semaphore API.
- *
- * If allocating a memory area for this structure, make sure to allocate
- * a memory area that is aligned to \ref MARS_TASK_SEMAPHORE_ALIGN bytes
- * and of size \ref MARS_TASK_SEMAPHORE_SIZE bytes.
  */
 struct mars_task_semaphore {
 	uint32_t lock;

@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_semaphore
- * \brief [host] MARS Task Semaphore API
+ * \brief <b>[host]</b> MARS Task Semaphore API
  */
 
 #include <mars/task_semaphore_types.h>
@@ -54,7 +54,18 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_semaphore
- * \brief [host] Creates a task semaphore.
+ * \brief <b>[host]</b> Creates a task semaphore.
+ *
+ * This function will allocate an instance of the task semaphore.
+ * The semaphore allows for tasks to wait until a semaphore can be obtained.
+ * The semaphore should be used in pairs with calls to acquire and release.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e count
+ * - Specify the total number of entities that can have access to the semaphore
+ * simultaneously.
+ * - Must not be greater than \ref MARS_TASK_SEMAPHORE_WAIT_MAX.
  *
  * \param[in] mars		- pointer to MARS context
  * \param[out] semaphore	- address of pointer to semaphore instance
@@ -70,7 +81,10 @@ int mars_task_semaphore_create(struct mars_context *mars,
 
 /**
  * \ingroup group_mars_task_semaphore
- * \brief [host] Destroys a task semaphore.
+ * \brief <b>[host]</b> Destroys a task semaphore.
+ *
+ * This function will free any resources allocated during creation of the task
+ * semaphore.
  *
  * \param[in] semaphore		- pointer to semaphore instance
  * \return

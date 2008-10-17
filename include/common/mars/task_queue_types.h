@@ -48,24 +48,6 @@
 
 /**
  * \ingroup group_mars_task_queue
- * \brief Size of task queue structure
- */
-#define MARS_TASK_QUEUE_SIZE			128
-
-/**
- * \ingroup group_mars_task_queue
- * \brief Alignment of task queue structure
- */
-#define MARS_TASK_QUEUE_ALIGN			128
-
-/**
- * \ingroup group_mars_task_queue
- * \brief Alignment mask of task queue structure
- */
-#define MARS_TASK_QUEUE_ALIGN_MASK		0x7f
-
-/**
- * \ingroup group_mars_task_queue
  * \brief Queue direction from PPU to SPU
  */
 #define MARS_TASK_QUEUE_HOST_TO_MPU		0x10
@@ -94,34 +76,14 @@
  */
 #define MARS_TASK_QUEUE_ENTRY_SIZE_MAX		16384
 
-/**
- * \ingroup group_mars_task_queue
- * \brief Mask for 16-byte alignment of queue entry size
- */
+/* internal defines */
+#define MARS_TASK_QUEUE_SIZE			128
+#define MARS_TASK_QUEUE_ALIGN			128
+#define MARS_TASK_QUEUE_ALIGN_MASK		0x7f
 #define MARS_TASK_QUEUE_ENTRY_SIZE_MASK		0xf
-
-/**
- * \ingroup group_mars_task_queue
- * \brief Alignment of queue entry data
- */
 #define MARS_TASK_QUEUE_ENTRY_ALIGN		16
-
-/**
- * \ingroup group_mars_task_queue
- * \brief Alignment mask of queue entry data
- */
 #define MARS_TASK_QUEUE_ENTRY_ALIGN_MASK	0xf
-
-/**
- * \ingroup group_mars_task_queue
- * \brief Alignment of queue buffer
- */
 #define MARS_TASK_QUEUE_BUFFER_ALIGN		16
-
-/**
- * \ingroup group_mars_task_queue
- * \brief Alignment mask of queue buffer
- */
 #define MARS_TASK_QUEUE_BUFFER_ALIGN_MASK	0xf
 
 /**
@@ -130,10 +92,6 @@
  *
  * An instance of this structure must be created when using any of the
  * MARS queue API.
- *
- * If allocating a memory area for this structure, make sure to allocate
- * a memory area that is aligned to \ref MARS_TASK_QUEUE_ALIGN bytes
- * and of size \ref MARS_TASK_QUEUE_SIZE bytes.
  */
 struct mars_task_queue {
 	uint32_t lock;

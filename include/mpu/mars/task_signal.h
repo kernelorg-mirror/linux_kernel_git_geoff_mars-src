@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_signal
- * \brief [MPU] MARS Task Signal API
+ * \brief <b>[MPU]</b> MARS Task Signal API
  */
 
 #include <mars/task_types.h>
@@ -52,7 +52,7 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_signal
- * \brief [MPU] Sends a signal to the specified task.
+ * \brief <b>[host/MPU]</b> Sends a signal to the specified task.
  *
  * This function sends a signal to the task specified. If the task had
  * previously called \ref mars_task_signal_wait and was in the waiting state,
@@ -68,13 +68,19 @@ extern "C" {
  * \return
  *	MARS_SUCCESS		- successfully yielded task
  * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_PARAMS	- bad task id specified
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  */
 int mars_task_signal_send(struct mars_task_id *id);
 
 /**
  * \ingroup group_mars_task_signal
- * \brief [MPU] Waits and yields caller task until receiving signal. (Blocking)
+ * \brief <b>[MPU]</b> Waits and yields caller task until receiving signal.
+ * <b>(Task Switch Call)</b>
+ *
+ * \note The <b>[MPU]</b> call may result in a task switch and put this
+ * task into the waiting state. Understand all the limitations before calling
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
  *
  * This function will cause the task to enter a waiting state until some other
  * entity calls \ref mars_task_signal_send to this task to return it to the
@@ -89,7 +95,7 @@ int mars_task_signal_wait(void);
 
 /**
  * \ingroup group_mars_task_signal
- * \brief [MPU] Waits for task until receiving signal. (Non-Blocking)
+ * \brief <b>[MPU]</b> Waits for task until receiving signal.
  *
  * This function will check the state of a task to see if some other entity
  * has called \ref mars_task_signal_send to this task and returns immediately

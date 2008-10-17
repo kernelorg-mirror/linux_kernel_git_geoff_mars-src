@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_barrier
- * \brief [MPU] MARS Task Barrier API
+ * \brief <b>[MPU]</b> MARS Task Barrier API
  */
 
 #include <mars/task_barrier_types.h>
@@ -52,7 +52,21 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_barrier
- * \brief [MPU] Notifies a task barrier. (Blocking)
+ * \brief <b>[MPU]</b> Notifies a task barrier.
+ * <b>(Task Switch Call)</b>
+ *
+ * \note The <b>[MPU]</b> call may result in a task switch and put this
+ * task into the waiting state. Understand all the limitations before calling
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ *
+ * This function notifies the barrier that the caller task has reached the
+ * synchronization point. Once a task reaches the synchronization point and
+ * notifies the barrier, it may handle other processing before calling the
+ * required \ref mars_task_barrier_wait.
+ *
+ * If all tasks from the previous barrier cycle have not reached the
+ * synchronization point and notified the barrier yet, the caller task will
+ * enter a waiting state until the previous barrier cycle is released.
  *
  * \param[in] barrier_ea	- ea of initialized barrier instance
  * \return
@@ -66,7 +80,16 @@ int mars_task_barrier_notify(uint64_t barrier_ea);
 
 /**
  * \ingroup group_mars_task_barrier
- * \brief [MPU] Notifies a task barrier. (Non-Blocking)
+ * \brief <b>[MPU]</b> Notifies a task barrier.
+ *
+ * This function notifies the barrier that the caller task has reached the
+ * synchronization point. Once a task reaches the synchronization point and
+ * notifies the barrier, it may handle other processing before calling the
+ * required \ref mars_task_barrier_wait.
+ *
+ * If all tasks from the previous barrier cycle have not reached the
+ * synchronization point and notified the barrier yet, this function will
+ * return immediately with \ref MARS_ERROR_BUSY.
  *
  * \param[in] barrier_ea	- ea of initialized barrier instance
  * \return
@@ -79,7 +102,22 @@ int mars_task_barrier_try_notify(uint64_t barrier_ea);
 
 /**
  * \ingroup group_mars_task_barrier
- * \brief [MPU] Waits on a task barrier. (Blocking)
+ * \brief <b>[MPU]</b> Waits on a task barrier.
+ * <b>(Task Switch Call)</b>
+ *
+ * \note The <b>[MPU]</b> call may result in a task switch and put this
+ * task into the waiting state. Understand all the limitations before calling
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ *
+ * This function should be called after the caller task has previously called
+ * \ref mars_task_barrier_notify. This function should be called when the task
+ * that reached the synchronization point is ready to wait for others to arrive
+ * at the synchronization point.
+ *
+ * If not all tasks associated with the barrier have reached the synchronization
+ * point and notified the barrier at the time of this call, the caller task will
+ * enter a waiting state until all notifications are received from the other
+ * tasks and the barrier is released.
  *
  * \param[in] barrier_ea	- ea of initialized barrier instance
  * \return
@@ -93,7 +131,16 @@ int mars_task_barrier_wait(uint64_t barrier_ea);
 
 /**
  * \ingroup group_mars_task_barrier
- * \brief [MPU] Waits on a task barrier. (Non-Blocking)
+ * \brief <b>[MPU]</b> Waits on a task barrier.
+ *
+ * This function should be called after the caller task has previously called
+ * \ref mars_task_barrier_notify. This function should be called when the task
+ * that reached the synchronization point is ready to wait for others to arrive
+ * at the synchronization point.
+ *
+ * If not all tasks associated with the barrier have reached the synchronization
+ * point and notified the barrier at the time of this call, this function will
+ * return immediately with \ref MARS_ERROR_BUSY.
  *
  * \param[in] barrier_ea	- ea of initialized barrier instance
  * \return

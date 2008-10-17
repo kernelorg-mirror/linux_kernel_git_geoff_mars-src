@@ -40,8 +40,7 @@
 
 /**
  * \file
- * \ingroup group_mars_context
- * \brief [MPU] MARS API
+ * \brief <b>[MPU]</b> MARS API
  */
 
 #include <mars/error.h>

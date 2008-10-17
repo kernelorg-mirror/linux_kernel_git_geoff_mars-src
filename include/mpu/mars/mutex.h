@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_mutex
- * \brief [MPU] MARS Mutex API
+ * \brief <b>[MPU]</b> MARS Mutex API
  */
 
 #include <mars/mutex_types.h>
@@ -52,7 +52,7 @@ extern "C" {
 
 /**
  * \ingroup group_mars_mutex
- * \brief [MPU] Locks a mutex.
+ * \brief <b>[MPU]</b> Locks a mutex.
  *
  * This function locks a mutex and blocks other requests to lock it.
  *
@@ -66,7 +66,7 @@ int mars_mutex_lock(uint64_t mutex_ea);
 
 /**
  * \ingroup group_mars_mutex
- * \brief [MPU] Unlocks a mutex.
+ * \brief <b>[MPU]</b> Unlocks a mutex.
  *
  * This function unlocks a previously locked mutex to allow other lock requests.
  *
@@ -81,7 +81,7 @@ int mars_mutex_unlock(uint64_t mutex_ea);
 
 /**
  * \ingroup group_mars_mutex
- * \brief [MPU] Locks a mutex.
+ * \brief <b>[MPU]</b> Locks a mutex.
  *
  * This function locks a mutex and blocks other requests to lock it.
  * It also loads the mutex instance from the effective address specified
@@ -98,10 +98,10 @@ int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);
 
 /**
  * \ingroup group_mars_mutex
- * \brief [MPU] Unlocks a mutex.
+ * \brief <b>[MPU]</b> Unlocks a mutex.
  *
  * This function unlocks a previously locked mutex to allow other lock requests.
- * It also loads the local mutex instance into the effective address specified.
+ * It also stores the local mutex instance into the effective address specified.
  *
  * \param[in] mutex_ea		- ea of mutex instance to unlock
  * \param[in] mutex		- pointer to local mutex instance

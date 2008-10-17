@@ -40,8 +40,7 @@
 
 /**
  * \file
- * \ingroup group_mars_context
- * \brief [host] MARS API
+ * \brief <b>[host]</b> MARS API
  */
 
 #include <mars/context.h>

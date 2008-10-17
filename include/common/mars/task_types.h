@@ -54,6 +54,18 @@
 
 /**
  * \ingroup group_mars_task
+ * \brief Max size of context save area
+ */
+#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x30000
+
+/**
+ * \ingroup group_mars_task
+ * \brief Max number of context save units
+ */
+#define MARS_TASK_CONTEXT_SAVE_UNIT_MAX		16
+
+/**
+ * \ingroup group_mars_task
  * \brief Parameter for full context switch
  */
 #define MARS_TASK_CONTEXT_SAVE_ALL		mars_task_context_save_all
@@ -72,8 +84,6 @@
 #define MARS_TASK_CONTEXT_SIZE				128
 #define MARS_TASK_CONTEXT_ALIGN				16
 #define MARS_TASK_CONTEXT_SAVE_ALIGN			128
-#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX			0x30000
-#define MARS_TASK_CONTEXT_SAVE_UNIT_MAX			16
 #define MARS_TASK_CONTEXT_SAVE_UNIT_SIZE		8
 #define MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN		128
 #define MARS_TASK_CONTEXT_SAVE_UNIT_ADDR_ALIGN_MASK	0xf
@@ -83,11 +93,11 @@
  * \ingroup group_mars_task
  * \brief MARS task id structure
  *
- * This structure is initialized during MARS task initialization and returned
- * when calling \ref mars_task_initialize.
+ * This structure is initialized during MARS task creation and returned when
+ * calling \ref mars_task_create.
  *
- * An instance of this structure must be kept until the task is finalized by
- * calling \ref mars_task_finalize.
+ * An instance of this structure must be kept until the task is destroyed by
+ * calling \ref mars_task_destroy.
  */
 struct mars_task_id {
 	uint64_t mars_context_ea;
@@ -99,9 +109,8 @@ struct mars_task_id {
  * \ingroup group_mars_task
  * \brief MARS task argument structure
  *
- * This structure is initialized by the user and within the
- * \ref mars_task_params structure which is passed into
- * \ref mars_task_initialize for MARS task initialization.
+ * This structure is initialized by the user and passed into
+ * \ref mars_task_schedule for MARS task scheduling.
  *
  * This argument structure is directly passed into the MARS
  * task's \ref mars_task_main function at task execution.

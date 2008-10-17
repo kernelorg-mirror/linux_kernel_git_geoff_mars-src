@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_event_flag
- * \brief [host] MARS Task Event Flag API
+ * \brief <b>[host]</b> MARS Task Event Flag API
  */
 
 #include <mars/task_event_flag_types.h>
@@ -54,7 +54,28 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief [host] Creates a task event flag.
+ * \brief <b>[host]</b> Creates a task event flag.
+ *
+ * This function will allocate an instance of the task event flag.
+ * The event flag allows for tasks to wait on specific events.
+ * The event flag should be used in pairs with calls to set an event flag and
+ * wait for an event flag.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e direction
+ * - Specify the communication direction of the event flag.
+ * - Must be one of \ref MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
+ * \ref MARS_TASK_EVENT_FLAG_MPU_TO_HOST, \ref MARS_TASK_EVENT_FLAG_MPU_TO_MPU.
+ *
+ * \e clear_mode
+ * - Specify when the event flag is cleared.
+ * - Specify \ref MARS_TASK_EVENT_FLAG_CLEAR_AUTO to have event flag bits
+ * cleared automatically when a task waiting on the event flag bits has been
+ * notified of the event.
+ * - Specify \ref MARS_TASK_EVENT_FLAG_CLEAR_MANUAL to have the event flag bits
+ * remain set until the user manually clears them through
+ * \ref mars_task_event_flag_clear.
  *
  * \param[in] mars		- pointer to MARS context
  * \param[out] event_flag	- address of pointer to event flag instance
@@ -72,7 +93,10 @@ int mars_task_event_flag_create(struct mars_context *mars,
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief [host] Destroys a task event flag.
+ * \brief <b>[host]</b> Destroys a task event flag.
+ *
+ * This function will free any resources allocated during creation of the task
+ * event flag.
  *
  * \param[in] event_flag	- pointer to event flag instance
  * \return
@@ -84,7 +108,15 @@ int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag);
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief [host] Clears the bits specified in the task event flag.
+ * \brief <b>[host]</b> Clears the bits specified in the task event flag.
+ *
+ * This function will clear all bits currently set in the event flag.
+ * Tasks waiting on some events will remain in the waiting state.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e bits
+ * - Specify only the bits you want to be cleared from the event flag bits.
  *
  * \param[in] event_flag	- pointer to event flag instance
  * \param[in] bits		- bits to clear
@@ -98,7 +130,18 @@ int mars_task_event_flag_clear(struct mars_task_event_flag *event_flag,
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief [host] Sets the bits specified in the task event flag.
+ * \brief <b>[host]</b> Sets the bits specified in the task event flag.
+ *
+ * This function will set the bits specified. The bits are OR'd with bits
+ * already set in the event flag at the time of this call.
+ * If there are any tasks in the waiting state, and this call satisfies the
+ * release condition of those tasks, all those tasks will be returned to the
+ * ready state.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e bits
+ * - Specify only the bits you want to set in the event flag bits.
  *
  * \param[in] event_flag	- pointer to event flag instance
  * \param[in] bits		- bits to set
@@ -113,7 +156,30 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief [host] Waits on a task event flag. (Blocking)
+ * \brief <b>[host]</b> Waits on a task event flag.
+ *
+ * This call will block until the specified event flag condition is met.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e mask
+ * - Specify only the bits you want to test against in the event flag bits set.
+ * - Whether the test condition is satisfied or not will depend on \e mask_mode.
+ *
+ * \e mask_mode
+ * - Specify how to test the mask bits against the event flag bits set.
+ * - Specify \ref MARS_TASK_EVENT_FLAG_MASK_OR (\e mask | event flag bits), so
+ * the condition is satisfied if any bits specified in \e mask is set in the
+ * event flag bits.
+ * - Specify \ref MARS_TASK_EVENT_FLAG_MASK_AND (\e mask & event flag bits) so
+ * the condition is satisfied if all bits specified in \e mask are set in the
+ * event flag bits.
+ *
+ * \e bits
+ * - Specify a pointer to a variable where the event flag bits can be returned.
+ * - The resulting bits will be the state of bits in the event flag prior to any
+ * automatic clearing of bits (if \ref MARS_TASK_EVENT_FLAG_CLEAR_AUTO was
+ * specified at creation).
  *
  * \param[in] event_flag	- pointer to event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
@@ -125,7 +191,6 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  * \n	MARS_ERROR_PARAMS	- invalid mask mode
  * \n	MARS_ERROR_STATE	- invalid direction
- * \n	MARS_ERROR_LIMIT	- exceeded limit of max waiting tasks
  */
 int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 				uint32_t mask, uint8_t mask_mode,
@@ -133,7 +198,32 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief [host] Waits on a task event flag. (Non-Blocking)
+ * \brief <b>[host]</b> Waits on a task event flag.
+ *
+ * This call will test to see if the specified event flag condition is met
+ * without blocking and returns immediately with \ref  MARS_ERROR_BUSY if it did
+ * not.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e mask
+ * - Specify only the bits you want to test against in the event flag bits set.
+ * - Whether the test condition is satisfied or not will depend on \e mask_mode.
+ *
+ * \e mask_mode
+ * - Specify how to test the mask bits against the event flag bits set.
+ * - Specify \ref MARS_TASK_EVENT_FLAG_MASK_OR (\e mask | event flag bits), so
+ * the condition is satisfied if any bits specified in \e mask is set in the
+ * event flag bits.
+ * - Specify \ref MARS_TASK_EVENT_FLAG_MASK_AND (\e mask & event flag bits) so
+ * the condition is satisfied if all bits specified in \e mask are set in the
+ * event flag bits.
+ *
+ * \e bits
+ * - Specify a pointer to a variable where the event flag bits can be returned.
+ * - The resulting bits will be the state of bits in the event flag prior to any
+ * automatic clearing of bits (if \ref MARS_TASK_EVENT_FLAG_CLEAR_AUTO was
+ * specified at creation).
  *
  * \param[in] event_flag	- pointer to event flag instance
  * \param[in] mask		- bit mask to test event flag bits against

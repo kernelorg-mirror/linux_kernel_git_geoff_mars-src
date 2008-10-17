@@ -48,27 +48,14 @@
 
 /**
  * \ingroup group_mars_task_barrier
- * \brief Size of task barrier structure
- */
-#define MARS_TASK_BARRIER_SIZE			128
-
-/**
- * \ingroup group_mars_task_barrier
- * \brief Alignment of task barrier structure
- */
-#define MARS_TASK_BARRIER_ALIGN			128
-
-/**
- * \ingroup group_mars_task_barrier
- * \brief Alignment mask of task barrier structure
- */
-#define MARS_TASK_BARRIER_ALIGN_MASK		0x7f
-
-/**
- * \ingroup group_mars_task_barrier
  * \brief Maximum tasks allowed for single barrier
  */
 #define MARS_TASK_BARRIER_WAIT_MAX		25
+
+/* internal defines */
+#define MARS_TASK_BARRIER_SIZE			128
+#define MARS_TASK_BARRIER_ALIGN			128
+#define MARS_TASK_BARRIER_ALIGN_MASK		0x7f
 
 /**
  * \ingroup group_mars_task_barrier
@@ -76,10 +63,6 @@
  *
  * An instance of this structure must be created when using any of the
  * MARS task barrier API.
- *
- * If allocating a memory area for this structure, make sure to allocate
- * a memory area that is aligned to \ref MARS_TASK_BARRIER_ALIGN bytes
- * and of size \ref MARS_TASK_BARRIER_SIZE bytes.
  */
 struct mars_task_barrier {
 	uint32_t lock;

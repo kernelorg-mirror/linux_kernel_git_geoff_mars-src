@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task
- * \brief [MPU] MARS Task API
+ * \brief <b>[MPU]</b> MARS Task API
  */
 
 #include <mars/task_barrier.h>
@@ -57,12 +57,15 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Entry point for task.
+ * \brief <b>[MPU]</b> Entry point for task.
  *
  * This function is the main entry point for the task program. All task
  * programs will need to have a definition of this function. The arguments
- * passed into this function are specified during task initialization through
- * the call to \ref mars_task_initialize.
+ * passed into this function are specified during task scheduling through
+ * the call to \ref mars_task_schedule.
+ *
+ * \note If NULL was specified for \e args when calling \ref mars_task_schedule,
+ * the contents of args are undefined.
  *
  * \param[in] args		- pointer to task args structure in MPU storage
  * \return
@@ -72,12 +75,21 @@ int mars_task_main(const struct mars_task_args *args);
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Exits and terminates task.
+ * \brief <b>[MPU]</b> Exits and terminates task.
  *
  * This function causes the task to exit and terminate execution. Calling this
  * function will cause the task to enter the finished state, and will no
  * longer be scheduled to run. This function does not need to be called when
  * returning from \ref mars_task_main since it is called automatically.
+ *
+ * \note This function is a scheduling call and will put the caller task into a
+ * finished state.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e exit_code
+ * - The value passed into here can be obtained when calling \ref mars_task_wait
+ * or \ref mars_task_try_wait.
  *
  * \param[in] exit_code		- value to be returned to the task wait call
  */
@@ -85,7 +97,12 @@ void mars_task_exit(int32_t exit_code);
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Yields caller task so other workloads can run.
+ * \brief <b>[MPU]</b> Yields caller task so other workloads can run.
+ * <b>(Task Switch Call)</b>
+ *
+ * \note The <b>[MPU]</b> call may result in a task switch and put this
+ * task into the waiting state. Understand all the limitations before calling
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
  *
  * This function causes the task to yield and allow other tasks to be
  * scheduled to run if available. If other tasks are available to be scheduled
@@ -93,6 +110,9 @@ void mars_task_exit(int32_t exit_code);
  * scheduled to run. If there are no other tasks available to be scheduled at
  * the time of this function call, then this function has no effect and will
  * return immediately.
+ *
+ * \note This function is a scheduling call and may cause a task switch and put
+ * the caller task into a waiting state.
  *
  * \return
  *	MARS_SUCCESS		- successfully yielded task
@@ -102,7 +122,7 @@ int mars_task_yield(void);
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Schedules a MARS task for execution.
+ * \brief <b>[host/MPU]</b> Schedules a MARS task for execution.
  *
  * This function schedules the task specified for execution.
  * The actual time of execution is determined by the scheduler.
@@ -111,19 +131,23 @@ int mars_task_yield(void);
  * You can wait for task completion by calling \ref mars_task_wait or
  * \ref mars_task_try_wait.
  *
- * - \e args: The task args (\ref mars_task_args) are optional, and only need
- *      to be passed in if the task executable expects it. If you specify NULL
- *      the task args passed into the task executable's main function will not
- *      be initialized.
+ * <b>Key Parameters</b>:
  * \n \n
- * - \e priority: This is the priority of the task between 0 to 255, 0 being
- *      the lowest priority and 255 being the highest priority. Tasks with
- *      higher priority will be prioritized during scheduling if both tasks are
- *      ready to run at the time of scheduling.
+ * \e args
+ * - The task args (\ref mars_task_args) are optional, and only
+ * need to be passed in if the task executable expects it.
+ * - If NULL is specified the task args passed into the task executable's main
+ * function will not be initialized.
  *
- * \param[out] id		- pointer to task id to schedule
+ * \e priority
+ * - This is the priority of the task between 0 to 255, 0 being the lowest
+ * priority and 255 being the highest priority.
+ * - Tasks with higher priority will be prioritized during scheduling if both
+ * tasks are ready to run at the time of scheduling.
+ *
+ * \param[in] id		- pointer to task id to schedule
  * \param[in] args		- pointer to task args to pass into task main
- * \param[in] priority		- priority of scheduling for the task
+ * \param[out] priority		- priority of scheduling for the task
  * \return
  *	MARS_SUCCESS		- successfully scheduled MARS task for execution
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -135,9 +159,24 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Waits for task completion. (Blocking)
+ * \brief <b>[host/MPU]</b> Waits for task completion.
+ * <b>(Task Switch Call)</b>
+ *
+ * \note The <b>[MPU]</b> call may result in a task switch and put this
+ * task into the waiting state. Understand all the limitations before calling
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
  *
  * This function will block until the scheduled task specified is finished.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e exit_code
+ * - Pass in a pointer to store the task exit code.
+ * - If NULL is specified, no exit code can be obtained when the task
+ * completes and returns.
+ *
+ * \note This function is a scheduling call and may cause a task switch and put
+ * the caller task into a waiting state.
  *
  * \param[in] id		- pointer to task id to wait for
  * \param[in] exit_code		- pointer to variable to store task exit code
@@ -152,10 +191,17 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code);
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Waits for a task completion. (Non-Blocking)
+ * \brief <b>[host/MPU]</b> Waits for a task completion.
  *
  * This function will check whether the scheduled task specified is finished
  * or not and return immediately without blocking.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e exit_code
+ * - Pass in a pointer to store the task exit code.
+ * - If NULL is specified, no exit code can be obtained when the task
+ * completes and returns.
  *
  * \param[in] id		- pointer to task id to wait for
  * \param[in] exit_code		- pointer to variable to store task exit code
@@ -170,7 +216,7 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code);
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Gets id of kernel that task is currently being executed on.
+ * \brief <b>[MPU]</b> Gets id of kernel that the task is being executed on.
  *
  * \return
  *	id of MARS kernel [0 to number of MPUS used by MARS context]
@@ -179,7 +225,7 @@ uint32_t mars_task_get_kernel_id(void);
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Gets id of caller task.
+ * \brief <b>[MPU]</b> Gets id of caller task.
  *
  * \return
  *	pointer to task id in MPU storage
@@ -188,7 +234,7 @@ const struct mars_task_id *mars_task_get_id(void);
 
 /**
  * \ingroup group_mars_task
- * \brief [MPU] Gets name of caller task.
+ * \brief <b>[MPU]</b> Gets name of caller task.
  *
  * \return
  *	pointer to task name in MPU storage

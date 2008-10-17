@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_signal
- * \brief [host] MARS Task Signal API
+ * \brief <b>[host]</b> MARS Task Signal API
  */
 
 #include <mars/task_types.h>
@@ -51,26 +51,7 @@ extern "C" {
 #endif
 
 /**
- * \ingroup group_mars_task_signal
- * \brief [host] Sends a signal to the specified task.
- *
- * This function sends a signal to the task specified.
- * If the task had previously called \ref mars_task_signal_wait and was in the
- * waiting state, this function will cause that task to switch to a ready state
- * and scheduled to run accordingly.
- * If the task has not yet called \ref mars_task_signal_wait, the task's signal
- * buffer will be set and the same order of events will occur as previously
- * explained once \ref mars_task_signal_wait is called.
- * The task signal buffer depth is 1.
- * Therefore if the signal buffer is already set when a another signal is
- * received, it has no effect.
- *
- * \param[in] id		- pointer to task id to signal
- * \return
- *	MARS_SUCCESS		- successfully signaled specified MARS task
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_PARAMS	- bad task id specified
- * \n	MARS_ERROR_STATE	- task is in an invalid state
+ * \ingroup group_mars_task
  */
 int mars_task_signal_send(struct mars_task_id *id);
 

@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_context
- * \brief [host] MARS Context API
+ * \brief <b>[host]</b> MARS Context API
  */
 
 #include <stdint.h>
@@ -73,13 +73,28 @@ extern "C" {
 
 /**
  * \ingroup group_mars_context
- * \brief [host] Creates a single MARS context.
+ * \brief <b>[host]</b> Creates a single MARS context.
  *
  * This function creates a single MARS context. A MARS context must be
  * created before any of the MARS functionality can be used. This will
  * create the MPU contexts that are each loaded with and run the MARS kernel.
  * The MARS kernel on each MPU will continue to run until the MARS context
  * is destroyed through \ref mars_context_destroy.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e num_mpus
+ * - Specify total number of MPUs to be used by the MARS context
+ * - If 0 is specified, MARS will use the maximum number of MPUs available in
+ * the system.
+ *
+ * \e shared
+ * - Specify 1 to share the context with other libraries linked into the
+ * application that also utilize MARS.
+ * - Specify 0 to create an independent MARS context that is not shared with
+ * other libraries linked into the application that also utilize MARS.
+ * - Sharing a single MARS context within an application with other libraries
+ * will maximize the MARS benefits of MPU utilization.
  *
  * \note If there are multiple MARS contexts created in the system, then
  * each MARS context will suffer the large over head of MPU context switches.
@@ -98,7 +113,7 @@ int mars_context_create(struct mars_context **mars, uint32_t num_mpus, uint8_t s
 
 /**
  * \ingroup group_mars_context
- * \brief [host] Destroys a single MARS context.
+ * \brief <b>[host]</b> Destroys a single MARS context.
  *
  * This function destroys a single MARS context that was previously
  * created by \ref mars_context_create. In order to successfully destroy
@@ -113,12 +128,27 @@ int mars_context_create(struct mars_context **mars, uint32_t num_mpus, uint8_t s
  */
 int mars_context_destroy(struct mars_context *mars);
 
-
+/**
+ * \ingroup group_mars_context
+ * \brief <b>[host]</b> Converts a 64-bit address to pointer.
+ *
+ * \param[in] ea               - 64-bit address
+ * \return
+ *     void *                  - pointer value
+ */
 static inline void *mars_ea_to_ptr(uint64_t ea)
 {
 	return (void *)(uintptr_t)ea;
 }
 
+/**
+ * \ingroup group_mars_context
+ * \brief <b>[host]</b> Converts a pointer to 64-bit address.
+ *
+ * \param[in] ptr              - pointer value
+ * \return
+ *     uint64_t                - 64-bit address
+ */
 static inline uint64_t mars_ptr_to_ea(const void *ptr)
 {
 	return (uint64_t)(const uintptr_t)ptr;

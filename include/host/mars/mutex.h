@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_mutex
- * \brief [host] MARS Mutex API
+ * \brief <b>[host]</b> MARS Mutex API
  */
 
 #include <mars/mutex_types.h>
@@ -52,7 +52,7 @@ extern "C" {
 
 /**
  * \ingroup group_mars_mutex
- * \brief [host] Creates a mutex.
+ * \brief <b>[host]</b> Creates a mutex.
  *
  * This function creates a mutex instance that can be locked or unlocked
  * from both host and MPU to restrict concurrent accesses.
@@ -67,7 +67,7 @@ int mars_mutex_create(struct mars_mutex **mutex);
 
 /**
  * \ingroup group_mars_mutex
- * \brief [host] Destroys a mutex.
+ * \brief <b>[host]</b> Destroys a mutex.
  *
  * This function destroys a mutex instance.
  *
@@ -81,7 +81,7 @@ int mars_mutex_destroy(struct mars_mutex *mutex);
 
 /**
  * \ingroup group_mars_mutex
- * \brief [host] Resets a mutex.
+ * \brief <b>[host]</b> Resets a mutex.
  *
  * This function resets a mutex instance and forces it into an unlocked state
  * regardless of whether it is locked or unlocked.
@@ -96,7 +96,7 @@ int mars_mutex_reset(struct mars_mutex *mutex);
 
 /**
  * \ingroup group_mars_mutex
- * \brief [host] Locks a mutex.
+ * \brief <b>[host]</b> Locks a mutex.
  *
  * This function locks a mutex and blocks other requests to lock it.
  *
@@ -110,7 +110,7 @@ int mars_mutex_lock(struct mars_mutex *mutex);
 
 /**
  * \ingroup group_mars_mutex
- * \brief [host] Unlocks a mutex.
+ * \brief <b>[host]</b> Unlocks a mutex.
  *
  * This function unlocks a previously locked mutex to allow other lock requests.
  *

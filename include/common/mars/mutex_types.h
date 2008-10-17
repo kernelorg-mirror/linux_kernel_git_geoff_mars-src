@@ -46,34 +46,11 @@
 
 #include <stdint.h>
 
-/**
- * \ingroup group_mars_mutex
- * \brief Size of mutex structure
- */
+/* internal defines */
 #define MARS_MUTEX_SIZE				128
-
-/**
- * \ingroup group_mars_mutex
- * \brief Alignment of mutex structure
- */
 #define MARS_MUTEX_ALIGN			128
-
-/**
- * \ingroup group_mars_mutex
- * \brief Alignment mask of mutex structure
- */
 #define MARS_MUTEX_ALIGN_MASK			0x7f
-
-/**
- * \ingroup group_mars_mutex
- * \brief Value of mutex lock variable in locked state
- */
 #define MARS_MUTEX_LOCKED			0x1
-
-/**
- * \ingroup group_mars_mutex
- * \brief Value of mutex lock variable in unlocked state
- */
 #define MARS_MUTEX_UNLOCKED			0x0
 
 /**
@@ -81,10 +58,6 @@
  * \brief MARS mutex structure
  *
  * An instance of this structure must be created when using the MARS Mutex API.
- *
- * If allocating a memory area for this structure, make sure to allocate
- * a memory area that is aligned to \ref MARS_MUTEX_ALIGN bytes
- * and of size \ref MARS_MUTEX_SIZE bytes.
  */
 struct mars_mutex {
 	uint32_t lock;

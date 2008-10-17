@@ -48,24 +48,6 @@
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief Size of task event flag structure
- */
-#define MARS_TASK_EVENT_FLAG_SIZE		128
-
-/**
- * \ingroup group_mars_task_event_flag
- * \brief Alignment of task event flag structure
- */
-#define MARS_TASK_EVENT_FLAG_ALIGN		128
-
-/**
- * \ingroup group_mars_task_event_flag
- * \brief Alignment mask of task event flag structure
- */
-#define MARS_TASK_EVENT_FLAG_ALIGN_MASK		0x7f
-
-/**
- * \ingroup group_mars_task_event_flag
  * \brief Event flag direction from PPU to SPU
  */
 #define MARS_TASK_EVENT_FLAG_HOST_TO_MPU	0x10
@@ -112,16 +94,17 @@
  */
 #define MARS_TASK_EVENT_FLAG_WAIT_MAX		15
 
+/* internal defines */
+#define MARS_TASK_EVENT_FLAG_SIZE		128
+#define MARS_TASK_EVENT_FLAG_ALIGN		128
+#define MARS_TASK_EVENT_FLAG_ALIGN_MASK		0x7f
+
 /**
  * \ingroup group_mars_task_event_flag
  * \brief MARS task event flag structure
  *
  * An instance of this structure must be created when using any of the
  * MARS event flag API.
- *
- * If allocating a memory area for this structure, make sure to allocate
- * a memory area that is aligned to \ref MARS_TASK_EVENT_FLAG_ALIGN bytes
- * and of size \ref MARS_TASK_EVENT_FLAG_SIZE bytes.
  */
 struct mars_task_event_flag {
 	uint32_t lock;
