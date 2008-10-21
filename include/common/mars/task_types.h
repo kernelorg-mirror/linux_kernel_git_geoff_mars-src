@@ -48,52 +48,9 @@
 
 /**
  * \ingroup group_mars_task
- * \brief Arguments structure size
+ * \brief Virtual Address of task elf
  */
-#define MARS_TASK_ARGS_SIZE			32
-
-/**
- * \ingroup group_mars_task
- * \brief Arguments structure alignment
- */
-#define MARS_TASK_ARGS_ALIGN			16
-
-/**
- * \ingroup group_mars_task
- * \brief ID structure alignment
- */
-#define MARS_TASK_ID_SIZE			32
-
-/**
- * \ingroup group_mars_task
- * \brief ID structure alignment
- */
-#define MARS_TASK_ID_ALIGN			16
-
-/**
- * \ingroup group_mars_task
- * \brief Context structure size
- */
-#define MARS_TASK_CONTEXT_SIZE			128
-
-/**
- * \ingroup group_mars_task
- * \brief Context structure alignment
- */
-#define MARS_TASK_CONTEXT_ALIGN			16
-
-/**
- * \ingroup group_mars_task
- * \brief Context save area alignment
- */
-#define MARS_TASK_CONTEXT_SAVE_ALIGN		128
-
-/**
- * \ingroup group_mars_task
- * \brief Max context save area size
- * (LS size - task LS addr)
- */
-#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x30000
+#define MARS_TASK_ELF_VADDR			0x10000
 
 /**
  * \ingroup group_mars_task
@@ -101,11 +58,31 @@
  */
 #define MARS_TASK_NAME_LEN_MAX			21
 
+/* internal task context defines */
+#define MARS_TASK_ID_SIZE			32
+#define MARS_TASK_ID_ALIGN			16
+#define MARS_TASK_ARGS_SIZE			32
+#define MARS_TASK_ARGS_ALIGN			16
+#define MARS_TASK_CONTEXT_SIZE			128
+#define MARS_TASK_CONTEXT_ALIGN			16
+#define MARS_TASK_CONTEXT_SAVE_ALIGN		128
+#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x30000
+
 /**
  * \ingroup group_mars_task
- * \brief Virtual Address of task elf
+ * \brief MARS task id structure
+ *
+ * This structure is initialized during MARS task initialization and returned
+ * when calling \ref mars_task_initialize.
+ *
+ * An instance of this structure must be kept until the task is finalized by
+ * calling \ref mars_task_finalize.
  */
-#define MARS_TASK_ELF_VADDR			0x10000
+struct mars_task_id {
+	uint64_t mars_context_ea;
+	uint16_t workload_id;
+	uint8_t name[MARS_TASK_NAME_LEN_MAX + 1];
+} __attribute__((aligned(MARS_TASK_ID_ALIGN)));
 
 /**
  * \ingroup group_mars_task
@@ -130,22 +107,6 @@ struct mars_task_args {
 		uint64_t u64[4];
 	} type;
 } __attribute__((aligned(MARS_TASK_ARGS_ALIGN)));
-
-/**
- * \ingroup group_mars_task
- * \brief MARS task id structure
- *
- * This structure is initialized during MARS task initialization and returned
- * when calling \ref mars_task_initialize.
- *
- * An instance of this structure must be kept until the task is finalized by
- * calling \ref mars_task_finalize.
- */
-struct mars_task_id {
-	uint64_t mars_context_ea;
-	uint16_t workload_id;
-	uint8_t name[MARS_TASK_NAME_LEN_MAX + 1];
-} __attribute__((aligned(MARS_TASK_ID_ALIGN)));
 
 struct mars_task_context {
 	struct mars_task_id id;		/* task id */
