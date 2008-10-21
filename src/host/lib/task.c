@@ -100,6 +100,8 @@ int mars_task_create(struct mars_context *mars,
 	task->id.workload_id = workload_id;
 	if (name)
 		strcpy((char *)task->id.name, name);
+	else
+		task->id.name[0] = 0;
 
 	/* initialize the elf parameters */
 	task->exec_ea = mars_ptr_to_ea((void *)ehdr + phdr->p_offset);

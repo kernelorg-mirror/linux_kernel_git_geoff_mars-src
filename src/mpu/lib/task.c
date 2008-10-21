@@ -35,6 +35,8 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <stdlib.h>
+
 #include "mars/task.h"
 #include "mars/task_types.h"
 #include "mars/error.h"
@@ -160,5 +162,5 @@ const char *mars_task_get_name(void)
 
 	task = (struct mars_task_context *)mars_get_workload();
 
-	return (const char *)task->id.name;
+	return task->id.name[0] ? (const char *)task->id.name : NULL;
 }
