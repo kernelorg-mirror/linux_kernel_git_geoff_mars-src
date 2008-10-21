@@ -1,0 +1,947 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.0"
+   width="500"
+   height="230"
+   id="svg3211">
+  <defs
+     id="defs3213">
+    <marker
+       refX="0"
+       refY="0"
+       orient="auto"
+       style="overflow:visible"
+       id="TriangleOutM">
+      <path
+         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
+         transform="scale(0.4,0.4)"
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
+         id="path10926" />
+    </marker>
+    <linearGradient
+       x1="33"
+       y1="0"
+       x2="33"
+       y2="484.00299"
+       id="linearGradient3160"
+       xlink:href="#Grad8"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="33"
+       y1="0"
+       x2="33"
+       y2="484.00299"
+       id="Grad8"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="0.00867052"
+         id="stop413" />
+      <stop
+         style="stop-color:#6494ed;stop-opacity:1"
+         offset="1"
+         id="stop415" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop417" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop419" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop421" />
+    </linearGradient>
+    <linearGradient
+       x1="33"
+       y1="0"
+       x2="33"
+       y2="484.00299"
+       id="linearGradient3228"
+       xlink:href="#Grad8"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="130"
+       y1="0"
+       x2="130"
+       y2="525"
+       id="linearGradient3148"
+       xlink:href="#Grad2"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="130"
+       y1="0"
+       x2="130"
+       y2="525"
+       id="Grad2"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="0.00867052"
+         id="stop39" />
+      <stop
+         style="stop-color:#b4eeb4;stop-opacity:1"
+         offset="1"
+         id="stop41" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop43" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop45" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop47" />
+    </linearGradient>
+    <linearGradient
+       x1="130"
+       y1="0"
+       x2="130"
+       y2="525"
+       id="linearGradient3216"
+       xlink:href="#Grad2"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient3198"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="Grad27"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="0.00867052"
+         id="stop1534" />
+      <stop
+         style="stop-color:#7fffd4;stop-opacity:1"
+         offset="1"
+         id="stop1536" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop1538" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop1540" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop1542" />
+    </linearGradient>
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient3266"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient3168"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="Grad12"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="0.00867052"
+         id="stop597" />
+      <stop
+         style="stop-color:#d3d3d3;stop-opacity:1"
+         offset="1"
+         id="stop599" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop601" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop603" />
+    </linearGradient>
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient3236"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient3176"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="Grad16"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="0.00867052"
+         id="stop903" />
+      <stop
+         style="stop-color:#f08080;stop-opacity:1"
+         offset="1"
+         id="stop905" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop907" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop909" />
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="1"
+         id="stop911" />
+    </linearGradient>
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient3244"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5259"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5359"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5461"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5463"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient5465"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0404224,0,0,2.5370394,336.63725,183.29255)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient5467"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0117452,0,0,0.2905832,336.29719,267.61958)" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5535"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5537"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient5539"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0404224,0,0,2.5370394,336.63725,183.29255)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient5541"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0117452,0,0,0.2905832,336.29719,267.61958)" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5609"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5611"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient5613"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0404224,0,0,2.5370394,336.63725,183.29255)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient5615"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0117452,0,0,0.2905832,336.29719,267.61958)" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5683"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient5740"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient5759"
+       xlink:href="#Grad8"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7714037,0,0,0.3743059,89.220945,283.52788)" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient5762"
+       xlink:href="#Grad2"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0363079,0,0,3.1733801,76.544976,245.78379)" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient6745"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient8874"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient8876"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient8878"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient12115"
+       xlink:href="#Grad2"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0363079,0,0,3.1733801,76.544976,245.78379)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient12117"
+       xlink:href="#Grad8"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7714037,0,0,0.3743059,89.220945,283.52788)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient12130"
+       xlink:href="#Grad8"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7714037,0,0,0.3743059,38.713317,103.72074)" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient12138"
+       xlink:href="#Grad2"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0363079,0,0,3.1733801,26.037348,65.97665)" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient12282"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient12284"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient12286"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0404224,0,0,2.5370394,336.63725,183.29255)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient12288"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0117452,0,0,0.2905832,336.29719,267.61958)" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient12290"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient12292"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient12294"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0404224,0,0,2.5370394,336.63725,183.29255)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient12296"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0117452,0,0,0.2905832,336.29719,267.61958)" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient12298"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="80.5"
+       y1="0"
+       x2="80.5"
+       y2="111"
+       id="linearGradient12300"
+       xlink:href="#Grad12"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient12302"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0404224,0,0,2.5370394,336.63725,183.29255)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient12304"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0117452,0,0,0.2905832,336.29719,267.61958)" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient12306"
+       xlink:href="#Grad2"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(2.0363079,0,0,3.1733801,26.037348,65.97665)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient12308"
+       xlink:href="#Grad8"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7714037,0,0,0.3743059,38.713317,103.72074)" />
+  </defs>
+  <g
+     id="layer1">
+    <g
+       transform="translate(-13.601164,-9.5097918)"
+       id="g12155">
+      <g
+         transform="translate(-21.213203,-21.213204)"
+         id="g5427">
+        <g
+           transform="translate(-166.67517,-95.964493)"
+           id="g5332">
+          <g
+             transform="matrix(0.6610931,0,0,1.373623,336.70089,156.89239)"
+             style="fill:url(#linearGradient12282);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+             id="g605">
+            <path
+               d="M 0,0 C 0,0 161,0 161,0 C 161,0 161,111 161,111 C 161,111 0,111 0,111 C 0,111 0,0 0,0 z "
+               style="fill:url(#linearGradient12284)"
+               id="path607" />
+          </g>
+          <path
+             d="M 336.63724,183.29254 C 336.63724,183.29254 442.73921,183.29254 442.73921,183.29254 C 442.73921,183.29254 442.73921,267.01485 442.73921,267.01485 C 442.73921,267.01485 336.63724,267.01485 336.63724,267.01485 C 336.63724,267.01485 336.63724,183.29254 336.63724,183.29254 z "
+             style="fill:url(#linearGradient12286);fill-rule:evenodd;stroke:#161413;stroke-width:1.82441175;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+             id="path915" />
+          <path
+             d="M 336.29719,267.61958 C 336.29719,267.61958 442.53044,267.61958 442.53044,267.61958 C 442.53044,267.61958 442.53044,309.75414 442.53044,309.75414 C 442.53044,309.75414 336.29719,309.75414 336.29719,309.75414 C 336.29719,309.75414 336.29719,267.61958 336.29719,267.61958 z "
+             style="fill:url(#linearGradient12288);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+             id="path1546" />
+          <g
+             transform="matrix(1.0798648,0,0,1.2161381,353.23834,208.40563)"
+             id="g917">
+            <text
+               id="text919">
+              <tspan
+                 x="18.836901"
+                 y="8.5976601"
+                 style="font-size:10px"
+                 id="tspan921">MARS</tspan>
+              <tspan
+                 x="10.1577"
+                 y="22.9977"
+                 style="font-size:10px"
+                 id="tspan931">workload</tspan>
+            </text>
+            <path
+               d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+               style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+               id="path947" />
+          </g>
+          <g
+             transform="matrix(0.9894034,0,0,0.9630883,370.91601,283.93366)"
+             id="g5291">
+            <text
+               style="font-size:10px;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start"
+               id="text5293">
+              <tspan
+                 x="0"
+                 y="0"
+                 id="tspan5323">MARS</tspan>
+              <tspan
+                 x="0"
+                 y="15"
+                 id="tspan5325">kernel</tspan>
+            </text>
+            <path
+               d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+               style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+               id="path5321" />
+          </g>
+        </g>
+        <g
+           transform="matrix(0.9743265,0,0,1.0089098,209.86832,41.210671)"
+           id="g1548">
+          <text
+             id="text1550">
+            <tspan
+               x="0"
+               y="9.0190401"
+               style="font-size:11px"
+               id="tspan1552">MPU</tspan>
+          </text>
+          <path
+             d="M 0,0 C 0,0 71,0 71,0 C 71,0 71,18 71,18 C 71,18 0,18 0,18 C 0,18 0,0 0,0 z "
+             style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+             id="path1558" />
+        </g>
+      </g>
+      <g
+         transform="translate(101.43535,-21.458389)"
+         id="g5469">
+        <g
+           transform="translate(-166.67517,-95.964493)"
+           id="g5471">
+          <g
+             transform="matrix(0.6610931,0,0,1.373623,336.70089,156.89239)"
+             style="fill:url(#linearGradient12290);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+             id="g5473">
+            <path
+               d="M 0,0 C 0,0 161,0 161,0 C 161,0 161,111 161,111 C 161,111 0,111 0,111 C 0,111 0,0 0,0 z "
+               style="fill:url(#linearGradient12292)"
+               id="path5475" />
+          </g>
+          <path
+             d="M 336.63724,183.29254 C 336.63724,183.29254 442.73921,183.29254 442.73921,183.29254 C 442.73921,183.29254 442.73921,267.01485 442.73921,267.01485 C 442.73921,267.01485 336.63724,267.01485 336.63724,267.01485 C 336.63724,267.01485 336.63724,183.29254 336.63724,183.29254 z "
+             style="fill:url(#linearGradient12294);fill-rule:evenodd;stroke:#161413;stroke-width:1.82441175;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+             id="path5477" />
+          <path
+             d="M 336.29719,267.61958 C 336.29719,267.61958 442.53044,267.61958 442.53044,267.61958 C 442.53044,267.61958 442.53044,309.75414 442.53044,309.75414 C 442.53044,309.75414 336.29719,309.75414 336.29719,309.75414 C 336.29719,309.75414 336.29719,267.61958 336.29719,267.61958 z "
+             style="fill:url(#linearGradient12296);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+             id="path5479" />
+          <g
+             transform="matrix(1.0798648,0,0,1.2161381,353.23834,208.40563)"
+             id="g5481">
+            <text
+               id="text5483">
+              <tspan
+                 x="18.836901"
+                 y="8.5976601"
+                 style="font-size:10px"
+                 id="tspan5485">MARS</tspan>
+              <tspan
+                 x="10.1577"
+                 y="22.9977"
+                 style="font-size:10px"
+                 id="tspan5495">workload</tspan>
+            </text>
+            <path
+               d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+               style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+               id="path5511" />
+          </g>
+          <g
+             transform="matrix(0.9894034,0,0,0.9630883,370.91601,283.93366)"
+             id="g5513">
+            <text
+               style="font-size:10px;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start"
+               id="text5515">
+              <tspan
+                 x="0"
+                 y="0"
+                 id="tspan5517">MARS</tspan>
+              <tspan
+                 x="0"
+                 y="15"
+                 id="tspan5519">kernel</tspan>
+            </text>
+            <path
+               d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+               style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+               id="path5521" />
+          </g>
+        </g>
+        <g
+           transform="matrix(0.9743265,0,0,1.0089098,209.86832,41.210671)"
+           id="g5523">
+          <text
+             id="text5525">
+            <tspan
+               x="0"
+               y="9.0190401"
+               style="font-size:11px"
+               id="tspan5527">MPU</tspan>
+          </text>
+          <path
+             d="M 0,0 C 0,0 71,0 71,0 C 71,0 71,18 71,18 C 71,18 0,18 0,18 C 0,18 0,0 0,0 z "
+             style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+             id="path5533" />
+        </g>
+      </g>
+      <g
+         transform="translate(223.66381,-21.458384)"
+         id="g5543">
+        <g
+           transform="translate(-166.67517,-95.964493)"
+           id="g5545">
+          <g
+             transform="matrix(0.6610931,0,0,1.373623,336.70089,156.89239)"
+             style="fill:url(#linearGradient12298);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+             id="g5547">
+            <path
+               d="M 0,0 C 0,0 161,0 161,0 C 161,0 161,111 161,111 C 161,111 0,111 0,111 C 0,111 0,0 0,0 z "
+               style="fill:url(#linearGradient12300)"
+               id="path5549" />
+          </g>
+          <path
+             d="M 336.63724,183.29254 C 336.63724,183.29254 442.73921,183.29254 442.73921,183.29254 C 442.73921,183.29254 442.73921,267.01485 442.73921,267.01485 C 442.73921,267.01485 336.63724,267.01485 336.63724,267.01485 C 336.63724,267.01485 336.63724,183.29254 336.63724,183.29254 z "
+             style="fill:url(#linearGradient12302);fill-rule:evenodd;stroke:#161413;stroke-width:1.82441175;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+             id="path5551" />
+          <path
+             d="M 336.29719,267.61958 C 336.29719,267.61958 442.53044,267.61958 442.53044,267.61958 C 442.53044,267.61958 442.53044,309.75414 442.53044,309.75414 C 442.53044,309.75414 336.29719,309.75414 336.29719,309.75414 C 336.29719,309.75414 336.29719,267.61958 336.29719,267.61958 z "
+             style="fill:url(#linearGradient12304);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+             id="path5553" />
+          <g
+             transform="matrix(1.0798648,0,0,1.2161381,353.23834,208.40563)"
+             id="g5555">
+            <text
+               id="text5557">
+              <tspan
+                 x="18.836901"
+                 y="8.5976601"
+                 style="font-size:10px"
+                 id="tspan5559">MARS</tspan>
+              <tspan
+                 x="10.1577"
+                 y="22.9977"
+                 style="font-size:10px"
+                 id="tspan5569">workload</tspan>
+            </text>
+            <path
+               d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+               style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+               id="path5585" />
+          </g>
+          <g
+             transform="matrix(0.9894034,0,0,0.9630883,370.91601,283.93366)"
+             id="g5587">
+            <text
+               style="font-size:10px;text-align:start;line-height:125%;writing-mode:lr-tb;text-anchor:start"
+               id="text5589">
+              <tspan
+                 x="0"
+                 y="0"
+                 id="tspan5591">MARS</tspan>
+              <tspan
+                 x="0"
+                 y="15"
+                 id="tspan5593">kernel</tspan>
+            </text>
+            <path
+               d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+               style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+               id="path5595" />
+          </g>
+        </g>
+        <g
+           transform="matrix(0.9743265,0,0,1.0089098,209.86832,41.210671)"
+           id="g5597">
+          <text
+             id="text5599">
+            <tspan
+               x="0"
+               y="9.0190401"
+               style="font-size:11px"
+               id="tspan5601">MPU</tspan>
+          </text>
+          <path
+             d="M 0,0 C 0,0 71,0 71,0 C 71,0 71,18 71,18 C 71,18 0,18 0,18 C 0,18 0,0 0,0 z "
+             style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+             id="path5607" />
+        </g>
+      </g>
+      <path
+         d="M 25.994012,39.46952 C 25.994012,39.46952 132.43,39.46952 132.43,39.46952 C 132.43,39.46952 132.43,191.94167 132.43,191.94167 C 132.43,191.94167 25.994012,191.94167 25.994012,191.94167 C 25.994012,191.94167 25.994012,39.46952 25.994012,39.46952 z "
+         style="fill:#000000;fill-opacity:0;fill-rule:evenodd;stroke:#161413;stroke-width:1.90587795;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+         id="path5623" />
+      <path
+         d="M 26.037339,65.97665 C 26.037339,65.97665 131.92535,65.97665 131.92535,65.97665 C 131.92535,65.97665 131.92535,170.69821 131.92535,170.69821 C 131.92535,170.69821 26.037339,170.69821 26.037339,170.69821 C 26.037339,170.69821 26.037339,65.97665 26.037339,65.97665 z "
+         style="fill:url(#linearGradient12306);fill-opacity:1;fill-rule:evenodd;stroke:#161413;stroke-width:2.03836513;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+         id="path5625" />
+      <g
+         transform="matrix(1.0798648,0,0,1.2161381,44.551767,79.87108)"
+         id="g5629">
+        <text
+           x="31.437294"
+           y="1.8126304"
+           transform="scale(1.014812,0.9854042)"
+           style="font-size:10px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="text5631">
+          <tspan
+             x="31.437294"
+             y="1.8126304"
+             id="tspan5736">MARS</tspan>
+          <tspan
+             x="31.437296"
+             y="11.889725"
+             id="tspan5738">context</tspan>
+        </text>
+        <path
+           d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+           style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+           id="path5659" />
+      </g>
+      <path
+         d="M 38.713317,103.72072 C 38.713317,103.72072 119.71071,103.72072 119.71071,103.72072 C 119.71071,103.72072 119.71071,157.99507 119.71071,157.99507 C 119.71071,157.99507 38.713317,157.99507 38.713317,157.99507 C 38.713317,157.99507 38.713317,103.72072 38.713317,103.72072 z "
+         style="fill:url(#linearGradient12308);fill-opacity:1;fill-rule:evenodd;stroke:#161413;stroke-width:1.98204422;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+         id="path5627" />
+      <g
+         transform="matrix(0.9894034,0,0,0.9630883,55.158372,241.26208)"
+         id="g5661">
+        <text
+           x="23.482342"
+           y="-123.76643"
+	   style="font-size:10px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="text5663">
+          <tspan
+             x="23.482342"
+             y="-123.76643"
+             id="tspan5665">MARS</tspan>
+          <tspan
+             x="23.482342"
+             y="-111.76643"
+             id="tspan8698">workload</tspan>
+          <tspan
+             x="23.482342"
+             y="-99.766434"
+             id="tspan8702">queue</tspan>
+        </text>
+        <path
+           d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+           style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+           id="path5669" />
+      </g>
+      <g
+         transform="matrix(0.9743265,0,0,1.0089098,65.836612,19.75229)"
+         id="g5671">
+        <text
+           id="text5673">
+          <tspan
+             x="0"
+             y="9.0190401"
+             style="font-size:11px"
+             id="tspan5675">host</tspan>
+        </text>
+        <path
+           d="M 0,0 C 0,0 71,0 71,0 C 71,0 71,18 71,18 C 71,18 0,18 0,18 C 0,18 0,0 0,0 z "
+           style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+           id="path5681" />
+      </g>
+      <path
+         d="M 78.78745,158.37273 C 78.78745,213.94002 78.78745,213.94002 78.78745,213.94002 L 78.78745,213.94002 L 410.12638,213.94002 L 410.12638,213.94002 L 410.12638,213.94002"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.99110198;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path8880" />
+      <path
+         d="M 288.90363,213.30635 C 288.90363,155.24819 288.90363,155.24819 288.90363,155.24819"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.04332376;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path11991" />
+      <path
+         d="M 164.65486,213.7525 C 164.65486,155.69434 164.65486,155.69434 164.65486,155.69434"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.04332376;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path11993" />
+      <path
+         d="M 410.12194,213.7525 C 410.12194,155.69434 410.12194,155.69434 410.12194,155.69434"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.04332376;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path11995" />
+      <g
+         transform="matrix(1.0798648,0,0,1.2161381,208.28145,224.93291)"
+         id="g12141">
+        <text
+           x="31.437294"
+           y="1.8126304"
+           transform="scale(1.014812,0.9854042)"
+           style="font-size:10px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="text12143">
+          <tspan
+             x="31.437294"
+             y="1.8126304"
+             id="tspan12153">memory transfer</tspan>
+        </text>
+        <path
+           d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
+           style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+           id="path12149" />
+      </g>
+    </g>
+  </g>
+</svg>

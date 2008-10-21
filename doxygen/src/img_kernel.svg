@@ -1,0 +1,501 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+<svg
+   xmlns:svg="http://www.w3.org/2000/svg"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   version="1.0"
+   width="500"
+   height="320"
+   id="svg3211">
+  <defs
+     id="defs3213">
+    <marker
+       refX="0"
+       refY="0"
+       orient="auto"
+       style="overflow:visible"
+       id="Dot_m">
+      <path
+         d="M -2.5,-1 C -2.5,1.76 -4.74,4 -7.5,4 C -10.26,4 -12.5,1.76 -12.5,-1 C -12.5,-3.76 -10.26,-6 -7.5,-6 C -4.74,-6 -2.5,-3.76 -2.5,-1 z "
+         transform="matrix(0.4,0,0,0.4,2.96,0.4)"
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none;marker-end:none"
+         id="path7574" />
+    </marker>
+    <marker
+       refX="0"
+       refY="0"
+       orient="auto"
+       style="overflow:visible"
+       id="TriangleInM">
+      <path
+         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
+         transform="scale(-0.4,-0.4)"
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
+         id="path7601" />
+    </marker>
+    <marker
+       refX="0"
+       refY="0"
+       orient="auto"
+       style="overflow:visible"
+       id="TriangleOutM">
+      <path
+         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
+         transform="scale(0.4,0.4)"
+         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
+         id="path7610" />
+    </marker>
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient3192"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="Grad24"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="0"
+         id="stop1371" />
+      <stop
+         style="stop-color:#fff68f;stop-opacity:1"
+         offset="1"
+         id="stop1373" />
+    </linearGradient>
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient3260"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="31.5"
+       y1="0"
+       x2="31.5"
+       y2="54"
+       id="linearGradient3150"
+       xlink:href="#Grad3"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="31.5"
+       y1="0"
+       x2="31.5"
+       y2="54"
+       id="Grad3"
+       gradientUnits="userSpaceOnUse">
+      <stop
+         style="stop-color:#ffffff;stop-opacity:1"
+         offset="0"
+         id="stop56" />
+      <stop
+         style="stop-color:#fff68f;stop-opacity:1"
+         offset="1"
+         id="stop58" />
+    </linearGradient>
+    <linearGradient
+       x1="31.5"
+       y1="0"
+       x2="31.5"
+       y2="54"
+       id="linearGradient3218"
+       xlink:href="#Grad3"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="154.99284"
+       y1="566.64789"
+       x2="447.86429"
+       y2="566.64789"
+       id="linearGradient6159"
+       xlink:href="#Grad3"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.3497873,0,0,0.9073483,79.906922,-1023.8455)" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient6329"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient6420"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient6463"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient6467"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient6469"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient6497"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient6517"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient6519"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient13687"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient13737"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient13739"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient13817"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient13819"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient13821"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+  </defs>
+  <g
+     transform="translate(-0.7862408,5.5036855)"
+     id="layer1">
+    <g
+       transform="translate(-41.416254,-151.52288)"
+       id="g13759">
+      <path
+         d="M 230.31477,363.55272 C 230.31477,439.8319 230.31477,437.86341 230.31477,437.86341"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.13343692;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path11594" />
+      <g
+         transform="matrix(0.9690238,0,0,2.4507528,160.7449,272.48493)"
+         style="fill:url(#linearGradient13817);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+         id="g1375">
+        <path
+           d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
+           style="fill:url(#linearGradient13739)"
+           id="path1377" />
+      </g>
+      <g
+         transform="matrix(0.9690238,0,0,2.4507528,370.85663,357.27995)"
+         style="fill:url(#linearGradient13819);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+         id="g6473">
+        <path
+           d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
+           style="fill:url(#linearGradient6519)"
+           id="path6475" />
+      </g>
+      <path
+         d="M 440.42651,255.16191 C 440.42651,353.3613 440.42651,350.82712 440.42651,350.82712"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path7704" />
+      <g
+         transform="matrix(0.9690238,0,0,2.4507528,369.84648,178.48294)"
+         style="fill:url(#linearGradient13821);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+         id="g6396">
+        <path
+           d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
+           style="fill:url(#linearGradient6469)"
+           id="path6398" />
+      </g>
+      <path
+         d="M 380.32627,378.16119 C 302.75902,334.32614 304.76073,335.45736 304.76073,335.45736"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path8677" />
+      <path
+         d="M 284.53975,288.8615 C 371.5965,245.94755 369.34988,247.05499 369.34988,247.05499"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.16726041;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path8679" />
+      <path
+         d="M 399.13619,263.44244 C 302.63958,309.61779 305.12983,308.42618 305.12983,308.42618"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path8681" />
+      <path
+         d="M 228.29447,202.26764 C 228.29447,267.98151 228.29447,266.28567 228.29447,266.28567"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#Dot_m);marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path10621" />
+      <path
+         d="M 165.09111,300.18544 C 32.026352,332.03413 172.34919,351.93957 172.34919,351.93957 L 172.34919,351.93957"
+         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+         id="path12565" />
+      <text
+         x="366.68533"
+         y="302.82901"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13568"
+         xml:space="preserve"><tspan
+           x="366.68533"
+           y="302.82901"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13572">workload</tspan><tspan
+           x="366.68533"
+           y="314.82901"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13574">completed</tspan></text>
+      <text
+         x="313.36115"
+         y="242.56084"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13576"
+         xml:space="preserve"><tspan
+           x="313.36115"
+           y="242.56084"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13578">workload</tspan><tspan
+           x="313.36115"
+           y="254.56084"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13580">scheduled</tspan></text>
+      <text
+         x="479.02615"
+         y="303.17001"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13582"
+         xml:space="preserve"><tspan
+           x="479.02615"
+           y="303.17001"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13584">workload</tspan><tspan
+           x="480.93631"
+           y="315.17001"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13586">enters wait </tspan><tspan
+           x="479.02615"
+           y="327.17001"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13588">state</tspan></text>
+      <text
+         x="321.90762"
+         y="372.07425"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13590"
+         xml:space="preserve"><tspan
+           x="321.90762"
+           y="372.07425"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13596">context</tspan><tspan
+           x="321.90762"
+           y="384.07425"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13602">saved</tspan></text>
+      <text
+         x="207.90685"
+         y="390.8605"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13604"
+         xml:space="preserve"><tspan
+           x="207.90685"
+           y="390.8605"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13612">exit</tspan><tspan
+           x="207.90685"
+           y="402.8605"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13616">kernel</tspan></text>
+      <text
+         x="206.08577"
+         y="235.6427"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13618"
+         xml:space="preserve"><tspan
+           x="206.08577"
+           y="235.6427"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13620">start</tspan><tspan
+           x="206.08577"
+           y="247.6427"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13622">kernel</tspan></text>
+      <text
+         x="114.16189"
+         y="284.79446"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13624"
+         xml:space="preserve"><tspan
+           x="114.16189"
+           y="284.79446"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13628">no runnable</tspan><tspan
+           x="114.16189"
+           y="296.79446"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13632">workload found</tspan></text>
+      <text
+         x="231.6179"
+         y="322.51584"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13634"
+         xml:space="preserve"><tspan
+           x="231.6179"
+           y="322.51584"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13638">search workload</tspan><tspan
+           x="231.6179"
+           y="334.51584"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13642">queue for runnable</tspan><tspan
+           x="231.6179"
+           y="346.51584"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13644">workload context</tspan></text>
+      <text
+         x="439.40466"
+         y="219.54118"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13659"
+         xml:space="preserve"><tspan
+           x="439.40466"
+           y="219.54118"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13665">load workload</tspan><tspan
+           x="439.40466"
+           y="231.54118"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13671">context into MPU</tspan><tspan
+           x="439.40466"
+           y="243.54118"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13673">storage and execute</tspan></text>
+      <text
+         x="442.44095"
+         y="410.3071"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13701"
+         xml:space="preserve"><tspan
+           x="442.44095"
+           y="410.3071"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13707">save workload</tspan><tspan
+           x="442.44095"
+           y="422.3071"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13713">context state in</tspan><tspan
+           x="442.44095"
+           y="434.3071"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13715">host storage</tspan></text>
+      <text
+         x="489.85168"
+         y="346.41946"
+         transform="scale(0.8974412,1.1142791)"
+         style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13717"
+         xml:space="preserve"><tspan
+           x="489.85168"
+           y="346.41946"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13723">Context Switch</tspan></text>
+      <text
+         x="487.59399"
+         y="179.18843"
+         transform="scale(0.8974412,1.1142791)"
+         style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13729"
+         xml:space="preserve"><tspan
+           x="487.59399"
+           y="179.18843"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13731">Execute</tspan></text>
+      <text
+         x="255.72208"
+         y="267.12402"
+         transform="scale(0.8974412,1.1142791)"
+         style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13733"
+         xml:space="preserve"><tspan
+           x="255.72208"
+           y="267.12402"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13735">Schedule</tspan></text>
+      <text
+         x="133.55984"
+         y="172.00313"
+         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+         id="text13747"
+         xml:space="preserve"><tspan
+           x="133.55984"
+           y="172.00313"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13751">MARS Kernel</tspan><tspan
+           x="133.55984"
+           y="184.00313"
+           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+           id="tspan13755">General State Diagram</tspan></text>
+    </g>
+  </g>
+</svg>
