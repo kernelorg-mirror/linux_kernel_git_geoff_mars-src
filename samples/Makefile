@@ -22,6 +22,8 @@
 #  THE SOFTWARE.
 #
 
+VERSION = x.x.x
+
 SUBDIRS = \
 	barrier \
 	compare \
@@ -39,8 +41,6 @@ SUBDIRS = \
 	signal \
 	yield
 
-VERSION = `cat VERSION`
-
 .PHONY: all clean test dist dist-clean
 
 all:
@@ -57,13 +57,6 @@ check: all
 	@echo "==================================="
 
 dist: dist-clean
-	@if [ -f VERSION ]; then \
-		echo "VERSION =" $(VERSION); \
-	else \
-		echo "No VERSION file found!"; \
-		exit 1; \
-	fi
-
 	@tar cvzf /tmp/mars-samples-$(VERSION).tar.gz ../mars-samples --exclude=.gitignore
 	@mv /tmp/mars-samples-$(VERSION).tar.gz .
 
