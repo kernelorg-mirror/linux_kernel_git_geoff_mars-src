@@ -22,7 +22,7 @@
 #  THE SOFTWARE.
 #
 
-VERSION		= 1.0.0-DRAFT-2
+VERSION		= build
 PACKAGE		= mars-docs-$(VERSION)
 LICENSE		= fdl.txt
 
