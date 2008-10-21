@@ -40,11 +40,11 @@ MARS Library README
 Overview
 ========
 
-The MARS (Multicore Application Runtime System) provides an API to manage
+The MARS (Multicore Application Runtime System) core provides an API to manage
 and create user programs that will be scheduled to run on various MPUs of a
-multicore-core environment with minimal runtime support required of the host.
+multicore environment with minimal runtime support required of the host.
 
-/mars
+/core
 |
 |---/include		Include directory
 |   |
