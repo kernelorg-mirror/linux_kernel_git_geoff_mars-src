@@ -850,6 +850,12 @@ MPUs.
 When the user chooses to do so, they can wait for a specific scheduled task to
 finish execution.
 
+Any number of host threads or tasks can wait for a specific task to complete
+execution as long as it holds the task's id. However, the task being waited on
+should not be re-scheduled until all wait calls for the task have returned.
+Otherwise it is not guaranteed that all wait calls will return after the
+completion of the initial schedule call.
+
 After a MARS task is created, it may be scheduled for execution any number of
 times until it is destroyed. However, a task can only be scheduled if it is not
 currently in the process of execution.

@@ -131,6 +131,11 @@ int mars_task_yield(void);
  * You can wait for task completion by calling \ref mars_task_wait or
  * \ref mars_task_try_wait.
  *
+ * You can call this function with a valid task id returned by
+ * \ref mars_task_create as many times as you want after each scheduled
+ * execution has completed. The task id is valid until the task is destroyed by
+ * \ref mars_task_destroy.
+ *
  * <b>Key Parameters</b>:
  * \n \n
  * \e args
@@ -167,6 +172,12 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
  * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
  *
  * This function will block until the scheduled task specified is finished.
+ *
+ * Any number of host threads or tasks can wait for a specific task to complete
+ * execution as long as it holds the task's id. However, the task being waited
+ * on should not be re-scheduled until all wait calls for the task have
+ * returned. Otherwise it is not guaranteed that all wait calls will return
+ * after the completion of the initial schedule call.
  *
  * <b>Key Parameters</b>:
  * \n \n
