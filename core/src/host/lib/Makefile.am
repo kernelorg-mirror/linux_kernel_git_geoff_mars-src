@@ -114,17 +114,14 @@ libmars_la_SOURCES = \
 libmars_la_DEPENDENCIES = mars-kernel.eo
 
 # library version-info rules (current:revision:age):
-# * If the library source code has changed since the last release, then
-#   increment revision.
-# * If any interfaces have been added, removed, or changed since the
-#   last release, then increment current and set revision to 0.
-# * If any interfaces have been added since the last release, then
-#   increment age.
-# * If any interfaces have been removed since the last release, then
-#   set age to 0.
+# * increment 'current', if API is changed and compatibility is broken.
+# * keep 'current' and increment 'revision', if API is enhanced but
+#   compatibility is still kept.
+# * keep 'current' and 'revision', and increment 'age', if there's no API
+#   change but implementation is changed.
 
 libmars_la_LDFLAGS = \
-	-version-info 0:0:0 \
+	-version-info 1:0:0 \
 	-Wl,-Map -Wl,$@.map -Wl,--cref \
 	-Wl,mars-kernel.eo
 
