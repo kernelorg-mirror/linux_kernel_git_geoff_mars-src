@@ -72,6 +72,8 @@ extern "C" {
  * \e name
  * - The name is optional, but if specified to other than NULL its
  * length must not exceed \ref MARS_TASK_NAME_LEN_MAX.
+ * - An empty string will be treated the same as passing NULL, and will return
+ * NULL if \ref mars_task_get_name is called on the task.
  *
  * \e elf_image
  * - The address of MPU program elf image in host storage that will be to be run
@@ -96,10 +98,15 @@ extern "C" {
  * - For maximum efficiency, the user should initialize a static list of
  * struct \ref mars_task_context_save_unit that define each memory areas
  * to save and restore during a task context switch.
- * The user can specify as many save units as desired, but the
- * responsibility of efficiency will be left up to the user.
- * The last unit structure's 'size' member should be 0 to specify the end
- * of the save unit list.
+ * - A maximum of \ref MARS_TASK_CONTEXT_SAVE_UNIT_MAX separate context save
+ * units can be specified.
+ * - If you want to specify a context save unit list of size less than
+ * \ref MARS_TASK_CONTEXT_SAVE_UNIT_MAX, you must specify a terminating unit
+ * with an address and size of 0.
+ * - Each context save unit defines an address offset from the task program's
+ * base address (\ref MARS_TASK_BASE_ADDR) and the size of the unit.
+ * - The address must be aligned to a 16-byte address and the size must be a
+ * multiple of 16 bytes. Otherwise \ref MARS_ERROR_PARAMS will be returned.
  *
  * \note The efficiency and validity of the specified context save unit
  * list is left up to the responsibility of the user.

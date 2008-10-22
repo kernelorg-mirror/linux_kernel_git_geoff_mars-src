@@ -51,7 +51,7 @@ extern "C" {
 #endif
 
 /**
- * \ingroup group_mars_task
+ * \ingroup group_mars_task_signal
  */
 int mars_task_signal_send(struct mars_task_id *id);
 
