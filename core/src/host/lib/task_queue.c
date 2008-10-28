@@ -106,6 +106,7 @@ int mars_task_queue_destroy(struct mars_task_queue *queue)
 	if (!queue)
 		return MARS_ERROR_NULL;
 
+	free(mars_ea_to_ptr(queue->buffer_ea));
 	free(queue);
 
 	return MARS_SUCCESS;
