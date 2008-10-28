@@ -61,10 +61,10 @@ To clean the generated docs, run 'make clean'
 
 [mars-docs]$ make clean
 
-To create a distributable tarball of the docs, run 'make dist'
+To create a distributable tarball of the docs sources, run 'make dist'
 
 [mars-samples]$ make dist
 
-To clean the generated distributable tarball, run 'make dist-clean'
+To create a distributable tarball of the generated docs, run 'make docs-dist'
 
-[mars-docs]$ make dist-clean
+[mars-docs]$ make docs-dist

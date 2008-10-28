@@ -23,27 +23,28 @@
 #
 
 VERSION		= build
-PACKAGE		= mars-docs-$(VERSION)
-LICENSE		= fdl.txt
+PACKAGE		= mars-doxygen-$(VERSION)
 
 MARS_SRC_DIR	= `cd .. && pwd`
 MARS_CORE_DIR	= $(MARS_SRC_DIR)/core
 
+DOXY_PACKAGE	= mars-docs-$(VERSION)
+DOXY_LICENSE	= fdl.txt
+DOXY_CONFIG	= $(DOXY_SRC_DIR)/Doxyfile
+DOXY_HTML_DIR	= $(DOXY_PACKAGE)/html
 DOXY_SRC_DIR	= src
-DOXY_SRC_FILE	= $(DOXY_SRC_DIR)/Doxyfile
 DOXY_SRC_IMAGES	= `ls $(DOXY_SRC_DIR)/*.svg | sed 's,.svg,,g'`
-DOXY_HTML_DIR	= $(PACKAGE)/html
 
 INKSCAPE	= /usr/bin/inkscape
 
-.PHONY: all clean test dist dist-clean
+.PHONY: all clean docs docs-dist docs-dist-clean dist dist-clean
 
 all:	clean
 	# Create build dir
-	@mkdir $(PACKAGE) $(DOXY_HTML_DIR)
+	@mkdir $(DOXY_PACKAGE) $(DOXY_HTML_DIR)
 
 	# Copy license file
-	@cp $(DOXY_SRC_DIR)/$(LICENSE) $(PACKAGE)
+	@cp $(DOXY_SRC_DIR)/$(DOXY_LICENSE) $(DOXY_PACKAGE)
 
 	# Convert SVG images to PNG images
 	@for img in $(DOXY_SRC_IMAGES); \
@@ -55,17 +56,32 @@ all:	clean
 		-e s,@MARS_CORE_DIR@,$(MARS_CORE_DIR),g \
 		-e s,@DOXY_SRC_DIR@,$(DOXY_SRC_DIR),g \
 		-e s,@DOXY_HTML_DIR@,$(DOXY_HTML_DIR),g \
-		$(DOXY_SRC_FILE).in > $(DOXY_SRC_FILE)
-	@doxygen $(DOXY_SRC_FILE)
+		$(DOXY_CONFIG).in > $(DOXY_CONFIG)
+	@doxygen $(DOXY_CONFIG)
 
 	# Remove generated files
-	@rm $(DOXY_SRC_FILE) $(DOXY_SRC_DIR)/*.png
+	@rm $(DOXY_CONFIG) $(DOXY_SRC_DIR)/*.png
 
 clean:
-	@rm -rf $(PACKAGE) $(DOXY_SRC_FILE) $(DOXY_SRC_DIR)/*.png
+	@rm -rf $(DOXY_PACKAGE) $(DOXY_CONFIG) $(DOXY_SRC_DIR)/*.png
 
-dist: dist-clean all
-	@tar cvzf $(PACKAGE).tar.gz $(PACKAGE)
+docs: all
+
+docs-clean: clean
+
+docs-dist: docs-dist-clean all
+	@tar cvzf $(DOXY_PACKAGE).tar.gz $(DOXY_PACKAGE)
+	@rm -rf $(DOXY_PACKAGE)
+
+docs-dist-clean: clean
+	@rm -rf $(DOXY_PACKAGE).tar.gz $(DOXY_PACKAGE)
+
+dist: clean
+	@mkdir $(PACKAGE)
+	@cp -rf src Makefile COPYING README $(PACKAGE)
+	@tar cvzf $(PACKAGE).tar.gz $(PACKAGE) --exclude=.gitignore
+	@rm -rf $(PACKAGE)
 
 dist-clean: clean
-	@rm -f mars-docs-$(VERSION).tar.gz
+	@rm -rf $(PACKAGE).tar.gz $(PACKAGE)
+
