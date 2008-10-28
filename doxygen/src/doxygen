@@ -121,8 +121,8 @@ MARS assumes a target multicore architecture where there is a single host
 processor (host) that is managing or controlling the execution of programs or
 processes on 1 or more separate microprocessing units (MPUs).
 
-MARS assumes a target audience of developers of applications that run on such
-multicore architectures.
+MARS assumes a target audience of application developers focusing on multicore
+architectures.
 
 <b> Fig. 1</b>
 \image html img_multicore.png
@@ -834,7 +834,7 @@ Typical MARS task execution code will look like below.
 	...
 
 	/* Blocks until the scheduled task has finished execution */
-	ret = mars_task_wait(&task_id);
+	ret = mars_task_wait(&task_id, NULL);
 	if (ret != MARS_SUCCESS)			/* error checking */
 		return USER_DEFINED_ERROR;		/* wait failed */
 \endcode
