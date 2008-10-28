@@ -180,9 +180,8 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
 	return MARS_SUCCESS;
 }
 
-int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
-				uint32_t mask, uint8_t mask_mode,
-				uint32_t *bits)
+static int wait(struct mars_task_event_flag *event_flag,
+		uint32_t mask, uint8_t mask_mode, uint32_t *bits, int try)
 {
 	/* check function params */
 	if (!event_flag)
@@ -200,16 +199,30 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 	case MARS_TASK_EVENT_FLAG_MASK_OR:
 		while ((event_flag->bits & mask) == 0) {
 			mars_mutex_unlock((struct mars_mutex *)event_flag);
+
+			/* only try so return busy */
+			if (try)
+				return MARS_ERROR_BUSY;
+
+			/* yield until condition is met */
 			while ((event_flag->bits & mask) == 0)
 				sched_yield();
+
 			mars_mutex_lock((struct mars_mutex *)event_flag);
 		}
 		break;
 	case MARS_TASK_EVENT_FLAG_MASK_AND:
 		while ((event_flag->bits & mask) != mask) {
 			mars_mutex_unlock((struct mars_mutex *)event_flag);
+
+			/* only try so return busy */
+			if (try)
+				return MARS_ERROR_BUSY;
+
+			/* yield until condition is met */
 			while ((event_flag->bits & mask) != mask)
 				sched_yield();
+
 			mars_mutex_lock((struct mars_mutex *)event_flag);
 		}
 		break;
@@ -228,46 +241,16 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
 	return MARS_SUCCESS;
 }
 
+int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
+				uint32_t mask, uint8_t mask_mode,
+				uint32_t *bits)
+{
+	return wait(event_flag, mask, mask_mode, bits, 0);
+}
+
 int mars_task_event_flag_try_wait(struct mars_task_event_flag *event_flag,
 				uint32_t mask, uint8_t mask_mode,
 				uint32_t *bits)
 {
-	/* check function params */
-	if (!event_flag)
-		return MARS_ERROR_NULL;
-	if (event_flag->direction != MARS_TASK_EVENT_FLAG_MPU_TO_HOST)
-		return MARS_ERROR_STATE;
-	if (mask_mode != MARS_TASK_EVENT_FLAG_MASK_OR &&
-		mask_mode != MARS_TASK_EVENT_FLAG_MASK_AND)
-		return MARS_ERROR_PARAMS;
-
-	mars_mutex_lock((struct mars_mutex *)event_flag);
-
-	/* check condition based on wait mode */
-	switch (mask_mode) {
-	case MARS_TASK_EVENT_FLAG_MASK_OR:
-		if ((event_flag->bits & mask) == 0) {
-			mars_mutex_unlock((struct mars_mutex *)event_flag);
-			return MARS_ERROR_BUSY;
-		}
-		break;
-	case MARS_TASK_EVENT_FLAG_MASK_AND:
-		if ((event_flag->bits & mask) != mask) {
-			mars_mutex_unlock((struct mars_mutex *)event_flag);
-			return MARS_ERROR_BUSY;
-		}
-		break;
-	}
-
-	/* return bits if requested */
-	if (bits)
-		*bits = event_flag->bits;
-
-	/* clear event if clear mode is auto */
-	if (event_flag->clear_mode == MARS_TASK_EVENT_FLAG_CLEAR_AUTO)
-		event_flag->bits &= ~mask;
-
-	mars_mutex_unlock((struct mars_mutex *)event_flag);
-
-	return MARS_SUCCESS;
+	return wait(event_flag, mask, mask_mode, bits, 1);
 }
