@@ -22,7 +22,8 @@
 #  THE SOFTWARE.
 #
 
-VERSION = x.x.x
+VERSION = build
+PACKAGE = mars-samples-$(VERSION)
 
 SUBDIRS = \
 	barrier \
@@ -57,8 +58,10 @@ check: all
 	@echo "==================================="
 
 dist: dist-clean
-	@tar cvzf /tmp/mars-samples-$(VERSION).tar.gz ../mars-samples --exclude=.gitignore
-	@mv /tmp/mars-samples-$(VERSION).tar.gz .
+	@mkdir $(PACKAGE)
+	@cp -rf $(SUBDIRS) config.mk rules.mk Makefile COPYING README $(PACKAGE)
+	@tar cvzf $(PACKAGE).tar.gz $(PACKAGE) --exclude=.gitignore
+	@rm -rf $(PACKAGE)
 
 dist-clean: clean
-	@rm -f mars-samples-$(VERSION).tar.gz
+	@rm -rf $(PACKAGE).tar.gz $(PACKAGE)
