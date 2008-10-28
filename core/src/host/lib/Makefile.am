@@ -54,8 +54,6 @@ endif
 if MARS_PLATFORM_SPURSENGINE
 endif
 
-EXTRA_DIST = bootstrap configure.ac.in
-
 MAINTAINERCLEANFILES = Makefile.in
 
 pkginclude_HEADERS = \

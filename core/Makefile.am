@@ -36,7 +36,7 @@
 #  LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
 #
 
-SUBDIRS = src/mpu src/host/lib
+SUBDIRS = src/mpu src/host
 
 EXTRA_DIST = bootstrap configure.ac.in
 
