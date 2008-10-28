@@ -204,9 +204,13 @@ int mars_task_destroy(struct mars_task_id *id)
 	/* cast workload context to task context */
 	task = (struct mars_task_context *)workload;
 
-	/* free the allocated task context area if it has one */
+	/* free the allocated context save area if it has one */
 	if (task->context_save_area_ea)
 		free(mars_ea_to_ptr(task->context_save_area_ea));
+
+	/* free the allocated context save unit storage if it has one */
+	if (task->context_save_unit_ea)
+		free(mars_ea_to_ptr(task->context_save_unit_ea));
 
 	/* end process to remove the task from the workload queue */
 	ret = mars_workload_queue_remove_end(mars->workload_queue,
