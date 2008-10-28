@@ -42,8 +42,11 @@
 #include "mars/mutex.h"
 #include "mars/error.h"
 
-#include "dma.h"
+#include "task_queue_internal_types.h"
+#include "task_internal_types.h"
+#include "mutex_internal_types.h"
 #include "syscalls.h"
+#include "dma.h"
 
 static struct mars_task_queue queue;
 

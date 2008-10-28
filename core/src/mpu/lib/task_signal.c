@@ -39,6 +39,7 @@
 #include "mars/task_types.h"
 #include "mars/error.h"
 
+#include "task_internal_types.h"
 #include "syscalls.h"
 
 int mars_task_signal_send(struct mars_task_id *id)

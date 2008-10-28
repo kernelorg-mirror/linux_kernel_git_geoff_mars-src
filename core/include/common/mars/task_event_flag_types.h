@@ -44,8 +44,6 @@
  * \brief MARS Task Event Flag Types
  */
 
-#include <stdint.h>
-
 /**
  * \ingroup group_mars_task_event_flag
  * \brief Event flag direction from PPU to SPU
@@ -94,11 +92,6 @@
  */
 #define MARS_TASK_EVENT_FLAG_WAIT_MAX		15
 
-/* internal defines */
-#define MARS_TASK_EVENT_FLAG_SIZE		128
-#define MARS_TASK_EVENT_FLAG_ALIGN		128
-#define MARS_TASK_EVENT_FLAG_ALIGN_MASK		0x7f
-
 /**
  * \ingroup group_mars_task_event_flag
  * \brief MARS task event flag structure
@@ -106,16 +99,6 @@
  * An instance of this structure must be created when using any of the
  * MARS event flag API.
  */
-struct mars_task_event_flag {
-	uint32_t lock;
-	uint32_t bits;
-	uint8_t direction;
-	uint8_t clear_mode;
-	uint16_t wait_count;
-	uint16_t wait_id[MARS_TASK_EVENT_FLAG_WAIT_MAX + 1];
-	uint32_t wait_mask[MARS_TASK_EVENT_FLAG_WAIT_MAX];
-	uint8_t wait_mask_mode[MARS_TASK_EVENT_FLAG_WAIT_MAX + 1];
-	uint64_t mars_context_ea;
-} __attribute__((aligned(MARS_TASK_EVENT_FLAG_ALIGN)));
+struct mars_task_event_flag;
 
 #endif

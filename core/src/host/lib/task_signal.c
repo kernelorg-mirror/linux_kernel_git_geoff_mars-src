@@ -39,6 +39,7 @@
 #include "mars/context.h"
 #include "mars/error.h"
 
+#include "context_internal_types.h"
 #include "workload_queue.h"
 
 int mars_task_signal_send(struct mars_task_id *id)

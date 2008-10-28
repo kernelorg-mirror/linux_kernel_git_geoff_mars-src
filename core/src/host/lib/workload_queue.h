@@ -38,7 +38,7 @@
 #ifndef MARS_WORKLOAD_QUEUE_H
 #define MARS_WORKLOAD_QUEUE_H
 
-#include "workload_types.h"
+#include "workload_internal_types.h"
 
 #if defined(__cplusplus)
 extern "C" {

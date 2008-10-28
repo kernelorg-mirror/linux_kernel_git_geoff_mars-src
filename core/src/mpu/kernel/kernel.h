@@ -45,8 +45,10 @@
 #include "mars/error.h"
 #include "mars/task_types.h"
 
-#include "kernel_types.h"
-#include "workload_types.h"
+#include "kernel_internal_types.h"
+#include "mutex_internal_types.h"
+#include "workload_internal_types.h"
+#include "task_internal_types.h"
 #include "syscalls.h"
 #include "dma.h"
 

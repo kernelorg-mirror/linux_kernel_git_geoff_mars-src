@@ -44,6 +44,9 @@
 #include "mars/mutex.h"
 #include "mars/error.h"
 
+#include "task_queue_internal_types.h"
+#include "context_internal_types.h"
+#include "mutex_internal_types.h"
 #include "workload_queue.h"
 
 int mars_task_queue_create(struct mars_context *mars,

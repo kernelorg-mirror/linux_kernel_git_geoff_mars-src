@@ -44,18 +44,11 @@
  * \brief MARS Task Semaphore Types
  */
 
-#include <stdint.h>
-
 /**
  * \ingroup group_mars_task_semaphore
  * \brief Maximum task accesses allowed for single semaphore
  */
 #define MARS_TASK_SEMAPHORE_WAIT_MAX		55
-
-/* internal defines */
-#define MARS_TASK_SEMAPHORE_SIZE		128
-#define MARS_TASK_SEMAPHORE_ALIGN		128
-#define MARS_TASK_SEMAPHORE_ALIGN_MASK		0x7f
 
 /**
  * \ingroup group_mars_task_semaphore
@@ -64,12 +57,6 @@
  * An instance of this structure must be created when using any of the
  * MARS semaphore API.
  */
-struct mars_task_semaphore {
-	uint32_t lock;
-	int32_t count;
-	uint16_t wait_count;
-	uint16_t wait_id[MARS_TASK_SEMAPHORE_WAIT_MAX];
-	uint64_t mars_context_ea;
-} __attribute__((aligned(MARS_TASK_SEMAPHORE_ALIGN)));
+struct mars_task_semaphore;
 
 #endif

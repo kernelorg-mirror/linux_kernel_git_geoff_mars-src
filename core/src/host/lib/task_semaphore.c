@@ -43,6 +43,10 @@
 #include "mars/mutex.h"
 #include "mars/error.h"
 
+#include "task_semaphore_internal_types.h"
+#include "context_internal_types.h"
+#include "mutex_internal_types.h"
+
 int mars_task_semaphore_create(struct mars_context *mars,
 				struct mars_task_semaphore **semaphore_ret,
 				int32_t count)

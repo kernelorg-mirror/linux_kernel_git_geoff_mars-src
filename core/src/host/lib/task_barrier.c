@@ -42,6 +42,10 @@
 #include "mars/mutex.h"
 #include "mars/error.h"
 
+#include "task_barrier_internal_types.h"
+#include "context_internal_types.h"
+#include "mutex_internal_types.h"
+
 int mars_task_barrier_create(struct mars_context *mars,
 				struct mars_task_barrier **barrier_ret,
 				uint32_t total)

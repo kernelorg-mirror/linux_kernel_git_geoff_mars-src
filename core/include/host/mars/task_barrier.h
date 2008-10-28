@@ -44,6 +44,7 @@
  * \brief <b>[host]</b> MARS Task Barrier API
  */
 
+#include <stdint.h>
 #include <mars/task_barrier_types.h>
 
 struct mars_context;

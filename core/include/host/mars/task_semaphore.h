@@ -44,6 +44,7 @@
  * \brief <b>[host]</b> MARS Task Semaphore API
  */
 
+#include <stdint.h>
 #include <mars/task_semaphore_types.h>
 
 struct mars_context;

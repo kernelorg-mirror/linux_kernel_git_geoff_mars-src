@@ -44,6 +44,7 @@
  * \brief <b>[host]</b> MARS Task Queue Flag API
  */
 
+#include <stdint.h>
 #include <mars/task_queue_types.h>
 
 struct mars_context;

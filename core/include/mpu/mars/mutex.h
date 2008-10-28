@@ -44,6 +44,7 @@
  * \brief <b>[MPU]</b> MARS Mutex API
  */
 
+#include <stdint.h>
 #include <mars/mutex_types.h>
 
 #if defined(__cplusplus)

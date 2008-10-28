@@ -76,19 +76,6 @@
  */
 #define MARS_TASK_NAME_LEN_MAX			21
 
-/* internal task context defines */
-#define MARS_TASK_ID_SIZE				32
-#define MARS_TASK_ID_ALIGN				16
-#define MARS_TASK_ARGS_SIZE				32
-#define MARS_TASK_ARGS_ALIGN				16
-#define MARS_TASK_CONTEXT_SIZE				128
-#define MARS_TASK_CONTEXT_ALIGN				16
-#define MARS_TASK_CONTEXT_SAVE_ALIGN			128
-#define MARS_TASK_CONTEXT_SAVE_UNIT_SIZE		8
-#define MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN		128
-#define MARS_TASK_CONTEXT_SAVE_UNIT_ADDR_ALIGN_MASK	0xf
-#define MARS_TASK_CONTEXT_SAVE_UNIT_SIZE_ALIGN_MASK	0xf
-
 /**
  * \ingroup group_mars_task
  * \brief MARS task id structure
@@ -103,7 +90,7 @@ struct mars_task_id {
 	uint64_t mars_context_ea;
 	uint16_t workload_id;
 	uint8_t name[MARS_TASK_NAME_LEN_MAX + 1];
-} __attribute__((aligned(MARS_TASK_ID_ALIGN)));
+};
 
 /**
  * \ingroup group_mars_task
@@ -126,7 +113,7 @@ struct mars_task_args {
 		/** array of 4 64-bit unsigned ints */
 		uint64_t u64[4];
 	} type;
-} __attribute__((aligned(MARS_TASK_ARGS_ALIGN)));
+};
 
 /**
  * \ingroup group_mars_task
@@ -146,20 +133,5 @@ struct mars_task_context_save_unit {
 };
 
 extern const struct mars_task_context_save_unit mars_task_context_save_all[];
-
-struct mars_task_context {
-	struct mars_task_id id;		/* task id */
-	struct mars_task_args args;	/* task args */
-	uint64_t exec_ea;		/* ea of exec */
-	uint32_t exec_size;		/* size of text and data of exec */
-	uint32_t bss_size;		/* size of bss in memory of exec */
-	uint32_t vaddr;			/* vaddr address of exec */
-	uint32_t entry;			/* entry address of exec */
-	uint32_t stack;			/* stack pointer of exec */
-	int32_t exit_code;		/* exit code */
-	uint64_t context_save_area_ea;	/* ea of context save area */
-	uint64_t context_save_unit_ea;	/* ea of context save unit list */
-	uint8_t pad[16];		/* padding */
-} __attribute__((aligned(MARS_TASK_CONTEXT_ALIGN)));
 
 #endif

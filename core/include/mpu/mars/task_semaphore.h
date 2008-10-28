@@ -44,6 +44,7 @@
  * \brief <b>[MPU]</b> MARS Task Semaphore API
  */
 
+#include <stdint.h>
 #include <mars/task_semaphore_types.h>
 
 #if defined(__cplusplus)

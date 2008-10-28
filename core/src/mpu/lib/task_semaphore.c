@@ -43,6 +43,9 @@
 #include "mars/mutex.h"
 #include "mars/error.h"
 
+#include "task_semaphore_internal_types.h"
+#include "task_internal_types.h"
+#include "mutex_internal_types.h"
 #include "syscalls.h"
 
 static struct mars_task_semaphore semaphore;

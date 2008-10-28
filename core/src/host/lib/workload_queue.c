@@ -44,8 +44,9 @@
 #include "mars/mutex.h"
 #include "mars/error.h"
 
+#include "mutex_internal_types.h"
+#include "kernel_internal_types.h"
 #include "workload_queue.h"
-#include "kernel_types.h"
 
 int mars_workload_queue_create(struct mars_workload_queue **queue_ret)
 {

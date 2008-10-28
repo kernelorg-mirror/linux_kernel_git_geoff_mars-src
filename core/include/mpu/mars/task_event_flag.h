@@ -44,6 +44,7 @@
  * \brief <b>[MPU]</b> MARS Task Event Flag API
  */
 
+#include <stdint.h>
 #include <mars/task_event_flag_types.h>
 
 #if defined(__cplusplus)

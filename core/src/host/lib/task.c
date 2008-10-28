@@ -43,6 +43,8 @@
 #include "mars/context.h"
 #include "mars/error.h"
 
+#include "task_internal_types.h"
+#include "context_internal_types.h"
 #include "workload_queue.h"
 
 const struct mars_task_context_save_unit mars_task_context_save_all[] =

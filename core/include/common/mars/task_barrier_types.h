@@ -44,18 +44,11 @@
  * \brief MARS Task Barrier Types
  */
 
-#include <stdint.h>
-
 /**
  * \ingroup group_mars_task_barrier
  * \brief Maximum tasks allowed for single barrier
  */
 #define MARS_TASK_BARRIER_WAIT_MAX		25
-
-/* internal defines */
-#define MARS_TASK_BARRIER_SIZE			128
-#define MARS_TASK_BARRIER_ALIGN			128
-#define MARS_TASK_BARRIER_ALIGN_MASK		0x7f
 
 /**
  * \ingroup group_mars_task_barrier
@@ -64,16 +57,6 @@
  * An instance of this structure must be created when using any of the
  * MARS task barrier API.
  */
-struct mars_task_barrier {
-	uint32_t lock;
-	uint32_t total;
-	uint32_t notified_count;
-	uint32_t waited_count;
-	uint16_t notify_wait_count;
-	uint16_t notify_wait_id[MARS_TASK_BARRIER_WAIT_MAX];
-	uint16_t wait_count;
-	uint16_t wait_id[MARS_TASK_BARRIER_WAIT_MAX];
-	uint64_t mars_context_ea;
-} __attribute__((aligned(MARS_TASK_BARRIER_ALIGN)));
+struct mars_task_barrier;
 
 #endif

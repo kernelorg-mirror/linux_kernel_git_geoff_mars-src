@@ -45,7 +45,6 @@
  */
 
 #include <stdint.h>
-#include <pthread.h>
 
 /**
  * \ingroup group_mars_context
@@ -54,18 +53,7 @@
  * An instance of this structure must be created and initialized before
  * using any of the MARS API.
  */
-struct mars_context {
-	/* parameters for the MARS kernel */
-	struct mars_kernel_params *kernel_params;
-	/* process queue where process requests are added */
-	struct mars_workload_queue *workload_queue;
-	/* array of mpu context threads */
-	pthread_t *mpu_context_threads;
-	/* num of mpu context threads */
-	uint32_t mpu_context_count;
-	/* reference count */
-	uint32_t reference_count;
-};
+struct mars_context;
 
 #if defined(__cplusplus)
 extern "C" {

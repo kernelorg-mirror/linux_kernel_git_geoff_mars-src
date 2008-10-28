@@ -44,6 +44,7 @@
  * \brief <b>[MPU]</b> MARS Task API
  */
 
+#include <stdint.h>
 #include <mars/task_barrier.h>
 #include <mars/task_event_flag.h>
 #include <mars/task_queue.h>

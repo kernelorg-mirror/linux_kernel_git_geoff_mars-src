@@ -78,8 +78,7 @@ AM_CPPFLAGS = \
 	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/host \
 	-I$(srcdir)/../../../include/common \
-	-I$(srcdir)/../../../src/mpu/kernel \
-	-I$(srcdir)/../../../src/mpu/lib
+	-I$(srcdir)/../../../src/common
 
 AM_CFLAGS = \
 	$(extra_cflags) \
@@ -98,7 +97,9 @@ AM_LDFLAGS = \
 lib_LTLIBRARIES = libmars.la
 
 libmars_la_SOURCES = \
+	$(srcdir)/../../../src/common/*.h \
 	context.c \
+	context_internal_types.h \
 	mutex.c \
 	task.c \
 	task_barrier.c \

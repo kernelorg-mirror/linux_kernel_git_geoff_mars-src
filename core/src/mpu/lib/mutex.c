@@ -40,6 +40,7 @@
 #include "mars/mutex.h"
 #include "mars/error.h"
 
+#include "mutex_internal_types.h"
 #include "dma.h"
 
 static struct mars_mutex mutex;

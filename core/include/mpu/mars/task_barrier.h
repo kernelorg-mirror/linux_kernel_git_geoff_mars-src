@@ -44,6 +44,7 @@
  * \brief <b>[MPU]</b> MARS Task Barrier API
  */
 
+#include <stdint.h>
 #include <mars/task_barrier_types.h>
 
 #if defined(__cplusplus)

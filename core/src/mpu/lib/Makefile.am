@@ -74,7 +74,8 @@ pkginclude_HEADERS = \
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/mpu \
-	-I$(srcdir)/../../../include/common
+	-I$(srcdir)/../../../include/common \
+	-I$(srcdir)/../../../src/common
 
 AM_CFLAGS = \
 	-W \
@@ -89,6 +90,7 @@ AM_CFLAGS = \
 lib_LIBRARIES = libmars.a
 
 libmars_a_SOURCES = \
+	$(srcdir)/../../../src/common/*.h \
 	dma.h \
 	entry.S \
 	mutex.c \
@@ -99,5 +101,4 @@ libmars_a_SOURCES = \
 	task_event_flag.c \
 	task_queue.c \
 	task_semaphore.c \
-	task_signal.c \
-	workload_types.h
+	task_signal.c

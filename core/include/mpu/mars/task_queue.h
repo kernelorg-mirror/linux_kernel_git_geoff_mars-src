@@ -44,6 +44,7 @@
  * \brief <b>[MPU]</b> MARS Task Queue API
  */
 
+#include <stdint.h>
 #include <mars/task_queue_types.h>
 
 #if defined(__cplusplus)
