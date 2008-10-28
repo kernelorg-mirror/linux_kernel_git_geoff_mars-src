@@ -43,8 +43,8 @@ extern struct spe_program_handle mpu_task1_prog;
 extern struct spe_program_handle mpu_task2_prog;
 
 static struct mars_context *mars_ctx;
-static struct mars_task_id task1_id;
-static struct mars_task_id task2_id;
+static struct mars_task_id task1_id __attribute__((aligned(16)));
+static struct mars_task_id task2_id __attribute__((aligned(16)));
 static struct mars_task_args task_args;
 
 int main(void)

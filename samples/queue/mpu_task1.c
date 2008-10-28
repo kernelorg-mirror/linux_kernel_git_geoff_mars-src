@@ -39,7 +39,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	uint64_t host_to_mpu_ea = task_args->type.u64[0];
 	uint64_t mpu_to_mpu_ea = task_args->type.u64[1];
 	uint32_t num_entries = task_args->type.u32[4];
-	struct queue_entry data __attribute__((aligned(MARS_TASK_QUEUE_ENTRY_ALIGN)));
+	struct queue_entry data;
 
 	printf("MPU(%d): %s - Started\n",
 		mars_task_get_kernel_id(), mars_task_get_name());

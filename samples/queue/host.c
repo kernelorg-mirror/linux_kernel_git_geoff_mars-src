@@ -80,7 +80,7 @@ static struct mars_task_queue *mpu_to_mpu;
 
 int main(void)
 {
-	struct queue_entry data __attribute__((aligned(MARS_TASK_QUEUE_ENTRY_ALIGN)));
+	struct queue_entry data;
 	int ret, i;
 
 	printf(INFO);
