@@ -1,0 +1,52 @@
+#!/bin/sh
+#
+# Prepare distributable tarballs for MARS sources and docs
+#
+# Usage:
+#   make-dist VERSION
+
+VERSION="unknown"
+
+if [ "$1" ]; then
+	VERSION=$1
+else
+	echo Usage: make-dist VERSION
+	exit 1
+fi
+
+DEST_DIR=.
+DIST_DIR=$DEST_DIR/mars-src-$VERSION
+CORE_DIR=./core
+DOXYGEN_DIR=./doxygen
+SAMPLES_DIR=./samples
+
+# create the dist dir
+mkdir $DIST_DIR
+
+# make src dist tarball
+pushd $CORE_DIR
+./bootstrap $VERSION
+./configure --with-mars-platform=cell
+make dist
+popd
+mv $CORE_DIR/mars-core-$VERSION.tar.gz $DIST_DIR
+
+pushd $DOXYGEN_DIR && make dist VERSION=$VERSION && popd
+mv $DOXYGEN_DIR/mars-doxygen-$VERSION.tar.gz $DIST_DIR
+
+pushd $SAMPLES_DIR && make dist VERSION=$VERSION && popd
+mv $SAMPLES_DIR/mars-samples-$VERSION.tar.gz $DIST_DIR
+
+cp README $DIST_DIR
+pushd $DIST_DIR
+tar xvzf mars-core-$VERSION.tar.gz && mv mars-core-$VERSION core
+tar xvzf mars-doxygen-$VERSION.tar.gz && mv mars-doxygen-$VERSION doxygen
+tar xvzf mars-samples-$VERSION.tar.gz && mv mars-samples-$VERSION samples
+rm -f *.tar.gz
+popd
+tar cvzf $DIST_DIR.tar.gz $DIST_DIR
+rm -rf $DIST_DIR
+
+# make docs dist tarball
+pushd $DOXYGEN_DIR && make docs-dist VERSION=$VERSION && popd
+mv $DOXYGEN_DIR/mars-docs-$VERSION.tar.gz $DEST_DIR
