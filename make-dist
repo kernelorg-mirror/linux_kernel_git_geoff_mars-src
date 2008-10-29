@@ -38,6 +38,8 @@ pushd $SAMPLES_DIR && make dist VERSION=$VERSION && popd
 mv $SAMPLES_DIR/mars-samples-$VERSION.tar.gz $DIST_DIR
 
 cp README $DIST_DIR
+sed -e "s,@version@,$VERSION,g" mars.spec.in > $DIST_DIR/mars.spec
+
 pushd $DIST_DIR
 tar xvzf mars-core-$VERSION.tar.gz && mv mars-core-$VERSION core
 tar xvzf mars-doxygen-$VERSION.tar.gz && mv mars-doxygen-$VERSION doxygen
