@@ -23,6 +23,21 @@
 
 MARS Sources README
 
+
+-- Future releases and other information for MARS:
+
+   ftp://ftp.infradead.org/pub/Sony-PS3/mars/
+
+-- Source repository for MARS:
+
+   git://git.infradead.org/ps3/mars-src.git
+
+-- Send bug reports and other MARS inquiries to the cbe-oss-dev mailing list:
+
+   cbe-oss-dev@ozlabs.org
+   https://ozlabs.org/mailman/listinfo/cbe-oss-dev
+
+
 Overview
 ========
 
