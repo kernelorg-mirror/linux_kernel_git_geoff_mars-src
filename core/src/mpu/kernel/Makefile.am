@@ -86,7 +86,7 @@ AM_LDFLAGS = \
 	-Wl,-N \
 	-Wl,-s
 
-noinst_PROGRAMS = mars-kernel
+noinst_PROGRAMS = mars_kernel
 
 mars_kernel_LDADD = $(builddir)/../lib/libmars.a
 
