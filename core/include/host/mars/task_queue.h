@@ -78,8 +78,8 @@ extern "C" {
  *
  * \e direction
  * - Specify the communication direction of the queue.
- * - Must be one of \ref MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
- * \ref MARS_TASK_EVENT_FLAG_MPU_TO_HOST, \ref MARS_TASK_EVENT_FLAG_MPU_TO_MPU.
+ * - Must be one of \ref MARS_TASK_QUEUE_HOST_TO_MPU,
+ * \ref MARS_TASK_QUEUE_MPU_TO_HOST, \ref MARS_TASK_QUEUE_MPU_TO_MPU.
  *
  * \param[in] mars		- pointer to MARS context
  * \param[out] queue		- address of pointer to queue instance
