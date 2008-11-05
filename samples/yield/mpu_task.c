@@ -22,6 +22,7 @@
  */
 
 #include <stdio.h>
+#include <limits.h>
 #include <mars/mars.h>
 
 #define PROCESSING_LOOP INT_MAX/10

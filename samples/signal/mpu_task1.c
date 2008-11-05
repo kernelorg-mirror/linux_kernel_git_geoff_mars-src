@@ -22,6 +22,7 @@
  */
 
 #include <stdio.h>
+#include <limits.h>
 #include <spu_mfcio.h>
 #include <mars/mars.h>
 
