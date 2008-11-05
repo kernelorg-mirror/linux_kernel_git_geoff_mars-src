@@ -66,7 +66,7 @@ AC_CHECK_TOOL([EMBEDSPU], [embedspu], [embedspu-not-found])
 AC_PROG_LIBTOOL
 AM_INIT_AUTOMAKE
 AC_SUBST([DESTDIR])
-AC_CONFIG_HEADERS([config.h])
+AC_CONFIG_HEADERS([lib/config.h])
 AC_CONFIG_FILES([Makefile lib/Makefile])
 
 AC_OUTPUT
