@@ -115,10 +115,10 @@ echo "mars_args_spu=@$mars_args_spu@"
 
 mkdir -p ${ac_pwd}/src/mpu
 pushd ${ac_pwd}/src/mpu > /dev/null && \
-	eval "${ac_abs_confdir}/src/mpu/configure $mars_args_spu"; popd
+	eval "${ac_abs_confdir}/src/mpu/configure $mars_args_spu" && popd || exit 1
 
 mkdir -p ${ac_pwd}/src/host
 pushd ${ac_pwd}/src/host > /dev/null && \
-	eval "${ac_abs_confdir}/src/host/configure $mars_args_ppu" ; popd
+	eval "${ac_abs_confdir}/src/host/configure $mars_args_ppu" && popd || exit 1
 
 AC_OUTPUT
