@@ -23,7 +23,7 @@
 #
 
 sample = barrier
-sample_objs = host.o mpu_task1.eo mpu_task2.eo
+sample_objs = host.o mpu_task.eo
 
 include ../config.mk
 include ../rules.mk
