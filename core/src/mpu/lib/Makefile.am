@@ -62,6 +62,7 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/common/mars/task_event_flag_types.h \
 	$(srcdir)/../../../include/common/mars/task_queue_types.h \
 	$(srcdir)/../../../include/common/mars/task_semaphore_types.h \
+	$(srcdir)/../../../include/mpu/mars/core.h \
 	$(srcdir)/../../../include/mpu/mars/mars.h \
 	$(srcdir)/../../../include/mpu/mars/mutex.h \
 	$(srcdir)/../../../include/mpu/mars/task.h \

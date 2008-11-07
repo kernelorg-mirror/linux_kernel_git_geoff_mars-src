@@ -40,9 +40,11 @@
 
 /**
  * \file
+ * \ingroup group_mars
  * \brief <b>[MPU]</b> MARS API
  */
 
+#include <mars/core.h>
 #include <mars/error.h>
 #include <mars/mutex.h>
 #include <mars/task.h>

@@ -40,7 +40,7 @@
 #include <malloc.h>
 
 #include "mars/task_queue.h"
-#include "mars/context.h"
+#include "mars/core.h"
 #include "mars/mutex.h"
 #include "mars/error.h"
 

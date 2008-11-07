@@ -40,7 +40,7 @@
 #include <string.h>
 #include <malloc.h>
 
-#include "mars/context.h"
+#include "mars/core.h"
 #include "mars/mutex.h"
 #include "mars/error.h"
 

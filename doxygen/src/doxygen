@@ -4158,11 +4158,12 @@ Set the task event flag bits specified by this sub task's identification number.
 This section will describe the MARS API.
 
 - Host Library API
+ - Core Management
+  - \ref mars_ptr_to_ea
+  - \ref mars_ea_to_ptr
  - Context Management
   - \ref mars_context_create
   - \ref mars_context_destroy
-  - \ref mars_ptr_to_ea
-  - \ref mars_ea_to_ptr
  - Mutex Management
   - \ref mars_mutex_create
   - \ref mars_mutex_destroy
@@ -4256,6 +4257,13 @@ This section will describe the MARS API.
    - \ref group_mars_task_signal "mars_task_signal_try_wait"
 
 \n
+********************************************************************************
+**/
+
+/**
+********************************************************************************
+\defgroup group_mars_core MARS Core API
+
 ********************************************************************************
 **/
 

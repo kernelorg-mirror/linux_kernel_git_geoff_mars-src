@@ -116,32 +116,6 @@ int mars_context_create(struct mars_context **mars, uint32_t num_mpus, uint8_t s
  */
 int mars_context_destroy(struct mars_context *mars);
 
-/**
- * \ingroup group_mars_context
- * \brief <b>[host]</b> Converts a 64-bit address to pointer.
- *
- * \param[in] ea               - 64-bit address
- * \return
- *     void *                  - pointer value
- */
-static inline void *mars_ea_to_ptr(uint64_t ea)
-{
-	return (void *)(uintptr_t)ea;
-}
-
-/**
- * \ingroup group_mars_context
- * \brief <b>[host]</b> Converts a pointer to 64-bit address.
- *
- * \param[in] ptr              - pointer value
- * \return
- *     uint64_t                - 64-bit address
- */
-static inline uint64_t mars_ptr_to_ea(const void *ptr)
-{
-	return (uint64_t)(const uintptr_t)ptr;
-}
-
 #if defined(__cplusplus)
 }
 #endif
