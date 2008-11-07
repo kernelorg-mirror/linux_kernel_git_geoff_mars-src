@@ -82,7 +82,6 @@ set -x
 sed -e s,@version@,${version},g configure.ac.in > configure.ac
 
 aclocal
-autoheader
 automake --foreign --add-missing --copy
 autoconf
 

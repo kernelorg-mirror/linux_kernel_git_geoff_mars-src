@@ -41,6 +41,8 @@ version="$1"
 
 sed -e s,@version@,${version},g configure.ac.in > configure.ac
 
+ln -sf ../../acinclude.m4 .
+
 aclocal
 libtoolize --force --copy
 autoheader
