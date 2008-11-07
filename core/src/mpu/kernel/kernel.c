@@ -35,11 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <stdlib.h>
-
-#include "mars/error.h"
-
-#include "dma.h"
 #include "kernel.h"
 
 struct mars_kernel_params kernel_params;

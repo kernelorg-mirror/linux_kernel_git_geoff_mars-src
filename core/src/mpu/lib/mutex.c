@@ -85,6 +85,7 @@ int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 			status = MFC_PUTLLC_STATUS;
 		} else {
 			mutex->lock = MARS_MUTEX_LOCKED;
+			spu_dsync();
 			mfc_putllc(mutex, mutex_ea, 0, 0);
 			status = mfc_read_atomic_status() & MFC_PUTLLC_STATUS;
 		}
@@ -115,6 +116,7 @@ int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 
 	mutex->lock = MARS_MUTEX_UNLOCKED;
 
+	mars_dma_sync(MARS_DMA_TAG);
 	mars_dma_put_and_wait(mutex, mutex_ea, sizeof(struct mars_mutex),
 		MARS_DMA_TAG);
 

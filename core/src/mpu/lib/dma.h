@@ -153,6 +153,12 @@ static inline void mars_dma_wait(uint32_t tag)
 	mfc_write_tag_mask(1 << tag);
 	mfc_write_tag_update_all();
 	mfc_read_tag_status();
+}
+
+static inline void mars_dma_sync(uint32_t tag)
+{
+	assert(tag <= MARS_DMA_TAG_MAX);
+
 	mfc_sync(tag);
 }
 
@@ -241,7 +247,6 @@ static inline void mars_dma_put(const void *ls, uint64_t ea,
 	assert(size && size <= MARS_DMA_SIZE_MAX);
 	assert(tag <= MARS_DMA_TAG_MAX);
 
-	spu_dsync();
 	mfc_put((volatile void *)ls, ea, size, tag, 0, 0);
 }
 
@@ -348,7 +353,6 @@ static inline void mars_dma_small_put(const void *ls, uint64_t ea,
 	assert(size == 1 || size == 2 || size == 4 || size == 8);
 	assert(tag <= MARS_DMA_TAG_MAX);
 
-	spu_dsync();
 	mfc_put((volatile void *)ls, ea, size, tag, 0, 0);
 }
 

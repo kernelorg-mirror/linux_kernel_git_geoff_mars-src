@@ -48,9 +48,6 @@ uint8_t workload_state;
 uint16_t workload_index;
 uint64_t workload_ea;
 
-int reserve_workload(void);
-void release_workload(void);
-
 static inline void get_block(int block, struct mars_workload_queue_block *dst)
 {
 	mars_dma_get_and_wait(dst,
@@ -183,7 +180,7 @@ static void release_block(int block, int index)
 	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 }
 
-int reserve_workload(void)
+static int __attribute__((noinline)) reserve_workload(void)
 {
 	int block;
 	int index = -1;
@@ -212,7 +209,7 @@ int reserve_workload(void)
 	return MARS_WORKLOAD_RESERVED;
 }
 
-void release_workload(void)
+static void __attribute__((noinline)) release_workload(void)
 {
 	int block = workload_index / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_index % MARS_WORKLOAD_PER_BLOCK;

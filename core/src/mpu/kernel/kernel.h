@@ -38,11 +38,13 @@
 #ifndef MARS_KERNEL_H
 #define MARS_KERNEL_H
 
+#include <stdlib.h>
 #include <stdint.h>
 #include <stddef.h>
 
 #include "mars/mutex.h"
 #include "mars/error.h"
+#include "mars/dma.h"
 #include "mars/task_types.h"
 
 #include "kernel_internal_types.h"
@@ -50,7 +52,6 @@
 #include "workload_internal_types.h"
 #include "task_internal_types.h"
 #include "syscalls.h"
-#include "dma.h"
 
 #define MARS_KERNEL_STATUS_BUSY		0x0
 #define MARS_KERNEL_STATUS_IDLE		0x1
