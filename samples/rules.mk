@@ -32,6 +32,7 @@
 .spu.eo:
 	$(PPU_EMBEDSPU) $(PPU_CFLAGS) $*_prog $< $@
 
+.SECONDARY:
 .PHONY: all check clean
 
 all: $(sample)
