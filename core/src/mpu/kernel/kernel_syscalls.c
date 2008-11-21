@@ -42,6 +42,7 @@ void *workload_stack;
 
 struct mars_kernel_syscalls kernel_syscalls =
 {
+	syscall_get_ticks,
 	syscall_get_mars_context_ea,
 	syscall_get_kernel_id,
 	syscall_get_workload_id,
@@ -64,6 +65,11 @@ void mars_reentry(void)
 	syscall_resume();
 }
 
+uint32_t syscall_get_ticks(void)
+{
+	return kernel_params.kernel_ticks.offset - spu_read_decrementer();
+}
+
 uint64_t syscall_get_mars_context_ea(void)
 {
 	return kernel_params.mars_context_ea;
@@ -71,7 +77,7 @@ uint64_t syscall_get_mars_context_ea(void)
 
 uint32_t syscall_get_kernel_id(void)
 {
-	return kernel_params.id;
+	return kernel_params.kernel_id;
 }
 
 uint16_t syscall_get_workload_id(void)

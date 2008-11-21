@@ -76,6 +76,17 @@ static inline uint64_t mars_ptr_to_ea(const void *ptr)
 	return (uint64_t)(const uintptr_t)ptr;
 }
 
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host/MPU]</b> Returns tick counter value.
+ *
+ * \note Counter's frequency depends on runtime environment.
+ *
+ * \return
+ *	uint32_t		- 32-bit tick counter value
+ */
+uint32_t mars_get_ticks(void);
+
 #if defined(__cplusplus)
 }
 #endif

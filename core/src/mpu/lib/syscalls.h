@@ -42,6 +42,7 @@
 
 /* mars kernel syscalls */
 struct mars_kernel_syscalls {
+	uint32_t (*get_ticks)(void);
 	uint64_t (*get_mars_context_ea)(void);
 	uint32_t (*get_kernel_id)(void);
 	uint16_t (*get_workload_id)(void);
@@ -65,6 +66,7 @@ struct mars_kernel_syscalls {
 extern "C" {
 #endif
 
+uint32_t mars_get_ticks(void);
 uint64_t mars_get_mars_context_ea(void);
 uint32_t mars_get_kernel_id(void);
 uint16_t mars_get_workload_id(void);

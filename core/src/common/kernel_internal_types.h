@@ -40,13 +40,22 @@
 
 #include <stdint.h>
 
-#define MARS_KERNEL_PARAMS_ALIGN	128
+#define MARS_KERNEL_TICKS_FLAG_SYNC_BEGIN	0x1
+#define MARS_KERNEL_TICKS_FLAG_SYNC_END		0x2
+#define MARS_KERNEL_PARAMS_ALIGN		128
+
+/* mars kernel ticks */
+struct mars_kernel_ticks {
+	uint32_t flag;
+	uint32_t offset;
+};
 
 /* mars kernel parameters */
 struct mars_kernel_params {
-	uint32_t id;
+	uint32_t kernel_id;
 	uint64_t mars_context_ea;
 	uint64_t workload_queue_ea;
+	struct mars_kernel_ticks kernel_ticks;
 } __attribute__((aligned(MARS_KERNEL_PARAMS_ALIGN)));
 
 #endif

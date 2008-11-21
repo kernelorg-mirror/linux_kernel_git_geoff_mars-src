@@ -39,6 +39,7 @@
 #include <string.h>
 #include <pthread.h>
 #include <libspe2.h>
+#include <ppu_intrinsics.h>
 
 #include "mars/context.h"
 #include "mars/core.h"
@@ -51,6 +52,27 @@
 extern struct spe_program_handle mars_kernel_entry;
 static struct mars_context *mars_shared_context;
 static pthread_mutex_t mars_mutex = PTHREAD_MUTEX_INITIALIZER;
+
+uint32_t mars_get_ticks(void)
+{
+	return __mftb() & 0xffffffff;
+}
+
+static void kernel_ticks_sync(volatile struct mars_kernel_ticks *kernel_ticks)
+{
+	/* wait until kernel sets the sync begin flag */
+	do {
+	} while (kernel_ticks->flag != MARS_KERNEL_TICKS_FLAG_SYNC_BEGIN);
+
+	__lwsync();
+
+	kernel_ticks->offset = mars_get_ticks();
+
+	__lwsync();
+
+	/* set the sync end flag so kernel can finish sync */
+	kernel_ticks->flag = MARS_KERNEL_TICKS_FLAG_SYNC_END;
+}
 
 static void *mpu_context_thread(void *arg)
 {
@@ -91,7 +113,7 @@ static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 	for (i = mars->mpu_context_count; i < num_mpus; i++) {
 		struct mars_kernel_params *params = &mars->kernel_params[i];
 
-		params->id = i;
+		params->kernel_id = i;
 		params->mars_context_ea =
 			mars_ptr_to_ea(mars);
 		params->workload_queue_ea =
@@ -101,6 +123,8 @@ static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 			mpu_context_thread, params);
 		if (ret)
 			return MARS_ERROR_INTERNAL;
+
+		kernel_ticks_sync(&params->kernel_ticks);
 
 		mars->mpu_context_count++;
 	}
@@ -170,7 +194,7 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 		goto done;
 	}
 
-	/* allocate */
+	/* allocate context */
 	mars = malloc(sizeof(struct mars_context));
 	if (!mars) {
 		ret = MARS_ERROR_MEMORY;
@@ -191,6 +215,9 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_kernel_params;
 	}
+	/* zero kernel params */
+	memset(mars->kernel_params, 0,
+		sizeof(struct mars_kernel_params) * num_mpus_max);
 
 	/* allocate mpu context thread array */
 	mars->mpu_context_threads = (pthread_t *)

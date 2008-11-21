@@ -39,14 +39,65 @@
 
 struct mars_kernel_params kernel_params;
 
+static void kernel_get_params(uint64_t kernel_params_ea)
+{
+	int mask;
+
+	/* save event mask */
+	mask = spu_read_event_mask();
+
+	/* set event mask for the lost event */
+	spu_write_event_mask(MFC_LLR_LOST_EVENT);
+
+	/* set sync begin flag so host knows to begin sync process */
+	do {
+		mfc_getllar(&kernel_params, kernel_params_ea, 0, 0);
+		mfc_read_atomic_status();
+
+		/* set the flag */
+		kernel_params.kernel_ticks.flag =
+			MARS_KERNEL_TICKS_FLAG_SYNC_BEGIN;
+		spu_dsync();
+
+		mfc_putllc(&kernel_params, kernel_params_ea, 0, 0);
+	} while (mfc_read_atomic_status() & MFC_PUTLLC_STATUS);
+
+	/* get the tick offset from host and check if sync end flag is set */
+	do {
+		spu_write_event_ack(MFC_LLR_LOST_EVENT);
+
+		mfc_getllar(&kernel_params, kernel_params_ea, 0, 0);
+		mfc_read_atomic_status();
+
+		/* host set the sync end flag so finish */
+		if (kernel_params.kernel_ticks.flag ==
+			MARS_KERNEL_TICKS_FLAG_SYNC_END)
+			break;
+
+		spu_read_event_status();
+	} while (1);
+
+	/* now, kernel parameters, including offset of tick counters,
+	 * are stored in 'kernel_params'.
+	 */
+
+	/* start decrementer */
+	spu_write_decrementer(0);
+
+	/* restore event mask */
+	spu_write_event_mask(mask);
+
+	/* clear any remnant lost event */
+	spu_write_event_ack(MFC_LLR_LOST_EVENT);
+}
+
 int main(unsigned long long mpu_context_id, unsigned long long kernel_params_ea)
 {
 	(void)mpu_context_id;
 
 	int exit_flag = 0;
 
-	mars_dma_get_and_wait(&kernel_params, kernel_params_ea,
-		sizeof(struct mars_kernel_params), MARS_DMA_TAG);
+	kernel_get_params(kernel_params_ea);
 
 	while (!exit_flag) {
 		int status = scheduler();

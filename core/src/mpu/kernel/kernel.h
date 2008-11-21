@@ -69,6 +69,7 @@ void mars_reentry(void);
 int scheduler(void);
 
 /* kernel syscall functions */
+uint32_t syscall_get_ticks(void);
 uint64_t syscall_get_mars_context_ea(void);
 uint32_t syscall_get_kernel_id(void);
 uint16_t syscall_get_workload_id(void);

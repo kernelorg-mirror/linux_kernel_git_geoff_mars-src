@@ -39,6 +39,11 @@
 
 struct mars_kernel_syscalls *mars_kernel_syscalls;
 
+uint32_t mars_get_ticks(void)
+{
+	return (*mars_kernel_syscalls->get_ticks)();
+}
+
 uint64_t mars_get_mars_context_ea(void)
 {
 	return (*mars_kernel_syscalls->get_mars_context_ea)();

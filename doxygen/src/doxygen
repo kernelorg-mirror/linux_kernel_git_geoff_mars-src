@@ -4159,6 +4159,7 @@ This section will describe the MARS API.
 
 - Host Library API
  - Core Management
+  - \ref mars_get_ticks
   - \ref mars_ptr_to_ea
   - \ref mars_ea_to_ptr
  - Context Management
@@ -4205,6 +4206,8 @@ This section will describe the MARS API.
    - \ref group_mars_task_signal "mars_task_signal_send"
 
 - MPU Library API
+ - Core Management
+  - \ref mars_get_ticks
  - Mutex Management
   - \ref mars_mutex_lock
   - \ref mars_mutex_lock_get
@@ -4262,7 +4265,7 @@ This section will describe the MARS API.
 
 /**
 ********************************************************************************
-\defgroup group_mars_core MARS Core API
+\defgroup group_mars_core Core Management API
 
 ********************************************************************************
 **/

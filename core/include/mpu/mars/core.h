@@ -44,4 +44,19 @@
  * \brief <b>[MPU]</b> MARS Core API
  */
 
+#include <stdint.h>
+
+#if defined(__cplusplus)
+extern "C" {
+#endif
+
+/**
+ * \ingroup group_mars_core
+ */
+uint32_t mars_get_ticks(void);
+
+#if defined(__cplusplus)
+}
+#endif
+
 #endif
