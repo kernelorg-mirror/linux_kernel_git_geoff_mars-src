@@ -88,7 +88,7 @@ int mars_task_create(struct mars_context *mars,
 		return MARS_ERROR_FORMAT;
 
 	/* begin process to add the task to the workload queue */
-	ret = mars_workload_queue_add_begin(mars->workload_queue, &workload_id,
+	ret = mars_workload_queue_add_begin(mars, &workload_id,
 		MARS_WORKLOAD_TYPE_TASK, &workload);
 	if (ret != MARS_SUCCESS)
 		return ret;
@@ -158,7 +158,7 @@ int mars_task_create(struct mars_context *mars,
 
 done:
 	/* end process to add the task to the workload queue */
-	ret = mars_workload_queue_add_end(mars->workload_queue, workload_id);
+	ret = mars_workload_queue_add_end(mars, workload_id);
 	if (ret != MARS_SUCCESS)
 		goto error_workload_queue_add_end;
 
@@ -173,7 +173,7 @@ error_malloc_context_save_area:
 	mars_ea_free(mars_ea_to_ptr(task->context_save_unit_ea));
 error_malloc_context_save_unit:
 error_context_save_unit_addr_align:
-	mars_workload_queue_add_cancel(mars->workload_queue, workload_id);
+	mars_workload_queue_add_cancel(mars, workload_id);
 
 	return ret;
 }
@@ -197,8 +197,8 @@ int mars_task_destroy(struct mars_task_id *id)
 	mars = mars_ea_to_ptr(id->mars_context_ea);
 
 	/* begin process to remove the task from the workload queue */
-	ret = mars_workload_queue_remove_begin(mars->workload_queue,
-		id->workload_id, &workload);
+	ret = mars_workload_queue_remove_begin(mars, id->workload_id,
+		&workload);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
@@ -214,8 +214,7 @@ int mars_task_destroy(struct mars_task_id *id)
 		mars_ea_free(mars_ea_to_ptr(task->context_save_unit_ea));
 
 	/* end process to remove the task from the workload queue */
-	ret = mars_workload_queue_remove_end(mars->workload_queue,
-		id->workload_id);
+	ret = mars_workload_queue_remove_end(mars, id->workload_id);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
@@ -242,8 +241,8 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 	mars = mars_ea_to_ptr(id->mars_context_ea);
 
 	/* begin process to schedule the workload in the workload queue */
-	ret = mars_workload_queue_schedule_begin(mars->workload_queue,
-		id->workload_id, priority, &workload);
+	ret = mars_workload_queue_schedule_begin(mars, id->workload_id,
+		priority, &workload);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
@@ -256,8 +255,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 		memcpy(&task->args, args, sizeof(struct mars_task_args));
 
 	/* end process to schedule the workload in the workload queue */
-	ret = mars_workload_queue_schedule_end(mars->workload_queue,
-		id->workload_id);
+	ret = mars_workload_queue_schedule_end(mars, id->workload_id);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
@@ -283,8 +281,7 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	mars = mars_ea_to_ptr(id->mars_context_ea);
 
 	/* blocking wait for workload completion */
-	ret = mars_workload_queue_wait(mars->workload_queue, id->workload_id,
-		&workload);
+	ret = mars_workload_queue_wait(mars, id->workload_id, &workload);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
@@ -317,8 +314,7 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 	mars = mars_ea_to_ptr(id->mars_context_ea);
 
 	/* non-blocking wait for workload completion */
-	ret = mars_workload_queue_try_wait(mars->workload_queue,
-		id->workload_id, &workload);
+	ret = mars_workload_queue_try_wait(mars, id->workload_id, &workload);
 	if (ret != MARS_SUCCESS)
 		return ret;
 

@@ -138,7 +138,7 @@ static int mpu_contexts_destroy(struct mars_context *mars)
 	unsigned int i;
 
 	/* shutdown the workload queue so mpu context threads exit */
-	ret = mars_workload_queue_exit(mars->workload_queue);
+	ret = mars_workload_queue_exit(mars);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
@@ -227,7 +227,7 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 	}
 
 	/* create workload queue */
-	ret = mars_workload_queue_create(&mars->workload_queue);
+	ret = mars_workload_queue_create(mars);
 	if (ret != MARS_SUCCESS)
 		goto error_workload_queue_create;
 
@@ -256,7 +256,7 @@ done:
 error_pthread_mutex_unlock:
 	mpu_contexts_destroy(mars);
 error_mpu_contexts_create:
-	mars_workload_queue_destroy(mars->workload_queue);
+	mars_workload_queue_destroy(mars);
 error_workload_queue_create:
 	mars_free(mars->mpu_context_threads);
 error_malloc_mpu_context_threads:
@@ -298,7 +298,7 @@ int mars_context_destroy(struct mars_context *mars)
 
 	/* destroy workload queue */
 	if (mars->workload_queue) {
-		ret = mars_workload_queue_destroy(mars->workload_queue);
+		ret = mars_workload_queue_destroy(mars);
 		if (ret != MARS_SUCCESS)
 			goto error;
 	}

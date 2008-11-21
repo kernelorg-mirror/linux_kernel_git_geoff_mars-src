@@ -43,19 +43,23 @@
 #include "mars/mutex.h"
 #include "mars/error.h"
 
+#include "context_internal_types.h"
 #include "mutex_internal_types.h"
 #include "kernel_internal_types.h"
+#include "workload_internal_types.h"
 #include "workload_queue.h"
 
-int mars_workload_queue_create(struct mars_workload_queue **queue_ret)
+int mars_workload_queue_create(struct mars_context *mars)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
-	struct mars_workload_queue *queue;
 
 	/* check function params */
-	if (!queue_ret)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (mars->workload_queue)
+		return MARS_ERROR_STATE;
 
 	/* allocate workload instance */
 	queue = (struct mars_workload_queue *)mars_ea_memalign(
@@ -90,21 +94,26 @@ int mars_workload_queue_create(struct mars_workload_queue **queue_ret)
 		}
 	}
 
-	/* return workload queue instance */
-	*queue_ret = queue;
+	/* set the workload queue instance in the mars context */
+	mars->workload_queue = queue;
 
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_destroy(struct mars_workload_queue *queue)
+int mars_workload_queue_destroy(struct mars_context *mars)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 	uint16_t id = 0;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
+
+	queue = mars->workload_queue;
 
 	/* check for any tasks left in workload queue */
 	while (id < MARS_WORKLOAD_MAX) {
@@ -121,35 +130,49 @@ int mars_workload_queue_destroy(struct mars_workload_queue *queue)
 	/* free workload queue instance */
 	mars_ea_free(queue);
 
+	/* set the workload queue to NULL for error checking */
+	mars->workload_queue = NULL;
+
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_exit(struct mars_workload_queue *queue)
+int mars_workload_queue_exit(struct mars_context *mars)
 {
+	struct mars_workload_queue *queue;
+
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
+
+	queue = mars->workload_queue;
 
 	queue->header.flag = MARS_WORKLOAD_QUEUE_FLAG_EXIT;
 
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_add_begin(struct mars_workload_queue *queue,
+int mars_workload_queue_add_begin(struct mars_context *mars,
 				uint16_t *id, uint8_t type,
 				struct mars_workload_context **workload)
 {
+	struct mars_workload_queue *queue;
 	int block = 0;
 	int index = 0;
 	uint64_t *bits;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (!id)
 		return MARS_ERROR_NULL;
 	if (type != MARS_WORKLOAD_TYPE_TASK)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	mars_mutex_lock((struct mars_mutex *)&queue->block[block]);
 
@@ -196,18 +219,23 @@ int mars_workload_queue_add_begin(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_add_end(struct mars_workload_queue *queue,
+int mars_workload_queue_add_end(struct mars_context *mars,
 				uint16_t id)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 	uint64_t *bits;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -232,17 +260,22 @@ int mars_workload_queue_add_end(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_add_cancel(struct mars_workload_queue *queue,
+int mars_workload_queue_add_cancel(struct mars_context *mars,
 				uint16_t id)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -266,18 +299,23 @@ int mars_workload_queue_add_cancel(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_remove_begin(struct mars_workload_queue *queue,
+int mars_workload_queue_remove_begin(struct mars_context *mars,
 				uint16_t id,
 				struct mars_workload_context **workload)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -305,17 +343,22 @@ int mars_workload_queue_remove_begin(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_remove_end(struct mars_workload_queue *queue,
+int mars_workload_queue_remove_end(struct mars_context *mars,
 				uint16_t id)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -339,17 +382,22 @@ int mars_workload_queue_remove_end(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_remove_cancel(struct mars_workload_queue *queue,
+int mars_workload_queue_remove_cancel(struct mars_context *mars,
 				uint16_t id)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -373,18 +421,23 @@ int mars_workload_queue_remove_cancel(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_schedule_begin(struct mars_workload_queue *queue,
+int mars_workload_queue_schedule_begin(struct mars_context *mars,
 				uint16_t id, uint8_t priority,
 				struct mars_workload_context **workload)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -420,17 +473,22 @@ int mars_workload_queue_schedule_begin(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_schedule_end(struct mars_workload_queue *queue,
+int mars_workload_queue_schedule_end(struct mars_context *mars,
 				uint16_t id)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -454,17 +512,22 @@ int mars_workload_queue_schedule_end(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_schedule_cancel(struct mars_workload_queue *queue,
+int mars_workload_queue_schedule_cancel(struct mars_context *mars,
 				uint16_t id)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -488,18 +551,23 @@ int mars_workload_queue_schedule_cancel(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_wait(struct mars_workload_queue *queue,
+int mars_workload_queue_wait(struct mars_context *mars,
 				uint16_t id,
 				struct mars_workload_context **workload)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -521,18 +589,23 @@ int mars_workload_queue_wait(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_try_wait(struct mars_workload_queue *queue,
+int mars_workload_queue_try_wait(struct mars_context *mars,
 				uint16_t id,
 				struct mars_workload_context **workload)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
@@ -555,17 +628,22 @@ int mars_workload_queue_try_wait(struct mars_workload_queue *queue,
 	return MARS_SUCCESS;
 }
 
-int mars_workload_queue_signal_send(struct mars_workload_queue *queue,
+int mars_workload_queue_signal_send(struct mars_context *mars,
 				uint16_t id)
 {
+	struct mars_workload_queue *queue;
 	int block;
 	int index;
 
 	/* check function params */
-	if (!queue)
+	if (!mars)
 		return MARS_ERROR_NULL;
+	if (!mars->workload_queue)
+		return MARS_ERROR_STATE;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
+
+	queue = mars->workload_queue;
 
 	/* calculate block/index from id */
 	block = id / MARS_WORKLOAD_PER_BLOCK;
