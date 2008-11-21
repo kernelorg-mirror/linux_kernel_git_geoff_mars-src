@@ -38,7 +38,6 @@
 #include <sched.h>
 #include <unistd.h>
 #include <string.h>
-#include <malloc.h>
 
 #include "mars/core.h"
 #include "mars/mutex.h"
@@ -59,7 +58,7 @@ int mars_workload_queue_create(struct mars_workload_queue **queue_ret)
 		return MARS_ERROR_NULL;
 
 	/* allocate workload instance */
-	queue = (struct mars_workload_queue *)memalign(
+	queue = (struct mars_workload_queue *)mars_ea_memalign(
 		MARS_WORKLOAD_QUEUE_ALIGN, sizeof(struct mars_workload_queue));
 	if (!queue)
 		return MARS_ERROR_MEMORY;
@@ -120,7 +119,7 @@ int mars_workload_queue_destroy(struct mars_workload_queue *queue)
 	}
 
 	/* free workload queue instance */
-	free(queue);
+	mars_ea_free(queue);
 
 	return MARS_SUCCESS;
 }

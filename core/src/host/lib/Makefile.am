@@ -99,8 +99,10 @@ lib_LTLIBRARIES = libmars.la
 
 libmars_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
+	alloc.c \
 	context.c \
 	context_internal_types.h \
+	ea.c \
 	mutex.c \
 	task.c \
 	task_barrier.c \

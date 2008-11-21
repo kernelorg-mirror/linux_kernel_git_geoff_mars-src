@@ -35,8 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <malloc.h>
-
 #include "mars/task_barrier.h"
 #include "mars/core.h"
 #include "mars/mutex.h"
@@ -61,8 +59,8 @@ int mars_task_barrier_create(struct mars_context *mars,
 		return MARS_ERROR_PARAMS;
 
 	/* allocate barrier instance */
-	barrier = (struct mars_task_barrier *)
-		memalign(MARS_TASK_BARRIER_ALIGN, MARS_TASK_BARRIER_SIZE);
+	barrier = (struct mars_task_barrier *)mars_ea_memalign(
+		MARS_TASK_BARRIER_ALIGN, MARS_TASK_BARRIER_SIZE);
 	if (!barrier)
 		return MARS_ERROR_MEMORY;
 
@@ -88,7 +86,7 @@ int mars_task_barrier_destroy(struct mars_task_barrier *barrier)
 	if (!barrier)
 		return MARS_ERROR_NULL;
 
-	free(barrier);
+	mars_ea_free(barrier);
 
 	return MARS_SUCCESS;
 }

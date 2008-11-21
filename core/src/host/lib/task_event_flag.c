@@ -37,7 +37,6 @@
 
 #include <sched.h>
 #include <string.h>
-#include <malloc.h>
 
 #include "mars/task_event_flag.h"
 #include "mars/core.h"
@@ -70,8 +69,8 @@ int mars_task_event_flag_create(struct mars_context *mars,
 		return MARS_ERROR_PARAMS;
 
 	/* allocate event flag instance */
-	event_flag = (struct mars_task_event_flag *)
-		memalign(MARS_TASK_EVENT_FLAG_ALIGN, MARS_TASK_EVENT_FLAG_SIZE);
+	event_flag = (struct mars_task_event_flag *)mars_ea_memalign(
+		MARS_TASK_EVENT_FLAG_ALIGN, MARS_TASK_EVENT_FLAG_SIZE);
 	if (!event_flag)
 		return MARS_ERROR_MEMORY;
 
@@ -96,7 +95,7 @@ int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag)
 	if (!event_flag)
 		return MARS_ERROR_NULL;
 
-	free(event_flag);
+	mars_ea_free(event_flag);
 
 	return MARS_SUCCESS;
 }

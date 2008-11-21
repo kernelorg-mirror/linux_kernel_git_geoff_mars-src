@@ -35,11 +35,11 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <malloc.h>
 #include <ppu_intrinsics.h>
 
-#include "mars/mutex.h"
+#include "mars/core.h"
 #include "mars/error.h"
+#include "mars/mutex.h"
 
 #include "mutex_internal_types.h"
 
@@ -50,8 +50,8 @@ int mars_mutex_create(struct mars_mutex **mutex_ret)
 	if (!mutex_ret)
 		return MARS_ERROR_NULL;
 
-	mutex = (struct mars_mutex *)
-		memalign(MARS_MUTEX_ALIGN, sizeof(struct mars_mutex));
+	mutex = (struct mars_mutex *)mars_ea_memalign(
+		MARS_MUTEX_ALIGN, sizeof(struct mars_mutex));
 	if (!mutex)
 		return MARS_ERROR_MEMORY;
 
@@ -68,7 +68,7 @@ int mars_mutex_destroy(struct mars_mutex *mutex)
 	if (!mutex)
 		return MARS_ERROR_NULL;
 
-	free(mutex);
+	mars_ea_free(mutex);
 
 	return MARS_SUCCESS;
 }

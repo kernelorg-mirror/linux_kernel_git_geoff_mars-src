@@ -35,7 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <malloc.h>
 #include <string.h>
 #include <pthread.h>
 #include <libspe2.h>
@@ -195,7 +194,7 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 	}
 
 	/* allocate context */
-	mars = malloc(sizeof(struct mars_context));
+	mars = mars_malloc(sizeof(struct mars_context));
 	if (!mars) {
 		ret = MARS_ERROR_MEMORY;
 		goto error;
@@ -208,8 +207,8 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 	mars->reference_count++;
 
 	/* allocate kernel params */
-	mars->kernel_params = (struct mars_kernel_params *)
-		memalign(MARS_KERNEL_PARAMS_ALIGN,
+	mars->kernel_params = (struct mars_kernel_params *)mars_ea_memalign(
+			MARS_KERNEL_PARAMS_ALIGN,
 			sizeof(struct mars_kernel_params) * num_mpus_max);
 	if (!mars->kernel_params) {
 		ret = MARS_ERROR_MEMORY;
@@ -221,7 +220,7 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 
 	/* allocate mpu context thread array */
 	mars->mpu_context_threads = (pthread_t *)
-		malloc(sizeof(pthread_t) * num_mpus_max);
+		mars_malloc(sizeof(pthread_t) * num_mpus_max);
 	if (!mars->mpu_context_threads) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_mpu_context_threads;
@@ -259,11 +258,11 @@ error_pthread_mutex_unlock:
 error_mpu_contexts_create:
 	mars_workload_queue_destroy(mars->workload_queue);
 error_workload_queue_create:
-	free(mars->mpu_context_threads);
+	mars_free(mars->mpu_context_threads);
 error_malloc_mpu_context_threads:
-	free(mars->kernel_params);
+	mars_ea_free(mars->kernel_params);
 error_malloc_kernel_params:
-	free(mars);
+	mars_free(mars);
 error:
 	pthread_mutex_unlock(&mars_mutex);
 
@@ -305,9 +304,9 @@ int mars_context_destroy(struct mars_context *mars)
 	}
 
 	/* free allocated memory */
-	free(mars->mpu_context_threads);
-	free(mars->kernel_params);
-	free(mars);
+	mars_free(mars->mpu_context_threads);
+	mars_ea_free(mars->kernel_params);
+	mars_free(mars);
 
 	/* check if it is the shared context pointer and set to NULL */
 	if (mars == mars_shared_context)

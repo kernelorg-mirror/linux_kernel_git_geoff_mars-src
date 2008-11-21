@@ -37,7 +37,6 @@
 
 #include <elf.h>
 #include <string.h>
-#include <malloc.h>
 
 #include "mars/task.h"
 #include "mars/core.h"
@@ -136,7 +135,7 @@ int mars_task_create(struct mars_context *mars,
 	}
 
 	/* allocate context save unit storage */
-	task->context_save_unit_ea = mars_ptr_to_ea(memalign(
+	task->context_save_unit_ea = mars_ptr_to_ea(mars_ea_memalign(
 		MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN,
 		context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE));
 	if (!task->context_save_unit_ea) {
@@ -145,7 +144,7 @@ int mars_task_create(struct mars_context *mars,
 	}
 
 	/* allocate context save area */
-	task->context_save_area_ea = mars_ptr_to_ea(memalign(
+	task->context_save_area_ea = mars_ptr_to_ea(mars_ea_memalign(
 		MARS_TASK_CONTEXT_SAVE_ALIGN, context_save_area_size));
 	if (!task->context_save_area_ea) {
 		ret = MARS_ERROR_MEMORY;
@@ -169,9 +168,9 @@ done:
 	return MARS_SUCCESS;
 
 error_workload_queue_add_end:
-	free(mars_ea_to_ptr(task->context_save_area_ea));
+	mars_ea_free(mars_ea_to_ptr(task->context_save_area_ea));
 error_malloc_context_save_area:
-	free(mars_ea_to_ptr(task->context_save_unit_ea));
+	mars_ea_free(mars_ea_to_ptr(task->context_save_unit_ea));
 error_malloc_context_save_unit:
 error_context_save_unit_addr_align:
 	mars_workload_queue_add_cancel(mars->workload_queue, workload_id);
@@ -208,11 +207,11 @@ int mars_task_destroy(struct mars_task_id *id)
 
 	/* free the allocated context save area if it has one */
 	if (task->context_save_area_ea)
-		free(mars_ea_to_ptr(task->context_save_area_ea));
+		mars_ea_free(mars_ea_to_ptr(task->context_save_area_ea));
 
 	/* free the allocated context save unit storage if it has one */
 	if (task->context_save_unit_ea)
-		free(mars_ea_to_ptr(task->context_save_unit_ea));
+		mars_ea_free(mars_ea_to_ptr(task->context_save_unit_ea));
 
 	/* end process to remove the task from the workload queue */
 	ret = mars_workload_queue_remove_end(mars->workload_queue,

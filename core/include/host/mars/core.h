@@ -44,11 +44,60 @@
  * \brief <b>[host]</b> MARS Core API
  */
 
+#include <stddef.h>
 #include <stdint.h>
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Allocates memory in host storage.
+ *
+ * \param[in] size		- size of memory block to allocate
+ * \return
+ *	void *			- pointer to allocated memory block
+ */
+void *mars_malloc(size_t size);
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Re-allocates memory in host storage.
+ *
+ * \param[in] ptr		- ptr to memory block to re-allocate
+ * \param[in] size		- size of memory block to resize to
+ * \return
+ *	void *			- pointer to re-allocated memory block
+ */
+void *mars_realloc(void *ptr, size_t size);
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Frees memory allocated in host storage.
+ *
+ * \param[in] ptr		- ptr to memory block to free
+ */
+void mars_free(void *ptr);
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Allocates memory in shared storage accessible from MPU.
+ *
+ * \param[in] boundary		- memory address will be a multiple of boundary
+ * \param[in] size		- size of memory block to allocate
+ * \return
+ *	void *			- pointer to allocated memory block
+ */
+void *mars_ea_memalign(size_t boundary, size_t size);
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Frees memory allocated in shared storage.
+ *
+ * \param[in] void *		- pointer to allocated memory block to free
+ */
+void mars_ea_free(void *ptr);
 
 /**
  * \ingroup group_mars_core

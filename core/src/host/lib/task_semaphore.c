@@ -36,7 +36,6 @@
  */
 
 #include <stdlib.h>
-#include <malloc.h>
 
 #include "mars/task_semaphore.h"
 #include "mars/core.h"
@@ -60,8 +59,8 @@ int mars_task_semaphore_create(struct mars_context *mars,
 		return MARS_ERROR_NULL;
 
 	/* allocate semaphore instance */
-	semaphore = (struct mars_task_semaphore *)
-		memalign(MARS_TASK_SEMAPHORE_ALIGN, MARS_TASK_SEMAPHORE_SIZE);
+	semaphore = (struct mars_task_semaphore *)mars_ea_memalign(
+		MARS_TASK_SEMAPHORE_ALIGN, MARS_TASK_SEMAPHORE_SIZE);
 	if (!semaphore)
 		return MARS_ERROR_MEMORY;
 
@@ -84,7 +83,7 @@ int mars_task_semaphore_destroy(struct mars_task_semaphore *semaphore)
 	if (!semaphore)
 		return MARS_ERROR_NULL;
 
-	free(semaphore);
+	mars_ea_free(semaphore);
 
 	return MARS_SUCCESS;
 }

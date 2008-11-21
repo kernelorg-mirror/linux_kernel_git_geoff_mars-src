@@ -37,7 +37,6 @@
 
 #include <sched.h>
 #include <string.h>
-#include <malloc.h>
 
 #include "mars/task_queue.h"
 #include "mars/core.h"
@@ -73,13 +72,13 @@ int mars_task_queue_create(struct mars_context *mars,
 		return MARS_ERROR_PARAMS;
 
 	/* allocate queue instance */
-	queue = (struct mars_task_queue *)
-		memalign(MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
+	queue = (struct mars_task_queue *)mars_ea_memalign(
+		MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
 	if (!queue)
 		return MARS_ERROR_MEMORY;
 
 	/* allocate queue buffer instance */
-	buffer = memalign(MARS_TASK_QUEUE_BUFFER_ALIGN, size * depth);
+	buffer = mars_ea_memalign(MARS_TASK_QUEUE_BUFFER_ALIGN, size * depth);
 	if (!buffer)
 		return MARS_ERROR_MEMORY;
 
@@ -109,8 +108,8 @@ int mars_task_queue_destroy(struct mars_task_queue *queue)
 	if (!queue)
 		return MARS_ERROR_NULL;
 
-	free(mars_ea_to_ptr(queue->buffer_ea));
-	free(queue);
+	mars_ea_free(mars_ea_to_ptr(queue->buffer_ea));
+	mars_ea_free(queue);
 
 	return MARS_SUCCESS;
 }
