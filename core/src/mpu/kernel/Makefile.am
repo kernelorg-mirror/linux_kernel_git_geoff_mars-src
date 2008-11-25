@@ -47,8 +47,7 @@ if DEBUG
 else
  extra_cppflags += "-DNDEBUG"
  # release kernel is 16K
- # ** todo **
- extra_ldflags += -Wl,--defsym=__stack=0x0fff0
+ extra_ldflags += -Wl,--defsym=__stack=0x03ff0
 endif
 
 if MARS_PLATFORM_CELL
@@ -89,16 +88,10 @@ AM_LDFLAGS = \
 
 noinst_PROGRAMS = mars_kernel
 
-mars_kernel_LDADD = $(builddir)/../lib/libmars.a
-
 mars_kernel_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
-	kernel.c \
-	kernel.h \
-	kernel_registers.c \
-	kernel_scheduler.c \
-	kernel_syscalls.c \
-	kernel_task.c \
-	kernel_workload.c
+	kernel.c
+
+mars_kernel_LDADD = $(builddir)/../lib/libmars_core.la
 
 CLEANFILES = *.map
