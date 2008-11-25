@@ -38,15 +38,15 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "mars/task_semaphore.h"
-#include "mars/task_types.h"
-#include "mars/mutex.h"
-#include "mars/error.h"
+#include <mars/error.h>
+#include <mars/mutex.h>
 
-#include "task_semaphore_internal_types.h"
+#include "mars/task_types.h"
+#include "mars/task_semaphore.h"
+
 #include "task_internal_types.h"
-#include "mutex_internal_types.h"
-#include "syscalls.h"
+#include "task_semaphore_internal_types.h"
+#include "task_module.h"
 
 static struct mars_task_semaphore semaphore;
 
@@ -61,7 +61,7 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 		return MARS_ERROR_ALIGN;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea)
@@ -78,15 +78,14 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 
 	if (semaphore.count <= 0) {
 		/* add id to wait list */
-		semaphore.wait_id[semaphore.wait_count] =
-			mars_get_workload_id();
+		semaphore.wait_id[semaphore.wait_count] = task->id.workload_id;
 		semaphore.wait_count++;
 
 		mars_mutex_unlock_put(semaphore_ea,
-				(struct mars_mutex *)&semaphore);
+			(struct mars_mutex *)&semaphore);
 
 		/* wait for signal */
-		mars_signal_wait();
+		(*mars_task_module_syscalls->signal_wait)();
 
 		return MARS_SUCCESS;
 	}
@@ -118,7 +117,8 @@ int mars_task_semaphore_release(uint64_t semaphore_ea)
 		semaphore.count--;
 
 		/* signal waiting task */
-		mars_signal_send(semaphore.wait_id[0]);
+		(*mars_task_module_syscalls->signal_send)
+			(semaphore.wait_id[0]);
 
 		/* flush id from wait list */
 		semaphore.wait_count--;

@@ -37,16 +37,16 @@
 
 #include <string.h>
 
-#include "mars/task_queue.h"
-#include "mars/task_types.h"
-#include "mars/mutex.h"
-#include "mars/error.h"
+#include <mars/dma.h>
+#include <mars/error.h>
+#include <mars/mutex.h>
 
-#include "task_queue_internal_types.h"
+#include "mars/task_types.h"
+#include "mars/task_queue.h"
+
 #include "task_internal_types.h"
-#include "mutex_internal_types.h"
-#include "syscalls.h"
-#include "dma.h"
+#include "task_queue_internal_types.h"
+#include "task_module.h"
 
 static struct mars_task_queue queue;
 
@@ -84,7 +84,8 @@ int mars_task_queue_clear(uint64_t queue_ea)
 
 	/* signal all waiting tasks that queue is ready for push */
 	for (i = 0; i < queue.push_wait_count; i++)
-		mars_signal_send(queue.push_wait_id[i]);
+		(*mars_task_module_syscalls->signal_send)
+			(queue.push_wait_id[i]);
 
 	/* flush all ids from push wait list */
 	queue.push_wait_count = 0;
@@ -104,7 +105,8 @@ static void push_update(void)
 	/* signal waiting task that queue is ready for pop */
 	if (queue.pop_wait_count) {
 		/* signal waiting task */
-		mars_signal_send(queue.pop_wait_id[0]);
+		(*mars_task_module_syscalls->signal_send)
+			(queue.pop_wait_id[0]);
 
 		/* flush id from pop wait list */
 		queue.pop_wait_count--;
@@ -139,7 +141,7 @@ static int push(uint64_t queue_ea, const void *data,
 		return MARS_ERROR_PARAMS;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea && !try)
@@ -171,14 +173,14 @@ static int push(uint64_t queue_ea, const void *data,
 		}
 
 		/* add id to push wait list */
-		queue.push_wait_id[queue.push_wait_count]
-			= mars_get_workload_id();
+		queue.push_wait_id[queue.push_wait_count] =
+			task->id.workload_id;
 		queue.push_wait_count++;
 
 		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 
 		/* wait for signal */
-		mars_signal_wait();
+		(*mars_task_module_syscalls->signal_wait)();
 
 		mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
 	}
@@ -249,7 +251,8 @@ static void pop_update(void)
 	/* signal waiting task that queue is ready for push */
 	if (queue.push_wait_count) {
 		/* signal waiting task */
-		mars_signal_send(queue.push_wait_id[0]);
+		(*mars_task_module_syscalls->signal_send)
+			(queue.push_wait_id[0]);
 
 		/* flush id from push wait list */
 		queue.push_wait_count--;
@@ -284,7 +287,7 @@ static int pop(uint64_t queue_ea, void *data,
 		return MARS_ERROR_PARAMS;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea && !try)
@@ -316,14 +319,13 @@ static int pop(uint64_t queue_ea, void *data,
 		}
 
 		/* add id to pop wait list */
-		queue.pop_wait_id[queue.pop_wait_count]
-			= mars_get_workload_id();
+		queue.pop_wait_id[queue.pop_wait_count] = task->id.workload_id;
 		queue.pop_wait_count++;
 
 		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 
 		/* wait for signal */
-		mars_signal_wait();
+		(*mars_task_module_syscalls->signal_wait)();
 
 		mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
 	}

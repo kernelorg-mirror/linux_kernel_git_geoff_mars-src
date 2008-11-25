@@ -48,15 +48,15 @@
 
 /**
  * \ingroup group_mars_task
- * \brief Base address of task elf
+ * \brief Virtual Address of task elf
  */
-#define MARS_TASK_BASE_ADDR			0x10000
+#define MARS_TASK_ELF_VADDR			0x8000
 
 /**
  * \ingroup group_mars_task
  * \brief Max size of context save area
  */
-#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x30000
+#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x38000
 
 /**
  * \ingroup group_mars_task

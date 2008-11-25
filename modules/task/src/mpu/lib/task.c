@@ -35,25 +35,44 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <stdlib.h>
-
 #include "mars/task.h"
-#include "mars/task_types.h"
-#include "mars/error.h"
 
-#include "task_internal_types.h"
-#include "syscalls.h"
+#include "task_module.h"
+
+const struct mars_task_module_syscalls *mars_task_module_syscalls;
+
+int main(const struct mars_task_args *args,
+	const struct mars_task_module_syscalls *module_syscalls)
+{
+	struct mars_task_context *task;
+
+	/* save the module syscalls pointer */
+	mars_task_module_syscalls = module_syscalls;
+
+	/* get task context */
+	task = (*mars_task_module_syscalls->get_task)();
+
+	/* call task main function and store return value in task context */
+	task->exit_code = mars_task_main(args);
+
+	/* exit */
+	(*mars_task_module_syscalls->exit)();
+
+	return MARS_SUCCESS;
+}
 
 void mars_task_exit(int32_t exit_code)
 {
 	struct mars_task_context *task;
 
-	task = (struct mars_task_context *)mars_get_workload();
+	/* get task context */
+	task = (*mars_task_module_syscalls->get_task)();
 
-	/* save the exit code in the task context */
+	/* store exit code in task context */
 	task->exit_code = exit_code;
 
-	mars_exit();
+	/* exit */
+	(*mars_task_module_syscalls->exit)();
 }
 
 int mars_task_yield(void)
@@ -61,13 +80,13 @@ int mars_task_yield(void)
 	struct mars_task_context *task;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea)
 		return MARS_ERROR_FORMAT;
 
-	mars_yield();
+	(*mars_task_module_syscalls->yield)();
 
 	return MARS_SUCCESS;
 }
@@ -79,12 +98,12 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 	if (!id)
 		return MARS_ERROR_NULL;
 
-	return mars_schedule(id->workload_id, args, priority);
+	return (*mars_task_module_syscalls->schedule)(id->workload_id, args,
+		priority);
 }
 
 int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 {
-	int ret;
 	struct mars_task_context *task;
 
 	/* check function params */
@@ -92,22 +111,18 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 		return MARS_ERROR_NULL;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea)
 		return MARS_ERROR_FORMAT;
 
-	ret = mars_wait(id->workload_id);
-	if (ret != MARS_SUCCESS)
-		return ret;
-
-	mars_signal_wait();
+	(*mars_task_module_syscalls->wait)(id->workload_id);
 
 	/* exit code requested so get it from the task context and return it */
 	if (exit_code) {
 		task = (struct mars_task_context *)
-			mars_get_workload_by_id(id->workload_id);
+			(*mars_task_module_syscalls->get_task_by_id)(id);
 		if (!task)
 			return MARS_ERROR_INTERNAL;
 
@@ -119,21 +134,18 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 
 int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 {
-	int ret;
 	struct mars_task_context *task;
 
 	/* check function params */
 	if (!id)
 		return MARS_ERROR_NULL;
 
-	ret = mars_try_wait(id->workload_id);
-	if (ret != MARS_SUCCESS)
-		return ret;
+	(*mars_task_module_syscalls->try_wait)(id->workload_id);
 
 	/* exit code requested so get it from the task context and return it */
 	if (exit_code) {
 		task = (struct mars_task_context *)
-			mars_get_workload_by_id(id->workload_id);
+			(*mars_task_module_syscalls->get_task_by_id)(id);
 		if (!task)
 			return MARS_ERROR_INTERNAL;
 
@@ -145,14 +157,14 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 
 uint32_t mars_task_get_kernel_id(void)
 {
-	return mars_get_kernel_id();
+	return (*mars_task_module_syscalls->get_kernel_id)();
 }
 
 const struct mars_task_id *mars_task_get_id(void)
 {
 	struct mars_task_context *task;
 
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	return &task->id;
 }
@@ -161,7 +173,7 @@ const char *mars_task_get_name(void)
 {
 	struct mars_task_context *task;
 
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	return task->id.name[0] ? (const char *)task->id.name : NULL;
 }

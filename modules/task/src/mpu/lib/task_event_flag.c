@@ -37,15 +37,15 @@
 
 #include <string.h>
 
+#include <mars/error.h>
+#include <mars/mutex.h>
+
 #include "mars/task_event_flag.h"
 #include "mars/task_types.h"
-#include "mars/mutex.h"
-#include "mars/error.h"
 
 #include "task_event_flag_internal_types.h"
 #include "task_internal_types.h"
-#include "mutex_internal_types.h"
-#include "syscalls.h"
+#include "task_module.h"
 
 static struct mars_task_event_flag event_flag;
 
@@ -109,7 +109,8 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 		}
 
 		/* signal the waiting tasks */
-		mars_signal_send(event_flag.wait_id[i]);
+		(*mars_task_module_syscalls->signal_send)
+			(event_flag.wait_id[i]);
 
 		/* flush id from wait list */
 		event_flag.wait_count--;
@@ -146,7 +147,7 @@ static int wait(uint64_t event_flag_ea,uint32_t mask, uint8_t mask_mode,
 		return MARS_ERROR_PARAMS;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea && !try)
@@ -191,21 +192,19 @@ static int wait(uint64_t event_flag_ea,uint32_t mask, uint8_t mask_mode,
 
 		/* add id to wait list */
 		event_flag.wait_id[event_flag.wait_count]
-				= mars_get_workload_id();
-		event_flag.wait_mask[event_flag.wait_count]
-				= mask;
-		event_flag.wait_mask_mode[event_flag.wait_count]
-				= mask_mode;
+			= task->id.workload_id;
+		event_flag.wait_mask[event_flag.wait_count] = mask;
+		event_flag.wait_mask_mode[event_flag.wait_count] = mask_mode;
 		event_flag.wait_count++;
 
 		mars_mutex_unlock_put(event_flag_ea,
-				(struct mars_mutex *)&event_flag);
+			(struct mars_mutex *)&event_flag);
 
 		/* wait for signal */
-		mars_signal_wait();
+		(*mars_task_module_syscalls->signal_wait)();
 
 		mars_mutex_lock_get(event_flag_ea,
-				(struct mars_mutex *)&event_flag);
+			(struct mars_mutex *)&event_flag);
 	}
 
 	/* return bits if requested */

@@ -35,12 +35,12 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include "mars/task_signal.h"
-#include "mars/core.h"
-#include "mars/error.h"
+#include <mars/context.h>
+#include <mars/core.h>
+#include <mars/error.h>
+#include <mars/workload_queue.h>
 
-#include "context_internal_types.h"
-#include "workload_queue.h"
+#include "mars/task_signal.h"
 
 int mars_task_signal_send(struct mars_task_id *id)
 {

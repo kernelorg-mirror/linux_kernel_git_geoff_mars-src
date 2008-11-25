@@ -35,12 +35,12 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include "mars/task_signal.h"
-#include "mars/task_types.h"
-#include "mars/error.h"
+#include <mars/error.h>
 
-#include "task_internal_types.h"
-#include "syscalls.h"
+#include "mars/task_types.h"
+#include "mars/task_signal.h"
+
+#include "task_module.h"
 
 int mars_task_signal_send(struct mars_task_id *id)
 {
@@ -48,7 +48,7 @@ int mars_task_signal_send(struct mars_task_id *id)
 	if (!id)
 		return MARS_ERROR_NULL;
 
-	return mars_signal_send(id->workload_id);
+	return (*mars_task_module_syscalls->signal_send)(id->workload_id);
 }
 
 int mars_task_signal_wait(void)
@@ -56,18 +56,16 @@ int mars_task_signal_wait(void)
 	struct mars_task_context *task;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea)
 		return MARS_ERROR_FORMAT;
 
-	mars_signal_wait();
-
-	return MARS_SUCCESS;
+	return (*mars_task_module_syscalls->signal_wait)();
 }
 
 int mars_task_signal_try_wait(void)
 {
-	return mars_signal_try_wait();
+	return (*mars_task_module_syscalls->signal_try_wait)();
 }

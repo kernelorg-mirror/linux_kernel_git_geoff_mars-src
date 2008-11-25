@@ -36,15 +36,19 @@
  */
 
 #include <elf.h>
+#include <libspe2.h>
 #include <string.h>
 
+#include <mars/context.h>
+#include <mars/core.h>
+#include <mars/error.h>
+#include <mars/workload_queue.h>
+
 #include "mars/task.h"
-#include "mars/core.h"
-#include "mars/error.h"
 
 #include "task_internal_types.h"
-#include "context_internal_types.h"
-#include "workload_queue.h"
+
+extern struct spe_program_handle mars_task_module_entry;
 
 const struct mars_task_context_save_unit mars_task_context_save_all[] =
 {
@@ -58,15 +62,17 @@ int mars_task_create(struct mars_context *mars,
 		const struct mars_task_context_save_unit *context_save_unit)
 {
 	int ret;
-	Elf32_Ehdr *ehdr;
-	Elf32_Phdr *phdr;
-	uint16_t workload_id;
-	struct mars_task_context *task;
-	struct mars_workload_context *workload;
 
+	Elf32_Ehdr *ehdr_module, *ehdr_task;
+	Elf32_Phdr *phdr_module, *phdr_task;
+
+	uint16_t workload_id;
+	struct mars_workload_context *workload;
+	struct mars_task_context *task;
+
+	const struct mars_task_context_save_unit *p = context_save_unit;
 	int context_save_area_size = 0;
 	int context_save_unit_count = 1;
-	const struct mars_task_context_save_unit *p = context_save_unit;
 
 	/* check function params */
 	if (!mars)
@@ -79,22 +85,41 @@ int mars_task_create(struct mars_context *mars,
 		return MARS_ERROR_PARAMS;
 
 	/* process elf header information */
-	ehdr = (Elf32_Ehdr *)elf_image;
-	phdr = (Elf32_Phdr *)((void *)ehdr + ehdr->e_phoff);
+	ehdr_module = (Elf32_Ehdr *)mars_task_module_entry.elf_image;
+	phdr_module = (Elf32_Phdr *)
+		((void *)ehdr_module + ehdr_module->e_phoff);
 
-	if (phdr->p_type != PT_LOAD)
-		return MARS_ERROR_FORMAT;
-	if (phdr->p_vaddr != MARS_TASK_BASE_ADDR)
+	ehdr_task = (Elf32_Ehdr *)elf_image;
+	phdr_task = (Elf32_Phdr *)
+		((void *)ehdr_task + ehdr_task->e_phoff);
+
+	if (phdr_module->p_type != PT_LOAD || phdr_task->p_type != PT_LOAD ||
+		phdr_module->p_vaddr != MARS_WORKLOAD_MODULE_ELF_VADDR ||
+		phdr_task->p_vaddr != MARS_TASK_ELF_VADDR)
 		return MARS_ERROR_FORMAT;
 
 	/* begin process to add the task to the workload queue */
-	ret = mars_workload_queue_add_begin(mars, &workload_id,
-		MARS_WORKLOAD_TYPE_TASK, &workload);
+	ret = mars_workload_queue_add_begin(mars, &workload_id, &workload);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* cast workload context to task context */
 	task = (struct mars_task_context *)workload;
+
+	/* initialize the module elf parameters */
+	task->module.exec_ea =
+		mars_ptr_to_ea((void *)ehdr_module + phdr_module->p_offset);
+	task->module.exec_size = phdr_module->p_filesz;
+	task->module.bss_size = phdr_module->p_memsz - phdr_module->p_filesz;
+	task->module.entry = ehdr_module->e_entry;
+
+	/* initialize the task elf parameters */
+	task->exec_ea =
+		mars_ptr_to_ea((void *)ehdr_task + phdr_task->p_offset);
+	task->exec_size = phdr_task->p_filesz;
+	task->bss_size = phdr_task->p_memsz - phdr_task->p_filesz;
+	task->vaddr = phdr_task->p_vaddr;
+	task->entry = ehdr_task->e_entry;
 
 	/* initialize task id */
 	task->id.mars_context_ea = mars_ptr_to_ea(mars);
@@ -103,13 +128,6 @@ int mars_task_create(struct mars_context *mars,
 		strcpy((char *)task->id.name, name);
 	else
 		task->id.name[0] = 0;
-
-	/* initialize the elf parameters */
-	task->exec_ea = mars_ptr_to_ea((void *)ehdr + phdr->p_offset);
-	task->exec_size = phdr->p_filesz;
-	task->bss_size = phdr->p_memsz - phdr->p_filesz;
-	task->vaddr = phdr->p_vaddr;
-	task->entry = ehdr->e_entry;
 
 	/* no context save - run complete */
 	if (!context_save_unit) {
@@ -190,8 +208,6 @@ int mars_task_destroy(struct mars_task_id *id)
 		return MARS_ERROR_NULL;
 	if (!id->mars_context_ea)
 		return MARS_ERROR_PARAMS;
-	if (!id->workload_id >= MARS_WORKLOAD_MAX)
-		return MARS_ERROR_PARAMS;
 
 	/* get mars context pointer from task id */
 	mars = mars_ea_to_ptr(id->mars_context_ea);
@@ -234,8 +250,6 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 		return MARS_ERROR_NULL;
 	if (!id->mars_context_ea)
 		return MARS_ERROR_PARAMS;
-	if (!id->workload_id >= MARS_WORKLOAD_MAX)
-		return MARS_ERROR_PARAMS;
 
 	/* get mars context pointer from task id */
 	mars = mars_ea_to_ptr(id->mars_context_ea);
@@ -274,8 +288,6 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 		return MARS_ERROR_NULL;
 	if (!id->mars_context_ea)
 		return MARS_ERROR_PARAMS;
-	if (!id->workload_id >= MARS_WORKLOAD_MAX)
-		return MARS_ERROR_PARAMS;
 
 	/* get mars context pointer from task id */
 	mars = mars_ea_to_ptr(id->mars_context_ea);
@@ -306,8 +318,6 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 	if (!id)
 		return MARS_ERROR_NULL;
 	if (!id->mars_context_ea)
-		return MARS_ERROR_PARAMS;
-	if (!id->workload_id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* get mars context pointer from task id */

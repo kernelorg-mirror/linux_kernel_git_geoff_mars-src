@@ -40,6 +40,8 @@
 
 #include <stdint.h>
 
+#include "mars/workload_types.h"
+
 #define MARS_TASK_CONTEXT_SIZE				128
 #define MARS_TASK_CONTEXT_ALIGN				16
 #define MARS_TASK_CONTEXT_SAVE_ALIGN			128
@@ -49,18 +51,19 @@
 #define MARS_TASK_CONTEXT_SAVE_UNIT_SIZE_ALIGN_MASK	0xf
 
 struct mars_task_context {
-	struct mars_task_id id;		/* task id */
-	struct mars_task_args args;	/* task args */
-	uint64_t exec_ea;		/* ea of exec */
-	uint32_t exec_size;		/* size of text and data of exec */
-	uint32_t bss_size;		/* size of bss in memory of exec */
-	uint32_t vaddr;			/* vaddr address of exec */
-	uint32_t entry;			/* entry address of exec */
-	uint32_t stack;			/* stack pointer of exec */
-	int32_t exit_code;		/* exit code */
-	uint64_t context_save_area_ea;	/* ea of context save area */
-	uint64_t context_save_unit_ea;	/* ea of context save unit list */
-	uint8_t pad[16];		/* padding */
+	struct mars_workload_module module;	/* workload module */
+	struct mars_task_id id;			/* task id */
+	struct mars_task_args args;		/* task args */
+	uint64_t exec_ea;			/* ea of exec */
+	uint16_t exec_size;			/* text/data size of exec */
+	uint16_t bss_size;			/* bss size of exec */
+	uint32_t vaddr;				/* vaddr address of exec */
+	uint32_t entry;				/* entry address of exec */
+	uint32_t stack;				/* stack pointer of exec */
+	uint64_t context_save_area_ea;		/* context save area */
+	uint64_t context_save_unit_ea;		/* context save unit list */
+	int32_t exit_code;			/* exit code */
+	uint8_t pad[4];				/* padding */
 } __attribute__((aligned(MARS_TASK_CONTEXT_ALIGN)));
 
 #endif

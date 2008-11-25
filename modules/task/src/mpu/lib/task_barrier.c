@@ -35,15 +35,15 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <mars/error.h>
+#include <mars/mutex.h>
+
 #include "mars/task_barrier.h"
 #include "mars/task_types.h"
-#include "mars/mutex.h"
-#include "mars/error.h"
 
 #include "task_barrier_internal_types.h"
 #include "task_internal_types.h"
-#include "mutex_internal_types.h"
-#include "syscalls.h"
+#include "task_module.h"
 
 static struct mars_task_barrier barrier;
 
@@ -59,7 +59,7 @@ static int notify(uint64_t barrier_ea, int try)
 		return MARS_ERROR_ALIGN;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea && !try)
@@ -85,14 +85,14 @@ static int notify(uint64_t barrier_ea, int try)
 
 		/* add id to wait list */
 		barrier.notify_wait_id[barrier.notify_wait_count] =
-			mars_get_workload_id();
+			task->id.workload_id;
 		barrier.notify_wait_count++;
 
 		mars_mutex_unlock_put(barrier_ea,
 			(struct mars_mutex *)&barrier);
 
 		/* wait for signal */
-		mars_signal_wait();
+		(*mars_task_module_syscalls->signal_wait)();
 
 		mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 	}
@@ -104,7 +104,8 @@ static int notify(uint64_t barrier_ea, int try)
 	if (barrier.notified_count == barrier.total) {
 		/* signal all task ids in wait list */
 		for (i = 0; i < barrier.wait_count; i++)
-			mars_signal_send(barrier.wait_id[i]);
+			(*mars_task_module_syscalls->signal_send)
+				(barrier.wait_id[i]);
 		barrier.wait_count = 0;
 	}
 
@@ -135,7 +136,7 @@ static int wait(uint64_t barrier_ea, int try)
 		return MARS_ERROR_ALIGN;
 
 	/* get task context */
-	task = (struct mars_task_context *)mars_get_workload();
+	task = (*mars_task_module_syscalls->get_task)();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea)
@@ -160,14 +161,14 @@ static int wait(uint64_t barrier_ea, int try)
 		}
 
 		/* add id to wait list */
-		barrier.wait_id[barrier.wait_count] = mars_get_workload_id();
+		barrier.wait_id[barrier.wait_count] = task->id.workload_id;
 		barrier.wait_count++;
 
 		mars_mutex_unlock_put(barrier_ea,
 			(struct mars_mutex *)&barrier);
 
 		/* wait for signal */
-		mars_signal_wait();
+		(*mars_task_module_syscalls->signal_wait)();
 
 		mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 	}
@@ -182,7 +183,8 @@ static int wait(uint64_t barrier_ea, int try)
 
 		/* signal all task ids in notify wait list */
 		for (i = 0; i < barrier.notify_wait_count; i++)
-			mars_signal_send(barrier.notify_wait_id[i]);
+			(*mars_task_module_syscalls->signal_send)
+				(barrier.notify_wait_id[i]);
 		barrier.notify_wait_count = 0;
 	}
 
