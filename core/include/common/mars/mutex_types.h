@@ -44,12 +44,23 @@
  * \brief MARS Mutex Types
  */
 
+#include <stdint.h>
+
+#define MARS_MUTEX_SIZE		128
+#define MARS_MUTEX_ALIGN	128
+#define MARS_MUTEX_ALIGN_MASK	0x7f
+#define MARS_MUTEX_LOCKED	0x1
+#define MARS_MUTEX_UNLOCKED	0x0
+
 /**
  * \ingroup group_mars_mutex
  * \brief MARS mutex structure
  *
  * An instance of this structure must be created when using the MARS Mutex API.
  */
-struct mars_mutex;
+struct mars_mutex {
+	uint32_t lock;
+	uint8_t pad[124];
+} __attribute__((aligned(MARS_MUTEX_ALIGN)));
 
 #endif

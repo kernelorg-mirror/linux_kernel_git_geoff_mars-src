@@ -35,20 +35,31 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#ifndef MARS_MUTEX_INTERNAL_TYPES_H
-#define MARS_MUTEX_INTERNAL_TYPES_H
+#ifndef MARS_WORKLOAD_TYPES_H
+#define MARS_WORKLOAD_TYPES_H
 
 #include <stdint.h>
 
-#define MARS_MUTEX_SIZE				128
-#define MARS_MUTEX_ALIGN			128
-#define MARS_MUTEX_ALIGN_MASK			0x7f
-#define MARS_MUTEX_LOCKED			0x1
-#define MARS_MUTEX_UNLOCKED			0x0
+#define MARS_WORKLOAD_MODULE_ELF_VADDR		0x4000  /* elf vaddr */
 
-struct mars_mutex {
-	uint32_t lock;
-	uint8_t pad[124];
-} __attribute__((aligned(MARS_MUTEX_ALIGN)));
+#define MARS_WORKLOAD_MODULE_SIZE		16	/* size of 16 bytes */
+#define MARS_WORKLOAD_MODULE_ALIGN		16	/* align to 16 bytes */
+
+#define MARS_WORKLOAD_CONTEXT_SIZE		128	/* size of 128 bytes */
+#define MARS_WORKLOAD_CONTEXT_ALIGN		128	/* align to 128 bytes */
+
+/* mars workload module */
+struct mars_workload_module {
+	uint64_t exec_ea;	/* ea of exec */
+	uint16_t exec_size;	/* size of text and data of exec */
+	uint16_t bss_size;	/* size of bss in memory of exec */
+	uint32_t entry;		/* entry address of exec */
+} __attribute__((aligned(MARS_WORKLOAD_MODULE_ALIGN)));
+
+/* mars workload context */
+struct mars_workload_context {
+	struct mars_workload_module module;
+	uint8_t context[MARS_WORKLOAD_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE];
+} __attribute__((aligned(MARS_WORKLOAD_CONTEXT_ALIGN)));
 
 #endif

@@ -38,7 +38,7 @@
 #ifndef MARS_WORKLOAD_QUEUE_H
 #define MARS_WORKLOAD_QUEUE_H
 
-#include "workload_internal_types.h"
+#include <mars/workload_types.h>
 
 struct mars_context;
 
@@ -51,7 +51,7 @@ int mars_workload_queue_destroy(struct mars_context *mars);
 int mars_workload_queue_exit(struct mars_context *mars);
 
 int mars_workload_queue_add_begin(struct mars_context *mars,
-				uint16_t *id, uint8_t type,
+				uint16_t *id,
 				struct mars_workload_context **workload);
 int mars_workload_queue_add_end(struct mars_context *mars,
 				uint16_t id);
