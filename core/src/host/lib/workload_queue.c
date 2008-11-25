@@ -36,18 +36,17 @@
  */
 
 #include <sched.h>
-#include <unistd.h>
 #include <string.h>
+#include <unistd.h>
 
 #include "mars/core.h"
-#include "mars/mutex.h"
 #include "mars/error.h"
+#include "mars/mutex.h"
+#include "mars/workload_queue.h"
 
 #include "context_internal_types.h"
-#include "mutex_internal_types.h"
 #include "kernel_internal_types.h"
 #include "workload_internal_types.h"
-#include "workload_queue.h"
 
 int mars_workload_queue_create(struct mars_context *mars)
 {
@@ -79,8 +78,6 @@ int mars_workload_queue_create(struct mars_context *mars)
 		for (index = 0; index < MARS_WORKLOAD_PER_BLOCK; index++) {
 			uint64_t *bits = &queue->block[block].bits[index];
 
-			MARS_BITS_SET(bits, TYPE,
-				MARS_WORKLOAD_TYPE_NONE);
 			MARS_BITS_SET(bits, STATE,
 				MARS_WORKLOAD_STATE_NONE);
 			MARS_BITS_SET(bits, PRIORITY,
@@ -115,7 +112,7 @@ int mars_workload_queue_destroy(struct mars_context *mars)
 
 	queue = mars->workload_queue;
 
-	/* check for any tasks left in workload queue */
+	/* check for any workloads left in workload queue */
 	while (id < MARS_WORKLOAD_MAX) {
 		block = id / MARS_WORKLOAD_PER_BLOCK;
 		index = id % MARS_WORKLOAD_PER_BLOCK;
@@ -154,7 +151,7 @@ int mars_workload_queue_exit(struct mars_context *mars)
 }
 
 int mars_workload_queue_add_begin(struct mars_context *mars,
-				uint16_t *id, uint8_t type,
+				uint16_t *id,
 				struct mars_workload_context **workload)
 {
 	struct mars_workload_queue *queue;
@@ -169,8 +166,6 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
 		return MARS_ERROR_STATE;
 	if (!id)
 		return MARS_ERROR_NULL;
-	if (type != MARS_WORKLOAD_TYPE_TASK)
-		return MARS_ERROR_PARAMS;
 
 	queue = mars->workload_queue;
 
@@ -206,8 +201,7 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
 		return MARS_ERROR_STATE;
 	}
 
-	/* set type and set state to adding */
-	MARS_BITS_SET(bits, TYPE, type);
+	/* set state to adding */
 	MARS_BITS_SET(bits, STATE, MARS_WORKLOAD_STATE_ADDING);
 
 	mars_mutex_unlock((struct mars_mutex *)&queue->block[block]);

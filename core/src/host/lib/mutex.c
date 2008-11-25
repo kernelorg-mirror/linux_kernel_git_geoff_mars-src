@@ -41,8 +41,6 @@
 #include "mars/error.h"
 #include "mars/mutex.h"
 
-#include "mutex_internal_types.h"
-
 int mars_mutex_create(struct mars_mutex **mutex_ret)
 {
 	struct mars_mutex *mutex;

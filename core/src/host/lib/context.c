@@ -43,10 +43,10 @@
 #include "mars/context.h"
 #include "mars/core.h"
 #include "mars/error.h"
+#include "mars/workload_queue.h"
 
 #include "context_internal_types.h"
 #include "kernel_internal_types.h"
-#include "workload_queue.h"
 
 extern struct spe_program_handle mars_kernel_entry;
 static struct mars_context *mars_shared_context;

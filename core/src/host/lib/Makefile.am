@@ -59,21 +59,12 @@ MAINTAINERCLEANFILES = Makefile.in
 pkginclude_HEADERS = \
 	$(srcdir)/../../../include/common/mars/error.h \
 	$(srcdir)/../../../include/common/mars/mutex_types.h \
-	$(srcdir)/../../../include/common/mars/task_barrier_types.h \
-	$(srcdir)/../../../include/common/mars/task_event_flag_types.h \
-	$(srcdir)/../../../include/common/mars/task_queue_types.h \
-	$(srcdir)/../../../include/common/mars/task_semaphore_types.h \
-	$(srcdir)/../../../include/common/mars/task_types.h \
+	$(srcdir)/../../../include/common/mars/workload_types.h \
 	$(srcdir)/../../../include/host/mars/context.h \
 	$(srcdir)/../../../include/host/mars/core.h \
 	$(srcdir)/../../../include/host/mars/mars.h \
 	$(srcdir)/../../../include/host/mars/mutex.h \
-	$(srcdir)/../../../include/host/mars/task.h \
-	$(srcdir)/../../../include/host/mars/task_barrier.h \
-	$(srcdir)/../../../include/host/mars/task_event_flag.h \
-	$(srcdir)/../../../include/host/mars/task_queue.h \
-	$(srcdir)/../../../include/host/mars/task_semaphore.h \
-	$(srcdir)/../../../include/host/mars/task_signal.h
+	$(srcdir)/../../../include/host/mars/workload_queue.h
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
@@ -95,28 +86,20 @@ AM_CFLAGS = \
 AM_LDFLAGS = \
 	$(extra_ldflags)
 
-lib_LTLIBRARIES = libmars.la
+lib_LTLIBRARIES = libmars_core.la
 
-libmars_la_SOURCES = \
+libmars_core_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
 	alloc.c \
 	context.c \
-	context_internal_types.h \
 	ea.c \
 	mutex.c \
-	task.c \
-	task_barrier.c \
-	task_event_flag.c \
-	task_queue.c \
-	task_semaphore.c \
-	task_signal.c \
-	workload_queue.c \
-	workload_queue.h
+	workload_queue.c
 
-nodist_libmars_la_SOURCES = \
+nodist_libmars_core_la_SOURCES = \
 	mars_kernel.eo
 
-libmars_la_DEPENDENCIES = mars_kernel.eo
+libmars_core_la_DEPENDENCIES = mars_kernel.eo
 
 mars_kernel.eo: ${MARS_KERNEL}
 	$(EMBEDSPU) $(CFLAGS) mars_kernel_entry  $< $@
@@ -134,10 +117,10 @@ mars_kernel.eo: ${MARS_KERNEL}
 # * keep 'current' and 'revision', and increment 'age', if there's no API
 #   change but implementation is changed.
 
-libmars_la_LDFLAGS = \
+libmars_core_la_LDFLAGS = \
 	-version-info 1:0:0 \
 	-Wl,-Map -Wl,$@.map -Wl,--cref
 
-libmars_la_LIBADD = -lspe2
+libmars_core_la_LIBADD = -lspe2
 
 CLEANFILES = *.eo *.map

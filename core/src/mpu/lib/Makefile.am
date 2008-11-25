@@ -57,20 +57,12 @@ MAINTAINERCLEANFILES = Makefile.in
 pkginclude_HEADERS = \
 	$(srcdir)/../../../include/common/mars/error.h \
 	$(srcdir)/../../../include/common/mars/mutex_types.h \
-	$(srcdir)/../../../include/common/mars/task_types.h \
-	$(srcdir)/../../../include/common/mars/task_barrier_types.h \
-	$(srcdir)/../../../include/common/mars/task_event_flag_types.h \
-	$(srcdir)/../../../include/common/mars/task_queue_types.h \
-	$(srcdir)/../../../include/common/mars/task_semaphore_types.h \
+	$(srcdir)/../../../include/common/mars/workload_types.h \
 	$(srcdir)/../../../include/mpu/mars/core.h \
+	$(srcdir)/../../../include/mpu/mars/dma.h \
 	$(srcdir)/../../../include/mpu/mars/mars.h \
-	$(srcdir)/../../../include/mpu/mars/mutex.h \
-	$(srcdir)/../../../include/mpu/mars/task.h \
-	$(srcdir)/../../../include/mpu/mars/task_barrier.h \
-	$(srcdir)/../../../include/mpu/mars/task_event_flag.h \
-	$(srcdir)/../../../include/mpu/mars/task_queue.h \
-	$(srcdir)/../../../include/mpu/mars/task_semaphore.h \
-	$(srcdir)/../../../include/mpu/mars/task_signal.h
+	$(srcdir)/../../../include/mpu/mars/module.h \
+	$(srcdir)/../../../include/mpu/mars/mutex.h
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
@@ -79,6 +71,7 @@ AM_CPPFLAGS = \
 	-I$(srcdir)/../../../src/common
 
 AM_CFLAGS = \
+	$(extra_cflags) \
 	-W \
 	-Wall \
 	-Wunused \
@@ -88,18 +81,13 @@ AM_CFLAGS = \
 	-Wmissing-prototypes \
 	-Wmissing-declarations
 
-lib_LIBRARIES = libmars.a
+AM_LDFLAGS = \
+	$(extra_ldflags) \
+	-static
 
-libmars_a_SOURCES = \
+lib_LTLIBRARIES = libmars_core.la
+
+libmars_core_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
-	dma.h \
-	entry.S \
-	mutex.c \
-	syscalls.c \
-	syscalls.h \
-	task.c \
-	task_barrier.c \
-	task_event_flag.c \
-	task_queue.c \
-	task_semaphore.c \
-	task_signal.c
+	module.c \
+	mutex.c

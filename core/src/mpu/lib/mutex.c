@@ -37,11 +37,9 @@
 
 #include <spu_mfcio.h>
 
-#include "mars/mutex.h"
+#include "mars/dma.h"
 #include "mars/error.h"
-
-#include "mutex_internal_types.h"
-#include "dma.h"
+#include "mars/mutex.h"
 
 static struct mars_mutex mutex;
 
