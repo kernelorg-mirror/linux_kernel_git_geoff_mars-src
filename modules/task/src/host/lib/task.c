@@ -58,6 +58,11 @@ const struct mars_task_context_save_unit mars_task_context_save_all[] =
 	{ .addr = 0, .size = 0 },
 };
 
+static uint64_t task_exit_code_ea(uint64_t task_ea)
+{
+	return task_ea + offsetof(struct mars_task_context, exit_code);
+}
+
 int mars_task_create(struct mars_context *mars,
 		struct mars_task_id *id_ret,
 		const char *name, const void *elf_image,
@@ -105,20 +110,31 @@ int mars_task_create(struct mars_context *mars,
 	if (ret != MARS_SUCCESS)
 		return ret;
 
-	/* cast workload context to task context */
-	task = mars_ea_to_ptr(workload_ea);
+	/* prepare work area for task context */
+	task = mars_ea_work_area_get(workload_ea,
+		MARS_TASK_CONTEXT_ALIGN, MARS_TASK_CONTEXT_SIZE);
 
 	/* initialize the module elf parameters */
-	task->module.exec_ea =
-		mars_ptr_to_ea((void *)ehdr_module + phdr_module->p_offset);
 	task->module.exec_size = phdr_module->p_filesz;
+	task->module.exec_ea =
+		mars_ea_map((void *)ehdr_module + phdr_module->p_offset,
+			task->module.exec_size);
+	if (!task->module.exec_ea) {
+		ret = MARS_ERROR_MEMORY;
+		goto error_map_module;
+	}
 	task->module.bss_size = phdr_module->p_memsz - phdr_module->p_filesz;
 	task->module.entry = ehdr_module->e_entry;
 
 	/* initialize the task elf parameters */
-	task->exec_ea =
-		mars_ptr_to_ea((void *)ehdr_task + phdr_task->p_offset);
 	task->exec_size = phdr_task->p_filesz;
+	task->exec_ea =
+		mars_ea_map((void *)ehdr_task + phdr_task->p_offset,
+			    task->exec_size);
+	if (!task->exec_ea) {
+		ret = MARS_ERROR_MEMORY;
+		goto error_map_exec;
+	}
 	task->bss_size = phdr_task->p_memsz - phdr_task->p_filesz;
 	task->vaddr = phdr_task->p_vaddr;
 	task->entry = ehdr_task->e_entry;
@@ -155,28 +171,32 @@ int mars_task_create(struct mars_context *mars,
 	}
 
 	/* allocate context save unit storage */
-	task->context_save_unit_ea = mars_ptr_to_ea(mars_ea_memalign(
+	task->context_save_unit_ea = mars_ea_memalign(
 		MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN,
-		context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE));
+		context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE);
 	if (!task->context_save_unit_ea) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_context_save_unit;
 	}
 
 	/* allocate context save area */
-	task->context_save_area_ea = mars_ptr_to_ea(mars_ea_memalign(
-		MARS_TASK_CONTEXT_SAVE_ALIGN, context_save_area_size));
+	task->context_save_area_ea = mars_ea_memalign(
+		MARS_TASK_CONTEXT_SAVE_ALIGN, context_save_area_size);
 	if (!task->context_save_area_ea) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_context_save_area;
 	}
 
 	/* copy the context save struct into allocated storage */
-	memcpy(mars_ea_to_ptr(task->context_save_unit_ea),
+	mars_ea_put(task->context_save_unit_ea,
 		context_save_unit,
 		context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE);
 
 done:
+	/* update task context on EA */
+	mars_ea_put(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
+	mars_ea_sync();
+
 	/* end process to add the task to the workload queue */
 	ret = mars_workload_queue_add_end(mars, workload_id);
 	if (ret != MARS_SUCCESS)
@@ -188,11 +208,15 @@ done:
 	return MARS_SUCCESS;
 
 error_workload_queue_add_end:
-	mars_ea_free(mars_ea_to_ptr(task->context_save_area_ea));
+	mars_ea_free(task->context_save_area_ea);
 error_malloc_context_save_area:
-	mars_ea_free(mars_ea_to_ptr(task->context_save_unit_ea));
+	mars_ea_free(task->context_save_unit_ea);
 error_malloc_context_save_unit:
 error_context_save_unit_addr_align:
+	mars_ea_unmap(task->exec_ea, task->exec_size);
+error_map_exec:
+	mars_ea_unmap(task->module.exec_ea, task->module.exec_size);
+error_map_module:
 	mars_workload_queue_add_cancel(mars, workload_id);
 
 	return ret;
@@ -220,16 +244,24 @@ int mars_task_destroy(struct mars_task_id *id)
 	if (ret != MARS_SUCCESS)
 		return ret;
 
-	/* cast workload context to task context */
-	task = mars_ea_to_ptr(workload_ea);
+	/* prepare work area for task context */
+	task = mars_ea_work_area_get(workload_ea,
+		MARS_TASK_CONTEXT_ALIGN, MARS_TASK_CONTEXT_SIZE);
+
+	/* get task context from EA */
+	mars_ea_get(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
 
 	/* free the allocated context save area if it has one */
 	if (task->context_save_area_ea)
-		mars_ea_free(mars_ea_to_ptr(task->context_save_area_ea));
+		mars_ea_free(task->context_save_area_ea);
 
 	/* free the allocated context save unit storage if it has one */
 	if (task->context_save_unit_ea)
-		mars_ea_free(mars_ea_to_ptr(task->context_save_unit_ea));
+		mars_ea_free(task->context_save_unit_ea);
+
+	/* unmap ELFs */
+	mars_ea_unmap(task->module.exec_ea, task->module.exec_size);
+	mars_ea_unmap(task->exec_ea, task->exec_size);
 
 	/* end process to remove the task from the workload queue */
 	ret = mars_workload_queue_remove_end(mars, id->workload_id);
@@ -262,13 +294,21 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 	if (ret != MARS_SUCCESS)
 		return ret;
 
-	/* cast workload context to task context */
-	task = mars_ea_to_ptr(workload_ea);
+	/* prepare work area for task context */
+	task = mars_ea_work_area_get(workload_ea,
+		MARS_TASK_CONTEXT_ALIGN, MARS_TASK_CONTEXT_SIZE);
+
+	/* get task context from EA */
+	mars_ea_get(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
 
 	/* initialize task specific context variables */
 	task->stack = 0;
 	if (args)
 		memcpy(&task->args, args, sizeof(struct mars_task_args));
+
+	/* update task context on EA */
+	mars_ea_put(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
+	mars_ea_sync();
 
 	/* end process to schedule the workload in the workload queue */
 	ret = mars_workload_queue_schedule_end(mars, id->workload_id);
@@ -282,7 +322,6 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 {
 	int ret;
 	struct mars_context *mars;
-	struct mars_task_context *task;
 	uint64_t workload_ea;
 
 	/* check function params */
@@ -299,12 +338,9 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	if (ret != MARS_SUCCESS)
 		return ret;
 
-	/* cast workload context to task context */
-	task = mars_ea_to_ptr(workload_ea);
-
 	/* exit_code requested so return it to caller */
 	if (exit_code)
-		*exit_code = task->exit_code;
+		*exit_code = mars_ea_get_uint32(task_exit_code_ea(workload_ea));
 
 	return MARS_SUCCESS;
 }
@@ -313,7 +349,6 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 {
 	int ret;
 	struct mars_context *mars;
-	struct mars_task_context *task;
 	uint64_t workload_ea;
 
 	/* check function params */
@@ -330,12 +365,9 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 	if (ret != MARS_SUCCESS)
 		return ret;
 
-	/* cast workload context to task context */
-	task = mars_ea_to_ptr(workload_ea);
-
 	/* exit_code requested so return it to caller */
 	if (exit_code)
-		*exit_code = task->exit_code;
+		*exit_code = mars_ea_get_uint32(task_exit_code_ea(workload_ea));
 
 	return MARS_SUCCESS;
 }

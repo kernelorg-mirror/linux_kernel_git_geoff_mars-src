@@ -61,19 +61,25 @@ int mars_task_semaphore_create(struct mars_context *mars,
 		return MARS_ERROR_NULL;
 
 	/* allocate semaphore instance */
-	semaphore = (struct mars_task_semaphore *)mars_ea_memalign(
+	semaphore_ea = mars_ea_memalign(
 		MARS_TASK_SEMAPHORE_ALIGN, MARS_TASK_SEMAPHORE_SIZE);
-	if (!semaphore)
+	if (!semaphore_ea)
 		return MARS_ERROR_MEMORY;
 
-	semaphore_ea = mars_ptr_to_ea(semaphore);
-
-	mars_mutex_reset(semaphore_ea);
+	/* prepare work area for initialization */
+	semaphore = mars_ea_work_area_get(semaphore_ea,
+		MARS_TASK_SEMAPHORE_ALIGN, MARS_TASK_SEMAPHORE_SIZE);
 
 	/* initialize semaphore instance */
 	semaphore->mars_context_ea = mars_ptr_to_ea(mars);
 	semaphore->count = count;
 	semaphore->wait_count = 0;
+
+	/* update semaphore on EA */
+	mars_ea_put(semaphore_ea, semaphore, MARS_TASK_SEMAPHORE_SIZE);
+	mars_ea_sync();
+
+	mars_mutex_reset(semaphore_ea);
 
 	/* return semaphore instance */
 	*semaphore_ea_ret = semaphore_ea;
@@ -87,7 +93,7 @@ int mars_task_semaphore_destroy(uint64_t semaphore_ea)
 	if (!semaphore_ea)
 		return MARS_ERROR_NULL;
 
-	mars_ea_free(mars_ea_to_ptr(semaphore_ea));
+	mars_ea_free(semaphore_ea);
 
 	return MARS_SUCCESS;
 }
