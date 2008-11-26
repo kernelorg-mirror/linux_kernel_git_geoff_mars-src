@@ -44,6 +44,7 @@
  * \brief <b>[MPU]</b> MARS API
  */
 
+#include <mars/features.h>
 #include <mars/core.h>
 #include <mars/error.h>
 #include <mars/mutex.h>

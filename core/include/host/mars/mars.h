@@ -44,6 +44,7 @@
  * \brief <b>[host]</b> MARS API
  */
 
+#include <mars/features.h>
 #include <mars/context.h>
 #include <mars/core.h>
 #include <mars/error.h>

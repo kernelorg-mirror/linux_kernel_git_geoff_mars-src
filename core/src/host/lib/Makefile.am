@@ -66,6 +66,9 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/host/mars/mutex.h \
 	$(srcdir)/../../../include/host/mars/workload_queue.h
 
+nodist_pkginclude_HEADERS = \
+	$(builddir)/../../../include/common/mars/features.h
+
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/common \
