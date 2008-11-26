@@ -71,8 +71,8 @@ pkginclude_HEADERS = \
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
-	-I$(srcdir)/../../../include/host \
 	-I$(srcdir)/../../../include/common \
+	-I$(srcdir)/../../../include/host \
 	-I$(srcdir)/../../../src/common
 
 AM_CFLAGS = \
@@ -100,12 +100,12 @@ libmars_task_la_SOURCES = \
 	task_semaphore.c \
 	task_signal.c
 
-nodist_libmars_task_la_SOURCES = \
-	mars_task_module.eo
+nodist_libmars_task_la_SOURCES = mars_task_module.eo
 
 libmars_task_la_DEPENDENCIES = mars_task_module.eo
 
 mars_task_module.eo: ${MARS_TASK_MODULE}
+	@mkdir -p .libs
 	$(EMBEDSPU) $(CFLAGS) mars_task_module_entry  $< $@
 	$(EMBEDSPU) $(CFLAGS) -fPIC -DPIC mars_task_module_entry  $< .libs/$@
 

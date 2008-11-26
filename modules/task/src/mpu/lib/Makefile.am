@@ -69,8 +69,8 @@ pkginclude_HEADERS = \
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
-	-I$(srcdir)/../../../include/mpu \
 	-I$(srcdir)/../../../include/common \
+	-I$(srcdir)/../../../include/mpu \
 	-I$(srcdir)/../../../src/common \
 	-I$(srcdir)/../../../src/mpu/module
 
