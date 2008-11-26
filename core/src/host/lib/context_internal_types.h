@@ -45,7 +45,7 @@ struct mars_context {
 	/* parameters for the MARS kernel */
 	struct mars_kernel_params *kernel_params;
 	/* process queue where process requests are added */
-	struct mars_workload_queue *workload_queue;
+	uint64_t workload_queue_ea;
 	/* array of mpu context threads */
 	pthread_t *mpu_context_threads;
 	/* num of mpu context threads */

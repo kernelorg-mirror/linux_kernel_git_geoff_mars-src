@@ -117,8 +117,7 @@ static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 		params->kernel_id = i;
 		params->mars_context_ea =
 			mars_ptr_to_ea(mars);
-		params->workload_queue_ea =
-			mars_ptr_to_ea(mars->workload_queue);
+		params->workload_queue_ea = mars->workload_queue_ea;
 
 		ret = pthread_create(&mars->mpu_context_threads[i], NULL,
 			mpu_context_thread, params);
@@ -299,7 +298,7 @@ int mars_context_destroy(struct mars_context *mars)
 	}
 
 	/* destroy workload queue */
-	if (mars->workload_queue) {
+	if (mars->workload_queue_ea) {
 		ret = mars_workload_queue_destroy(mars);
 		if (ret != MARS_SUCCESS)
 			goto error;

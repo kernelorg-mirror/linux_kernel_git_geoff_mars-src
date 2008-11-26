@@ -57,13 +57,13 @@ extern "C" {
  * This function creates a mutex instance that can be locked or unlocked
  * from both host and MPU to restrict concurrent accesses.
  *
- * \param[in] mutex		- address of pointer to mutex instance
+ * \param[in] mutex_ea		- address of 64-bit address of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully created mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
  * \n	MARS_ERROR_MEMORY	- instance not aligned properly
  */
-int mars_mutex_create(struct mars_mutex **mutex);
+int mars_mutex_create(uint64_t *mutex_ea);
 
 /**
  * \ingroup group_mars_mutex
@@ -71,13 +71,13 @@ int mars_mutex_create(struct mars_mutex **mutex);
  *
  * This function destroys a mutex instance.
  *
- * \param[in] mutex		- address of pointer to mutex instance
+ * \param[in] mutex_ea		- 64-bit address of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully destroyed mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  */
-int mars_mutex_destroy(struct mars_mutex *mutex);
+int mars_mutex_destroy(uint64_t mutex_ea);
 
 /**
  * \ingroup group_mars_mutex
@@ -86,13 +86,13 @@ int mars_mutex_destroy(struct mars_mutex *mutex);
  * This function resets a mutex instance and forces it into an unlocked state
  * regardless of whether it is locked or unlocked.
  *
- * \param[in] mutex		- address of pointer to mutex instance
+ * \param[in] mutex_ea		- 64-bit address of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully reset mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  */
-int mars_mutex_reset(struct mars_mutex *mutex);
+int mars_mutex_reset(uint64_t mutex_ea);
 
 /**
  * \ingroup group_mars_mutex
@@ -100,13 +100,13 @@ int mars_mutex_reset(struct mars_mutex *mutex);
  *
  * This function locks a mutex and blocks other requests to lock it.
  *
- * \param[in] mutex		- pointer to mutex instance
+ * \param[in] mutex_ea		- 64-bit address of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully locked mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  */
-int mars_mutex_lock(struct mars_mutex *mutex);
+int mars_mutex_lock(uint64_t mutex_ea);
 
 /**
  * \ingroup group_mars_mutex
@@ -114,14 +114,14 @@ int mars_mutex_lock(struct mars_mutex *mutex);
  *
  * This function unlocks a previously locked mutex to allow other lock requests.
  *
- * \param[in] mutex		- pointer to mutex instance
+ * \param[in] mutex_ea		- 64-bit address of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully unlocked mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  * \n	MARS_ERROR_STATE	- instance not in locked state
  */
-int mars_mutex_unlock(struct mars_mutex *mutex);
+int mars_mutex_unlock(uint64_t mutex_ea);
 
 #if defined(__cplusplus)
 }

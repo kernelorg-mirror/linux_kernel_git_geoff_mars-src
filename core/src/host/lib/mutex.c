@@ -43,11 +43,11 @@
 #include "mars/error.h"
 #include "mars/mutex.h"
 
-int mars_mutex_create(struct mars_mutex **mutex_ret)
+int mars_mutex_create(uint64_t *mutex_ea_ret)
 {
 	struct mars_mutex *mutex;
 
-	if (!mutex_ret)
+	if (!mutex_ea_ret)
 		return MARS_ERROR_NULL;
 
 	mutex = (struct mars_mutex *)mars_ea_memalign(
@@ -58,24 +58,26 @@ int mars_mutex_create(struct mars_mutex **mutex_ret)
 	mutex->lock = MARS_MUTEX_UNLOCKED;
 	__lwsync();
 
-	*mutex_ret = mutex;
+	*mutex_ea_ret = mars_ptr_to_ea(mutex);
 
 	return MARS_SUCCESS;
 }
 
-int mars_mutex_destroy(struct mars_mutex *mutex)
+int mars_mutex_destroy(uint64_t mutex_ea)
 {
-	if (!mutex)
+	if (!mutex_ea)
 		return MARS_ERROR_NULL;
 
-	mars_ea_free(mutex);
+	mars_ea_free(mars_ea_to_ptr(mutex_ea));
 
 	return MARS_SUCCESS;
 }
 
-int mars_mutex_reset(struct mars_mutex *mutex)
+int mars_mutex_reset(uint64_t mutex_ea)
 {
-	if (!mutex)
+	struct mars_mutex *mutex = mars_ea_to_ptr(mutex_ea);
+
+	if (!mutex_ea)
 		return MARS_ERROR_NULL;
 
 	mutex->lock = MARS_MUTEX_UNLOCKED;
@@ -84,10 +86,13 @@ int mars_mutex_reset(struct mars_mutex *mutex)
 	return MARS_SUCCESS;
 }
 
-int mars_mutex_lock(struct mars_mutex *mutex)
+int mars_mutex_lock(uint64_t mutex_ea)
 {
-	if (!mutex)
+	struct mars_mutex *mutex = mars_ea_to_ptr(mutex_ea);
+
+	if (!mutex_ea) {
 		return MARS_ERROR_NULL;
+	}
 
 	do {
 		do {
@@ -99,9 +104,11 @@ int mars_mutex_lock(struct mars_mutex *mutex)
 	return MARS_SUCCESS;
 }
 
-int mars_mutex_unlock(struct mars_mutex *mutex)
+int mars_mutex_unlock(uint64_t mutex_ea)
 {
-	if (!mutex)
+	struct mars_mutex *mutex = mars_ea_to_ptr(mutex_ea);
+
+	if (!mutex_ea)
 		return MARS_ERROR_NULL;
 	if (mutex->lock != MARS_MUTEX_LOCKED)
 		return MARS_ERROR_STATE;
