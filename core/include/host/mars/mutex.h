@@ -123,6 +123,13 @@ int mars_mutex_lock(uint64_t mutex_ea);
  */
 int mars_mutex_unlock(uint64_t mutex_ea);
 
+
+/* lock the mutex, then copy the mutex from EA to host */
+int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);
+
+/* copy the mutex from host to EA, then unlock lock the mutex */
+int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex);
+
 #if defined(__cplusplus)
 }
 #endif

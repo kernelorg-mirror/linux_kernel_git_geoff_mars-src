@@ -59,20 +59,26 @@ uint32_t mars_get_ticks(void)
 	return __mftb() & 0xffffffff;
 }
 
-static void kernel_ticks_sync(volatile struct mars_kernel_ticks *kernel_ticks)
+static void kernel_ticks_sync(uint64_t kernel_ticks_ea)
 {
+	uint64_t flag_ea =
+		kernel_ticks_ea + offsetof(struct mars_kernel_ticks, flag);
+	uint64_t offset_ea =
+		kernel_ticks_ea + offsetof(struct mars_kernel_ticks, offset);
+
 	/* wait until kernel sets the sync begin flag */
 	do {
-	} while (kernel_ticks->flag != MARS_KERNEL_TICKS_FLAG_SYNC_BEGIN);
+	} while (mars_ea_get_uint32(flag_ea) !=
+		 MARS_KERNEL_TICKS_FLAG_SYNC_BEGIN);
 
-	__lwsync();
+	mars_ea_sync();
 
-	kernel_ticks->offset = mars_get_ticks();
+	mars_ea_put_uint32(offset_ea, mars_get_ticks());
 
-	__lwsync();
+	mars_ea_sync();
 
 	/* set the sync end flag so kernel can finish sync */
-	kernel_ticks->flag = MARS_KERNEL_TICKS_FLAG_SYNC_END;
+	mars_ea_put_uint32(flag_ea, MARS_KERNEL_TICKS_FLAG_SYNC_END);
 }
 
 static void *mpu_context_thread(void *arg)
@@ -105,6 +111,39 @@ static void *mpu_context_thread(void *arg)
 	return (void *)MARS_SUCCESS;
 }
 
+static int mpu_single_context_create(struct mars_context *mars, int index)
+{
+	int ret;
+	uint64_t params_ea = mars->kernel_params_ea +
+		sizeof(struct mars_kernel_params) * index;
+	struct mars_kernel_params *params =
+		mars_ea_work_area_get(params_ea,
+				      MARS_KERNEL_PARAMS_ALIGN,
+				      sizeof(struct mars_kernel_params));
+
+	/* zero kernel params */
+	memset(params, 0, sizeof(struct mars_kernel_params));
+
+	params->kernel_id = index;
+	params->mars_context_ea = mars_ptr_to_ea(mars);
+	params->workload_queue_ea = mars->workload_queue_ea;
+
+	/* update params on EA */
+	mars_ea_put(params_ea, params, sizeof(struct mars_kernel_params));
+	mars_ea_sync();
+
+	ret = pthread_create(&mars->mpu_context_threads[index], NULL,
+			     mpu_context_thread,
+			     (void *)(uintptr_t)params_ea);
+	if (ret)
+		return MARS_ERROR_INTERNAL;
+
+	kernel_ticks_sync(params_ea +
+			  offsetof(struct mars_kernel_params, kernel_ticks));
+
+	return MARS_SUCCESS;
+}
+
 static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 {
 	int ret;
@@ -112,20 +151,9 @@ static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 
 	/* create threads for each mpu context */
 	for (i = mars->mpu_context_count; i < num_mpus; i++) {
-		struct mars_kernel_params *params = &mars->kernel_params[i];
-
-		params->kernel_id = i;
-		params->mars_context_ea =
-			mars_ptr_to_ea(mars);
-		params->workload_queue_ea = mars->workload_queue_ea;
-
-		ret = pthread_create(&mars->mpu_context_threads[i], NULL,
-			mpu_context_thread, params);
+		ret = mpu_single_context_create(mars, i);
 		if (ret)
-			return MARS_ERROR_INTERNAL;
-
-		kernel_ticks_sync(&params->kernel_ticks);
-
+			return ret;
 		mars->mpu_context_count++;
 	}
 
@@ -208,16 +236,13 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 	mars->reference_count++;
 
 	/* allocate kernel params */
-	mars->kernel_params = (struct mars_kernel_params *)mars_ea_memalign(
+	mars->kernel_params_ea = mars_ea_memalign(
 			MARS_KERNEL_PARAMS_ALIGN,
 			sizeof(struct mars_kernel_params) * num_mpus_max);
-	if (!mars->kernel_params) {
+	if (!mars->kernel_params_ea) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_kernel_params;
 	}
-	/* zero kernel params */
-	memset(mars->kernel_params, 0,
-		sizeof(struct mars_kernel_params) * num_mpus_max);
 
 	/* allocate mpu context thread array */
 	mars->mpu_context_threads = (pthread_t *)
@@ -261,7 +286,7 @@ error_mpu_contexts_create:
 error_workload_queue_create:
 	mars_free(mars->mpu_context_threads);
 error_malloc_mpu_context_threads:
-	mars_ea_free(mars->kernel_params);
+	mars_ea_free(mars->kernel_params_ea);
 error_malloc_kernel_params:
 	mars_free(mars);
 error:
@@ -306,7 +331,7 @@ int mars_context_destroy(struct mars_context *mars)
 
 	/* free allocated memory */
 	mars_free(mars->mpu_context_threads);
-	mars_ea_free(mars->kernel_params);
+	mars_ea_free(mars->kernel_params_ea);
 	mars_free(mars);
 
 	/* check if it is the shared context pointer and set to NULL */

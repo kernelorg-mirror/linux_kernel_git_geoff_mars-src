@@ -106,8 +106,8 @@
 struct mars_workload_queue_header {
 	uint64_t queue_ea;
 	uint64_t context_ea;
-	uint8_t flag;
-	uint8_t pad[MARS_WORKLOAD_QUEUE_HEADER_SIZE - 17];
+	uint32_t flag;
+	uint8_t pad[MARS_WORKLOAD_QUEUE_HEADER_SIZE - 20];
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_HEADER_ALIGN)));
 
 /* 128 byte workload queue block structure */
