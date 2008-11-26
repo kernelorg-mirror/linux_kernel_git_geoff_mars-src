@@ -46,6 +46,7 @@
 #define MARS_KERNEL_TICKS_FLAG_SYNC_BEGIN	0x1
 #define MARS_KERNEL_TICKS_FLAG_SYNC_END		0x2
 #define MARS_KERNEL_PARAMS_ALIGN		128
+#define MARS_KERNEL_PARAMS_SIZE			128
 
 /* mars kernel syscalls */
 struct mars_kernel_syscalls {
@@ -67,9 +68,11 @@ struct mars_kernel_ticks {
 /* mars kernel parameters */
 struct mars_kernel_params {
 	uint32_t kernel_id;
+	uint32_t pad1;
 	uint64_t mars_context_ea;
 	uint64_t workload_queue_ea;
 	struct mars_kernel_ticks kernel_ticks;
+	uint8_t pad2[MARS_KERNEL_PARAMS_SIZE - 32];
 } __attribute__((aligned(MARS_KERNEL_PARAMS_ALIGN)));
 
 /* mars module entry */

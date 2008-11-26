@@ -66,6 +66,7 @@
 
 #define MARS_WORKLOAD_QUEUE_ALIGN		128	/* align to 128 bytes */
 #define MARS_WORKLOAD_QUEUE_HEADER_ALIGN	128	/* align to 128 bytes */
+#define MARS_WORKLOAD_QUEUE_HEADER_SIZE		128	/* size of 128 bytes */
 #define MARS_WORKLOAD_QUEUE_BLOCK_ALIGN		128	/* align to 128 bytes */
 
 #define MARS_WORKLOAD_QUEUE_FLAG_NONE		0x0	/* no flag set */
@@ -106,6 +107,7 @@ struct mars_workload_queue_header {
 	uint64_t queue_ea;
 	uint64_t context_ea;
 	uint8_t flag;
+	uint8_t pad[MARS_WORKLOAD_QUEUE_HEADER_SIZE - 17];
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_HEADER_ALIGN)));
 
 /* 128 byte workload queue block structure */
