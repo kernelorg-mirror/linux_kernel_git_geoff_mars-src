@@ -81,6 +81,8 @@ set -x
 
 sed -e s,@version@,${version},g configure.ac.in > configure.ac
 
+ln -sf ../../scripts/acinclude.m4 .
+
 aclocal
 automake --foreign --add-missing --copy
 autoconf
