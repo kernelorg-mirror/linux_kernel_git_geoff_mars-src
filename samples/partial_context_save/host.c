@@ -64,8 +64,8 @@ static struct mars_context *mars_ctx;
 static struct mars_task_id task_id;
 static struct mars_task_context_save_unit MARS_TASK_CONTEXT_SAVE_PARTIAL[] =
 {
-	{ .addr = 0, .size = 0x1000 },
-	{ .addr = MARS_TASK_CONTEXT_SAVE_SIZE_MAX - 0x1000, .size = 0x1000 },
+	{ .addr = 0, .size = 0x10000 },
+	{ .addr = MARS_TASK_CONTEXT_SAVE_SIZE_MAX - 0x10000, .size = 0x10000 },
 	{ .addr = 0, .size = 0 },
 };
 
