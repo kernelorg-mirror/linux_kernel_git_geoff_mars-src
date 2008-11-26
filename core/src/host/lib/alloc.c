@@ -37,6 +37,8 @@
 
 #include <stdlib.h>
 
+#include "config.h"
+
 #include "mars/core.h"
 
 void *mars_malloc(size_t size)

@@ -38,6 +38,8 @@
 #include <stdlib.h>
 #include <malloc.h>
 
+#include "config.h"
+
 #include "mars/core.h"
 
 void *mars_ea_memalign(size_t boundary, size_t size)

@@ -39,6 +39,8 @@
 #include <stdint.h>
 #include <string.h>
 
+#include "config.h"
+
 #include "mars/dma.h"
 #include "mars/error.h"
 #include "mars/module.h"

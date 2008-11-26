@@ -37,6 +37,8 @@
 
 #include <spu_mfcio.h>
 
+#include "config.h"
+
 #include "mars/dma.h"
 #include "mars/error.h"
 #include "mars/mutex.h"
