@@ -69,7 +69,7 @@ int mars_task_create(struct mars_context *mars,
 	Elf32_Phdr *phdr_module, *phdr_task;
 
 	uint16_t workload_id;
-	struct mars_workload_context *workload;
+	uint64_t workload_ea;
 	struct mars_task_context *task;
 
 	const struct mars_task_context_save_unit *p = context_save_unit;
@@ -101,12 +101,12 @@ int mars_task_create(struct mars_context *mars,
 		return MARS_ERROR_FORMAT;
 
 	/* begin process to add the task to the workload queue */
-	ret = mars_workload_queue_add_begin(mars, &workload_id, &workload);
+	ret = mars_workload_queue_add_begin(mars, &workload_id, &workload_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* cast workload context to task context */
-	task = (struct mars_task_context *)workload;
+	task = mars_ea_to_ptr(workload_ea);
 
 	/* initialize the module elf parameters */
 	task->module.exec_ea =
@@ -203,7 +203,7 @@ int mars_task_destroy(struct mars_task_id *id)
 	int ret;
 	struct mars_context *mars;
 	struct mars_task_context *task;
-	struct mars_workload_context *workload;
+	uint64_t workload_ea;
 
 	/* check function params */
 	if (!id)
@@ -216,12 +216,12 @@ int mars_task_destroy(struct mars_task_id *id)
 
 	/* begin process to remove the task from the workload queue */
 	ret = mars_workload_queue_remove_begin(mars, id->workload_id,
-		&workload);
+		&workload_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* cast workload context to task context */
-	task = (struct mars_task_context *)workload;
+	task = mars_ea_to_ptr(workload_ea);
 
 	/* free the allocated context save area if it has one */
 	if (task->context_save_area_ea)
@@ -245,7 +245,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 	int ret;
 	struct mars_context *mars;
 	struct mars_task_context *task;
-	struct mars_workload_context *workload;
+	uint64_t workload_ea;
 
 	/* check function params */
 	if (!id)
@@ -258,12 +258,12 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 
 	/* begin process to schedule the workload in the workload queue */
 	ret = mars_workload_queue_schedule_begin(mars, id->workload_id,
-		priority, &workload);
+		priority, &workload_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* cast workload context to task context */
-	task = (struct mars_task_context *)workload;
+	task = mars_ea_to_ptr(workload_ea);
 
 	/* initialize task specific context variables */
 	task->stack = 0;
@@ -283,7 +283,7 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	int ret;
 	struct mars_context *mars;
 	struct mars_task_context *task;
-	struct mars_workload_context *workload;
+	uint64_t workload_ea;
 
 	/* check function params */
 	if (!id)
@@ -295,12 +295,12 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	mars = mars_ea_to_ptr(id->mars_context_ea);
 
 	/* blocking wait for workload completion */
-	ret = mars_workload_queue_wait(mars, id->workload_id, &workload);
+	ret = mars_workload_queue_wait(mars, id->workload_id, &workload_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* cast workload context to task context */
-	task = (struct mars_task_context *)workload;
+	task = mars_ea_to_ptr(workload_ea);
 
 	/* exit_code requested so return it to caller */
 	if (exit_code)
@@ -314,7 +314,7 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 	int ret;
 	struct mars_context *mars;
 	struct mars_task_context *task;
-	struct mars_workload_context *workload;
+	uint64_t workload_ea;
 
 	/* check function params */
 	if (!id)
@@ -326,12 +326,12 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 	mars = mars_ea_to_ptr(id->mars_context_ea);
 
 	/* non-blocking wait for workload completion */
-	ret = mars_workload_queue_try_wait(mars, id->workload_id, &workload);
+	ret = mars_workload_queue_try_wait(mars, id->workload_id, &workload_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* cast workload context to task context */
-	task = (struct mars_task_context *)workload;
+	task = mars_ea_to_ptr(workload_ea);
 
 	/* exit_code requested so return it to caller */
 	if (exit_code)

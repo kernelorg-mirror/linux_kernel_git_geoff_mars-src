@@ -79,7 +79,7 @@ extern "C" {
  * \ref mars_task_event_flag_clear.
  *
  * \param[in] mars		- pointer to MARS context
- * \param[out] event_flag	- address of pointer to event flag instance
+ * \param[out] event_flag_ea	- address of 64-bit address of event flag instance
  * \param[in] direction		- direction of the event flag
  * \param[in] clear_mode	- behavior of how the event flag is cleared
  * \return
@@ -88,7 +88,7 @@ extern "C" {
  * \n	MARS_ERROR_PARAMS	- invalid direction or clear mode specified
  */
 int mars_task_event_flag_create(struct mars_context *mars,
-				struct mars_task_event_flag **event_flag,
+				uint64_t *event_flag_ea,
 				uint8_t direction,
 				uint8_t clear_mode);
 
@@ -99,13 +99,13 @@ int mars_task_event_flag_create(struct mars_context *mars,
  * This function will free any resources allocated during creation of the task
  * event flag.
  *
- * \param[in] event_flag	- pointer to event flag instance
+ * \param[in] event_flag_ea	- 64-bit address of event flag instance
  * \return
  *	MARS_SUCCESS		- successfully destroyed event flag
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_ALIGN	- instance not properly aligned
  */
-int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag);
+int mars_task_event_flag_destroy(uint64_t event_flag_ea);
 
 /**
  * \ingroup group_mars_task_event_flag
@@ -119,15 +119,14 @@ int mars_task_event_flag_destroy(struct mars_task_event_flag *event_flag);
  * \e bits
  * - Specify only the bits you want to be cleared from the event flag bits.
  *
- * \param[in] event_flag	- pointer to event flag instance
+ * \param[in] event_flag_ea	- 64-bit address of event flag instance
  * \param[in] bits		- bits to clear
  * \return
  *	MARS_SUCCESS		- successfully cleared event flag bits
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  */
-int mars_task_event_flag_clear(struct mars_task_event_flag *event_flag,
-				uint32_t bits);
+int mars_task_event_flag_clear(uint64_t event_flag_ea, uint32_t bits);
 
 /**
  * \ingroup group_mars_task_event_flag
@@ -144,7 +143,7 @@ int mars_task_event_flag_clear(struct mars_task_event_flag *event_flag,
  * \e bits
  * - Specify only the bits you want to set in the event flag bits.
  *
- * \param[in] event_flag	- pointer to event flag instance
+ * \param[in] event_flag_ea	- 64-bit address of event flag instance
  * \param[in] bits		- bits to set
  * \return
  *	MARS_SUCCESS		- successfully cleared event flag bits
@@ -152,8 +151,7 @@ int mars_task_event_flag_clear(struct mars_task_event_flag *event_flag,
  * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  * \n	MARS_ERROR_STATE	- invalid direction
  */
-int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
-				uint32_t bits);
+int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits);
 
 /**
  * \ingroup group_mars_task_event_flag
@@ -182,7 +180,7 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
  * automatic clearing of bits (if \ref MARS_TASK_EVENT_FLAG_CLEAR_AUTO was
  * specified at creation).
  *
- * \param[in] event_flag	- pointer to event flag instance
+ * \param[in] event_flag_ea	- 64-bit address of event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
  * \param[out] bits		- pointer to instance to store bits upon release
@@ -193,7 +191,7 @@ int mars_task_event_flag_set(struct mars_task_event_flag *event_flag,
  * \n	MARS_ERROR_PARAMS	- invalid mask mode
  * \n	MARS_ERROR_STATE	- invalid direction
  */
-int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
+int mars_task_event_flag_wait(uint64_t event_flag_ea,
 				uint32_t mask, uint8_t mask_mode,
 				uint32_t *bits);
 
@@ -226,7 +224,7 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
  * automatic clearing of bits (if \ref MARS_TASK_EVENT_FLAG_CLEAR_AUTO was
  * specified at creation).
  *
- * \param[in] event_flag	- pointer to event flag instance
+ * \param[in] event_flag_ea	- 64-bit address of event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
  * \param[out] bits		- pointer to instance to store bits upon release
@@ -238,7 +236,7 @@ int mars_task_event_flag_wait(struct mars_task_event_flag *event_flag,
  * \n	MARS_ERROR_STATE	- invalid direction
  * \n	MARS_ERROR_BUSY		- event not yet received
  */
-int mars_task_event_flag_try_wait(struct mars_task_event_flag *event_flag,
+int mars_task_event_flag_try_wait(uint64_t event_flag_ea,
 				uint32_t mask, uint8_t mask_mode,
 				uint32_t *bits);
 

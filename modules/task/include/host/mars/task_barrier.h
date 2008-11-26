@@ -70,7 +70,7 @@ extern "C" {
  * - Total must be a value between 1 and \ref MARS_TASK_BARRIER_WAIT_MAX.
  *
  * \param[in] mars		- pointer to MARS context
- * \param[out] barrier		- address of pointer to barrier instance
+ * \param[out] barrier_ea	- address of 64-bit address of barrier instance
  * \param[in] total		- number of notifies before barrier released
  * \return
  *	MARS_SUCCESS		- successfully created barrier
@@ -78,7 +78,7 @@ extern "C" {
  * \n	MARS_ERROR_PARAMS	- total exceeds allowed limit
  */
 int mars_task_barrier_create(struct mars_context *mars,
-				struct mars_task_barrier **barrier,
+				uint64_t *barrier_ea,
 				uint32_t total);
 
 /**
@@ -88,13 +88,13 @@ int mars_task_barrier_create(struct mars_context *mars,
  * This function will free any resources allocated during creation of the task
  * barrier.
  *
- * \param[in] barrier		- pointer to barrier instance
+ * \param[in] barrier_ea	- 64-bit address of barrier instance
  * \return
  *	MARS_SUCCESS		- successfully destroyed barrier
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_ALIGN	- instance not properly aligned
  */
-int mars_task_barrier_destroy(struct mars_task_barrier *barrier);
+int mars_task_barrier_destroy(uint64_t barrier_ea);
 
 #if defined(__cplusplus)
 }

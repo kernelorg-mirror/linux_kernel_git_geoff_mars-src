@@ -48,15 +48,16 @@
 #include "task_semaphore_internal_types.h"
 
 int mars_task_semaphore_create(struct mars_context *mars,
-				struct mars_task_semaphore **semaphore_ret,
+				uint64_t *semaphore_ea_ret,
 				int32_t count)
 {
 	struct mars_task_semaphore *semaphore;
+	uint64_t semaphore_ea;
 
 	/* check function params */
 	if (!mars)
 		return MARS_ERROR_NULL;
-	if (!semaphore_ret)
+	if (!semaphore_ea_ret)
 		return MARS_ERROR_NULL;
 
 	/* allocate semaphore instance */
@@ -65,7 +66,9 @@ int mars_task_semaphore_create(struct mars_context *mars,
 	if (!semaphore)
 		return MARS_ERROR_MEMORY;
 
-	mars_mutex_reset((struct mars_mutex *)semaphore);
+	semaphore_ea = mars_ptr_to_ea(semaphore);
+
+	mars_mutex_reset(semaphore_ea);
 
 	/* initialize semaphore instance */
 	semaphore->mars_context_ea = mars_ptr_to_ea(mars);
@@ -73,18 +76,18 @@ int mars_task_semaphore_create(struct mars_context *mars,
 	semaphore->wait_count = 0;
 
 	/* return semaphore instance */
-	*semaphore_ret = semaphore;
+	*semaphore_ea_ret = semaphore_ea;
 
 	return MARS_SUCCESS;
 }
 
-int mars_task_semaphore_destroy(struct mars_task_semaphore *semaphore)
+int mars_task_semaphore_destroy(uint64_t semaphore_ea)
 {
 	/* check function params */
-	if (!semaphore)
+	if (!semaphore_ea)
 		return MARS_ERROR_NULL;
 
-	mars_ea_free(semaphore);
+	mars_ea_free(mars_ea_to_ptr(semaphore_ea));
 
 	return MARS_SUCCESS;
 }

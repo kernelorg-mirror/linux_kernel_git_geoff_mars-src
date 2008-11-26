@@ -46,15 +46,16 @@
 #include "task_barrier_internal_types.h"
 
 int mars_task_barrier_create(struct mars_context *mars,
-				struct mars_task_barrier **barrier_ret,
+				uint64_t *barrier_ea_ret,
 				uint32_t total)
 {
 	struct mars_task_barrier *barrier;
+	uint64_t barrier_ea;
 
 	/* check function params */
 	if (!mars)
 		return MARS_ERROR_NULL;
-	if (!barrier_ret)
+	if (!barrier_ea_ret)
 		return MARS_ERROR_NULL;
 	if (!total || total > MARS_TASK_BARRIER_WAIT_MAX)
 		return MARS_ERROR_PARAMS;
@@ -65,7 +66,9 @@ int mars_task_barrier_create(struct mars_context *mars,
 	if (!barrier)
 		return MARS_ERROR_MEMORY;
 
-	mars_mutex_reset((struct mars_mutex *)barrier);
+	barrier_ea = mars_ptr_to_ea(barrier);
+
+	mars_mutex_reset(barrier_ea);
 
 	/* initialize barrier instance */
 	barrier->mars_context_ea = mars_ptr_to_ea(mars);
@@ -76,18 +79,18 @@ int mars_task_barrier_create(struct mars_context *mars,
 	barrier->wait_count = 0;
 
 	/* return barrier instance pointer */
-	*barrier_ret = barrier;
+	*barrier_ea_ret = barrier_ea;
 
 	return MARS_SUCCESS;
 }
 
-int mars_task_barrier_destroy(struct mars_task_barrier *barrier)
+int mars_task_barrier_destroy(uint64_t barrier_ea)
 {
 	/* check function params */
-	if (!barrier)
+	if (!barrier_ea)
 		return MARS_ERROR_NULL;
 
-	mars_ea_free(barrier);
+	mars_ea_free(mars_ea_to_ptr(barrier_ea));
 
 	return MARS_SUCCESS;
 }
