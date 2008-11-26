@@ -35,6 +35,8 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include "config.h"
+
 #include <mars/core.h>
 #include <mars/error.h>
 #include <mars/mutex.h>

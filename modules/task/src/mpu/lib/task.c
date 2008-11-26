@@ -35,6 +35,8 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include "config.h"
+
 #include "mars/task.h"
 
 #include "task_module.h"

@@ -37,6 +37,8 @@
 
 #include <stdlib.h>
 
+#include "config.h"
+
 #include <mars/core.h>
 #include <mars/error.h>
 #include <mars/mutex.h>

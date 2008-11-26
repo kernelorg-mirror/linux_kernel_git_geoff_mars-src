@@ -39,6 +39,8 @@
 #include <libspe2.h>
 #include <string.h>
 
+#include "config.h"
+
 #include <mars/context.h>
 #include <mars/core.h>
 #include <mars/error.h>
