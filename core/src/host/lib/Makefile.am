@@ -68,8 +68,8 @@ pkginclude_HEADERS = \
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
-	-I$(srcdir)/../../../include/host \
 	-I$(srcdir)/../../../include/common \
+	-I$(srcdir)/../../../include/host \
 	-I$(srcdir)/../../../src/common
 
 AM_CFLAGS = \
@@ -96,12 +96,12 @@ libmars_core_la_SOURCES = \
 	mutex.c \
 	workload_queue.c
 
-nodist_libmars_core_la_SOURCES = \
-	mars_kernel.eo
+nodist_libmars_core_la_SOURCES = mars_kernel.eo
 
 libmars_core_la_DEPENDENCIES = mars_kernel.eo
 
 mars_kernel.eo: ${MARS_KERNEL}
+	@mkdir -p .libs
 	$(EMBEDSPU) $(CFLAGS) mars_kernel_entry  $< $@
 	$(EMBEDSPU) $(CFLAGS) -fPIC -DPIC mars_kernel_entry  $< .libs/$@
 
