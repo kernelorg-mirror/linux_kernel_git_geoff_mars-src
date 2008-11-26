@@ -58,9 +58,9 @@ static struct mars_context *mars_ctx;
 static struct mars_task_id task1_id;
 static struct mars_task_id task2_id;
 static struct mars_task_args task_args;
-static struct mars_task_event_flag *host_to_mpu;
-static struct mars_task_event_flag *mpu_to_host;
-static struct mars_task_event_flag *mpu_to_mpu;
+static uint64_t host_to_mpu;
+static uint64_t mpu_to_host;
+static uint64_t mpu_to_mpu;
 
 int main(void)
 {
@@ -112,16 +112,16 @@ int main(void)
 		return 1;
 	}
 
-	task_args.type.u64[0] = mars_ptr_to_ea(host_to_mpu);
-	task_args.type.u64[1] = mars_ptr_to_ea(mpu_to_mpu);
+	task_args.type.u64[0] = host_to_mpu;
+	task_args.type.u64[1] = mpu_to_mpu;
 	ret = mars_task_schedule(&task1_id, &task_args, 0);
 	if (ret) {
 		printf("MARS task 1 schedule failed! (%d)\n", ret);
 		return 1;
 	}
 
-	task_args.type.u64[0] = mars_ptr_to_ea(mpu_to_mpu);
-	task_args.type.u64[1] = mars_ptr_to_ea(mpu_to_host);
+	task_args.type.u64[0] = mpu_to_mpu;
+	task_args.type.u64[1] = mpu_to_host;
 	ret = mars_task_schedule(&task2_id, &task_args, 0);
 	if (ret) {
 		printf("MARS task 2 schedule failed! (%d)\n", ret);

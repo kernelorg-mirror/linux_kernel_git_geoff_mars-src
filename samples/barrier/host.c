@@ -43,7 +43,7 @@ extern struct spe_program_handle mpu_task_prog;
 static struct mars_context *mars_ctx;
 static struct mars_task_id task_id[NUM_TASKS];
 static struct mars_task_args task_args;
-static struct mars_task_barrier *barrier;
+static uint64_t barrier;
 
 int main(void)
 {
@@ -74,7 +74,7 @@ int main(void)
 			return 1;
 		}
 
-		task_args.type.u64[0] = mars_ptr_to_ea(barrier);
+		task_args.type.u64[0] = barrier;
 		task_args.type.u64[1] = i;
 		ret = mars_task_schedule(&task_id[i], &task_args, 0);
 		if (ret) {

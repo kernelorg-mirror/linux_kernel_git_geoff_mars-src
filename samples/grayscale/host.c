@@ -87,8 +87,8 @@ static struct mars_context *mars_ctx;
 static struct mars_task_id task1_id;
 static struct mars_task_id task2_id[NUM_TASKS] __attribute__((aligned(16)));
 static struct mars_task_args task_args;
-static struct mars_task_event_flag *event;
-static struct mars_task_queue *queue;
+static uint64_t event;
+static uint64_t queue;
 
 static grayscale_params_t grayscale_params __attribute__((aligned(16)));
 
@@ -138,8 +138,8 @@ void rgb2y(unsigned char *src, unsigned char *dst, int num)
 	}
 
 	grayscale_params.ea_task_id = mars_ptr_to_ea(&task2_id);
-	grayscale_params.ea_event   = mars_ptr_to_ea(event);
-	grayscale_params.ea_queue   = mars_ptr_to_ea(queue);
+	grayscale_params.ea_event   = event;
+	grayscale_params.ea_queue   = queue;
 	grayscale_params.ea_src     = mars_ptr_to_ea(src);
 	grayscale_params.ea_dst     = mars_ptr_to_ea(dst);
 	grayscale_params.num        = num;
