@@ -26,8 +26,8 @@
 
 #define INFO	\
 "\
-MARS Task Signal Sample						\n\
------------------------						\n\
+MARS Task Yield Sample						\n\
+----------------------						\n\
 This program shows a simple example of how MARS tasks can	\n\
 yield the execution right of the MPU program to let other	\n\
 MPU programs execute on the MPUs.				\n\
