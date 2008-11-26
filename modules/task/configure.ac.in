@@ -40,7 +40,7 @@ AC_INIT([mars-task], [@version@], [MARS <cbe-oss-dev@ozlabs.org>])
 
 AC_PREFIX_DEFAULT([/usr])
 
-AC_CONFIG_MARS
+AC_CONFIG_MARS_HOST
 
 AC_CONFIG_AUX_DIR([.])
 

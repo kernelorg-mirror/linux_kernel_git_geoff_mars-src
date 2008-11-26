@@ -38,7 +38,7 @@
 
 AC_INIT([mars], [@version@], [MARS <cbe-oss-dev@ozlabs.org>])
 
-AC_CONFIG_MARS
+AC_CONFIG_MARS_MPU
 
 AC_CONFIG_AUX_DIR([.])
 
