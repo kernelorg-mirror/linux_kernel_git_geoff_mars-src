@@ -144,7 +144,7 @@ int mars_task_create(struct mars_context *mars,
 			goto error_context_save_unit_addr_align;
 		}
 
-		context_save_area_size += context_save_unit->size;
+		context_save_area_size += p->size;
 		context_save_unit_count++;
 		p++;
 
