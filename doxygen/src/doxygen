@@ -834,10 +834,9 @@ Typical MARS task execution code will look like below.
 	/* sample host processor side host_prog.c */
 
 	struct mars_task_args task_args;        	/* MARS task args */
-	uint8_t task_priority = 0;			/* priority (0 to 255) */
 
 	/* Sets the task to a schedulable state */
-	ret = mars_task_schedule(&task_id, &task_args, task_priority);
+	ret = mars_task_schedule(&task_id, &task_args, 0);
 	if (ret != MARS_SUCCESS)			/* error checking */
 		return USER_DEFINED_ERROR;		/* schedule failed */
 
@@ -1034,7 +1033,7 @@ resources used by it.
 	/* sample host processor side host_prog.c */
 
 	/* Destroy the task previously created */
-	ret = mars_task_destroy(task_id);
+	ret = mars_task_destroy(&task_id);
 	if (ret != MARS_SUCCESS)			/* error checking */
 		return USER_DEFINED_ERROR;		/* destroy failed */
 \endcode
