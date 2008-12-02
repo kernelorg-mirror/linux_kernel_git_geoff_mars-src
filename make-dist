@@ -37,6 +37,9 @@ mv $DOXYGEN_DIR/mars-doxygen-$VERSION.tar.gz $DIST_DIR
 pushd $SAMPLES_DIR && make dist VERSION=$VERSION && popd
 mv $SAMPLES_DIR/mars-samples-$VERSION.tar.gz $DIST_DIR
 
+mkdir $DIST_DIR/scripts
+cp scripts/*.m4 $DIST_DIR/scripts/
+
 cp README $DIST_DIR
 sed -e "s,@version@,$VERSION,g" mars.spec.in > $DIST_DIR/mars.spec
 
