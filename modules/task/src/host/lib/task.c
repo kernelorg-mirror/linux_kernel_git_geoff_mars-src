@@ -136,7 +136,6 @@ int mars_task_create(struct mars_context *mars,
 		goto error_map_exec;
 	}
 	task->bss_size = phdr_task->p_memsz - phdr_task->p_filesz;
-	task->vaddr = phdr_task->p_vaddr;
 	task->entry = ehdr_task->e_entry;
 
 	/* initialize task id */

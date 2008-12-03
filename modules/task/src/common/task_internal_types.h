@@ -52,18 +52,16 @@
 
 struct mars_task_context {
 	struct mars_workload_module module;	/* workload module */
-	struct mars_task_id id;			/* task id */
-	struct mars_task_args args;		/* task args */
+	int32_t exit_code;			/* exit code */
 	uint64_t exec_ea;			/* ea of exec */
-	uint16_t exec_size;			/* text/data size of exec */
-	uint16_t bss_size;			/* bss size of exec */
-	uint32_t vaddr;				/* vaddr address of exec */
+	uint32_t exec_size;			/* text/data size of exec */
+	uint32_t bss_size;			/* bss size of exec */
 	uint32_t entry;				/* entry address of exec */
 	uint32_t stack;				/* stack pointer of exec */
 	uint64_t context_save_area_ea;		/* context save area */
 	uint64_t context_save_unit_ea;		/* context save unit list */
-	int32_t exit_code;			/* exit code */
-	uint8_t pad[4];				/* padding */
+	struct mars_task_id id;			/* task id */
+	struct mars_task_args args;		/* task args */
 } __attribute__((aligned(MARS_TASK_CONTEXT_ALIGN)));
 
 #endif
