@@ -42,8 +42,7 @@
 
 #define MARS_WORKLOAD_MODULE_ELF_VADDR		0x4000  /* elf vaddr */
 
-#define MARS_WORKLOAD_MODULE_SIZE		16	/* size of 16 bytes */
-#define MARS_WORKLOAD_MODULE_ALIGN		16	/* align to 16 bytes */
+#define MARS_WORKLOAD_MODULE_SIZE		20	/* size of 20 bytes */
 
 #define MARS_WORKLOAD_CONTEXT_SIZE		128	/* size of 128 bytes */
 #define MARS_WORKLOAD_CONTEXT_ALIGN		128	/* align to 128 bytes */
@@ -51,10 +50,10 @@
 /* mars workload module */
 struct mars_workload_module {
 	uint64_t exec_ea;	/* ea of exec */
-	uint16_t exec_size;	/* size of text and data of exec */
-	uint16_t bss_size;	/* size of bss in memory of exec */
+	uint32_t exec_size;	/* size of text and data of exec */
+	uint32_t bss_size;	/* size of bss in memory of exec */
 	uint32_t entry;		/* entry address of exec */
-} __attribute__((aligned(MARS_WORKLOAD_MODULE_ALIGN)));
+} __attribute__((packed));
 
 /* mars workload context */
 struct mars_workload_context {
