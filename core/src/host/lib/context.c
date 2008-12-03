@@ -50,7 +50,7 @@
 #include "context_internal_types.h"
 #include "kernel_internal_types.h"
 
-extern struct spe_program_handle mars_kernel_entry;
+extern const unsigned char mars_kernel_entry[];
 static struct mars_context *mars_shared_context;
 static pthread_mutex_t mars_mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -87,12 +87,16 @@ static void *mpu_context_thread(void *arg)
 	unsigned int entry = SPE_DEFAULT_ENTRY;
 	struct mars_kernel_params *params = (struct mars_kernel_params *)arg;
 	struct spe_context *spe;
+	spe_program_handle_t prog;
 
 	spe = spe_context_create(0, NULL);
 	if (!spe)
 		return (void *)MARS_ERROR_INTERNAL;
 
-	ret = spe_program_load(spe, &mars_kernel_entry);
+	memset(&prog, 0, sizeof(prog));
+	prog.handle_size = sizeof(prog);
+	prog.elf_image = (void *)mars_kernel_entry;
+	ret = spe_program_load(spe, &prog);
 	if (ret) {
 		spe_context_destroy(spe);
 		return (void *)MARS_ERROR_INTERNAL;

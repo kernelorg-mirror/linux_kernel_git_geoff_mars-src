@@ -90,7 +90,6 @@ For example, when using the Cell SDK toolchains use options similar to these:
 -------------------
   ./configure \
     --with-mars-platform=cell \
-    PPU_EMBEDSPU=ppu-embedspu \
     PPU_CC=ppu-gcc PPU_CFLAGS="-O3 -funroll-loops -m32" \
     SPU_CC=spu-gcc SPU_CFLAGS="-O3 -funroll-loops"
 
@@ -99,7 +98,6 @@ For example, when using the Cell SDK toolchains use options similar to these:
   ./configure \
     --libdir="/usr/lib64" \
     --with-mars-platform=cell \
-    PPU_EMBEDSPU=ppu-embedspu \
     PPU_CC=ppu-gcc PPU_CFLAGS="-O3 -funroll-loops -m64" \
     SPU_CC=spu-gcc SPU_CFLAGS="-O3 -funroll-loops"
 
