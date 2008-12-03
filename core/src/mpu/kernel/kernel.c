@@ -38,6 +38,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <string.h>
+#include <spu_mfcio.h>
 
 #include "config.h"
 
@@ -327,7 +328,7 @@ static int __attribute__((noinline)) scheduler(void)
 		return MARS_KERNEL_STATUS_IDLE;
 
 	/* load the exec code into mpu storage from host storage */
-	mars_dma_large_get_and_wait((void *)MARS_WORKLOAD_MODULE_BASE_ADDR,
+	mars_dma_get_and_wait((void *)MARS_WORKLOAD_MODULE_BASE_ADDR,
 		workload.module.exec_ea, workload.module.exec_size,
 		MARS_DMA_TAG);
 
