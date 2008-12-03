@@ -50,7 +50,7 @@
 
 #include "task_internal_types.h"
 
-extern struct spe_program_handle mars_task_module_entry;
+extern const unsigned char mars_task_module_entry[];
 
 const struct mars_task_context_save_unit mars_task_context_save_all[] =
 {
@@ -92,7 +92,7 @@ int mars_task_create(struct mars_context *mars,
 		return MARS_ERROR_PARAMS;
 
 	/* process elf header information */
-	ehdr_module = (Elf32_Ehdr *)mars_task_module_entry.elf_image;
+	ehdr_module = (Elf32_Ehdr *)mars_task_module_entry;
 	phdr_module = (Elf32_Phdr *)
 		((void *)ehdr_module + ehdr_module->e_phoff);
 
