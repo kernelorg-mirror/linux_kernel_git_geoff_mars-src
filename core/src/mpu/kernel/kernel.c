@@ -327,12 +327,12 @@ static int __attribute__((noinline)) scheduler(void)
 		return MARS_KERNEL_STATUS_IDLE;
 
 	/* load the exec code into mpu storage from host storage */
-	mars_dma_large_get_and_wait((void *)MARS_WORKLOAD_MODULE_ELF_VADDR,
+	mars_dma_large_get_and_wait((void *)MARS_WORKLOAD_MODULE_BASE_ADDR,
 		workload.module.exec_ea, workload.module.exec_size,
 		MARS_DMA_TAG);
 
 	/* 0 the bss section */
-	memset((void *)MARS_WORKLOAD_MODULE_ELF_VADDR +
+	memset((void *)MARS_WORKLOAD_MODULE_BASE_ADDR +
 		workload.module.exec_size, 0, workload.module.bss_size);
 
 	/* save kernel stack pointer */

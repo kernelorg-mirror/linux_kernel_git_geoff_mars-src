@@ -40,8 +40,7 @@
 
 #include <stdint.h>
 
-#define MARS_WORKLOAD_MODULE_ELF_VADDR		0x4000  /* elf vaddr */
-
+#define MARS_WORKLOAD_MODULE_BASE_ADDR		0x4000  /* module base addr */
 #define MARS_WORKLOAD_MODULE_SIZE		20	/* size of 20 bytes */
 
 #define MARS_WORKLOAD_CONTEXT_SIZE		128	/* size of 128 bytes */
