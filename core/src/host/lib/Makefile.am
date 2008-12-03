@@ -96,6 +96,7 @@ libmars_core_la_SOURCES = \
 	alloc.c \
 	context.c \
 	ea.c \
+	host_mutex.c \
 	mpu.c \
 	mutex.c \
 	workload_queue.c

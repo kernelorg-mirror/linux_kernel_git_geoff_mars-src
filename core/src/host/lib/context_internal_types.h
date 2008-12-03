@@ -48,6 +48,10 @@
 typedef pthread_t mars_mpu_context_t;
 #endif
 
+#ifdef HAVE_LIBPTHREAD
+typedef pthread_mutex_t mars_host_mutex_t;
+#endif
+
 struct mars_context {
 	/* parameters for the MARS kernel */
 	uint64_t kernel_params_ea;
@@ -64,5 +68,11 @@ struct mars_context {
 int mars_mpu_max(int *num);
 int mars_mpu_run(mars_mpu_context_t *mpu, uint64_t params_ea);
 int mars_mpu_wait(mars_mpu_context_t *mpu);
+
+
+extern mars_host_mutex_t mars_shared_context_lock;
+
+int mars_host_mutex_lock(mars_host_mutex_t *mutex);
+int mars_host_mutex_unlock(mars_host_mutex_t *mutex);
 
 #endif

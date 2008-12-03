@@ -36,7 +36,6 @@
  */
 
 #include <string.h>
-#include <pthread.h>
 #include <ppu_intrinsics.h>
 
 #include "config.h"
@@ -50,7 +49,6 @@
 #include "kernel_internal_types.h"
 
 static struct mars_context *mars_shared_context;
-static pthread_mutex_t mars_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 uint32_t mars_get_ticks(void)
 {
@@ -167,9 +165,9 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 		num_mpus = num_mpus_max;
 
 	/* lock mutex */
-	ret = pthread_mutex_lock(&mars_mutex);
-	if (ret)
-		return MARS_ERROR_INTERNAL;
+	ret = mars_host_mutex_lock(&mars_shared_context_lock);
+	if (ret != MARS_SUCCESS)
+		return ret;
 
 	/* shared context requested */
 	if (shared && mars_shared_context) {
@@ -236,15 +234,13 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 
 done:
 	/* unlock mutex */
-	ret = pthread_mutex_unlock(&mars_mutex);
-	if (ret) {
-		ret = MARS_ERROR_INTERNAL;
-		goto error_pthread_mutex_unlock;
-	}
+	ret = mars_host_mutex_unlock(&mars_shared_context_lock);
+	if (ret != MARS_SUCCESS)
+		goto error_shared_context_unlock;
 
 	return MARS_SUCCESS;
 
-error_pthread_mutex_unlock:
+error_shared_context_unlock:
 	mpu_contexts_destroy(mars);
 error_mpu_contexts_create:
 	mars_workload_queue_destroy(mars);
@@ -255,7 +251,7 @@ error_malloc_mpu_contexts:
 error_malloc_kernel_params:
 	mars_free(mars);
 error:
-	pthread_mutex_unlock(&mars_mutex);
+	mars_host_mutex_unlock(&mars_shared_context_lock);
 
 	return ret;
 }
@@ -269,9 +265,9 @@ int mars_context_destroy(struct mars_context *mars)
 		return MARS_ERROR_NULL;
 
 	/* lock mutex */
-	ret = pthread_mutex_lock(&mars_mutex);
-	if (ret)
-		return MARS_ERROR_INTERNAL;
+	ret = mars_host_mutex_lock(&mars_shared_context_lock);
+	if (ret != MARS_SUCCESS)
+		return ret;
 
 	/* decrement reference count */
 	mars->reference_count--;
@@ -305,14 +301,14 @@ int mars_context_destroy(struct mars_context *mars)
 
 done:
 	/* unlock mutex */
-	ret = pthread_mutex_unlock(&mars_mutex);
-	if (ret)
-		return MARS_ERROR_INTERNAL;
+	ret = mars_host_mutex_unlock(&mars_shared_context_lock);
+	if (ret != MARS_SUCCESS)
+		return ret;
 
 	return MARS_SUCCESS;
 
 error:
-	pthread_mutex_unlock(&mars_mutex);
+	mars_host_mutex_unlock(&mars_shared_context_lock);
 
 	return ret;
 }
