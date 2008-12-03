@@ -341,6 +341,9 @@ static int __attribute__((noinline)) scheduler(void)
 		"stqa	$sp, _kernel_stack;"
 	);
 
+	/* sync before executing loaded code */
+	spu_sync();
+
 	/* call module entry function */
 	((module_entry)workload.module.entry)(&kernel_syscalls);
 
