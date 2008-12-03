@@ -208,7 +208,7 @@ static void __attribute__((noinline)) context_save(void)
 			break;
 
 		/* request dma put of the context save unit specified */
-		mars_dma_large_put((void *)(MARS_TASK_ELF_VADDR + list[i].addr),
+		mars_dma_large_put((void *)(MARS_TASK_BASE_ADDR + list[i].addr),
 			task->context_save_area_ea + offset,
 			list[i].size, MARS_DMA_TAG);
 
@@ -235,7 +235,7 @@ static void __attribute__((noinline)) context_restore(void)
 			break;
 
 		/* request dma get of the context save unit specified */
-		mars_dma_large_get((void *)(MARS_TASK_ELF_VADDR + list[i].addr),
+		mars_dma_large_get((void *)(MARS_TASK_BASE_ADDR + list[i].addr),
 			task->context_save_area_ea + offset,
 			list[i].size, MARS_DMA_TAG);
 
@@ -424,11 +424,11 @@ void mars_module_main(void)
 	/* if stack pointer is uninitialized run fresh, otherwise resume */
 	if (!task->stack) {
 		/* dma the exec code into mpu storage from host storage */
-		mars_dma_large_get_and_wait((void *)MARS_TASK_ELF_VADDR,
+		mars_dma_large_get_and_wait((void *)MARS_TASK_BASE_ADDR,
 			task->exec_ea, task->exec_size, MARS_DMA_TAG);
 
 		/* 0 the bss section */
-		memset((void *)MARS_TASK_ELF_VADDR + task->exec_size, 0,
+		memset((void *)MARS_TASK_BASE_ADDR + task->exec_size, 0,
 			task->bss_size);
 
 		/* call entry function */

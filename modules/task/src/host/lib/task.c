@@ -101,8 +101,8 @@ int mars_task_create(struct mars_context *mars,
 		((void *)ehdr_task + ehdr_task->e_phoff);
 
 	if (phdr_module->p_type != PT_LOAD || phdr_task->p_type != PT_LOAD ||
-		phdr_module->p_vaddr != MARS_WORKLOAD_MODULE_ELF_VADDR ||
-		phdr_task->p_vaddr != MARS_TASK_ELF_VADDR)
+		phdr_module->p_vaddr != MARS_WORKLOAD_MODULE_BASE_ADDR ||
+		phdr_task->p_vaddr != MARS_TASK_BASE_ADDR)
 		return MARS_ERROR_FORMAT;
 
 	/* begin process to add the task to the workload queue */

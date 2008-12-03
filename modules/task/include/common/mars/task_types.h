@@ -48,9 +48,9 @@
 
 /**
  * \ingroup group_mars_task
- * \brief Virtual Address of task elf
+ * \brief Base address of task
  */
-#define MARS_TASK_ELF_VADDR			0x8000
+#define MARS_TASK_BASE_ADDR			0x8000
 
 /**
  * \ingroup group_mars_task
