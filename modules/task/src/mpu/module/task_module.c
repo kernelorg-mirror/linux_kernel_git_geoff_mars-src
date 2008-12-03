@@ -291,6 +291,9 @@ static void __attribute__((noinline)) context_resume(void)
 	asm volatile (
 		"lqa	$sp, _task_stack;"
 	);
+
+	/* sync before executing loaded code */
+	spu_sync();
 }
 
 static void __attribute__((noinline)) context_finish(void)
@@ -430,6 +433,9 @@ void mars_module_main(void)
 		/* 0 the bss section */
 		memset((void *)MARS_TASK_BASE_ADDR + task->exec_size, 0,
 			task->bss_size);
+
+		/* sync before executing loaded code */
+		spu_sync();
 
 		/* call entry function */
 		((mars_task_entry)task->entry)(
