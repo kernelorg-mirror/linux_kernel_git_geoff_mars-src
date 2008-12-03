@@ -65,7 +65,7 @@ static struct mars_task_id task_id;
 static struct mars_task_context_save_unit MARS_TASK_CONTEXT_SAVE_PARTIAL[] =
 {
 	{ .addr = 0, .size = 0x10000 },
-	{ .addr = MARS_TASK_CONTEXT_SAVE_SIZE_MAX - 0x10000, .size = 0x10000 },
+	{ .addr = MARS_TASK_CONTEXT_SAVE_SIZE_MAX - 0x12000, .size = 0x12000 },
 	{ .addr = 0, .size = 0 },
 };
 
@@ -115,12 +115,16 @@ int main(void)
 	}
 
 	TIMER_START(timer);
-	run_task_switch(MARS_TASK_CONTEXT_SAVE_ALL);
+	ret = run_task_switch(MARS_TASK_CONTEXT_SAVE_ALL);
+	if (ret)
+		return 1;
 	TIMER_STOP(timer);
 	printf("Full Context Save took    - %.0f us\n\n", (float)timer);
 
 	TIMER_START(timer);
-	run_task_switch(MARS_TASK_CONTEXT_SAVE_PARTIAL);
+	ret = run_task_switch(MARS_TASK_CONTEXT_SAVE_PARTIAL);
+	if (ret)
+		return 1;
 	TIMER_STOP(timer);
 	printf("Partial Context Save took - %.0f us\n", (float)timer);
 
