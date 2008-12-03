@@ -168,6 +168,11 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code);
  */
 int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code);
 
+/**
+ * \ingroup group_mars_task
+ */
+uint32_t mars_task_get_ticks(void);
+
 #if defined(__cplusplus)
 }
 #endif

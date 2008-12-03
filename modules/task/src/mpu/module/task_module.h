@@ -54,6 +54,7 @@
 
 /* mars task module syscalls */
 struct mars_task_module_syscalls {
+	uint32_t			(*get_ticks)(void);
 	uint32_t			(*get_kernel_id)(void);
 	struct mars_task_context *	(*get_task)(void);
 	struct mars_task_context *	(*get_task_by_id)

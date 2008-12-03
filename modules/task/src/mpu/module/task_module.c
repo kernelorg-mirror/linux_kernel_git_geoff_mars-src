@@ -51,6 +51,11 @@ static struct mars_task_context_save_unit list[MARS_TASK_CONTEXT_SAVE_UNIT_MAX];
 typedef void (*mars_task_entry)(struct mars_task_args *args,
 	struct mars_task_module_syscalls *task_module_syscalls);
 
+static uint32_t get_ticks(void)
+{
+	return mars_module_get_ticks();
+}
+
 static uint32_t get_kernel_id(void)
 {
 	return mars_module_get_kernel_id();
@@ -391,6 +396,7 @@ static int task_signal_try_wait(void)
 
 static struct mars_task_module_syscalls task_module_syscalls =
 {
+	get_ticks,
 	get_kernel_id,
 	get_task,
 	get_task_by_id,

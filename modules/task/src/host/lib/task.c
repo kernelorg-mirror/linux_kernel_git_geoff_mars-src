@@ -370,3 +370,8 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 
 	return MARS_SUCCESS;
 }
+
+uint32_t mars_task_get_ticks(void)
+{
+	return mars_get_ticks();
+}

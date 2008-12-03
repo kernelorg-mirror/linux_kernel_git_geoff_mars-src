@@ -229,6 +229,17 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code);
 
 /**
  * \ingroup group_mars_task
+ * \brief <b>[host/MPU]</b> Gets tick counter value.
+ *
+ * \note Counter's frequency depends on runtime environment.
+ *
+ * \return
+ *	uint32_t		- 32-bit tick counter value
+ */
+uint32_t mars_task_get_ticks(void);
+
+/**
+ * \ingroup group_mars_task
  * \brief <b>[MPU]</b> Gets id of kernel that the task is being executed on.
  *
  * \return
