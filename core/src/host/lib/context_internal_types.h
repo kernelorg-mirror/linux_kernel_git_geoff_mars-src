@@ -39,7 +39,14 @@
 #define MARS_CONTEXT_INTERNAL_TYPES_H
 
 #include <stdint.h>
+
+#ifdef HAVE_PTHREAD_H
 #include <pthread.h>
+#endif
+
+#ifdef HAVE_LIBSPE2
+typedef pthread_t mars_mpu_context_t;
+#endif
 
 struct mars_context {
 	/* parameters for the MARS kernel */
@@ -47,11 +54,15 @@ struct mars_context {
 	/* process queue where process requests are added */
 	uint64_t workload_queue_ea;
 	/* array of mpu context threads */
-	pthread_t *mpu_context_threads;
+	mars_mpu_context_t *mpu_contexts;
 	/* num of mpu context threads */
 	uint32_t mpu_context_count;
 	/* reference count */
 	uint32_t reference_count;
 };
+
+int mars_mpu_max(int *num);
+int mars_mpu_run(mars_mpu_context_t *mpu, uint64_t params_ea);
+int mars_mpu_wait(mars_mpu_context_t *mpu);
 
 #endif

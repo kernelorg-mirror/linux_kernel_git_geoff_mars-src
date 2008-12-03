@@ -96,6 +96,7 @@ libmars_core_la_SOURCES = \
 	alloc.c \
 	context.c \
 	ea.c \
+	mpu.c \
 	mutex.c \
 	workload_queue.c
 
@@ -119,8 +120,6 @@ mars_kernel.c: ${MARS_KERNEL}
 libmars_core_la_LDFLAGS = \
 	-version-info 1:0:0 \
 	-Wl,-Map -Wl,$@.map -Wl,--cref
-
-libmars_core_la_LIBADD = -lspe2
 
 BUILT_SOURCES = mars_kernel.c
 

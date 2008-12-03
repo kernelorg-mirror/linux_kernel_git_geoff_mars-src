@@ -40,6 +40,23 @@ AC_INIT([mars], [@version@], [MARS <cbe-oss-dev@ozlabs.org>])
 
 AC_CONFIG_MARS_HOST
 
+# OS specific checks
+case "$host_os" in
+     cygwin* | mingw*)
+	;;
+     *)
+	AC_CHECK_HEADERS(pthread.h)
+	AC_CHECK_LIB(pthread, pthread_create)
+	;;
+esac
+
+# Platform specific checks
+case "$with_mars_platform" in
+     cell)
+	AC_CHECK_LIB(spe2, spe_context_create)
+	;;
+esac
+
 AC_CONFIG_AUX_DIR([.])
 
 AC_PROG_LIBTOOL

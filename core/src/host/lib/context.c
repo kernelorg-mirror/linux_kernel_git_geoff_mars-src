@@ -37,7 +37,6 @@
 
 #include <string.h>
 #include <pthread.h>
-#include <libspe2.h>
 #include <ppu_intrinsics.h>
 
 #include "config.h"
@@ -50,7 +49,6 @@
 #include "context_internal_types.h"
 #include "kernel_internal_types.h"
 
-extern const unsigned char mars_kernel_entry[];
 static struct mars_context *mars_shared_context;
 static pthread_mutex_t mars_mutex = PTHREAD_MUTEX_INITIALIZER;
 
@@ -81,40 +79,6 @@ static void kernel_ticks_sync(uint64_t kernel_ticks_ea)
 	mars_ea_put_uint32(flag_ea, MARS_KERNEL_TICKS_FLAG_SYNC_END);
 }
 
-static void *mpu_context_thread(void *arg)
-{
-	int ret;
-	unsigned int entry = SPE_DEFAULT_ENTRY;
-	struct mars_kernel_params *params = (struct mars_kernel_params *)arg;
-	struct spe_context *spe;
-	spe_program_handle_t prog;
-
-	spe = spe_context_create(0, NULL);
-	if (!spe)
-		return (void *)MARS_ERROR_INTERNAL;
-
-	memset(&prog, 0, sizeof(prog));
-	prog.handle_size = sizeof(prog);
-	prog.elf_image = (void *)mars_kernel_entry;
-	ret = spe_program_load(spe, &prog);
-	if (ret) {
-		spe_context_destroy(spe);
-		return (void *)MARS_ERROR_INTERNAL;
-	}
-
-	ret = spe_context_run(spe, &entry, 0, params, NULL, NULL);
-	if (ret) {
-		spe_context_destroy(spe);
-		return (void *)MARS_ERROR_INTERNAL;
-	}
-
-	ret = spe_context_destroy(spe);
-	if (ret)
-		return (void *)MARS_ERROR_INTERNAL;
-
-	return (void *)MARS_SUCCESS;
-}
-
 static int mpu_single_context_create(struct mars_context *mars, int index)
 {
 	int ret;
@@ -136,11 +100,9 @@ static int mpu_single_context_create(struct mars_context *mars, int index)
 	mars_ea_put(params_ea, params, sizeof(struct mars_kernel_params));
 	mars_ea_sync();
 
-	ret = pthread_create(&mars->mpu_context_threads[index], NULL,
-			     mpu_context_thread,
-			     (void *)(uintptr_t)params_ea);
-	if (ret)
-		return MARS_ERROR_INTERNAL;
+	ret = mars_mpu_run(&mars->mpu_contexts[index], params_ea);
+	if (ret != MARS_SUCCESS)
+		return ret;
 
 	kernel_ticks_sync(params_ea +
 			  offsetof(struct mars_kernel_params, kernel_ticks));
@@ -156,7 +118,7 @@ static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 	/* create threads for each mpu context */
 	for (i = mars->mpu_context_count; i < num_mpus; i++) {
 		ret = mpu_single_context_create(mars, i);
-		if (ret)
+		if (ret != MARS_SUCCESS)
 			return ret;
 		mars->mpu_context_count++;
 	}
@@ -167,7 +129,6 @@ static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 static int mpu_contexts_destroy(struct mars_context *mars)
 {
 	int ret;
-	void *p_ret;
 	unsigned int i;
 
 	/* shutdown the workload queue so mpu context threads exit */
@@ -177,9 +138,9 @@ static int mpu_contexts_destroy(struct mars_context *mars)
 
 	/* join all mpu context threads */
 	for (i = 0; i < mars->mpu_context_count; i++) {
-		ret = pthread_join(mars->mpu_context_threads[i], &p_ret);
-		if (ret || p_ret)
-			return MARS_ERROR_INTERNAL;
+		ret = mars_mpu_wait(&mars->mpu_contexts[i]);
+		if (ret != MARS_SUCCESS)
+			return ret;
 	}
 
 	return MARS_SUCCESS;
@@ -197,9 +158,9 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 		return MARS_ERROR_NULL;
 
 	/* check number of mpus to use */
-	num_mpus_max = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
-	if (num_mpus_max <= 0)
-		return MARS_ERROR_INTERNAL;
+	ret = mars_mpu_max(&num_mpus_max);
+	if (ret != MARS_SUCCESS)
+		return ret;
 	if (num_mpus_max < (int)num_mpus)
 		return MARS_ERROR_PARAMS;
 	if (!num_mpus)
@@ -249,11 +210,11 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 	}
 
 	/* allocate mpu context thread array */
-	mars->mpu_context_threads = (pthread_t *)
-		mars_malloc(sizeof(pthread_t) * num_mpus_max);
-	if (!mars->mpu_context_threads) {
+	mars->mpu_contexts = (mars_mpu_context_t *)
+		mars_malloc(sizeof(mars_mpu_context_t) * num_mpus_max);
+	if (!mars->mpu_contexts) {
 		ret = MARS_ERROR_MEMORY;
-		goto error_malloc_mpu_context_threads;
+		goto error_malloc_mpu_contexts;
 	}
 
 	/* create workload queue */
@@ -288,8 +249,8 @@ error_pthread_mutex_unlock:
 error_mpu_contexts_create:
 	mars_workload_queue_destroy(mars);
 error_workload_queue_create:
-	mars_free(mars->mpu_context_threads);
-error_malloc_mpu_context_threads:
+	mars_free(mars->mpu_contexts);
+error_malloc_mpu_contexts:
 	mars_ea_free(mars->kernel_params_ea);
 error_malloc_kernel_params:
 	mars_free(mars);
@@ -334,7 +295,7 @@ int mars_context_destroy(struct mars_context *mars)
 	}
 
 	/* free allocated memory */
-	mars_free(mars->mpu_context_threads);
+	mars_free(mars->mpu_contexts);
 	mars_ea_free(mars->kernel_params_ea);
 	mars_free(mars);
 
