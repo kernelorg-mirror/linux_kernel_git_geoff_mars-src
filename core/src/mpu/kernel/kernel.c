@@ -81,6 +81,11 @@ static void module_exit(uint8_t state)
 	);
 }
 
+static uint32_t get_ticks(void)
+{
+	return kernel_params.kernel_ticks.offset - spu_read_decrementer();
+}
+
 static uint64_t get_mars_context_ea(void)
 {
 	return kernel_params.mars_context_ea;
@@ -114,6 +119,7 @@ static struct mars_workload_queue_block *get_workload_queue_block(void)
 static struct mars_kernel_syscalls kernel_syscalls =
 {
 	module_exit,
+	get_ticks,
 	get_mars_context_ea,
 	get_kernel_id,
 	get_workload_id,

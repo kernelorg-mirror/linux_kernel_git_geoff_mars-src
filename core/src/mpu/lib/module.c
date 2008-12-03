@@ -86,6 +86,11 @@ void mars_module_entry(struct mars_kernel_syscalls *syscalls)
 	(*kernel_syscalls->module_exit)(MARS_WORKLOAD_STATE_FINISHED);
 }
 
+uint32_t mars_module_get_ticks(void)
+{
+	return (*kernel_syscalls->get_ticks)();
+}
+
 uint64_t mars_module_get_mars_context_ea(void)
 {
 	return (*kernel_syscalls->get_mars_context_ea)();

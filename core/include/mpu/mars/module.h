@@ -54,6 +54,7 @@ extern "C" {
 
 void mars_module_main(void);
 
+uint32_t mars_module_get_ticks(void);
 uint64_t mars_module_get_mars_context_ea(void);
 uint32_t mars_module_get_kernel_id(void);
 uint16_t mars_module_get_workload_id(void);
