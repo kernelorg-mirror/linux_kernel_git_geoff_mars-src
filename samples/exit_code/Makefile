@@ -23,7 +23,7 @@
 #
 
 sample = exit_code
-sample_objs = host.o mpu_task1.eo mpu_task2.eo
+sample_objs = host.o mpu_task1.task_eo mpu_task2.task_eo
 
 include ../config.mk
 include ../rules.mk

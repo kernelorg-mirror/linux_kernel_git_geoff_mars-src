@@ -23,7 +23,7 @@
 #
 
 sample = semaphore
-sample_objs = host.o mpu_task.eo
+sample_objs = host.o mpu_task.task_eo
 
 include ../config.mk
 include ../rules.mk

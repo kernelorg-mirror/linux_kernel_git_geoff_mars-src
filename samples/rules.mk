@@ -22,14 +22,30 @@
 #  THE SOFTWARE.
 #
 
-.SUFFIXES: .o .eo .spu .spu_o
+.SUFFIXES: .o .mpu_eo .mpu .mpu_o .wm_eo .wm .wm_o .task_eo .task .task_o
+
 .c.o:
 	$(PPU_CC) $(PPU_CFLAGS) -c -o $@ $<
-.c.spu_o:
+
+.c.mpu_o:
 	$(SPU_CC) $(SPU_CFLAGS) -c -o $@ $<
-.spu_o.spu:
+.mpu_o.mpu:
 	$(SPU_CC) $(SPU_CFLAGS) -o $@ $< $(SPU_LDFLAGS)
-.spu.eo:
+.mpu.mpu_eo:
+	$(PPU_EMBEDSPU) $(PPU_CFLAGS) $*_prog $< $@
+
+.c.wm_o:
+	$(SPU_CC) $(SPU_WM_CFLAGS) -c -o $@ $<
+.wm_o.wm:
+	$(SPU_CC) $(SPU_WM_CFLAGS) -o $@ $< $(SPU_WM_LDFLAGS)
+.wm.wm_eo:
+	$(PPU_EMBEDSPU) $(PPU_CFLAGS) $*_prog $< $@
+
+.c.task_o:
+	$(SPU_CC) $(SPU_TASK_CFLAGS) -c -o $@ $<
+.task_o.task:
+	$(SPU_CC) $(SPU_TASK_CFLAGS) -o $@ $< $(SPU_TASK_LDFLAGS)
+.task.task_eo:
 	$(PPU_EMBEDSPU) $(PPU_CFLAGS) $*_prog $< $@
 
 .SECONDARY:
@@ -44,4 +60,4 @@ check: $(sample)
 	./$(sample)
 
 clean:
-	-rm -f *.o *.spu_o *.spu *.eo $(sample)
+	-rm -f *.o *.mpu_o *.mpu *.wm_o *.wm *.task_o *.task *.*_eo $(sample)

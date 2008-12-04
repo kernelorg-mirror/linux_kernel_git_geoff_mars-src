@@ -23,7 +23,7 @@
 #
 
 sample = mandelbrot
-sample_objs = host.o mpu_grayscale.eo mpu_mandelbrot.eo
+sample_objs = host.o mpu_grayscale.task_eo mpu_mandelbrot.task_eo
 
 include ../config.mk
 include ../rules.mk

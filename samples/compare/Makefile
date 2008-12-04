@@ -23,19 +23,9 @@
 #
 
 sample = compare
-sample_objs = host.c mpu_task_libmars.eo mpu_task_libspe2.eo
+sample_objs = host.c mpu_task_libmars.task_eo mpu_task_libspe2.mpu_eo
 
 all: $(sample)
-	rm mpu_task_libspe2.spu_o  mpu_task_libspe2.spu
-
-mpu_task_libspe2.spu_o: mpu_task_libspe2.c
-	$(SPU_CC) $(SPU_CFLAGS) -c -o mpu_task_libspe2.spu_o mpu_task_libspe2.c
-
-mpu_task_libspe2.spu: mpu_task_libspe2.spu_o
-	$(SPU_CC) $(SPU_CFLAGS) -o mpu_task_libspe2.spu mpu_task_libspe2.spu_o
-
-mpu_task_libspe2.eo: mpu_task_libspe2.spu
-	$(PPU_EMBEDSPU) $(PPU_CFLAGS) mpu_task_libspe2_prog mpu_task_libspe2.spu mpu_task_libspe2.eo
 
 include ../config.mk
 include ../rules.mk
