@@ -40,6 +40,7 @@ SUBDIRS = \
 	schedule \
 	semaphore \
 	signal \
+	workload_module \
 	yield
 
 .PHONY: all clean test dist dist-clean
