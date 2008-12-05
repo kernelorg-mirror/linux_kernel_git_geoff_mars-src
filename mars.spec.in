@@ -9,7 +9,7 @@ Source0: ftp://ftp.infradead.org/pub/Sony-PS3/mars/%{version}/mars-src-%{version
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root
 
 Requires: libspe2
-BuildRequires: ppu-gcc, spu-gcc, libspe2-devel, doxygen, inkscape
+BuildRequires: ppu-gcc, spu-gcc, libspe2-devel, doxygen, librsvg2
 
 %define __os_install_post	/usr/lib/rpm/brp-compress
 
@@ -68,7 +68,7 @@ make
 cd ..
 
 cd doxygen
-make VERSION=%{version} INKSCAPE="inkscape --without-gui"
+make VERSION=%{version}
 cd ..
 
 cd samples

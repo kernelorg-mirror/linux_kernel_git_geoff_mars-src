@@ -35,7 +35,7 @@ DOXY_HTML_DIR	= $(DOXY_PACKAGE)/html
 DOXY_SRC_DIR	= src
 DOXY_SRC_IMAGES	= `ls $(DOXY_SRC_DIR)/*.svg | sed 's,.svg,,g'`
 
-INKSCAPE	= /usr/bin/inkscape
+RSVG_CONVERT	= rsvg-convert
 
 .PHONY: all clean docs docs-dist docs-dist-clean dist dist-clean
 
@@ -48,7 +48,7 @@ all:	clean
 
 	# Convert SVG images to PNG images
 	@for img in $(DOXY_SRC_IMAGES); \
-		do $(INKSCAPE) --export-png=$$img.png $$img.svg || exit 1; \
+		do $(RSVG_CONVERT) -f png -o $$img.png $$img.svg || exit 1; \
 	done
 
 	# Create doxygen doc
