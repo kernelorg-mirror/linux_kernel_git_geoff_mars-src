@@ -27,6 +27,7 @@ PACKAGE		= mars-doxygen-$(VERSION)
 
 MARS_SRC_DIR	= `cd .. && pwd`
 MARS_CORE_DIR	= $(MARS_SRC_DIR)/core
+MARS_TASK_DIR	= $(MARS_SRC_DIR)/modules/task
 
 DOXY_PACKAGE	= mars-docs-$(VERSION)
 DOXY_LICENSE	= fdl.txt
@@ -54,6 +55,7 @@ all:	clean
 	# Create doxygen doc
 	@sed \
 		-e s,@MARS_CORE_DIR@,$(MARS_CORE_DIR),g \
+		-e s,@MARS_TASK_DIR@,$(MARS_TASK_DIR),g \
 		-e s,@DOXY_SRC_DIR@,$(DOXY_SRC_DIR),g \
 		-e s,@DOXY_HTML_DIR@,$(DOXY_HTML_DIR),g \
 		$(DOXY_CONFIG).in > $(DOXY_CONFIG)
