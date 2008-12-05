@@ -95,6 +95,7 @@ libmars_core_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
 	alloc.c \
 	context.c \
+	context_internal_types.h \
 	ea.c \
 	host_mutex.c \
 	mpu.c \
