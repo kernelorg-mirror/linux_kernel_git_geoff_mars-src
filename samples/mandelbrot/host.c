@@ -223,7 +223,7 @@ static inline void process_grayscale()
 		grayscale_params[i].line_count = lines_per_task;
 
 		task_args.type.u64[0] = mars_ptr_to_ea(&grayscale_params[i]);
-		mars_task_schedule(&grayscale_task_id[i], &task_args, 0);
+		ret = mars_task_schedule(&grayscale_task_id[i], &task_args, 0);
 		if (ret) {
 			printf("MARS task schedule failed! (%d)\n", ret);
 			exit(1);
