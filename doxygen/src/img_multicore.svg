@@ -10,6 +10,19 @@
    id="svg2366">
   <defs
      id="defs2368">
+    <marker
+       markerUnits="strokeWidth"
+       refX="0"
+       refY="5"
+       markerWidth="5"
+       markerHeight="5"
+       orient="auto"
+       viewBox="0 0 10 10"
+       id="Triangle">
+      <path
+         d="M 0,0 L 10,5 L 0,10 L 0,0 z "
+         id="path7" />
+    </marker>
     <linearGradient
        x1="26"
        y1="0"
@@ -74,18 +87,6 @@
        xlink:href="#Grad22"
        gradientUnits="userSpaceOnUse"
        gradientTransform="matrix(0.1983726,0,0,5.8322413e-2,200.62226,141.67491)" />
-    <marker
-       refX="0"
-       refY="0"
-       orient="auto"
-       style="overflow:visible"
-       id="TriangleOutM">
-      <path
-         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
-         transform="scale(0.4,0.4)"
-         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
-         id="path12924" />
-    </marker>
     <linearGradient
        x1="130"
        y1="0"
@@ -146,18 +147,6 @@
        id="linearGradient15310"
        xlink:href="#Grad2"
        gradientUnits="userSpaceOnUse" />
-    <marker
-       refX="0"
-       refY="0"
-       orient="auto"
-       style="overflow:visible"
-       id="TriangleInM">
-      <path
-         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
-         transform="scale(-0.4,-0.4)"
-         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
-         id="path12915" />
-    </marker>
     <linearGradient
        x1="35.780201"
        y1="0"
@@ -514,407 +503,525 @@
        xlink:href="#Grad22"
        gradientUnits="userSpaceOnUse"
        gradientTransform="matrix(0.9192617,0,0,1.4761406,324.95522,238.35666)" />
+    <linearGradient
+       x1="35.780201"
+       y1="0"
+       x2="35.780201"
+       y2="22"
+       id="linearGradient2416"
+       xlink:href="#Grad22"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9192617,0,0,1.4761406,303.00491,233.25073)" />
+    <linearGradient
+       x1="62.5"
+       y1="0"
+       x2="62.5"
+       y2="180"
+       id="linearGradient2420"
+       xlink:href="#Grad19"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7544206,0,0,0.4104969,287.73481,204.46234)" />
+    <linearGradient
+       x1="35.780201"
+       y1="0"
+       x2="35.780201"
+       y2="22"
+       id="linearGradient2425"
+       xlink:href="#Grad22"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9192617,0,0,1.4761406,303.00491,143.34715)" />
+    <linearGradient
+       x1="62.5"
+       y1="0"
+       x2="62.5"
+       y2="180"
+       id="linearGradient2428"
+       xlink:href="#Grad19"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7544206,0,0,0.4104969,287.73481,114.55876)" />
+    <linearGradient
+       x1="35.780201"
+       y1="0"
+       x2="35.780201"
+       y2="22"
+       id="linearGradient2433"
+       xlink:href="#Grad22"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9192617,0,0,1.4761406,302.49981,52.938505)" />
+    <linearGradient
+       x1="62.5"
+       y1="0"
+       x2="62.5"
+       y2="180"
+       id="linearGradient2436"
+       xlink:href="#Grad19"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7544206,0,0,0.4104969,287.22971,24.150108)" />
+    <linearGradient
+       x1="35.780201"
+       y1="0"
+       x2="35.780201"
+       y2="22"
+       id="linearGradient2460"
+       xlink:href="#Grad22"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9192617,0,0,1.4761406,33.178162,232.61571)" />
+    <linearGradient
+       x1="62.5"
+       y1="0"
+       x2="62.5"
+       y2="180"
+       id="linearGradient2463"
+       xlink:href="#Grad19"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7544206,0,0,0.4104969,17.908062,203.82732)" />
+    <linearGradient
+       x1="35.780201"
+       y1="0"
+       x2="35.780201"
+       y2="22"
+       id="linearGradient2468"
+       xlink:href="#Grad22"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9192617,0,0,1.4761406,33.178162,142.71213)" />
+    <linearGradient
+       x1="62.5"
+       y1="0"
+       x2="62.5"
+       y2="180"
+       id="linearGradient2471"
+       xlink:href="#Grad19"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7544206,0,0,0.4104969,17.908062,113.92374)" />
+    <linearGradient
+       x1="35.780201"
+       y1="0"
+       x2="35.780201"
+       y2="22"
+       id="linearGradient2476"
+       xlink:href="#Grad22"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9192617,0,0,1.4761406,32.673062,52.303485)" />
+    <linearGradient
+       x1="62.5"
+       y1="0"
+       x2="62.5"
+       y2="180"
+       id="linearGradient2479"
+       xlink:href="#Grad19"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.7544206,0,0,0.4104969,17.402962,23.515091)" />
+    <linearGradient
+       x1="41"
+       y1="0"
+       x2="41"
+       y2="525"
+       id="linearGradient2495"
+       xlink:href="#Grad1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9504328,0,0,8.0765897e-2,161.45204,140.27401)" />
+    <linearGradient
+       x1="200"
+       y1="0"
+       x2="200"
+       y2="567.00299"
+       id="linearGradient2498"
+       xlink:href="#Grad0"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.2431284,0,0,0.1987213,151.29116,94.828895)" />
   </defs>
   <g
-     transform="translate(-0.7371007,11.056511)"
-     id="layer1">
-    <g
-       transform="matrix(0.9339411,0,0,0.9728966,561.57071,495.79546)"
-       id="g1249" />
-    <g
-       transform="translate(-21.213204,-16.162441)"
-       id="g3589">
-      <path
-         d="M 173.24147,99.934825 C 173.24147,99.934825 270.49283,99.934825 270.49283,99.934825 C 270.49283,99.934825 270.49283,212.6104 270.49283,212.6104 C 270.49283,212.6104 173.24147,212.6104 173.24147,212.6104 C 173.24147,212.6104 173.24147,99.934825 173.24147,99.934825 z "
-         style="fill:url(#linearGradient3670);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path15" />
-      <path
-         d="M 183.40235,145.37994 C 183.40235,145.37994 261.33784,145.37994 261.33784,145.37994 C 261.33784,145.37994 261.33784,187.78204 261.33784,187.78204 C 261.33784,187.78204 183.40235,187.78204 183.40235,187.78204 C 183.40235,187.78204 183.40235,145.37994 183.40235,145.37994 z "
-         style="fill:url(#linearGradient3672);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path30" />
-      <text
-         x="191.61342"
-         y="148.93187"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px"
-         id="text330">
-        <tspan
-           x="214.26631"
-           y="157.85155"
-           style="font-size:10.48541832px"
-           id="tspan332">h</tspan>
-        <tspan
-           x="220.98357"
-           y="157.85155"
-           style="font-size:10.48541832px"
-           id="tspan334">o</tspan>
-        <tspan
-           x="227.46526"
-           y="157.85155"
-           style="font-size:10.48541832px"
-           id="tspan336">s</tspan>
-        <tspan
-           x="233.08171"
-           y="157.85155"
-           style="font-size:10.48541832px"
-           id="tspan338">t</tspan>
-        <tspan
-           x="203.18446"
-           y="171.5779"
-           style="font-size:10.48541832px"
-           id="tspan340">p</tspan>
-        <tspan
-           x="209.93755"
-           y="171.5779"
-           style="font-size:10.48541832px"
-           id="tspan342">r</tspan>
-        <tspan
-           x="214.59145"
-           y="171.5779"
-           style="font-size:10.48541832px"
-           id="tspan344">o</tspan>
-        <tspan
-           x="221.07317"
-           y="171.5779"
-           style="font-size:10.48541832px"
-           id="tspan346">g</tspan>
-        <tspan
-           x="227.82625"
-           y="171.5779"
-           style="font-size:10.48541832px"
-           id="tspan348">r</tspan>
-        <tspan
-           x="232.48015"
-           y="171.5779"
-           style="font-size:10.48541832px"
-           id="tspan350">a</tspan>
-        <tspan
-           x="238.84413"
-           y="171.5779"
-           style="font-size:10.48541832px"
-           id="tspan352">m</tspan>
-      </text>
-      <path
-         d="M 163.4944,138.87419 C 163.4944,138.87419 230.73816,138.87419 230.73816,138.87419 C 230.73816,138.87419 230.73816,169.03398 230.73816,169.03398 C 230.73816,169.03398 163.4944,169.03398 163.4944,169.03398 C 163.4944,169.03398 163.4944,138.87419 163.4944,138.87419 z "
-         style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-         id="path354" />
-      <path
-         d="M 39.353267,28.621021 C 39.353267,28.621021 133.65584,28.621021 133.65584,28.621021 C 133.65584,28.621021 133.65584,102.51047 133.65584,102.51047 C 133.65584,102.51047 39.353267,102.51047 39.353267,102.51047 C 39.353267,102.51047 39.353267,28.621021 39.353267,28.621021 z "
-         style="fill:url(#linearGradient3674);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path1144" />
-      <path
-         d="M 54.623357,57.409415 C 54.623357,57.409415 120.40609,57.409415 120.40609,57.409415 C 120.40609,57.409415 120.40609,89.884505 120.40609,89.884505 C 120.40609,89.884505 54.623357,89.884505 54.623357,89.884505 C 54.623357,89.884505 54.623357,57.409415 54.623357,57.409415 z "
-         style="fill:url(#linearGradient3676);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path1247" />
-      <g
-         transform="matrix(0.9339411,0,0,0.9728966,60.535047,70.521245)"
-         id="g9456">
-        <path
-           d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
-           style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-           id="path1275" />
-      </g>
-      <path
-         d="M 39.858367,119.02967 C 39.858367,119.02967 134.16094,119.02967 134.16094,119.02967 C 134.16094,119.02967 134.16094,192.91911 134.16094,192.91911 C 134.16094,192.91911 39.858367,192.91911 39.858367,192.91911 C 39.858367,192.91911 39.858367,119.02967 39.858367,119.02967 z "
-         style="fill:url(#linearGradient3678);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path10632" />
-      <path
-         d="M 55.128457,147.81807 C 55.128457,147.81807 120.91119,147.81807 120.91119,147.81807 C 120.91119,147.81807 120.91119,180.29315 120.91119,180.29315 C 120.91119,180.29315 55.128457,180.29315 55.128457,180.29315 C 55.128457,180.29315 55.128457,147.81807 55.128457,147.81807 z "
-         style="fill:url(#linearGradient3680);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path10634" />
-      <g
-         transform="matrix(0.9339411,0,0,0.9728966,61.040147,160.92989)"
-         id="g10636">
-        <path
-           d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
-           style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-           id="path10638" />
-      </g>
-      <path
-         d="M 39.858367,208.93325 C 39.858367,208.93325 134.16094,208.93325 134.16094,208.93325 C 134.16094,208.93325 134.16094,282.82269 134.16094,282.82269 C 134.16094,282.82269 39.858367,282.82269 39.858367,282.82269 C 39.858367,282.82269 39.858367,208.93325 39.858367,208.93325 z "
-         style="fill:url(#linearGradient3682);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path10664" />
-      <path
-         d="M 55.128457,237.72165 C 55.128457,237.72165 120.91119,237.72165 120.91119,237.72165 C 120.91119,237.72165 120.91119,270.19673 120.91119,270.19673 C 120.91119,270.19673 55.128457,270.19673 55.128457,270.19673 C 55.128457,270.19673 55.128457,237.72165 55.128457,237.72165 z "
-         style="fill:url(#linearGradient3684);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path10666" />
-      <g
-         transform="matrix(0.9339411,0,0,0.9728966,61.040147,250.83347)"
-         id="g10668">
-        <path
-           d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
-           style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-           id="path10670" />
-      </g>
-      <text
-         x="191.39073"
-         y="109.24827"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px"
-         id="text15258">
-        <tspan
-           x="214.04359"
-           y="118.16795"
-           style="font-size:10.48541832px"
-           id="tspan15260">host</tspan>
-      </text>
-      <text
-         x="88.290276"
-         y="68.66967"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text15445">
-        <tspan
-           x="88.290276"
-           y="68.66967"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15469">MPU</tspan>
-        <tspan
-           x="88.290276"
-           y="82.967964"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15471">program</tspan>
-      </text>
-      <text
-         x="89.806023"
-         y="156.56819"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text15473">
-        <tspan
-           x="89.806023"
-           y="156.56819"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15475">MPU</tspan>
-        <tspan
-           x="89.806023"
-           y="170.86647"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15477">program</tspan>
-      </text>
-      <text
-         x="90.837029"
-         y="244.65347"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text15479">
-        <tspan
-           x="90.837029"
-           y="244.65347"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15481">MPU</tspan>
-        <tspan
-           x="90.837029"
-           y="258.95178"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15483">program</tspan>
-      </text>
-      <text
-         x="87.744011"
-         y="221.88986"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text15489">
-        <tspan
-           x="87.744011"
-           y="221.88986"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15493">MPU</tspan>
-      </text>
-      <text
-         x="88.744316"
-         y="134.14461"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text15497">
-        <tspan
-           x="88.744316"
-           y="134.14461"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15499">MPU</tspan>
-      </text>
-      <text
-         x="88.744316"
-         y="46.059334"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text15501">
-        <tspan
-           x="88.744316"
-           y="46.059334"
-           style="text-align:center;text-anchor:middle"
-           id="tspan15503">MPU</tspan>
-      </text>
-      <text
-         x="227.25691"
-         y="38.97541"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;text-align:center;line-height:125%;writing-mode:lr-tb;text-anchor:middle"
-         id="text4589">
-        <tspan
-           x="227.25691"
-           y="38.97541"
-           id="tspan5668">Multicore Architecture</tspan>
-      </text>
-      <path
-         d="M 309.18002,29.256038 C 309.18002,29.256038 403.48259,29.256038 403.48259,29.256038 C 403.48259,29.256038 403.48259,103.14549 403.48259,103.14549 C 403.48259,103.14549 309.18002,103.14549 309.18002,103.14549 C 309.18002,103.14549 309.18002,29.256038 309.18002,29.256038 z "
-         style="fill:url(#linearGradient3686);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path2510" />
-      <path
-         d="M 324.45011,58.044435 C 324.45011,58.044435 390.23284,58.044435 390.23284,58.044435 C 390.23284,58.044435 390.23284,90.519525 390.23284,90.519525 C 390.23284,90.519525 324.45011,90.519525 324.45011,90.519525 C 324.45011,90.519525 324.45011,58.044435 324.45011,58.044435 z "
-         style="fill:url(#linearGradient3688);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path2512" />
-      <g
-         transform="matrix(0.9339411,0,0,0.9728966,330.3618,71.156265)"
-         id="g2514">
-        <path
-           d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
-           style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-           id="path2516" />
-      </g>
-      <path
-         d="M 309.68512,119.66469 C 309.68512,119.66469 403.98769,119.66469 403.98769,119.66469 C 403.98769,119.66469 403.98769,193.55413 403.98769,193.55413 C 403.98769,193.55413 309.68512,193.55413 309.68512,193.55413 C 309.68512,193.55413 309.68512,119.66469 309.68512,119.66469 z "
-         style="fill:url(#linearGradient3690);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path2518" />
-      <path
-         d="M 324.95521,148.45309 C 324.95521,148.45309 390.73794,148.45309 390.73794,148.45309 C 390.73794,148.45309 390.73794,180.92817 390.73794,180.92817 C 390.73794,180.92817 324.95521,180.92817 324.95521,180.92817 C 324.95521,180.92817 324.95521,148.45309 324.95521,148.45309 z "
-         style="fill:url(#linearGradient3692);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path2520" />
-      <g
-         transform="matrix(0.9339411,0,0,0.9728966,330.8669,161.56491)"
-         id="g2522">
-        <path
-           d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
-           style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-           id="path2524" />
-      </g>
-      <path
-         d="M 309.68512,209.56827 C 309.68512,209.56827 403.98769,209.56827 403.98769,209.56827 C 403.98769,209.56827 403.98769,283.45771 403.98769,283.45771 C 403.98769,283.45771 309.68512,283.45771 309.68512,283.45771 C 309.68512,283.45771 309.68512,209.56827 309.68512,209.56827 z "
-         style="fill:url(#linearGradient3694);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path2526" />
-      <path
-         d="M 324.95521,238.35667 C 324.95521,238.35667 390.73794,238.35667 390.73794,238.35667 C 390.73794,238.35667 390.73794,270.83175 390.73794,270.83175 C 390.73794,270.83175 324.95521,270.83175 324.95521,270.83175 C 324.95521,270.83175 324.95521,238.35667 324.95521,238.35667 z "
-         style="fill:url(#linearGradient3696);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-         id="path2528" />
-      <g
-         transform="matrix(0.9339411,0,0,0.9728966,330.8669,251.46849)"
-         id="g2530">
-        <path
-           d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
-           style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-           id="path2532" />
-      </g>
-      <text
-         x="363.68686"
-         y="69.291832"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text2534">
-        <tspan
-           x="363.68686"
-           y="69.291832"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2536">MPU</tspan>
-        <tspan
-           x="363.68686"
-           y="83.590157"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2538">program</tspan>
-      </text>
-      <text
-         x="365.20261"
-         y="157.19037"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text2540">
-        <tspan
-           x="365.20261"
-           y="157.19037"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2542">MPU</tspan>
-        <tspan
-           x="365.20261"
-           y="171.48865"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2544">program</tspan>
-      </text>
-      <text
-         x="366.23361"
-         y="245.27563"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text2546">
-        <tspan
-           x="366.23361"
-           y="245.27563"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2548">MPU</tspan>
-        <tspan
-           x="366.23361"
-           y="259.57394"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2550">program</tspan>
-      </text>
-      <text
-         x="363.14059"
-         y="222.51202"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text2552">
-        <tspan
-           x="363.14059"
-           y="222.51202"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2554">MPU</tspan>
-      </text>
-      <text
-         x="364.1409"
-         y="134.76678"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text2556">
-        <tspan
-           x="364.1409"
-           y="134.76678"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2558">MPU</tspan>
-      </text>
-      <text
-         x="364.1409"
-         y="46.681511"
-         transform="scale(0.9797751,1.0206424)"
-         style="font-size:11.43863869px;line-height:125%"
-         id="text2560">
-        <tspan
-           x="364.1409"
-           y="46.681511"
-           style="text-align:center;text-anchor:middle"
-           id="tspan2562">MPU</tspan>
-      </text>
-      <path
-         d="M 118.18785,89.686807 C 182.83761,165.44825 181.82746,163.42794 181.82746,163.42794"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#TriangleInM);marker-end:none;stroke-miterlimit:4;stroke-dasharray:8, 2;stroke-dashoffset:0;stroke-opacity:1"
-         id="path2576" />
-      <path
-         d="M 182.83761,165.44825 C 120.20815,165.44825 120.20815,165.44825 120.20815,165.44825"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-miterlimit:4;stroke-dasharray:8, 2;stroke-dashoffset:0;stroke-opacity:1"
-         id="path3561" />
-      <path
-         d="M 119.59039,238.07526 C 184.83859,164.48975 183.02376,165.73254 183.02376,165.73254"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.9696914;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#TriangleInM);marker-end:none;stroke-miterlimit:4;stroke-dasharray:7.87876539, 1.96969135;stroke-dashoffset:0;stroke-opacity:1"
-         id="path3563" />
-      <path
-         d="M 325.82884,241.72963 C 261.48638,165.70703 262.48834,167.73142 262.48834,167.73142"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#TriangleInM);marker-end:none;stroke-miterlimit:4;stroke-dasharray:8, 2;stroke-dashoffset:0;stroke-opacity:1"
-         id="path3565" />
-      <path
-         d="M 261.48638,165.70703 C 324.11533,165.96063 324.11533,165.96063 324.11533,165.96063"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-miterlimit:4;stroke-dasharray:8, 2;stroke-dashoffset:0;stroke-opacity:1"
-         id="path3567" />
-      <path
-         d="M 325.02716,93.336724 C 259.48153,166.65742 261.30138,165.42199 261.30138,165.42199"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.9696914;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#TriangleInM);marker-end:none;stroke-miterlimit:4;stroke-dasharray:7.87876539, 1.96969135;stroke-dashoffset:0;stroke-opacity:1"
-         id="path3569" />
-    </g>
+     transform="matrix(0.9339411,0,0,0.9728966,560.83361,506.85197)"
+     id="g1249" />
+  <path
+     d="M 151.29116,94.828895 C 151.29116,94.828895 248.54253,94.828895 248.54253,94.828895 C 248.54253,94.828895 248.54253,207.50447 248.54253,207.50447 C 248.54253,207.50447 151.29116,207.50447 151.29116,207.50447 C 151.29116,207.50447 151.29116,94.828895 151.29116,94.828895 z "
+     style="fill:url(#linearGradient2498);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path15" />
+  <path
+     d="M 161.45204,140.27401 C 161.45204,140.27401 239.38754,140.27401 239.38754,140.27401 C 239.38754,140.27401 239.38754,182.67611 239.38754,182.67611 C 239.38754,182.67611 161.45204,182.67611 161.45204,182.67611 C 161.45204,182.67611 161.45204,140.27401 161.45204,140.27401 z "
+     style="fill:url(#linearGradient2495);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path30" />
+  <text
+     x="169.21001"
+     y="143.92921"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text330">
+    <tspan
+       x="191.8629"
+       y="152.84889"
+       style="font-size:10.48541832px"
+       id="tspan332">h</tspan>
+    <tspan
+       x="198.58015"
+       y="152.84889"
+       style="font-size:10.48541832px"
+       id="tspan334">o</tspan>
+    <tspan
+       x="205.06184"
+       y="152.84889"
+       style="font-size:10.48541832px"
+       id="tspan336">s</tspan>
+    <tspan
+       x="210.6783"
+       y="152.84889"
+       style="font-size:10.48541832px"
+       id="tspan338">t</tspan>
+    <tspan
+       x="180.78105"
+       y="166.57524"
+       style="font-size:10.48541832px"
+       id="tspan340">p</tspan>
+    <tspan
+       x="187.53413"
+       y="166.57524"
+       style="font-size:10.48541832px"
+       id="tspan342">r</tspan>
+    <tspan
+       x="192.18803"
+       y="166.57524"
+       style="font-size:10.48541832px"
+       id="tspan344">o</tspan>
+    <tspan
+       x="198.66975"
+       y="166.57524"
+       style="font-size:10.48541832px"
+       id="tspan346">g</tspan>
+    <tspan
+       x="205.42284"
+       y="166.57524"
+       style="font-size:10.48541832px"
+       id="tspan348">r</tspan>
+    <tspan
+       x="210.07674"
+       y="166.57524"
+       style="font-size:10.48541832px"
+       id="tspan350">a</tspan>
+    <tspan
+       x="216.44072"
+       y="166.57524"
+       style="font-size:10.48541832px"
+       id="tspan352">m</tspan>
+  </text>
+  <path
+     d="M 141.5441,133.76826 C 141.5441,133.76826 208.78785,133.76826 208.78785,133.76826 C 208.78785,133.76826 208.78785,163.92805 208.78785,163.92805 C 208.78785,163.92805 141.5441,163.92805 141.5441,163.92805 C 141.5441,163.92805 141.5441,133.76826 141.5441,133.76826 z "
+     style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+     id="path354" />
+  <path
+     d="M 17.402962,23.515091 C 17.402962,23.515091 111.70554,23.515091 111.70554,23.515091 C 111.70554,23.515091 111.70554,97.40454 111.70554,97.40454 C 111.70554,97.40454 17.402962,97.40454 17.402962,97.40454 C 17.402962,97.40454 17.402962,23.515091 17.402962,23.515091 z "
+     style="fill:url(#linearGradient2479);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path1144" />
+  <path
+     d="M 32.673052,52.303485 C 32.673052,52.303485 98.455785,52.303485 98.455785,52.303485 C 98.455785,52.303485 98.455785,84.778575 98.455785,84.778575 C 98.455785,84.778575 32.673052,84.778575 32.673052,84.778575 C 32.673052,84.778575 32.673052,52.303485 32.673052,52.303485 z "
+     style="fill:url(#linearGradient2476);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path1247" />
+  <g
+     transform="matrix(0.9339411,0,0,0.9728966,38.584742,65.415315)"
+     id="g9456">
+    <path
+       d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path1275" />
   </g>
+  <path
+     d="M 17.908062,113.92374 C 17.908062,113.92374 112.21064,113.92374 112.21064,113.92374 C 112.21064,113.92374 112.21064,187.81318 112.21064,187.81318 C 112.21064,187.81318 17.908062,187.81318 17.908062,187.81318 C 17.908062,187.81318 17.908062,113.92374 17.908062,113.92374 z "
+     style="fill:url(#linearGradient2471);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path10632" />
+  <path
+     d="M 33.178152,142.71214 C 33.178152,142.71214 98.960885,142.71214 98.960885,142.71214 C 98.960885,142.71214 98.960885,175.18722 98.960885,175.18722 C 98.960885,175.18722 33.178152,175.18722 33.178152,175.18722 C 33.178152,175.18722 33.178152,142.71214 33.178152,142.71214 z "
+     style="fill:url(#linearGradient2468);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path10634" />
+  <g
+     transform="matrix(0.9339411,0,0,0.9728966,39.089842,155.82396)"
+     id="g10636">
+    <path
+       d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path10638" />
+  </g>
+  <path
+     d="M 17.908062,203.82732 C 17.908062,203.82732 112.21064,203.82732 112.21064,203.82732 C 112.21064,203.82732 112.21064,277.71676 112.21064,277.71676 C 112.21064,277.71676 17.908062,277.71676 17.908062,277.71676 C 17.908062,277.71676 17.908062,203.82732 17.908062,203.82732 z "
+     style="fill:url(#linearGradient2463);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path10664" />
+  <path
+     d="M 33.178152,232.61572 C 33.178152,232.61572 98.960885,232.61572 98.960885,232.61572 C 98.960885,232.61572 98.960885,265.0908 98.960885,265.0908 C 98.960885,265.0908 33.178152,265.0908 33.178152,265.0908 C 33.178152,265.0908 33.178152,232.61572 33.178152,232.61572 z "
+     style="fill:url(#linearGradient2460);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path10666" />
+  <g
+     transform="matrix(0.9339411,0,0,0.9728966,39.089842,245.72754)"
+     id="g10668">
+    <path
+       d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path10670" />
+  </g>
+  <text
+     x="168.98732"
+     y="104.24561"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text15258">
+    <tspan
+       x="191.64018"
+       y="113.16529"
+       style="font-size:10.48541832px"
+       id="tspan15260">host</tspan>
+  </text>
+  <text
+     x="65.886864"
+     y="63.667007"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text15445">
+    <tspan
+       x="65.886864"
+       y="63.667007"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15469">MPU</tspan>
+    <tspan
+       x="65.886864"
+       y="77.965302"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15471">program</tspan>
+  </text>
+  <text
+     x="67.402611"
+     y="151.56554"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text15473">
+    <tspan
+       x="67.402611"
+       y="151.56554"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15475">MPU</tspan>
+    <tspan
+       x="67.402611"
+       y="165.86382"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15477">program</tspan>
+  </text>
+  <text
+     x="68.433617"
+     y="239.65082"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text15479">
+    <tspan
+       x="68.433617"
+       y="239.65082"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15481">MPU</tspan>
+    <tspan
+       x="68.433617"
+       y="253.94913"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15483">program</tspan>
+  </text>
+  <text
+     x="65.340599"
+     y="216.88721"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text15489">
+    <tspan
+       x="65.340599"
+       y="216.88721"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15493">MPU</tspan>
+  </text>
+  <text
+     x="66.340904"
+     y="129.14195"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text15497">
+    <tspan
+       x="66.340904"
+       y="129.14195"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15499">MPU</tspan>
+  </text>
+  <text
+     x="66.340904"
+     y="41.056671"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text15501">
+    <tspan
+       x="66.340904"
+       y="41.056671"
+       style="text-align:center;text-anchor:middle"
+       id="tspan15503">MPU</tspan>
+  </text>
+  <text
+     x="204.8535"
+     y="33.972748"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+     id="text4589">
+    <tspan
+       x="204.8535"
+       y="33.972748"
+       id="tspan5668">Multicore Architecture</tspan>
+  </text>
+  <path
+     d="M 287.22971,24.150108 C 287.22971,24.150108 381.53229,24.150108 381.53229,24.150108 C 381.53229,24.150108 381.53229,98.03956 381.53229,98.03956 C 381.53229,98.03956 287.22971,98.03956 287.22971,98.03956 C 287.22971,98.03956 287.22971,24.150108 287.22971,24.150108 z "
+     style="fill:url(#linearGradient2436);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path2510" />
+  <path
+     d="M 302.4998,52.938505 C 302.4998,52.938505 368.28253,52.938505 368.28253,52.938505 C 368.28253,52.938505 368.28253,85.413595 368.28253,85.413595 C 368.28253,85.413595 302.4998,85.413595 302.4998,85.413595 C 302.4998,85.413595 302.4998,52.938505 302.4998,52.938505 z "
+     style="fill:url(#linearGradient2433);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path2512" />
+  <g
+     transform="matrix(0.9339411,0,0,0.9728966,308.41149,66.050335)"
+     id="g2514">
+    <path
+       d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path2516" />
+  </g>
+  <path
+     d="M 287.73481,114.55876 C 287.73481,114.55876 382.03738,114.55876 382.03738,114.55876 C 382.03738,114.55876 382.03738,188.4482 382.03738,188.4482 C 382.03738,188.4482 287.73481,188.4482 287.73481,188.4482 C 287.73481,188.4482 287.73481,114.55876 287.73481,114.55876 z "
+     style="fill:url(#linearGradient2428);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path2518" />
+  <path
+     d="M 303.00491,143.34716 C 303.00491,143.34716 368.78763,143.34716 368.78763,143.34716 C 368.78763,143.34716 368.78763,175.82224 368.78763,175.82224 C 368.78763,175.82224 303.00491,175.82224 303.00491,175.82224 C 303.00491,175.82224 303.00491,143.34716 303.00491,143.34716 z "
+     style="fill:url(#linearGradient2425);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path2520" />
+  <g
+     transform="matrix(0.9339411,0,0,0.9728966,308.91659,156.45898)"
+     id="g2522">
+    <path
+       d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path2524" />
+  </g>
+  <path
+     d="M 287.73481,204.46234 C 287.73481,204.46234 382.03738,204.46234 382.03738,204.46234 C 382.03738,204.46234 382.03738,278.35178 382.03738,278.35178 C 382.03738,278.35178 287.73481,278.35178 287.73481,278.35178 C 287.73481,278.35178 287.73481,204.46234 287.73481,204.46234 z "
+     style="fill:url(#linearGradient2420);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path2526" />
+  <path
+     d="M 303.00491,233.25074 C 303.00491,233.25074 368.78763,233.25074 368.78763,233.25074 C 368.78763,233.25074 368.78763,265.72582 368.78763,265.72582 C 368.78763,265.72582 303.00491,265.72582 303.00491,265.72582 C 303.00491,265.72582 303.00491,233.25074 303.00491,233.25074 z "
+     style="fill:url(#linearGradient2416);fill-rule:evenodd;stroke:#161413;stroke-width:1.5;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path2528" />
+  <g
+     transform="matrix(0.9339411,0,0,0.9728966,308.91659,246.36256)"
+     id="g2530">
+    <path
+       d="M 0,0 C 0,0 74,0 74,0 C 74,0 74,22 74,22 C 74,22 0,22 0,22 C 0,22 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:0.90432698;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path2532" />
+  </g>
+  <text
+     x="341.28345"
+     y="64.289169"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text2534">
+    <tspan
+       x="341.28345"
+       y="64.289169"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2536">MPU</tspan>
+    <tspan
+       x="341.28345"
+       y="78.587494"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2538">program</tspan>
+  </text>
+  <text
+     x="342.79919"
+     y="152.18771"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text2540">
+    <tspan
+       x="342.79919"
+       y="152.18771"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2542">MPU</tspan>
+    <tspan
+       x="342.79919"
+       y="166.48599"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2544">program</tspan>
+  </text>
+  <text
+     x="343.8302"
+     y="240.27298"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text2546">
+    <tspan
+       x="343.8302"
+       y="240.27298"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2548">MPU</tspan>
+    <tspan
+       x="343.8302"
+       y="254.57129"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2550">program</tspan>
+  </text>
+  <text
+     x="340.73718"
+     y="217.50937"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text2552">
+    <tspan
+       x="340.73718"
+       y="217.50937"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2554">MPU</tspan>
+  </text>
+  <text
+     x="341.73749"
+     y="129.76413"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text2556">
+    <tspan
+       x="341.73749"
+       y="129.76413"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2558">MPU</tspan>
+  </text>
+  <text
+     x="341.73749"
+     y="41.678848"
+     transform="scale(0.9797751,1.0206424)"
+     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     id="text2560">
+    <tspan
+       x="341.73749"
+       y="41.678848"
+       style="text-align:center;text-anchor:middle"
+       id="tspan2562">MPU</tspan>
+  </text>
+  <path
+     d="M 160.94857,160.34232 C 106.5903,160.34232 106.5903,160.34232 106.5903,160.34232"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.87747431;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:7.50989742, 1.87747436;stroke-dashoffset:0;stroke-opacity:1"
+     id="path3561" />
+  <path
+     d="M 239.48458,160.59784 C 295.11422,160.8547 295.11422,160.8547 295.11422,160.8547"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.89702404;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:7.58809632, 1.89702408;stroke-dashoffset:0;stroke-opacity:1"
+     id="path3567" />
+  <path
+     d="M 160.02409,160.02409 C 104.24678,92.255692 104.24678,92.255692 104.24678,92.255692"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.85354447;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:7.41417776, 1.85354444;stroke-dashoffset:0;stroke-opacity:1"
+     id="path2500" />
+  <path
+     d="M 160.83325,162.01158 C 102.51254,226.59134 102.51254,226.59134 102.51254,226.59134"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.85020661;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:7.40082631, 1.85020658;stroke-dashoffset:0;stroke-opacity:1"
+     id="path5472" />
+  <path
+     d="M 238.70779,160.8061 C 296.96909,91.547783 296.96909,91.547783 296.96909,91.547783"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.91507888;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:7.66031542, 1.91507885;stroke-dashoffset:0;stroke-opacity:1"
+     id="path5474" />
+  <path
+     d="M 239.4171,162.76391 C 298.5636,227.81695 298.5636,227.81695 298.5636,227.81695"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.87007487;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:7.48029937, 1.87007484;stroke-dashoffset:0;stroke-opacity:1"
+     id="path5476" />
 </svg>

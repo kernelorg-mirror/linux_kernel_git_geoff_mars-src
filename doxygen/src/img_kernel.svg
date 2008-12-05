@@ -11,40 +11,17 @@
   <defs
      id="defs3213">
     <marker
+       markerUnits="strokeWidth"
        refX="0"
-       refY="0"
+       refY="5"
+       markerWidth="5"
+       markerHeight="5"
        orient="auto"
-       style="overflow:visible"
-       id="Dot_m">
+       viewBox="0 0 10 10"
+       id="Triangle">
       <path
-         d="M -2.5,-1 C -2.5,1.76 -4.74,4 -7.5,4 C -10.26,4 -12.5,1.76 -12.5,-1 C -12.5,-3.76 -10.26,-6 -7.5,-6 C -4.74,-6 -2.5,-3.76 -2.5,-1 z "
-         transform="matrix(0.4,0,0,0.4,2.96,0.4)"
-         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none;marker-end:none"
-         id="path7574" />
-    </marker>
-    <marker
-       refX="0"
-       refY="0"
-       orient="auto"
-       style="overflow:visible"
-       id="TriangleInM">
-      <path
-         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
-         transform="scale(-0.4,-0.4)"
-         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
-         id="path7601" />
-    </marker>
-    <marker
-       refX="0"
-       refY="0"
-       orient="auto"
-       style="overflow:visible"
-       id="TriangleOutM">
-      <path
-         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
-         transform="scale(0.4,0.4)"
-         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
-         id="path7610" />
+         d="M 0,0 L 10,5 L 0,10 L 0,0 z "
+         id="path7" />
     </marker>
     <linearGradient
        x1="72.449997"
@@ -231,271 +208,311 @@
        id="linearGradient13821"
        xlink:href="#Grad24"
        gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient2301"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient2303"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient2305"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient2307"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient2309"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="72.449997"
+       y1="0"
+       x2="72.449997"
+       y2="38"
+       id="linearGradient2311"
+       xlink:href="#Grad24"
+       gradientUnits="userSpaceOnUse" />
   </defs>
   <g
-     transform="translate(-0.7862408,5.5036855)"
-     id="layer1">
-    <g
-       transform="translate(-41.416254,-151.52288)"
-       id="g13759">
-      <path
-         d="M 230.31477,363.55272 C 230.31477,439.8319 230.31477,437.86341 230.31477,437.86341"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.13343692;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path11594" />
-      <g
-         transform="matrix(0.9690238,0,0,2.4507528,160.7449,272.48493)"
-         style="fill:url(#linearGradient13817);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-         id="g1375">
-        <path
-           d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
-           style="fill:url(#linearGradient13739)"
-           id="path1377" />
-      </g>
-      <g
-         transform="matrix(0.9690238,0,0,2.4507528,370.85663,357.27995)"
-         style="fill:url(#linearGradient13819);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-         id="g6473">
-        <path
-           d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
-           style="fill:url(#linearGradient6519)"
-           id="path6475" />
-      </g>
-      <path
-         d="M 440.42651,255.16191 C 440.42651,353.3613 440.42651,350.82712 440.42651,350.82712"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path7704" />
-      <g
-         transform="matrix(0.9690238,0,0,2.4507528,369.84648,178.48294)"
-         style="fill:url(#linearGradient13821);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-         id="g6396">
-        <path
-           d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
-           style="fill:url(#linearGradient6469)"
-           id="path6398" />
-      </g>
-      <path
-         d="M 380.32627,378.16119 C 302.75902,334.32614 304.76073,335.45736 304.76073,335.45736"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path8677" />
-      <path
-         d="M 284.53975,288.8615 C 371.5965,245.94755 369.34988,247.05499 369.34988,247.05499"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2.16726041;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path8679" />
-      <path
-         d="M 399.13619,263.44244 C 302.63958,309.61779 305.12983,308.42618 305.12983,308.42618"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path8681" />
-      <path
-         d="M 228.29447,202.26764 C 228.29447,267.98151 228.29447,266.28567 228.29447,266.28567"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#Dot_m);marker-end:url(#TriangleInM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path10621" />
-      <path
-         d="M 165.09111,300.18544 C 32.026352,332.03413 172.34919,351.93957 172.34919,351.93957 L 172.34919,351.93957"
-         style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-         id="path12565" />
-      <text
-         x="366.68533"
-         y="302.82901"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13568"
-         xml:space="preserve"><tspan
-           x="366.68533"
-           y="302.82901"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13572">workload</tspan><tspan
-           x="366.68533"
-           y="314.82901"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13574">completed</tspan></text>
-      <text
-         x="313.36115"
-         y="242.56084"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13576"
-         xml:space="preserve"><tspan
-           x="313.36115"
-           y="242.56084"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13578">workload</tspan><tspan
-           x="313.36115"
-           y="254.56084"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13580">scheduled</tspan></text>
-      <text
-         x="479.02615"
-         y="303.17001"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13582"
-         xml:space="preserve"><tspan
-           x="479.02615"
-           y="303.17001"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13584">workload</tspan><tspan
-           x="480.93631"
-           y="315.17001"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13586">enters wait </tspan><tspan
-           x="479.02615"
-           y="327.17001"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13588">state</tspan></text>
-      <text
-         x="321.90762"
-         y="372.07425"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13590"
-         xml:space="preserve"><tspan
-           x="321.90762"
-           y="372.07425"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13596">context</tspan><tspan
-           x="321.90762"
-           y="384.07425"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13602">saved</tspan></text>
-      <text
-         x="207.90685"
-         y="390.8605"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13604"
-         xml:space="preserve"><tspan
-           x="207.90685"
-           y="390.8605"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13612">exit</tspan><tspan
-           x="207.90685"
-           y="402.8605"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13616">kernel</tspan></text>
-      <text
-         x="206.08577"
-         y="235.6427"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13618"
-         xml:space="preserve"><tspan
-           x="206.08577"
-           y="235.6427"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13620">start</tspan><tspan
-           x="206.08577"
-           y="247.6427"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13622">kernel</tspan></text>
-      <text
-         x="114.16189"
-         y="284.79446"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13624"
-         xml:space="preserve"><tspan
-           x="114.16189"
-           y="284.79446"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13628">no runnable</tspan><tspan
-           x="114.16189"
-           y="296.79446"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13632">workload found</tspan></text>
-      <text
-         x="231.6179"
-         y="322.51584"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13634"
-         xml:space="preserve"><tspan
-           x="231.6179"
-           y="322.51584"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13638">search workload</tspan><tspan
-           x="231.6179"
-           y="334.51584"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13642">queue for runnable</tspan><tspan
-           x="231.6179"
-           y="346.51584"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13644">workload context</tspan></text>
-      <text
-         x="439.40466"
-         y="219.54118"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13659"
-         xml:space="preserve"><tspan
-           x="439.40466"
-           y="219.54118"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13665">load workload</tspan><tspan
-           x="439.40466"
-           y="231.54118"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13671">context into MPU</tspan><tspan
-           x="439.40466"
-           y="243.54118"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13673">storage and execute</tspan></text>
-      <text
-         x="442.44095"
-         y="410.3071"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13701"
-         xml:space="preserve"><tspan
-           x="442.44095"
-           y="410.3071"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13707">save workload</tspan><tspan
-           x="442.44095"
-           y="422.3071"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13713">context state in</tspan><tspan
-           x="442.44095"
-           y="434.3071"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13715">host storage</tspan></text>
-      <text
-         x="489.85168"
-         y="346.41946"
-         transform="scale(0.8974412,1.1142791)"
-         style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13717"
-         xml:space="preserve"><tspan
-           x="489.85168"
-           y="346.41946"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13723">Context Switch</tspan></text>
-      <text
-         x="487.59399"
-         y="179.18843"
-         transform="scale(0.8974412,1.1142791)"
-         style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13729"
-         xml:space="preserve"><tspan
-           x="487.59399"
-           y="179.18843"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13731">Execute</tspan></text>
-      <text
-         x="255.72208"
-         y="267.12402"
-         transform="scale(0.8974412,1.1142791)"
-         style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13733"
-         xml:space="preserve"><tspan
-           x="255.72208"
-           y="267.12402"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13735">Schedule</tspan></text>
-      <text
-         x="133.55984"
-         y="172.00313"
-         style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
-         id="text13747"
-         xml:space="preserve"><tspan
-           x="133.55984"
-           y="172.00313"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13751">MARS Kernel</tspan><tspan
-           x="133.55984"
-           y="184.00313"
-           style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-           id="tspan13755">General State Diagram</tspan></text>
-    </g>
+     transform="matrix(0.9690238,0,0,2.4507528,118.54241,126.46574)"
+     style="fill:url(#linearGradient2301);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+     id="g1375">
+    <path
+       d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
+       style="fill:url(#linearGradient2303)"
+       id="path1377" />
   </g>
+  <g
+     transform="matrix(0.9690238,0,0,2.4507528,328.65413,211.26076)"
+     style="fill:url(#linearGradient2305);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+     id="g6473">
+    <path
+       d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
+       style="fill:url(#linearGradient2307)"
+       id="path6475" />
+  </g>
+  <g
+     transform="matrix(0.9690238,0,0,2.4507528,327.64398,32.46375)"
+     style="fill:url(#linearGradient2309);fill-rule:evenodd;stroke:#161413;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+     id="g6396">
+    <path
+       d="M 144.9,19 C 144.9,29.4938 112.464,38 72.45,38 C 32.437,38 0,29.4938 0,19 C 0,8.50659 32.437,0 72.45,0 C 112.464,0 144.9,8.50659 144.9,19 z "
+       style="fill:url(#linearGradient2311)"
+       id="path6398" />
+  </g>
+  <path
+     d="M 122.88861,154.16625 C -10.176143,186.01494 130.14669,205.92038 130.14669,205.92038 L 130.14669,205.92038"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     id="path12565" />
+  <text
+     x="324.48285"
+     y="156.80981"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13568"
+     xml:space="preserve"><tspan
+       x="324.48285"
+       y="156.80981"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13572">workload</tspan><tspan
+       x="324.48285"
+       y="168.80981"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13574">completed</tspan></text>
+  <text
+     x="271.15866"
+     y="96.541649"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13576"
+     xml:space="preserve"><tspan
+       x="271.15866"
+       y="96.541649"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13578">workload</tspan><tspan
+       x="271.15866"
+       y="108.54165"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13580">scheduled</tspan></text>
+  <text
+     x="436.82367"
+     y="157.15082"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13582"
+     xml:space="preserve"><tspan
+       x="436.82367"
+       y="157.15082"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13584">workload</tspan><tspan
+       x="438.73383"
+       y="169.15082"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13586">enters wait </tspan><tspan
+       x="436.82367"
+       y="181.15082"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13588">state</tspan></text>
+  <text
+     x="279.70514"
+     y="226.05505"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13590"
+     xml:space="preserve"><tspan
+       x="279.70514"
+       y="226.05505"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13596">context</tspan><tspan
+       x="279.70514"
+       y="238.05505"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13602">saved</tspan></text>
+  <text
+     x="165.70435"
+     y="244.84131"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13604"
+     xml:space="preserve"><tspan
+       x="165.70435"
+       y="244.84131"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13612">exit</tspan><tspan
+       x="165.70435"
+       y="256.84131"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13616">kernel</tspan></text>
+  <text
+     x="163.88327"
+     y="89.623512"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13618"
+     xml:space="preserve"><tspan
+       x="163.88327"
+       y="89.623512"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13620">start</tspan><tspan
+       x="163.88327"
+       y="101.62351"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13622">kernel</tspan></text>
+  <text
+     x="71.959396"
+     y="138.77527"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13624"
+     xml:space="preserve"><tspan
+       x="71.959396"
+       y="138.77527"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13628">no runnable</tspan><tspan
+       x="71.959396"
+       y="150.77527"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13632">workload found</tspan></text>
+  <text
+     x="189.41541"
+     y="176.49664"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13634"
+     xml:space="preserve"><tspan
+       x="189.41541"
+       y="176.49664"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13638">search workload</tspan><tspan
+       x="189.41541"
+       y="188.49664"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13642">queue for runnable</tspan><tspan
+       x="189.41541"
+       y="200.49664"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13644">workload context</tspan></text>
+  <text
+     x="397.20218"
+     y="73.521996"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13659"
+     xml:space="preserve"><tspan
+       x="397.20218"
+       y="73.521996"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13665">load workload</tspan><tspan
+       x="397.20218"
+       y="85.521996"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13671">context into MPU</tspan><tspan
+       x="397.20218"
+       y="97.521996"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13673">storage and execute</tspan></text>
+  <text
+     x="400.23846"
+     y="264.2879"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13701"
+     xml:space="preserve"><tspan
+       x="400.23846"
+       y="264.2879"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13707">save workload</tspan><tspan
+       x="400.23846"
+       y="276.2879"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13713">context state in</tspan><tspan
+       x="400.23846"
+       y="288.2879"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13715">host storage</tspan></text>
+  <text
+     x="442.82632"
+     y="215.37582"
+     transform="scale(0.8974412,1.1142791)"
+     style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13717"
+     xml:space="preserve"><tspan
+       x="442.82632"
+       y="215.37582"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13723">Context Switch</tspan></text>
+  <text
+     x="440.56863"
+     y="48.144791"
+     transform="scale(0.8974412,1.1142791)"
+     style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13729"
+     xml:space="preserve"><tspan
+       x="440.56863"
+       y="48.144791"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13731">Execute</tspan></text>
+  <text
+     x="208.69672"
+     y="136.08038"
+     transform="scale(0.8974412,1.1142791)"
+     style="font-size:14.28340149px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13733"
+     xml:space="preserve"><tspan
+       x="208.69672"
+       y="136.08038"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13735">Schedule</tspan></text>
+  <text
+     x="91.357353"
+     y="25.983938"
+     style="font-size:12px;font-style:normal;font-weight:normal;line-height:100%;fill:#000000;fill-opacity:1;stroke:none;stroke-width:1px;stroke-linecap:butt;stroke-linejoin:miter;stroke-opacity:1;font-family:Bitstream Vera Sans"
+     id="text13747"
+     xml:space="preserve"><tspan
+       x="91.357353"
+       y="25.983938"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13751">MARS Kernel</tspan><tspan
+       x="91.357353"
+       y="37.983936"
+       style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       id="tspan13755">General State Diagram</tspan></text>
+  <path
+     d="M 242.86104,142.39694 C 326.99978,103.35467 326.99978,103.35467 326.99978,103.35467"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.82528055;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     id="path3365" />
+  <path
+     d="M 349.15141,113.94441 C 264.46253,153.60714 264.46253,153.60714 264.46253,153.60714"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.87901223;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     id="path4363" />
+  <path
+     d="M 189.48403,59.239899 C 189.48403,117.56762 189.48403,117.56762 189.48403,117.56762"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.8821559;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     id="path4365" />
+  <path
+     d="M 189.48403,219.36118 C 189.48403,275.18428 189.48403,275.18428 189.48403,275.18428"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     id="path4367" />
+  <path
+     d="M 345.29765,226.5753 C 263.79162,194.00978 263.79162,194.00978 263.79162,194.00978"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     id="path4371" />
+  <path
+     d="M 396.26536,126.5456 C 396.26536,201.30238 396.26536,201.30238 396.26536,201.30238"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
+     id="path4375" />
 </svg>

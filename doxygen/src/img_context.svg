@@ -11,28 +11,17 @@
   <defs
      id="defs4">
     <marker
+       markerUnits="strokeWidth"
        refX="0"
-       refY="0"
+       refY="5"
+       markerWidth="5"
+       markerHeight="5"
        orient="auto"
-       style="overflow:visible"
-       id="TriangleInM">
+       viewBox="0 0 10 10"
+       id="Triangle">
       <path
-         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
-         transform="scale(-0.4,-0.4)"
-         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
-         id="path6326" />
-    </marker>
-    <marker
-       refX="0"
-       refY="0"
-       orient="auto"
-       style="overflow:visible"
-       id="TriangleOutM">
-      <path
-         d="M 5.77,0 L -2.88,5 L -2.88,-5 L 5.77,0 z "
-         transform="scale(0.4,0.4)"
-         style="fill-rule:evenodd;stroke:#000000;stroke-width:1pt;marker-start:none"
-         id="path6335" />
+         d="M 0,0 L 10,5 L 0,10 L 0,0 z "
+         id="path7" />
     </marker>
     <linearGradient
        x1="200"
@@ -598,6 +587,24 @@
        id="linearGradient3278"
        xlink:href="#Grad33"
        gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="31.5"
+       y1="0"
+       x2="31.5"
+       y2="54"
+       id="linearGradient2733"
+       xlink:href="#Grad3"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9743265,0,0,1.0089098,37.242372,171.63858)" />
+    <linearGradient
+       x1="31.5"
+       y1="0"
+       x2="31.5"
+       y2="54"
+       id="linearGradient2736"
+       xlink:href="#Grad4"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9743265,0,0,1.0089098,36.505271,231.5144)" />
   </defs>
   <g
      transform="matrix(0.9743265,0,0,1.0089098,8.0125778,12.227524)"
@@ -646,7 +653,7 @@
   </g>
   <path
      d="M 66.472165,208.96824 L 67.446364,541.90895"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path34" />
   <defs
      id="defs36">
@@ -707,30 +714,27 @@
          id="stop58" />
     </linearGradient>
   </defs>
+  <path
+     d="M 98.624942,198.87914 C 98.624942,213.92421 84.884599,226.11971 67.933657,226.11971 C 50.983299,226.11971 37.242372,213.92421 37.242372,198.87914 C 37.242372,183.83458 50.983299,171.63858 67.933657,171.63858 C 84.884599,171.63858 98.624942,183.83458 98.624942,198.87914 z "
+     style="fill:url(#linearGradient2733);fill-rule:evenodd;stroke:#161413;stroke-width:0.99146736;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+     id="path62" />
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,37.242372,171.63858)"
-     style="fill:url(#linearGradient3218);fill-rule:evenodd;stroke:#161413;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-     id="g60">
-    <path
-       d="M 63,27 C 63,41.9122 48.8976,54 31.5,54 C 14.103,54 0,41.9122 0,27 C 0,12.0883 14.103,0 31.5,0 C 48.8976,0 63,12.0883 63,27 z "
-       style="fill:url(#linearGradient3150)"
-       id="path62" />
-  </g>
-  <g
-     transform="matrix(0.9743265,0,0,1.0089098,34.319393,186.77223)"
+     transform="matrix(0.9743265,0,0,1.0089098,32.108091,186.03513)"
      id="g64">
     <text
        x="34.043549"
        y="9.4976873"
-       style="font-size:10px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
        id="text66">
       <tspan
          x="36.043549"
          y="9.4976873"
+         style="text-align:center;text-anchor:middle"
          id="tspan3230">create</tspan>
       <tspan
          x="36.043549"
          y="21.497686"
+         style="text-align:center;text-anchor:middle"
          id="tspan3232">workload</tspan>
     </text>
     <path
@@ -757,15 +761,10 @@
          id="stop113" />
     </linearGradient>
   </defs>
-  <g
-     transform="matrix(0.9743265,0,0,1.0089098,37.242372,235.1999)"
-     style="fill:url(#linearGradient3220);fill-rule:evenodd;stroke:#161413;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-     id="g115">
-    <path
-       d="M 63,27 C 63,41.9122 48.8976,54 31.5,54 C 14.103,54 0,41.9122 0,27 C 0,12.0883 14.103,0 31.5,0 C 48.8976,0 63,12.0883 63,27 z "
-       style="fill:url(#linearGradient3152)"
-       id="path117" />
-  </g>
+  <path
+     d="M 97.88784,258.75496 C 97.88784,273.80003 84.147498,285.99553 67.196556,285.99553 C 50.246198,285.99553 36.505271,273.80003 36.505271,258.75496 C 36.505271,243.7104 50.246198,231.5144 67.196556,231.5144 C 84.147498,231.5144 97.88784,243.7104 97.88784,258.75496 z "
+     style="fill:url(#linearGradient2736);fill-rule:evenodd;stroke:#161413;stroke-width:0.99146736;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+     id="path117" />
   <defs
      id="defs163">
     <linearGradient
@@ -786,7 +785,7 @@
     </linearGradient>
   </defs>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,36.268046,297.7523)"
+     transform="matrix(0.9743265,0,0,1.0089098,37.005147,293.3297)"
      style="fill:url(#linearGradient3222);fill-rule:evenodd;stroke:#161413;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
      id="g170">
     <path
@@ -814,7 +813,7 @@
     </linearGradient>
   </defs>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,36.268046,378.46509)"
+     transform="matrix(0.9743265,0,0,1.0089098,37.005147,361.51177)"
      style="fill:url(#linearGradient3224);fill-rule:evenodd;stroke:#161413;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
      id="g225">
     <path
@@ -823,24 +822,25 @@
        id="path227" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,33.345066,384.51854)"
+     transform="matrix(0.9743265,0,0,1.0089098,32.607966,366.82812)"
      id="g229">
     <text
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
        id="text231">
       <tspan
          x="19.9126"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan233">other</tspan>
       <tspan
          x="20.755899"
          y="21.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan247">async</tspan>
       <tspan
          x="13.4351"
          y="34.157398"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan259">process</tspan>
     </text>
     <path
@@ -868,7 +868,7 @@
     </linearGradient>
   </defs>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,36.268046,454.13331)"
+     transform="matrix(0.9743265,0,0,1.0089098,36.268046,426.86058)"
      style="fill:url(#linearGradient3226);fill-rule:evenodd;stroke:#161413;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
      id="g282">
     <path
@@ -884,12 +884,12 @@
       <tspan
          x="23.764601"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan332">host</tspan>
       <tspan
          x="12.1389"
          y="23.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan340">program</tspan>
     </text>
     <path
@@ -915,7 +915,7 @@
       <tspan
          x="0"
          y="9.1640596"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan366">MARS context</tspan>
     </text>
     <path
@@ -931,7 +931,7 @@
       <tspan
          x="28.392099"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan396">exit</tspan>
     </text>
     <path
@@ -940,8 +940,8 @@
        id="path404" />
   </g>
   <path
-     d="M 212.81743,148.8402 L 212.81743,270.91828"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-mid:none;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 212.81743,148.82527 L 212.81743,266.80982"
+     style="fill:none;stroke:#161413;stroke-width:1.95307148;stroke-linecap:butt;stroke-linejoin:miter;marker-mid:none;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path408" />
   <defs
      id="defs410">
@@ -1059,12 +1059,12 @@
       <tspan
          x="17.459499"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan459">create MARS workload</tspan>
       <tspan
          x="63.196999"
          y="21.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan501">queue</tspan>
     </text>
     <path
@@ -1108,7 +1108,7 @@
       <tspan
          x="28.491699"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan528">load MARS kernels</tspan>
     </text>
     <path
@@ -1116,10 +1116,6 @@
        style="fill:none;stroke:none;stroke-width:1.39806998;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
        id="path562" />
   </g>
-  <path
-     d="M 212.62113,307.79758 L 212.62113,426.99529"
-     style="fill:none;stroke:#161413;stroke-width:1.89502048;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
-     id="path592" />
   <defs
      id="defs594">
     <linearGradient
@@ -1156,6 +1152,10 @@
        style="fill:url(#linearGradient3168)"
        id="path607" />
   </g>
+  <path
+     d="M 212.62113,307.79028 L 212.62113,424.93646"
+     style="fill:none;stroke:#161413;stroke-width:1.88042951;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
+     id="path592" />
   <defs
      id="defs609">
     <linearGradient
@@ -1192,7 +1192,7 @@
       <tspan
          x="21.444799"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan624">unload MARS kernels</tspan>
     </text>
     <path
@@ -1236,12 +1236,12 @@
       <tspan
          x="13.9736"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan679">destroy MARS workload</tspan>
       <tspan
          x="63.196999"
          y="21.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan723">queue</tspan>
     </text>
     <path
@@ -1257,7 +1257,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan739">destroy</tspan>
     </text>
     <path
@@ -1301,12 +1301,12 @@
       <tspan
          x="3.4245601"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan772">run MARS kernel</tspan>
       <tspan
          x="25.840799"
          y="21.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan804">on MPUs</tspan>
     </text>
     <path
@@ -1315,8 +1315,8 @@
        id="path818" />
   </g>
   <path
-     d="M 67.446492,78.818899 L 67.446492,167.60294"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 67.446492,78.795458 L 67.446492,162.93361"
+     style="fill:none;stroke:#161413;stroke-width:1.93605256;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path822" />
   <g
      transform="matrix(-7.9414295e-4,1.0089094,-0.9743261,-8.2233073e-4,82.096463,79.448459)"
@@ -1326,7 +1326,7 @@
       <tspan
          x="12.4983"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan828">main thread</tspan>
     </text>
     <path
@@ -1335,28 +1335,29 @@
        id="path850" />
   </g>
   <path
-     d="M 67.513485,529.90633 L 131.81905,528.89742"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 135.06465,527.87939 L 75.87664,528.89742"
+     style="fill:none;stroke:#161413;stroke-width:1.91097486;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path854" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,305.18214,95.970365)"
      id="g856">
     <text
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
        id="text858">
       <tspan
          x="14.3706"
          y="9.1640596"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan860">MARS</tspan>
       <tspan
          x="4.8234901"
          y="23.5641"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan868">workload</tspan>
       <tspan
          x="13.197"
          y="37.9641"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan884">queue</tspan>
     </text>
     <path
@@ -1416,6 +1417,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,302.25916,188.79005)"
      id="g917">
     <text
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
        id="text919">
       <tspan
          x="18.836901"
@@ -1501,6 +1503,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,302.25916,255.3781)"
      id="g978">
     <text
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
        id="text980">
       <tspan
          x="18.836901"
@@ -1562,6 +1565,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,303.23348,316.92159)"
      id="g1027">
     <text
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
        id="text1029">
       <tspan
          x="18.836901"
@@ -1597,15 +1601,15 @@
   </g>
   <path
      d="M 100.57359,199.88806 L 299.33618,199.88806"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:11.89760787, 3.96586928"
+     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:11.89760787, 3.96586928"
      id="path1069" />
   <path
      d="M 100.37729,262.04135 L 298.16556,262.04135"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:11.89760787, 3.96586928"
+     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:11.89760787, 3.96586928"
      id="path1073" />
   <path
      d="M 97.650611,331.04632 L 299.33618,331.04632"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:11.89760787, 3.96586928"
+     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:11.89760787, 3.96586928"
      id="path1077" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,216.51844,220.06625)"
@@ -1615,12 +1619,12 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1083">n threads</tspan>
       <tspan
          x="0"
          y="23.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1101">n = num MPUs</tspan>
     </text>
     <path
@@ -1629,8 +1633,8 @@
        id="path1123" />
   </g>
   <path
-     d="M 304.27481,517.27551 L 285.76261,517.27551"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 304.37295,517.27551 L 289.70721,517.27551"
+     style="fill:none;stroke:#161413;stroke-width:1.78665054;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1127" />
   <defs
      id="defs1129">
@@ -1720,7 +1724,7 @@
       <tspan
          x="0"
          y="9.0190401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1167">MPU</tspan>
     </text>
     <path
@@ -1730,7 +1734,7 @@
   </g>
   <path
      d="M 524.40558,114.13074 L 524.40558,170.62968"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1177" />
   <defs
      id="defs1179">
@@ -1768,12 +1772,12 @@
       <tspan
          x="18.1238"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1194">schedule</tspan>
       <tspan
          x="17.3235"
          y="21.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1212">workload</tspan>
     </text>
     <path
@@ -1829,6 +1833,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,489.32983,125.22874)"
      id="g1249">
     <text
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
        id="text1251">
       <tspan
          x="2.31738"
@@ -1842,8 +1847,8 @@
        id="path1275" />
   </g>
   <path
-     d="M 525.37991,52.587246 L 525.37991,72.76544"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 525.37991,52.507138 L 525.37991,69.218809"
+     style="fill:none;stroke:#161413;stroke-width:1.82271886;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1279" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,492.25281,42.498148)"
@@ -1853,7 +1858,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1285">MARS kernel</tspan>
     </text>
     <path
@@ -1869,7 +1874,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1313">exit?</tspan>
     </text>
     <path
@@ -1894,8 +1899,8 @@
        id="path1331" />
   </g>
   <path
-     d="M 530.25154,60.658524 L 570.19893,60.658524"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#TriangleInM);stroke-dasharray:none"
+     d="M 569.60114,60.658524 L 534.97616,60.658524"
+     style="fill:none;stroke:#161413;stroke-width:1.86032927;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1335" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,28.473434,19.293223)"
@@ -1905,7 +1910,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1341">host</tspan>
     </text>
     <path
@@ -1989,22 +1994,22 @@
       <tspan
          x="17.459499"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1383">create</tspan>
       <tspan
          x="56.485802"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1397">MARS</tspan>
       <tspan
          x="92.1875"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1407">workload</tspan>
       <tspan
          x="63.196999"
          y="21.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1425">queue</tspan>
     </text>
     <path
@@ -2048,7 +2053,7 @@
       <tspan
          x="28.491699"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1452">load MARS kernels</tspan>
     </text>
     <path
@@ -2064,7 +2069,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1492">create</tspan>
     </text>
     <path
@@ -2160,7 +2165,7 @@
       <tspan
          x="0"
          y="9.0190401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1552">MPU</tspan>
     </text>
     <path
@@ -2170,7 +2175,7 @@
   </g>
   <path
      d="M 524.40558,307.84141 L 524.40558,364.34034"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1562" />
   <defs
      id="defs1564">
@@ -2208,12 +2213,12 @@
       <tspan
          x="18.1238"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1579">schedule</tspan>
       <tspan
          x="17.3235"
          y="21.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1597">workload</tspan>
     </text>
     <path
@@ -2269,6 +2274,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,489.32983,318.93941)"
      id="g1634">
     <text
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
        id="text1636">
       <tspan
          x="2.31738"
@@ -2282,8 +2288,8 @@
        id="path1660" />
   </g>
   <path
-     d="M 525.37991,246.2979 L 525.37991,266.4761"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 525.37991,246.20557 L 525.37991,262.42311"
+     style="fill:none;stroke:#161413;stroke-width:1.79827869;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1664" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,492.25281,236.20881)"
@@ -2293,7 +2299,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1670">MARS kernel</tspan>
     </text>
     <path
@@ -2309,7 +2315,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1698">exit?</tspan>
     </text>
     <path
@@ -2334,12 +2340,8 @@
        id="path1716" />
   </g>
   <path
-     d="M 530.25154,254.36918 L 570.19893,254.36918"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#TriangleInM);marker-mid:none;stroke-dasharray:none"
-     id="path1720" />
-  <path
      d="M 284.72128,110.0951 L 300.3105,110.0951"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1724" />
   <defs
      id="defs1726">
@@ -2429,7 +2431,7 @@
       <tspan
          x="0"
          y="9.0190401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1764">MPU</tspan>
     </text>
     <path
@@ -2439,7 +2441,7 @@
   </g>
   <path
      d="M 524.40558,502.56098 L 524.40558,559.05993"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1774" />
   <defs
      id="defs1776">
@@ -2477,12 +2479,12 @@
       <tspan
          x="18.1238"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1791">schedule</tspan>
       <tspan
          x="17.3235"
          y="21.757401"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1809">workload</tspan>
     </text>
     <path
@@ -2538,6 +2540,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,489.32983,513.65899)"
      id="g1846">
     <text
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
        id="text1848">
       <tspan
          x="2.31738"
@@ -2551,8 +2554,8 @@
        id="path1872" />
   </g>
   <path
-     d="M 525.37991,441.01749 L 525.37991,461.19568"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 525.37991,440.93738 L 525.37991,457.64905"
+     style="fill:none;stroke:#161413;stroke-width:1.82271886;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1876" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,492.25281,430.9284)"
@@ -2562,7 +2565,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1882">MARS Kernel</tspan>
     </text>
     <path
@@ -2578,7 +2581,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px"
+         style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
          id="tspan1910">exit?</tspan>
     </text>
     <path
@@ -2603,24 +2606,20 @@
        id="path1928" />
   </g>
   <path
-     d="M 530.25154,449.08877 L 570.19893,449.08877"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-start:url(#TriangleInM);stroke-dasharray:none"
-     id="path1932" />
-  <path
-     d="M 68.420818,86.890177 L 130.7777,86.890177"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 68.40693,86.890177 L 128.83446,86.890177"
+     style="fill:none;stroke:#161413;stroke-width:1.955158;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1936" />
   <path
-     d="M 444.51082,131.28219 L 485.43253,131.28219"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:11.89760787, 3.96586928"
+     d="M 444.46454,131.28219 L 481.22622,131.28219"
+     style="fill:none;stroke:#161413;stroke-width:1.89037716;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:11.34226304, 3.78075434"
      id="path1940" />
   <path
-     d="M 443.5365,326.00178 L 486.40685,326.00178"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:11.89760787, 3.96586928"
+     d="M 443.47874,326.00178 L 480.95372,326.00178"
+     style="fill:none;stroke:#161413;stroke-width:1.86741304;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:11.20447878, 3.73482625"
      id="path1944" />
   <path
-     d="M 437.12154,518.70354 L 485.29891,518.70354"
-     style="fill:none;stroke:#161413;stroke-width:2.00883889;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:12.05303356, 4.01767786"
+     d="M 437.08078,518.70354 L 480.98227,518.70354"
+     style="fill:none;stroke:#161413;stroke-width:1.92732477;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:11.56394899, 3.85464967"
      id="path1948" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,359.74442,200.89697)"
@@ -2655,16 +2654,16 @@
        id="path1964" />
   </g>
   <path
-     d="M 418.204,494.4897 L 461.07437,494.4897"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 418.29661,494.4897 L 470.77543,494.4897"
+     style="fill:none;stroke:#161413;stroke-width:2.16815734;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1968" />
   <path
-     d="M 261.33745,305.82358 L 461.07437,305.82358"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 261.36033,305.82358 L 471.63713,305.82358"
+     style="fill:none;stroke:#161413;stroke-width:2.02870202;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1972" />
   <path
-     d="M 417.22968,102.02382 L 460.10005,102.02382"
-     style="fill:none;stroke:#161413;stroke-width:1.98293459;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#TriangleOutM);stroke-dasharray:none"
+     d="M 417.33311,102.02382 L 471.01424,102.02382"
+     style="fill:none;stroke:#161413;stroke-width:2.18978953;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path1976" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,361.69308,262.0488)"
@@ -2691,69 +2690,100 @@
        id="path1988" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,34.448941,251.34668)"
-     id="g3234">
-    <text
-       x="34.043549"
-       y="9.4976873"
-       style="font-size:10px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-       id="text3236">
-      <tspan
-         x="36.043549"
-         y="9.4976873"
-         id="tspan3238">create</tspan>
-      <tspan
-         x="36.043549"
-         y="21.497686"
-         id="tspan3240">workload</tspan>
-    </text>
-    <path
-       d="M 0,0 C 0,0 70,0 70,0 C 70,0 70,38 70,38 C 70,38 0,38 0,38 C 0,38 0,0 0,0 z "
-       style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-       id="path3242" />
-  </g>
-  <g
-     transform="matrix(0.9743265,0,0,1.0089098,33.71184,312.52604)"
-     id="g3244">
-    <text
-       x="34.043549"
-       y="9.4976873"
-       style="font-size:10px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-       id="text3246">
-      <tspan
-         x="36.043549"
-         y="9.4976873"
-         id="tspan3248">create</tspan>
-      <tspan
-         x="36.043549"
-         y="21.497686"
-         id="tspan3250">workload</tspan>
-    </text>
-    <path
-       d="M 0,0 C 0,0 70,0 70,0 C 70,0 70,38 70,38 C 70,38 0,38 0,38 C 0,38 0,0 0,0 z "
-       style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-       id="path3252" />
-  </g>
-  <g
-     transform="matrix(0.9743265,0,0,1.0089098,32.97474,469.5285)"
+     transform="matrix(0.9743265,0,0,1.0089098,32.237639,442.99287)"
      id="g3254">
     <text
        x="34.043549"
        y="9.4976873"
-       style="font-size:10px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-       id="text3256">
-      <tspan
-         x="36.043549"
-         y="9.4976873"
-         id="tspan3258">destroy</tspan>
-      <tspan
-         x="36.043549"
-         y="21.497686"
-         id="tspan3260">workload</tspan>
-    </text>
+       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+       id="text3256" />
     <path
        d="M 0,0 C 0,0 70,0 70,0 C 70,0 70,38 70,38 C 70,38 0,38 0,38 C 0,38 0,0 0,0 z "
        style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
        id="path3262" />
+  </g>
+  <path
+     d="M 569.16408,254.29976 L 534.5391,254.29976"
+     style="fill:none;stroke:#161413;stroke-width:1.86032927;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#Triangle);stroke-dasharray:none"
+     id="path18992" />
+  <path
+     d="M 569.16408,448.89434 L 534.5391,448.89434"
+     style="fill:none;stroke:#161413;stroke-width:1.86032927;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#Triangle);stroke-dasharray:none"
+     id="path18994" />
+  <path
+     d="M 97.171055,457.34594 L 129.311,456.26535"
+     style="fill:none;stroke:#161413;stroke-width:1.92514765;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none"
+     id="path18996" />
+  <g
+     transform="matrix(0.9743265,0,0,1.0089098,32.237639,244.71278)"
+     id="g2738">
+    <text
+       x="34.043549"
+       y="9.4976873"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+       id="text2740">
+      <tspan
+         x="36.043549"
+         y="9.4976873"
+         style="text-align:center;text-anchor:middle"
+         id="tspan2742">create</tspan>
+      <tspan
+         x="36.043549"
+         y="21.497686"
+         style="text-align:center;text-anchor:middle"
+         id="tspan2744">workload</tspan>
+    </text>
+    <path
+       d="M 0,0 C 0,0 70,0 70,0 C 70,0 70,38 70,38 C 70,38 0,38 0,38 C 0,38 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path2746" />
+  </g>
+  <g
+     transform="matrix(0.9743265,0,0,1.0089098,32.237639,308.10344)"
+     id="g2748">
+    <text
+       x="34.043549"
+       y="9.4976873"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+       id="text2750">
+      <tspan
+         x="36.043549"
+         y="9.4976873"
+         style="text-align:center;text-anchor:middle"
+         id="tspan2752">create</tspan>
+      <tspan
+         x="36.043549"
+         y="21.497686"
+         style="text-align:center;text-anchor:middle"
+         id="tspan2754">workload</tspan>
+    </text>
+    <path
+       d="M 0,0 C 0,0 70,0 70,0 C 70,0 70,38 70,38 C 70,38 0,38 0,38 C 0,38 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path2756" />
+  </g>
+  <g
+     transform="matrix(0.9743265,0,0,1.0089098,31.500538,442.99287)"
+     id="g2763">
+    <text
+       x="34.043549"
+       y="9.4976873"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+       id="text2765">
+      <tspan
+         x="36.043549"
+         y="9.4976873"
+         style="text-align:center;text-anchor:middle"
+         id="tspan2767">destroy</tspan>
+      <tspan
+         x="36.043549"
+         y="21.497686"
+         style="text-align:center;text-anchor:middle"
+         id="tspan2769">workload</tspan>
+    </text>
+    <path
+       d="M 0,0 C 0,0 70,0 70,0 C 70,0 70,38 70,38 C 70,38 0,38 0,38 C 0,38 0,0 0,0 z "
+       style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+       id="path2771" />
   </g>
 </svg>
