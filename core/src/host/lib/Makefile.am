@@ -49,6 +49,12 @@ else
 endif
 
 if MARS_PLATFORM_CELL
+MARS_PLATFORM_SPECIFIC_SOURCES = \
+	cond_cell.c \
+	ea_cell.c \
+	host_mutex_linux.c \
+	mpu_cell.c \
+	mutex_cell.c
 endif
 
 if MARS_PLATFORM_SPURSENGINE
@@ -93,14 +99,10 @@ lib_LTLIBRARIES = libmars_core.la
 
 libmars_core_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
+	${MARS_PLATFORM_SPECIFIC_SOURCES} \
 	alloc.c \
-	cond.c \
 	context.c \
 	context_internal_types.h \
-	ea.c \
-	host_mutex.c \
-	mpu.c \
-	mutex.c \
 	workload_queue.c
 
 nodist_libmars_core_la_SOURCES = \
