@@ -39,6 +39,7 @@ SUBDIRS = \
 	queue \
 	schedule \
 	semaphore \
+	shared_context \
 	signal \
 	workload_module \
 	yield
