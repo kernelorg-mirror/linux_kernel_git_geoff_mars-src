@@ -35,9 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <sched.h>
 #include <string.h>
-#include <unistd.h>
 
 #include "config.h"
 
@@ -676,10 +674,28 @@ int mars_workload_queue_schedule_cancel(struct mars_context *mars,
 	return MARS_SUCCESS;
 }
 
+static int test_workload_state_finished(uint32_t upper, void *param)
+{
+	/* this function assumes 'STATE' is stored in upper 32bits */
+	uint64_t bits = (uint64_t)upper << 32;
+
+	(void)param;
+
+	switch (MARS_BITS_GET(&bits, STATE)) {
+	case MARS_WORKLOAD_STATE_FINISHED:
+		return MARS_SUCCESS;
+	case MARS_WORKLOAD_STATE_NONE:
+		return MARS_ERROR_STATE;
+	default:
+		return -1;
+	}
+}
+
 int mars_workload_queue_wait(struct mars_context *mars,
 				uint16_t id,
 				uint64_t *workload_ea)
 {
+	int ret;
 	uint64_t queue_ea;
 	int block;
 	int index;
@@ -707,12 +723,9 @@ int mars_workload_queue_wait(struct mars_context *mars,
 	bits_ea = workload_queue_block_bits_ea(block_ea, index);
 	bits = mars_ea_get_uint64(bits_ea);
 
-	while (MARS_BITS_GET(&bits, STATE) != MARS_WORKLOAD_STATE_FINISHED) {
-		if (MARS_BITS_GET(&bits, STATE) == MARS_WORKLOAD_STATE_NONE)
-			return MARS_ERROR_STATE;
-		sched_yield();
-		bits = mars_ea_get_uint64(bits_ea);
-	}
+	ret = mars_ea_cond_wait(bits_ea, test_workload_state_finished, NULL);
+	if (ret)
+		return ret;
 
 	/* if requested set workload context pointer to return */
 	if (workload_ea)

@@ -265,6 +265,15 @@ static inline uint64_t mars_ptr_to_ea(const void *ptr)
  */
 uint32_t mars_get_ticks(void);
 
+/* test_cond:
+ *	MARS_SUCCESS: the condition is satisfied
+ *	<0: the condition is not satisfied
+ *	>0: error code
+ */
+int mars_ea_cond_wait(uint64_t watch_point_ea,
+		      int (*test_cond)(uint32_t , void *),
+		      void *test_cond_param);
+
 #if defined(__cplusplus)
 }
 #endif

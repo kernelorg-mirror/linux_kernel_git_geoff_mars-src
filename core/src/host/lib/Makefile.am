@@ -94,6 +94,7 @@ lib_LTLIBRARIES = libmars_core.la
 libmars_core_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
 	alloc.c \
+	cond.c \
 	context.c \
 	context_internal_types.h \
 	ea.c \
