@@ -35,7 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <sched.h>
 #include <string.h>
 
 #include "config.h"
@@ -226,6 +225,14 @@ static void push_update(struct mars_task_queue *queue)
 		queue->push_ea = queue->buffer_ea;
 }
 
+static int test_not_full(uint32_t count, void *param)
+{
+	const struct mars_task_queue *queue =
+		(const struct mars_task_queue *)param;
+
+	return (count != queue->depth) ? MARS_SUCCESS : -1;
+}
+
 static int push(uint64_t queue_ea, const void *data, int try)
 {
 	int ret;
@@ -256,9 +263,10 @@ static int push(uint64_t queue_ea, const void *data, int try)
 		if (try)
 			return MARS_ERROR_BUSY;
 
-		while (mars_ea_get_uint32(queue_count_ea(queue_ea)) ==
-		       queue->depth)
-			sched_yield();
+		ret = mars_ea_cond_wait(queue_count_ea(queue_ea),
+					test_not_full, queue);
+		if (ret)
+			return ret;
 
 		mars_mutex_lock_get(queue_ea, (struct mars_mutex *)queue);
 	}
@@ -312,6 +320,13 @@ static void pop_update(struct mars_task_queue *queue)
 		queue->pop_ea = queue->buffer_ea;
 }
 
+static int test_not_empty(uint32_t count, void *param)
+{
+	(void)param;
+
+	return count ? MARS_SUCCESS : -1;
+}
+
 static int pop(uint64_t queue_ea, void *data, int peek, int try)
 {
 	int ret;
@@ -341,8 +356,10 @@ static int pop(uint64_t queue_ea, void *data, int peek, int try)
 		if (try)
 			return MARS_ERROR_BUSY;
 
-		while (!mars_ea_get_uint32(queue_count_ea(queue_ea)))
-			sched_yield();
+		ret = mars_ea_cond_wait(queue_count_ea(queue_ea),
+					test_not_empty, queue);
+		if (ret)
+			return ret;
 
 		mars_mutex_lock_get(queue_ea, (struct mars_mutex *)queue);
 	}

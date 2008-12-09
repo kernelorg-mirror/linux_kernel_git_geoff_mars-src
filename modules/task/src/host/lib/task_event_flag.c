@@ -35,7 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <sched.h>
 #include <string.h>
 
 #include "config.h"
@@ -217,6 +216,20 @@ end:
 	return ret;
 }
 
+static int test_any_bits(uint32_t bits, void *param)
+{
+	const uint32_t *mask = (const uint32_t *)param;
+
+	return (bits & *mask) ? MARS_SUCCESS : -1;
+}
+
+static int test_all_bits(uint32_t bits, void *param)
+{
+	const uint32_t *mask = (const uint32_t *)param;
+
+	return ((bits & *mask) == *mask) ? MARS_SUCCESS : -1;
+}
+
 static int wait(uint64_t event_flag_ea,
 		uint32_t mask, uint8_t mask_mode, uint32_t *bits, int try)
 {
@@ -256,9 +269,10 @@ static int wait(uint64_t event_flag_ea,
 			if (try)
 				return MARS_ERROR_BUSY;
 
-			/* yield until condition is met */
-			while ((mars_ea_get_uint32(bits_ea) & mask) == 0)
-				sched_yield();
+			/* wait until condition is met */
+			ret = mars_ea_cond_wait(bits_ea, test_any_bits, &mask);
+			if (ret)
+				return ret;
 
 			mars_mutex_lock_get(event_flag_ea,
 					    (struct mars_mutex *)event_flag);
@@ -273,9 +287,10 @@ static int wait(uint64_t event_flag_ea,
 			if (try)
 				return MARS_ERROR_BUSY;
 
-			/* yield until condition is met */
-			while ((mars_ea_get_uint32(bits_ea) & mask) != mask)
-				sched_yield();
+			/* wait until condition is met */
+			ret = mars_ea_cond_wait(bits_ea, test_all_bits, &mask);
+			if (ret)
+				return ret;
 
 			mars_mutex_lock_get(event_flag_ea,
 					    (struct mars_mutex *)event_flag);
