@@ -47,10 +47,13 @@ Please read the README in each sub-directory for more specific details.
 |
 |---/core		Sources to build MARS core library.
 |
+|---/modules		Sources to build MARS modules.
+|
 |---/doxygen		Sources to build MARS documentation.
 |
 |---/samples		Sources to build MARS samples.
-
+|
+|---/tests		Sources to build MARS tests.
 
 Copying
 =======
@@ -61,10 +64,13 @@ The following licenses apply to the files within the listed sub-directories:
 |
 |---/core		License: MIT Plus
 |
+|---/modules		License: MIT Plus
+|
 |---/doxygen		License: MIT
 |
 |---/samples		License: MIT
-
+|
+|---/tests		License: MIT
 
 *****************
 License: MIT Plus
