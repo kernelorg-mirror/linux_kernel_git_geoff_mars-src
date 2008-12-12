@@ -46,7 +46,6 @@ AM_INIT_AUTOMAKE
 AC_CONFIG_MARS_HOST
 
 AC_SUBST([DESTDIR])
-AC_CONFIG_HEADERS([config.h include/common/mars/features.h])
 AC_CONFIG_FILES([Makefile])
 
 mars_args_host=

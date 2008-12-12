@@ -68,7 +68,7 @@ if test "x$enable_numa" = "xyes"; then
 fi
 
 AC_SUBST([DESTDIR])
-AC_CONFIG_HEADERS([lib/config.h])
+AC_CONFIG_HEADERS([lib/config.h ../../include/host/mars/core_features.h])
 AC_CONFIG_FILES([Makefile lib/Makefile])
 
 AC_OUTPUT

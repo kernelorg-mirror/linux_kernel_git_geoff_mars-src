@@ -73,7 +73,7 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/host/mars/workload_queue.h
 
 nodist_pkginclude_HEADERS = \
-	$(builddir)/../../../include/common/mars/features.h
+	$(builddir)/../../../include/host/mars/core_features.h
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
