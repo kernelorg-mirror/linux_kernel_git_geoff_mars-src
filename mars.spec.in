@@ -77,10 +77,10 @@ make
 make DESTDIR="$tmp_install_dir" install
 cd ..
 
-cd modules/task
+cd task
 ./configure %{mars_configure_opts}
 make
-cd ../..
+cd ..
 
 cd doxygen
 make VERSION=%{version}
@@ -97,9 +97,9 @@ cd core
 make install DESTDIR=%{buildroot}
 cd ..
 
-cd modules/task
+cd task
 make install DESTDIR=%{buildroot}
-cd ../..
+cd ..
 
 mkdir -p %{buildroot}%{_docdir}/%{name}-%{version}
 cp -a doxygen/mars-docs-%{version} %{buildroot}%{_docdir}/%{name}-%{version}/mars-doc

@@ -27,7 +27,7 @@ PACKAGE		= mars-doxygen-$(VERSION)
 
 MARS_SRC_DIR	= `cd .. && pwd`
 MARS_CORE_DIR	= $(MARS_SRC_DIR)/core
-MARS_TASK_DIR	= $(MARS_SRC_DIR)/modules/task
+MARS_TASK_DIR	= $(MARS_SRC_DIR)/task
 
 DOXY_PACKAGE	= mars-docs-$(VERSION)
 DOXY_LICENSE	= fdl.txt

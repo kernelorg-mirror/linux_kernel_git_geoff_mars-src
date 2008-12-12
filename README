@@ -45,15 +45,18 @@ Please read the README in each sub-directory for more specific details.
 
 /mars-src
 |
-|---/core		Sources to build MARS core library.
+|---/scripts		Build configuration scripts
 |
-|---/modules		Sources to build MARS modules.
+|---/core		Sources to build MARS core libraries.
+|
+|---/task		Sources to build MARS task libraries.
 |
 |---/doxygen		Sources to build MARS documentation.
 |
 |---/samples		Sources to build MARS samples.
 |
 |---/tests		Sources to build MARS tests.
+
 
 Copying
 =======
@@ -62,15 +65,18 @@ The following licenses apply to the files within the listed sub-directories:
 
 /mars-src
 |
+|---/scripts		License: MIT Plus
+|
 |---/core		License: MIT Plus
 |
-|---/modules		License: MIT Plus
+|---/task		License: MIT Plus
 |
 |---/doxygen		License: MIT
 |
 |---/samples		License: MIT
 |
 |---/tests		License: MIT
+
 
 *****************
 License: MIT Plus

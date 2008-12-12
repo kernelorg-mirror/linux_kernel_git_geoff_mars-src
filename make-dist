@@ -17,7 +17,7 @@ fi
 DEST_DIR=.
 DIST_DIR=$DEST_DIR/mars-src-$VERSION
 CORE_DIR=./core
-TASK_DIR=./modules/task
+TASK_DIR=./task
 DOXYGEN_DIR=./doxygen
 SAMPLES_DIR=./samples
 TESTS_DIR=./tests
@@ -59,8 +59,7 @@ sed -e "s,@version@,$VERSION,g" mars.spec.in > $DIST_DIR/mars.spec
 
 pushd $DIST_DIR
 tar xvzf mars-core-$VERSION.tar.gz && mv mars-core-$VERSION core
-mkdir -p modules && tar xvzf mars-task-$VERSION.tar.gz -C modules &&
-	mv modules/mars-task-$VERSION modules/task
+tar xvzf mars-task-$VERSION.tar.gz && mv mars-task-$VERSION task
 tar xvzf mars-doxygen-$VERSION.tar.gz && mv mars-doxygen-$VERSION doxygen
 tar xvzf mars-samples-$VERSION.tar.gz && mv mars-samples-$VERSION samples
 rm -f *.tar.gz
