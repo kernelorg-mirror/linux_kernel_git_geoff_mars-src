@@ -44,16 +44,83 @@
 
 #include "mars/core.h"
 
+#include "numa_internal.h"
+
+#ifdef MARS_ENABLE_NUMA
+
+union mars_numa_ea_block {
+	struct {
+		void *top;
+		size_t size;
+	} info;
+	unsigned char pad[16];
+};
+
+
+static uint64_t numa_ea_memalign(size_t boundary, size_t size)
+{
+	uint64_t ea;
+	void *top;
+	union mars_numa_ea_block *block;
+	size_t alloc_size;
+
+	if (boundary < sizeof(*block))
+		boundary = sizeof(*block);
+
+	alloc_size = size + sizeof(*block) + boundary - 1;
+	top = numa_alloc(alloc_size);
+	if (!top) return 0;
+
+	ea = ((uintptr_t)top + sizeof(*block) + boundary - 1) &
+		~(uintptr_t)(boundary - 1);
+	block = mars_ea_to_ptr(ea) - sizeof(*block);
+
+	block->info.top = top;
+	block->info.size = alloc_size;
+
+	return ea;
+}
+
+static void numa_ea_free(uint64_t ea)
+{
+	void *ptr = mars_ea_to_ptr(ea);
+	union mars_numa_ea_block *block = ptr - sizeof(*block);
+
+	numa_free(block->info.top, block->info.size);
+}
+
+#else /* ! MARS_ENABLE_NUMA */
+
+/* These functions must not be called */
+static uint64_t numa_ea_memalign(size_t boundary, size_t size)
+{
+	(void)boundary;
+	(void)size;
+
+	return 0;
+}
+
+static void numa_ea_free(uint64_t ea)
+{
+	(void)ea;
+}
+
+#endif /* ! MARS_ENABLE_NUMA */
+
 uint64_t mars_ea_memalign(size_t boundary, size_t size)
 {
-	void *ptr = memalign(boundary, size);
-
-	return mars_ptr_to_ea(ptr);
+	if (mars_numa_enabled())
+		return numa_ea_memalign(boundary, size);
+	else
+		return mars_ptr_to_ea(memalign(boundary, size));
 }
 
 void mars_ea_free(uint64_t ea)
 {
-	free(mars_ea_to_ptr(ea));
+	if (mars_numa_enabled())
+		numa_ea_free(ea);
+	else
+		free(mars_ea_to_ptr(ea));
 }
 
 /* copy data from host to EA */
