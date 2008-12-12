@@ -46,7 +46,14 @@
 
 #include <stddef.h>
 #include <stdint.h>
+
+#ifdef MARS_HAVE_ALLOCA_H
 #include <alloca.h>
+#else
+#ifdef MARS_HAVE_MALLOC_H
+#include <malloc.h>
+#endif
+#endif
 
 #if defined(__cplusplus)
 extern "C" {

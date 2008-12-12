@@ -125,9 +125,19 @@ fi
 AM_CONDITIONAL([NUMA], [test "x${enable_numa}" = "xyes"])
 ]) # AC_CONFIG_MARS_NUMA
 
+AC_DEFUN([AC_CHECK_MARS_ALLOCA],[
+AC_CHECK_HEADER([alloca.h],
+	[AC_DEFINE([MARS_HAVE_ALLOCA_H],[1],
+		[Define to 1 if you have the <alloca.h> header file.])])
+AC_CHECK_HEADER([malloc.h],
+	[AC_DEFINE([MARS_HAVE_MALLOC_H],[1],
+		[Define to 1 if you have the <malloc.h> header file.])])
+]) # AC_CHECK_MARS_ALLOCA
+
 AC_DEFUN([AC_CONFIG_MARS_HOST],[
 AC_CONFIG_MARS
 AC_CONFIG_MARS_NUMA
+AC_CHECK_MARS_ALLOCA
 ]) # AC_CONFIG_MARS_HOST
 
 
