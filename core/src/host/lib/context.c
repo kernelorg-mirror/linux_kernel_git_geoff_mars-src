@@ -48,8 +48,6 @@
 #include "context_internal_types.h"
 #include "kernel_internal_types.h"
 
-static struct mars_context *mars_shared_context;
-
 uint32_t mars_get_ticks(void)
 {
 	return __mftb() & 0xffffffff;
@@ -170,17 +168,17 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 		return ret;
 
 	/* shared context requested */
-	if (shared && mars_shared_context) {
+	if (shared && mars_shared_context_get(&mars) == MARS_SUCCESS) {
 		/* create any extra mpu contexts necessary */
-		ret = mpu_contexts_create(mars_shared_context, num_mpus);
+		ret = mpu_contexts_create(mars, num_mpus);
 		if (ret != MARS_SUCCESS)
 			goto error;
 
 		/* increment shared context reference count */
-		mars_shared_context->reference_count++;
+		mars->reference_count++;
 
 		/* return the shared context */
-		*mars_ret = mars_shared_context;
+		*mars_ret = mars;
 
 		goto done;
 	}
@@ -226,8 +224,11 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 		goto error_mpu_contexts_create;
 
 	/* set the shared context pointer */
-	if (shared)
-		mars_shared_context = mars;
+	if (shared) {
+		ret = mars_shared_context_register(mars);
+		if (ret != MARS_SUCCESS)
+			goto error_shared_context_unlock;
+	}
 
 	/* return mars context pointer */
 	*mars_ret = mars;
@@ -295,9 +296,8 @@ int mars_context_destroy(struct mars_context *mars)
 	mars_ea_free(mars->kernel_params_ea);
 	mars_free(mars);
 
-	/* check if it is the shared context pointer and set to NULL */
-	if (mars == mars_shared_context)
-		mars_shared_context = NULL;
+	/* unregister shared context */
+	mars_shared_context_unregister(mars);
 
 done:
 	/* unlock mutex */
