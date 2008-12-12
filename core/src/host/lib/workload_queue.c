@@ -155,7 +155,7 @@ int mars_workload_queue_destroy(struct mars_context *mars)
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 
 	queue_ea = mars->workload_queue_ea;
 
@@ -195,7 +195,7 @@ int mars_workload_queue_exit(struct mars_context *mars)
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 
 	queue_ea = mars->workload_queue_ea;
 
@@ -220,7 +220,7 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (!id)
 		return MARS_ERROR_NULL;
 
@@ -256,12 +256,6 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
 		bits = mars_ea_get_uint64(bits_ea);
 	}
 
-	/* check for valid state */
-	if (MARS_BITS_GET(&bits, STATE) != MARS_WORKLOAD_STATE_NONE) {
-		mars_mutex_unlock(block_ea);
-		return MARS_ERROR_STATE;
-	}
-
 	/* set state to adding */
 	MARS_BITS_SET(&bits, STATE, MARS_WORKLOAD_STATE_ADDING);
 
@@ -289,7 +283,7 @@ int mars_workload_queue_add_end(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -337,7 +331,7 @@ int mars_workload_queue_add_cancel(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -386,7 +380,7 @@ int mars_workload_queue_remove_begin(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -438,7 +432,7 @@ int mars_workload_queue_remove_end(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -486,7 +480,7 @@ int mars_workload_queue_remove_cancel(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -535,7 +529,7 @@ int mars_workload_queue_schedule_begin(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -591,7 +585,7 @@ int mars_workload_queue_schedule_end(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -639,7 +633,7 @@ int mars_workload_queue_schedule_cancel(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -706,7 +700,7 @@ int mars_workload_queue_wait(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -748,7 +742,7 @@ int mars_workload_queue_try_wait(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
@@ -793,7 +787,7 @@ int mars_workload_queue_signal_send(struct mars_context *mars,
 	if (!mars)
 		return MARS_ERROR_NULL;
 	if (!mars->workload_queue_ea)
-		return MARS_ERROR_STATE;
+		return MARS_ERROR_PARAMS;
 	if (id >= MARS_WORKLOAD_MAX)
 		return MARS_ERROR_PARAMS;
 
