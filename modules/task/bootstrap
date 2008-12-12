@@ -50,7 +50,7 @@ elif head=$(git rev-parse --short --verify HEAD 2>/dev/null); then
 
 	# Add a date prefix for easy reading.
 
-	date=$(git-log --pretty=format:"%cD" -1 HEAD)
+	date=$(git log --pretty=format:"%cD" -1 HEAD)
 
 	# date='Fri, 2 Aug 2007 19:36:06 -0700'
 
