@@ -44,12 +44,53 @@
 #include "mars/error.h"
 
 #include "context_internal_types.h"
+#include "numa_internal.h"
+
+#ifdef MARS_ENABLE_NUMA
+
+static int numa_mpu_max(void)
+{
+	int i;
+	int max_node = numa_max_node();
+	nodemask_t mask = numa_get_run_node_mask();
+	int num = 0;
+
+	for (i = 0; i <= max_node; i++) {
+		int ret;
+		if (nodemask_isset(&mask, i)) {
+			/* this call assumes assignment of
+			 * each node number is identical
+			 * between numa API and libspe.
+			 */
+			ret = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, i);
+			if (ret < 0)
+				return ret;
+			num += ret;
+		}
+	}
+
+	return num;
+}
+
+#else /* ! MARS_ENABLE_NUMA */
+
+/* This function must not be called */
+static int numa_mpu_max(void)
+{
+	return -1;
+}
+
+#endif /* ! MARS_ENABLE_NUMA */
 
 extern const unsigned char mars_kernel_entry[];
 
 int mars_mpu_max(int *num)
 {
-	*num = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
+	if (mars_numa_enabled())
+		*num = numa_mpu_max();
+	else
+		*num = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
+
 	if (*num <= 0)
 		return MARS_ERROR_INTERNAL;
 

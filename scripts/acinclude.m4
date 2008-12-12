@@ -102,8 +102,32 @@ AC_CONFIG_MARS_POST
 
 ### Host specific definitions
 
+AC_DEFUN([AC_CONFIG_MARS_NUMA],[
+AC_ARG_ENABLE(
+	[numa],
+	[AS_HELP_STRING([--enable-numa], [enable NUMA support])])
+
+case "$with_mars_platform" in
+	cell)
+		if test "x$enable_numa" = "x"; then
+			AC_CHECK_HEADER([numa.h],[enable_numa=yes])
+		fi
+		;;
+	*)
+		enable_numa=no
+		;;
+esac
+AC_MSG_RESULT([using enable-numa ${enable_numa}])
+if test "x$enable_numa" = "xyes"; then
+	AC_DEFINE([MARS_ENABLE_NUMA],[1],
+		[Define to 1 if NUMA support is enabled.])
+fi
+AM_CONDITIONAL([NUMA], [test "x${enable_numa}" = "xyes"])
+]) # AC_CONFIG_MARS_NUMA
+
 AC_DEFUN([AC_CONFIG_MARS_HOST],[
 AC_CONFIG_MARS
+AC_CONFIG_MARS_NUMA
 ]) # AC_CONFIG_MARS_HOST
 
 

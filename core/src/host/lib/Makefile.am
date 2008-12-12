@@ -103,6 +103,7 @@ libmars_core_la_SOURCES = \
 	alloc.c \
 	context.c \
 	context_internal_types.h \
+	numa_internal.h \
 	shared_context.c \
 	workload_queue.c
 

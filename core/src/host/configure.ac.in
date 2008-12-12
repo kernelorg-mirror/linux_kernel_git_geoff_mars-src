@@ -57,6 +57,11 @@ case "$with_mars_platform" in
 	;;
 esac
 
+if test "x$enable_numa" = "xyes"; then
+	AC_CHECK_HEADERS(numa.h)
+	AC_CHECK_LIB(numa, numa_available)
+fi
+
 AC_CONFIG_AUX_DIR([.])
 
 AC_PROG_LIBTOOL
