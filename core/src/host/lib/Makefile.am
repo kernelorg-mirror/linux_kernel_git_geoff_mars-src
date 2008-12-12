@@ -125,7 +125,7 @@ mars_kernel.c: ${MARS_KERNEL}
 #   change but implementation is changed.
 
 libmars_core_la_LDFLAGS = \
-	-version-info 1:0:0 \
+	-version-info 1:1:0 \
 	-Wl,-Map -Wl,$@.map -Wl,--cref
 
 BUILT_SOURCES = mars_kernel.c

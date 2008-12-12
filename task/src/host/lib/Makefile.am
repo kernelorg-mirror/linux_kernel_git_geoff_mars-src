@@ -118,7 +118,7 @@ mars_task_module.c: ${MARS_TASK_MODULE}
 #   change but implementation is changed.
 
 libmars_task_la_LDFLAGS = \
-	-version-info 1:0:0 \
+	-version-info 1:1:0 \
 	-Wl,-Map -Wl,$@.map -Wl,--cref
 
 libmars_task_la_LIBADD = -lmars_core
