@@ -117,193 +117,41 @@ int mars_task_queue_destroy(uint64_t queue_ea);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[host]</b> Returns the number of data items in the task queue.
- *
- * This function will return the total number of data items in the queue at the
- * time of the call.
- *
- * \param[in] queue_ea		- 64-bit address of queue instance
- * \param[out] count		- pointer to variable to store return count
- * \return
- *	MARS_SUCCESS		- successfully returned count
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  */
 int mars_task_queue_count(uint64_t queue_ea, uint32_t *count);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[host]</b> Clears the data items in the task queue.
- *
- * This function will clear all data items currently in the queue.
- * Tasks waiting to pop data from the queue will remain waiting.
- * Tasks waiting to push data into the queue will resume.
- *
- * \param[in] queue_ea		- 64-bit address of queue instance
- * \return
- *	MARS_SUCCESS		- successfully cleared queue
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
  */
 int mars_task_queue_clear(uint64_t queue_ea);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[host]</b> Pushes the data specified into the task queue.
- *
- * This function will push the data specified into the queue.
- * The task waiting longest to pop data from the queue can resume.
- *
- * If the queue is full at the time of this call, this function will block until
- * there is room in the queue to push the data.
- *
- * <b>Key Parameters</b>:
- * \n \n
- * \e data
- * - Specify the pointer to user data to copy into the queue.
- * - The size of data should be equal to the size specified at queue creation.
- *
- * \param[in] queue_ea		- 64-bit address of queue instance
- * \param[in] data		- address of data to be pushed into queue
- * \return
- *	MARS_SUCCESS		- successfully pushed data into queue
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
- * \n	MARS_ERROR_STATE	- invalid direction
  */
 int mars_task_queue_push(uint64_t queue_ea, const void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[host]</b> Pushes the data specified into the task queue.
- *
- * This function will push the data specified into the queue.
- * The task waiting longest to pop data from the queue can resume.
- *
- * If the queue is full at the time of this call, this function will not block
- * and returns immediately with \ref MARS_ERROR_BUSY.
- *
- * <b>Key Parameters</b>:
- * \n \n
- * \e data
- * - Specify the pointer to user data to copy into the queue.
- * - The size of data should be equal to the size specified at queue creation.
- *
- * \param[in] queue_ea		- 64-bit address of queue instance
- * \param[in] data		- address of data to be pushed into queue
- * \return
- *	MARS_SUCCESS		- successfully pushed data into queue
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
- * \n	MARS_ERROR_BUSY		- queue is full
- * \n	MARS_ERROR_STATE	- invalid direction
  */
 int mars_task_queue_try_push(uint64_t queue_ea, const void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[host]</b> Pops data from a task queue.
- *
- * This function will pop data from the queue.
- *
- * If the queue is empty at the time of this call, this function will block
- * until there is data to be popped from the queue.
- *
- * <b>Key Parameters</b>:
- * \n \n
- * \e data
- * - Specify the pointer to some allocated memory to copy the popped data.
- * - The size of the allocated memory area should be equal to the size specified
- * at queue creation.
- *
- * \param[in] queue_ea		- 64-bit address of queue instance
- * \param[in] data		- address of data to be popped from queue
- * \return
- *	MARS_SUCCESS		- successfully received event
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
- * \n	MARS_ERROR_STATE	- invalid direction
  */
 int mars_task_queue_pop(uint64_t queue_ea, void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[host]</b> Pops data from a task queue.
- *
- * This function will pop data from the queue.
- *
- * If the queue is empty at the time of this call, this function will not block
- * and returns immediately with \ref MARS_ERROR_BUSY.
- *
- * <b>Key Parameters</b>:
- * \n \n
- * \e data
- * - Specify the pointer to some allocated memory to copy the popped data.
- * - The size of the allocated memory area should be equal to the size specified
- * at queue creation.
- *
- * \param[in] queue_ea		- 64-bit address of queue instance
- * \param[in] data		- address of data to be popped from queue
- * \return
- *	MARS_SUCCESS		- successfully received event
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
- * \n	MARS_ERROR_BUSY		- queue is empty
- * \n	MARS_ERROR_STATE	- invalid direction
  */
 int mars_task_queue_try_pop(uint64_t queue_ea, void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[host]</b> Pops data from a task queue without removing it.
- *
- * This function will retrieve data from the queue without removing it from the
- * queue.
- *
- * If the queue is empty at the time of this call, this function will block
- * until there is data to be retrieved from the queue.
- *
- * <b>Key Parameters</b>:
- * \n \n
- * \e data
- * - Specify the pointer to some allocated memory to copy the popped data.
- * - The size of the allocated memory area should be equal to the size specified
- * at queue creation.
- *
- * \param[in] queue_ea		- 64-bit address of queue instance
- * \param[in] data		- address of data to be popped from queue
- * \return
- *	MARS_SUCCESS		- successfully received event
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
- * \n	MARS_ERROR_STATE	- invalid direction
  */
 int mars_task_queue_peek(uint64_t queue_ea, void *data);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[host]</b> Pops data from a task queue without removing it.
- *
- * This function will retrieve data from the queue.
- *
- * If the queue is empty at the time of this call, this function will not block
- * and returns immediately with \ref MARS_ERROR_BUSY.
- *
- * <b>Key Parameters</b>:
- * \n \n
- * \e data
- * - Specify the pointer to some allocated memory to copy the popped data.
- * - The size of the allocated memory area should be equal to the size specified
- * at queue creation.
- *
- * \param[in] queue_ea		- 64-bit address of queue instance
- * \param[in] data		- address of data to be popped from queue
- * \return
- *	MARS_SUCCESS		- successfully received event
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not aligned properly
- * \n	MARS_ERROR_BUSY		- queue is empty
- * \n	MARS_ERROR_STATE	- invalid direction
  */
 int mars_task_queue_try_peek(uint64_t queue_ea, void *data);
 

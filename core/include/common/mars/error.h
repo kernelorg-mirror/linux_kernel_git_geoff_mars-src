@@ -40,7 +40,8 @@
 
 /**
  * \file
- * \brief MARS Error Values
+ * \ingroup group_mars_core
+ * \brief <b>[host/MPU]</b> MARS Error Values
  */
 
 /**

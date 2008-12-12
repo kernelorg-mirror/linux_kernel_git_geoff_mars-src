@@ -100,9 +100,6 @@ OR IMPLEMENTATION OF THE CONTENTS THEREOF.
  - \ref sec_6_1
  - \ref sec_6_2
  - \ref sec_6_3
- - \ref sec_6_4
- - \ref sec_6_5
- - \ref sec_6_6
 - \ref sec_7
  - \ref sec_7_1
  - \ref sec_7_2
@@ -110,7 +107,6 @@ OR IMPLEMENTATION OF THE CONTENTS THEREOF.
  - \ref sec_7_4
  - \ref sec_7_5
  - \ref sec_7_6
- - \ref sec_7_7
 - \ref sec_8
  - \ref sec_8_1
  - \ref sec_8_2
@@ -119,8 +115,16 @@ OR IMPLEMENTATION OF THE CONTENTS THEREOF.
  - \ref sec_8_5
  - \ref sec_8_6
  - \ref sec_8_7
- - \ref sec_8_8
 - \ref sec_9
+ - \ref sec_9_1
+ - \ref sec_9_2
+ - \ref sec_9_3
+ - \ref sec_9_4
+ - \ref sec_9_5
+ - \ref sec_9_6
+ - \ref sec_9_7
+ - \ref sec_9_8
+- \ref sec_10
 
 \n
 ********************************************************************************
@@ -687,18 +691,84 @@ resources.
 <hr>
 ********************************************************************************
 ********************************************************************************
-\section sec_6 6 Task Management
+\section sec_6 6 Workload Model Management
 
 \n
 ********************************************************************************
-\section sec_6_1 6.1 Task Overview
+\section sec_6_1 6.1 Workload Model Overview
+
+MARS provides the ability to support various workload programming models.
+The MARS core library provides the MARS kernel and all the APIs necessary to
+implement the workload model. The MARS core library and kernel on its own are
+only responsible for scheduling abstract workload contexts from the workload
+queue. In order for the workload context to be managed and executed, a workload
+module specific to each workload model must be provided.
+
+A workload model typically will consist of the following 3 major components:
+
+<b>1. Workload Model Host Library</b>
+
+The host-side library of the workload model will provide the user with the
+interface to create workload contexts and add them to the workload queue so that
+the workload can be scheduled for execution by the MARS kernel.
+
+It is the responsibility of this host-side library to populate the contents of
+the workload context structure with all the necessary information specific to
+the workload model design.
+
+<b>2. Workload Model MPU Library</b>
+
+The MPU-side library of the workload model will provide the user with the
+interface to handle any workload model specific functionalities.
+
+It is the responsibility of this MPU-side library to handle any processing of
+the workload specific to the workload model design. This library will also need
+to call into the workload module implemented specifically for the workload
+model. It is left completely up to the design of each workload model as to what
+interfaces should be provided between the workload module and MPU-side library.
+
+<b>3. Workload Model Module</b>
+
+The workload module is the MPU program that is loaded and executed by the MARS
+kernel when a specific workload context is scheduled and ready to be executed.
+Each workload context needs to know the corresponding workload module that will
+be responsible for the execution and mangement of the workload.
+
+The workload module will remain resident in the MPU storage as long as the
+workload it is responsible for remains in running. Its main function is to load
+and execute the MPU program specified by the currently scheduled workload
+context. The workload module also serves as the communication layer between the
+user's workload specific MPU program and the MARS kernel.
+
+\n
+********************************************************************************
+\section sec_6_2 6.2 Workload Queue API (host)
+
+\copydoc group_mars_workload_queue
+
+\n
+********************************************************************************
+\section sec_6_3 6.3 Workload Module API (MPU)
+
+\copydoc group_mars_workload_module
+
+\n
+********************************************************************************
+<hr>
+********************************************************************************
+********************************************************************************
+\section sec_7 7 Task Management
+
+\n
+********************************************************************************
+\section sec_7_1 7.1 Task Overview
 
 \copydoc group_mars_task
 
-<b>Fig. 6.1</b>
+<b>Fig. 7.1</b>
 \image html img_task_overview.png
 
-As shown in <b>Fig. 6.1</b>, the MARS kernel switches which MPU task programs
+As shown in <b>Fig. 7.1</b>, the MARS kernel switches which MPU task programs
 are being executed on the MPUs. The kernel autonomously executes the tasks on
 the MPUs independently from the host. Whenever an MPU is free, the kernel will
 load any available task into the MPU storage for execution.
@@ -719,7 +789,7 @@ The general flow for using the MARS task is as follows:
 
 \n
 ********************************************************************************
-\section sec_6_2 6.2 Task Program
+\section sec_7_2 7.2 Task Program
 
 The MARS task program is the MPU program written for the MPU and is the actual
 code that will be executed when the task is run by the MARS kernel. Just as the
@@ -757,7 +827,7 @@ is uninitialized and its state is undefined.
 
 \n
 ********************************************************************************
-\section sec_6_3 6.3 Task Create
+\section sec_7_3 7.3 Task Create
 
 Typical MARS task creation code will look like below.
 
@@ -822,11 +892,11 @@ storage. This MPU program needs to be a MARS task program.
 \b save_units
 \n
 A list of structures defining the areas of MPU storage to save and restore
-during a task context switch (<b>See</b> \ref sec_6_5).
+during a task context switch (<b>See</b> \ref sec_7_5).
 
 \n
 ********************************************************************************
-\section sec_6_4 6.4 Task Execution
+\section sec_7_4 7.4 Task Execution
 
 Typical MARS task execution code will look like below.
 
@@ -908,7 +978,7 @@ lower priority tasks if both are available to be scheduled for execution.
 
 \n
 ********************************************************************************
-\section sec_6_5 6.5 Task Switching
+\section sec_7_5 7.5 Task Switching
 
 A MARS task switch occurs when a running task either yields or enters a waiting
 state due to a call to some blocking synchronization method. The task switch,
@@ -925,7 +995,7 @@ This task switching allows the kernel to schedule other workloads to be executed
 on the MPU without wasting valuable processing time while some tasks are left in
 a waiting state.
 
-<b>Fig. 6.5a</b>
+<b>Fig. 7.5a</b>
 \image html img_task_switch.png
 
 \n
@@ -940,7 +1010,7 @@ calls that may put the task into a waiting state will result in error.
 
 <b>2.</b> All MPU-side task API that may call into the MARS kernel scheduler to
 enter a waiting state is referred to as a <b>Task Switch Call</b> call in
-\ref sec_9.
+\ref sec_10.
 Before calling any MPU-side <b>Task Switch Call</b>, the user must be
 responsible to make sure that all memory transfer operations are completed.
 If there are incomplete memory transfer operations while a task switch occurs,
@@ -994,7 +1064,7 @@ const struct mars_task_context_save_unit MARS_TASK_CONTEXT_SAVE_ALL[] =
 };
 \endcode
 
-<b>Fig. 6.5b</b>
+<b>Fig. 7.5b</b>
 \image html img_task_switch_full.png
 
 \n
@@ -1019,12 +1089,12 @@ static struct mars_task_context_save_unit MARS_TASK_CONTEXT_SAVE_PARTIAL[] =
 };
 \endcode
 
-<b>Fig. 6.5c</b>
+<b>Fig. 7.5c</b>
 \image html img_task_switch_partial.png
 
 \n
 ********************************************************************************
-\section sec_6_6 6.6 Task Destroy
+\section sec_7_6 7.6 Task Destroy
 
 You must properly destroy any MARS tasks you created to properly free up any
 resources used by it.
@@ -1051,18 +1121,18 @@ task and task id will become obsolete.
 <hr>
 ********************************************************************************
 ********************************************************************************
-\section sec_7 7 Task Synchronization
+\section sec_8 8 Task Synchronization
 
 \n
 ********************************************************************************
-\section sec_7_1 7.1 Overview
+\section sec_8_1 8.1 Overview
 
 \copydoc group_mars_task_sync
 
-<b>Fig. 7.1</b>
+<b>Fig. 8.1</b>
 \image html img_task_sync.png
 
-As shown in <b>Fig. 7.1</b>, task synchronization instances are created in host
+As shown in <b>Fig. 8.1</b>, task synchronization instances are created in host
 storage. Both the host program and MPU program's MARS task access these
 instances resident on the host storage.
 
@@ -1070,17 +1140,17 @@ instances resident on the host storage.
 
 \n
 ********************************************************************************
-\section sec_7_2 7.2 Benefits
+\section sec_8_2 8.2 Benefits
 
 The MARS Task Synchronization API is specific to the MARS tasks. Many of the
 synchronization methods provided are blocking calls, meaning that when called
 and certain conditions are not met, the calling tasks will enter a waiting state
-and may result in a task switch (see \ref sec_6_6).
+and may result in a task switch (see \ref sec_8_6).
 
-<b>Fig. 7.2</b>
+<b>Fig. 8.2</b>
 \image html img_task_sync_benefits.png
 
-In <b>Fig. 7.2</b>, the semaphore synchronization method is used as an example
+In <b>Fig. 8.2</b>, the semaphore synchronization method is used as an example
 to show the benefit of using the MARS task synchronization over a simple
 synchronization method.
 
@@ -1102,7 +1172,7 @@ scheduled for resumed execution when the MPU becomes available.
 
 \n
 ********************************************************************************
-\section sec_7_3 7.3 Task Barrier
+\section sec_8_3 8.3 Task Barrier
 
 \copydoc group_mars_task_barrier
 
@@ -1118,10 +1188,10 @@ The general flow for using the MARS task barriers is as follows:
 8. (host) Wait for task completion and finalize tasks.\n
 9. (host) Destroy task barrier and free allocated memory.\n
 
-<b>Fig. 7.3</b>
+<b>Fig. 8.3</b>
 \image html img_task_barrier.png
 
-In <b>Fig. 7.3</b>, there is a MARS task barrier created to wait on
+In <b>Fig. 8.3</b>, there is a MARS task barrier created to wait on
 notifications from 3 separate tasks.
 
 First, Task A reaches the synchronization point first and notifies the barrier.
@@ -1141,7 +1211,7 @@ available MPU.
 
 \n
 ********************************************************************************
-\section sec_7_4 7.4 Task Event Flag
+\section sec_8_4 8.4 Task Event Flag
 
 \copydoc group_mars_task_event_flag
 
@@ -1157,10 +1227,10 @@ The general flow for using the MARS task event flag is as follows:
 8. (host) Wait for task completion and finalize tasks.\n
 9. (host) Destroy task event flag and free allocated memory.\n
 
-<b>Fig. 7.4</b>
+<b>Fig. 8.4</b>
 \image html img_task_event_flag.png
 
-In <b>Fig. 7.4</b>, there are 2 separate MARS event flags created. One event
+In <b>Fig. 8.4</b>, there are 2 separate MARS event flags created. One event
 flag is created for host to MPU communication, while the other is created for
 MPU to MPU communication.
 
@@ -1182,7 +1252,7 @@ resumed execution.
 
 \n
 ********************************************************************************
-\section sec_7_5 7.5 Task Queue
+\section sec_8_5 8.5 Task Queue
 
 \copydoc group_mars_task_queue
 
@@ -1198,10 +1268,10 @@ The general flow for using the MARS task queue is as follows:
 8. (host) Wait for task completion and finalize tasks.\n
 9. (host) Destroy task queue and free allocated memory.\n
 
-<b>Fig. 7.5</b>
+<b>Fig. 8.5</b>
 \image html img_task_queue.png
 
-In <b>Fig. 7.5</b>, there is a MARS queue instance is created to send and
+In <b>Fig. 8.5</b>, there is a MARS queue instance is created to send and
 receive data between a host program and MARS tasks.
 
 First, Task A reaches the synchronization point first where it requests to pop
@@ -1224,7 +1294,7 @@ execution with the data from Task A received.
 
 \n
 ********************************************************************************
-\section sec_7_6 7.6 Task Semaphore
+\section sec_8_6 8.6 Task Semaphore
 
 \copydoc group_mars_task_semaphore
 
@@ -1240,10 +1310,10 @@ The general flow for using the MARS task semaphore is as follows:
 8. (host) Wait for task completion and finalize tasks.\n
 9. (host) Destroy task semaphore and free allocated memory.\n
 
-<b>Fig. 7.6</b>
+<b>Fig. 8.6</b>
 \image html img_task_semaphore.png
 
-In <b>Fig. 7.6</b>, there is a MARS semaphore created to be shared between 2
+In <b>Fig. 8.6</b>, there is a MARS semaphore created to be shared between 2
 MARS tasks. This semaphore is used to prevent simultaenous access of some shared
 data in the host storage.
 
@@ -1269,7 +1339,7 @@ access to the shared data is complete.
 
 \n
 ********************************************************************************
-\section sec_7_7 7.7 Task Signal
+\section sec_8_7 8.7 Task Signal
 
 \copydoc group_mars_task_signal
 
@@ -1282,10 +1352,10 @@ The general flow for using the MARS task signal is as follows:
 5. (task) Resume and finish execution.\n
 6. (host) Wait for task completion and destroy tasks.\n
 
-<b>Fig. 7.7</b>
+<b>Fig. 8.7</b>
 \image html img_task_signal.png
 
-In <b>Fig. 7.7</b>, there is a host program using signals to synchronize
+In <b>Fig. 8.7</b>, there is a host program using signals to synchronize
 execution between 2 MARS tasks.
 
 First, Task A reaches the synchronization point first where it waits on a
@@ -1309,7 +1379,7 @@ at which point Task B becomes available for resumed execution.
 <hr>
 ********************************************************************************
 ********************************************************************************
-\section sec_8 8 Task Tutorials
+\section sec_9 9 Task Tutorials
 
 This section gives various code tutorials on the basic usage of the MARS Task
 and MARS Task Synchronization API.
@@ -1334,7 +1404,7 @@ and the detailed explanation of previous tutorials within this section.
 
 \n
 ********************************************************************************
-\section sec_8_1 8.1 Task Execution from Host
+\section sec_9_1 9.1 Task Execution from Host
 
 This tutorial will explain how to prepare and schedule a MARS task for
 execution from the host program.
@@ -1585,7 +1655,7 @@ can also call \ref mars_task_exit. The return value will be returned to the
 
 \n
 ********************************************************************************
-\section sec_8_2 8.2 Task Execution from MPU
+\section sec_9_2 9.2 Task Execution from MPU
 
 This tutorial will explain how to create and schedule a MARS task for execution
 from another task program.
@@ -1812,7 +1882,7 @@ Print out message to stdout. Print out the unique value specified by the main
 
 \n
 ********************************************************************************
-\section sec_8_3 8.3 Task Barrier Usage
+\section sec_9_3 9.3 Task Barrier Usage
 
 This tutorial will explain how to use the MARS task barrier to synchronize
 execution between multiple MARS tasks.
@@ -2054,7 +2124,7 @@ and continue.
 
 \n
 ********************************************************************************
-\section sec_8_4 8.4 Task Event Flag Usage
+\section sec_9_4 9.4 Task Event Flag Usage
 
 This tutorial will explain how to use the MARS task event flag to synchronize
 execution between the host program and MARS tasks.
@@ -2364,7 +2434,7 @@ execution to resume.
 
 \n
 ********************************************************************************
-\section sec_8_5 8.5 Task Queue Usage
+\section sec_9_5 9.5 Task Queue Usage
 
 This tutorial will explain how to use the MARS task queue to synchronize
 execution between the host program and MARS tasks.
@@ -2775,7 +2845,7 @@ Push the processed data into the queue for the <b>host program</b> to receive.
 
 \n
 ********************************************************************************
-\section sec_8_6 8.6 Task Semaphore Usage
+\section sec_9_6 9.6 Task Semaphore Usage
 
 This tutorial will explain how to use the MARS task semaphore to synchronize
 modification of a shared resource to avoid having it accessed by multiple
@@ -3020,7 +3090,7 @@ MARS_SUCCESS is returned on success and a negative error value otherwise.
 
 \n
 ********************************************************************************
-\section sec_8_7 8.7 Task Signal Usage
+\section sec_9_7 9.7 Task Signal Usage
 
 This tutorial will explain how to use the MARS task signal to synchronize
 between the host program and multiple MARS tasks.
@@ -3259,7 +3329,7 @@ to resume.
 
 \n
 ********************************************************************************
-\section sec_8_8 8.8 Task Grayscale Program
+\section sec_9_8 9.8 Task Grayscale Program
 
 This tutorial is a detailed explanation of a program that uses the MARS tasks to
 process grayscale conversion of an input image.
@@ -4152,15 +4222,32 @@ Set the task event flag bits specified by this sub task's identification number.
 <hr>
 ********************************************************************************
 ********************************************************************************
-\section sec_9 9 API Reference
+\section sec_10 10 API Reference
 
 This section will describe the MARS API.
 
 - Host Library API
  - Core Management
-  - \ref mars_get_ticks
-  - \ref mars_ptr_to_ea
+  - \ref mars_malloc
+  - \ref mars_realloc
+  - \ref mars_alloca_align
+  - \ref mars_free
+  - \ref mars_ea_memalign
+  - \ref mars_ea_free
+  - \ref mars_ea_get
+  - \ref mars_ea_get_uint16
+  - \ref mars_ea_get_uint32
+  - \ref mars_ea_get_uint64
+  - \ref mars_ea_put
+  - \ref mars_ea_put_uint16
+  - \ref mars_ea_put_uint32
+  - \ref mars_ea_put_uint64
+  - \ref mars_ea_map
+  - \ref mars_ea_unmap
+  - \ref mars_ea_sync
   - \ref mars_ea_to_ptr
+  - \ref mars_ptr_to_ea
+  - \ref mars_get_ticks
  - Context Management
   - \ref mars_context_create
   - \ref mars_context_destroy
@@ -4170,12 +4257,26 @@ This section will describe the MARS API.
   - \ref mars_mutex_reset
   - \ref mars_mutex_lock
   - \ref mars_mutex_unlock
+ - Workload Model Management
+  - \ref mars_workload_queue_add_begin
+  - \ref mars_workload_queue_add_end
+  - \ref mars_workload_queue_add_cancel
+  - \ref mars_workload_queue_remove_begin
+  - \ref mars_workload_queue_remove_end
+  - \ref mars_workload_queue_remove_cancel
+  - \ref mars_workload_queue_schedule_begin
+  - \ref mars_workload_queue_schedule_end
+  - \ref mars_workload_queue_schedule_cancel
+  - \ref mars_workload_queue_wait
+  - \ref mars_workload_queue_try_wait
+  - \ref mars_workload_queue_signal_send
  - Task Management
   - \ref mars_task_create
   - \ref mars_task_destroy
   - \ref mars_task_schedule
   - \ref mars_task_wait
   - \ref mars_task_try_wait
+  - \ref mars_task_get_ticks
  - Task Synchronization
   - Barrier
    - \ref group_mars_task_barrier "mars_task_barrier_create"
@@ -4206,12 +4307,41 @@ This section will describe the MARS API.
 
 - MPU Library API
  - Core Management
-  - \ref mars_get_ticks
+  - \ref mars_dma_get
+  - \ref mars_dma_get_and_wait
+  - \ref mars_dma_put
+  - \ref mars_dma_put_and_wait
+  - \ref mars_dma_wait
+  - \ref mars_dma_sync
  - Mutex Management
   - \ref mars_mutex_lock
   - \ref mars_mutex_lock_get
   - \ref mars_mutex_unlock
   - \ref mars_mutex_unlock_put
+ - Workload Model Management
+  - \ref mars_module_main
+  - \ref mars_module_get_ticks
+  - \ref mars_module_get_mars_context_ea
+  - \ref mars_module_get_kernel_id
+  - \ref mars_module_get_workload_id
+  - \ref mars_module_get_workload
+  - \ref mars_module_get_workload_by_id
+  - \ref mars_module_workload_is_initialized
+  - \ref mars_module_workload_is_ready
+  - \ref mars_module_workload_is_waiting
+  - \ref mars_module_workload_is_running
+  - \ref mars_module_workload_is_finished
+  - \ref mars_module_workload_is_signal_set
+  - \ref mars_module_workload_wait_set
+  - \ref mars_module_workload_wait_reset
+  - \ref mars_module_workload_signal_set
+  - \ref mars_module_workload_signal_reset
+  - \ref mars_module_workload_schedule_begin
+  - \ref mars_module_workload_schedule_end
+  - \ref mars_module_workload_schedule_cancel
+  - \ref mars_module_workload_wait
+  - \ref mars_module_workload_yield
+  - \ref mars_module_workload_finish
  - Task Management
   - \ref mars_task_main
   - \ref mars_task_exit
@@ -4222,6 +4352,7 @@ This section will describe the MARS API.
   - \ref mars_task_get_kernel_id
   - \ref mars_task_get_id
   - \ref mars_task_get_name
+  - \ref mars_task_get_ticks
  - Task Synchronization
   - Barrier
    - \ref group_mars_task_barrier "mars_task_barrier_notify"
@@ -4336,10 +4467,42 @@ provided by the various workload models.
 
 /**
 ********************************************************************************
+\defgroup group_mars_workload_queue Workload Queue Management API
+
+The workload queue API is the interface between the MARS core library and the
+host-side MARS module library. The host-side library of the workload model
+implementation will need to use the workload queue API in order to provide
+proper workload management functionalities.
+
+The workload queue API provides the basic funtions to create, schedule, remove a
+workload context within the workload queue. It also provides APIs to do signal
+handling of workloads and to wait for specific workloads to complete.
+********************************************************************************
+**/
+
+/**
+********************************************************************************
+\defgroup group_mars_workload_module Workload Module Management API
+
+The workload module API is the interface between the MARS core kernel and the
+MARS module for the specified workload model. The workload specific module will
+need to use the workload module API in order to provide proper workload
+management functionalities.
+
+The workload module API provides the basic functions to get various workload
+information, schedule other workloads, handle workload signals, and also
+functions to transition the workload state and return execution back to the MARS
+kernel.
+
+********************************************************************************
+**/
+
+/**
+********************************************************************************
 \defgroup group_mars_task Task Management API
 
-The MARS task is one type of MARS workload. The MARS task is a single execution
-of an MPU program that is scheduled to be run by the MARS kernel.
+The MARS task is one type of MARS workload model. The MARS task is a single
+execution of an MPU program that is scheduled to be run by the MARS kernel.
 
 Tasks can be used to run a small MPU program many times. However the primary
 usage of the task model is for large grained programs that take long amounts of

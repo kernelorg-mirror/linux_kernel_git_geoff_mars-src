@@ -123,6 +123,32 @@ void mars_ea_free(uint64_t ea)
 		free(mars_ea_to_ptr(ea));
 }
 
+/* copy data from EA to host */
+void mars_ea_get(uint64_t ea, void *mem, size_t size)
+{
+	const void *src = mars_ea_to_ptr(ea);
+	if (src != mem)
+		memcpy(mem, src, size);
+}
+
+/* get uint16 value from EA */
+uint16_t mars_ea_get_uint16(uint64_t ea)
+{
+	return *(uint16_t *)mars_ea_to_ptr(ea);
+}
+
+/* get uint32 value from EA */
+uint32_t mars_ea_get_uint32(uint64_t ea)
+{
+	return *(uint32_t *)mars_ea_to_ptr(ea);
+}
+
+/* get uint64 value from EA */
+uint64_t mars_ea_get_uint64(uint64_t ea)
+{
+	return *(uint64_t *)mars_ea_to_ptr(ea);
+}
+
 /* copy data from host to EA */
 void mars_ea_put(uint64_t ea, const void *mem, size_t size)
 {
@@ -131,12 +157,22 @@ void mars_ea_put(uint64_t ea, const void *mem, size_t size)
 		memcpy(dst, mem, size);
 }
 
-/* copy data from EA to host */
-void mars_ea_get(uint64_t ea, void *mem, size_t size)
+/* put uint16 value to EA */
+void mars_ea_put_uint16(uint64_t ea, uint16_t value)
 {
-	const void *src = mars_ea_to_ptr(ea);
-	if (src != mem)
-		memcpy(mem, src, size);
+	*(uint16_t *)mars_ea_to_ptr(ea) = value;
+}
+
+/* put uint32 value to EA */
+void mars_ea_put_uint32(uint64_t ea, uint32_t value)
+{
+	*(uint32_t *)mars_ea_to_ptr(ea) = value;
+}
+
+/* put uint64 value to EA */
+void mars_ea_put_uint64(uint64_t ea, uint64_t value)
+{
+	*(uint64_t *)mars_ea_to_ptr(ea) = value;
 }
 
 /* map readonly area on host memory to EA */
@@ -175,40 +211,4 @@ void mars_ea_unmap(uint64_t ea, size_t size)
 void mars_ea_sync(void)
 {
 	__lwsync();
-}
-
-/* get uint16 value from EA */
-uint16_t mars_ea_get_uint16(uint64_t ea)
-{
-	return *(uint16_t *)mars_ea_to_ptr(ea);
-}
-
-/* put uint16 value to EA */
-void mars_ea_put_uint16(uint64_t ea, uint16_t value)
-{
-	*(uint16_t *)mars_ea_to_ptr(ea) = value;
-}
-
-/* get uint32 value from EA */
-uint32_t mars_ea_get_uint32(uint64_t ea)
-{
-	return *(uint32_t *)mars_ea_to_ptr(ea);
-}
-
-/* put uint32 value to EA */
-void mars_ea_put_uint32(uint64_t ea, uint32_t value)
-{
-	*(uint32_t *)mars_ea_to_ptr(ea) = value;
-}
-
-/* get uint64 value from EA */
-uint64_t mars_ea_get_uint64(uint64_t ea)
-{
-	return *(uint64_t *)mars_ea_to_ptr(ea);
-}
-
-/* put uint64 value to EA */
-void mars_ea_put_uint64(uint64_t ea, uint64_t value)
-{
-	*(uint64_t *)mars_ea_to_ptr(ea) = value;
 }

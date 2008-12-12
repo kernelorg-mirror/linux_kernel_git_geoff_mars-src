@@ -80,7 +80,7 @@ int mars_task_signal_send(struct mars_task_id *id);
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will cause the task to enter a waiting state until some other
  * entity calls \ref mars_task_signal_send to this task to return it to the

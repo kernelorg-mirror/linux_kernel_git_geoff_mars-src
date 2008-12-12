@@ -58,7 +58,7 @@ extern "C" {
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will attempt to acquire the semaphore.
  * If the total number of current accesses of the semaphore is greater than or

@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_semaphore
- * \brief MARS Task Semaphore Types
+ * \brief <b>[host/MPU]</b> MARS Task Semaphore Types
  */
 
 /**

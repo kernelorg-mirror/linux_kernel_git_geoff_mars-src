@@ -40,8 +40,8 @@
 
 /**
  * \file
- * \ingroup group_mars_task
- * \brief [MPU] MARS Module API
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> MARS Workload Module API
  */
 
 #include <stdint.h>
@@ -52,33 +52,276 @@
 extern "C" {
 #endif
 
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Entry point for workload module.
+ *
+ * This function is the main entry point for the workload module. All workload
+ * modules will need to have a definition of this function. This function is
+ * called from the MARS kernel when a workload context that specifies this
+ * workload module is scheduled for execution.
+ *
+ * \note Returning from this function is equivalent to calling
+ * \ref mars_module_workload_finish.
+ */
 void mars_module_main(void);
 
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Gets tick counter value.
+ *
+ * \note Counter's frequency depends on runtime environment.
+ *
+ * \return
+ *	uint32_t		- 32-bit tick counter value
+ */
 uint32_t mars_module_get_ticks(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Gets ea of MARS context.
+ *
+ * \return
+ *	uint64_t		- ea of MARS context
+ */
 uint64_t mars_module_get_mars_context_ea(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Gets id of kernel that the module is being executed on.
+ *
+ * \return
+ *	uint32_t		- id of MARS kernel
+ */
 uint32_t mars_module_get_kernel_id(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Gets id of current workload context.
+ *
+ * \return
+ *	uint16_t		- id of workload
+ */
 uint16_t mars_module_get_workload_id(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Gets pointer to current workload context.
+ *
+ * \return
+ *	struct mars_workload_context *	- pointer to current workload context
+ */
 struct mars_workload_context *mars_module_get_workload(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Gets pointer to workload context specified by id.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	struct mars_workload_context *	- pointer to specified workload context
+ */
 struct mars_workload_context *mars_module_get_workload_by_id(uint16_t id);
 
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns whether or not specified workload is initialized.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	int			- non-zero if condition satisfied
+ */
 int mars_module_workload_is_initialized(uint16_t id);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns whether or not specified workload is ready.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	int			- non-zero if condition satisfied
+ */
 int mars_module_workload_is_ready(uint16_t id);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns whether or not specified workload is waiting.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	int			- non-zero if condition satisfied
+ */
 int mars_module_workload_is_waiting(uint16_t id);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns whether or not specified workload is running.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	int			- non-zero if condition satisfied
+ */
 int mars_module_workload_is_running(uint16_t id);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns whether or not specified workload is finished.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	int			- non-zero if condition satisfied
+ */
 int mars_module_workload_is_finished(uint16_t id);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns whether or not specified workload has signal set.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	int			- non-zero if condition satisfied
+ */
 int mars_module_workload_is_signal_set(uint16_t id);
 
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Sets calling workload to wait for completion of specified workload.
+ *
+ * \note This function only sets the id of workload to wait for completion.
+ * The caller should also \ref mars_module_workload_wait immediately after this
+ * call so the calling workload yields execution and enters the waiting state.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	MARS_SUCCESS		- id of workload to wait for set
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ */
 int mars_module_workload_wait_set(uint16_t id);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Sets calling workload to not wait for completion of any workloads.
+ *
+ * \return
+ *	MARS_SUCCESS		- id of workload to wait for reset
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ */
 int mars_module_workload_wait_reset(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Sets signal for specified workload.
+ *
+ * \param[in] id		- id of workload
+ * \return
+ *	MARS_SUCCESS		- signal set
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ */
 int mars_module_workload_signal_set(uint16_t id);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Resets signal for specified workload.
+ *
+ * \return
+ *	MARS_SUCCESS		- signal reset
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ */
 int mars_module_workload_signal_reset(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Begins scheduling of specified workload.
+ *
+ * This function will begin scheduling the workload specified.
+ * This only initiates the scheduling of the workload.
+ * This function must be completed with a matching call to
+ * \ref mars_module_workload_schedule_end to guarantee the completion of the
+ * scheduling.
+ *
+ * This call will lock the workload queue until the matching call to
+ * \ref mars_module_workload_schedule_end is made.
+ * The user should make any necessary updates to the returned workload context
+ * in between this begin call and the end call.
+ *
+ * \param[in] id		- id of workload
+ * \param[in] priority		- scheduling priority of workload
+ * \param[out] workload		- address of pointer to workload context
+ * \return
+ *	MARS_SUCCESS		- workload scheduling started
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ * \n	MARS_ERROR_STATE	- specified workload not added or finished
+ */
 int mars_module_workload_schedule_begin(uint16_t id, uint8_t priority,
 				struct mars_workload_context **workload);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Ends scheduling of specified workload.
+ *
+ * This function will complete a schedule operation previously initiated with
+ * \ref mars_module_workload_schedule_begin.
+ * This function must be called in pair for each call to
+ * \ref mars_module_workload_schedule_begin to guarantee the completion of the
+ * initiated schedule operation.
+ *
+ * \return
+ *	MARS_SUCCESS		- workload scheduling complete
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ * \n	MARS_ERROR_STATE	- workload scheduling not started
+ */
 int mars_module_workload_schedule_end(uint16_t id);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Cancels scheduling of specified workload.
+ *
+ * This function will cancel a schedule operation previously initiated with
+ * \ref mars_module_workload_schedule_begin.
+ * If scheduling is canceled, \ref mars_module_workload_schedule_end should not
+ * be called.
+ *
+ * \return
+ *	MARS_SUCCESS		- workload scheduling canceled
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ * \n	MARS_ERROR_STATE	- workload scheduling not started
+ */
 int mars_module_workload_schedule_cancel(uint16_t id);
 
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns execution to kernel with workload in wait state.
+ *
+ * This function will yield execution of the calling workload module and return
+ * execution back to the kernel. The workload currently being processed will be
+ * put into a waiting state.
+ *
+ * \note This function will exit the workload module and is not re-entrant.
+ */
 void mars_module_workload_wait(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns execution to kernel with workload in ready state.
+ *
+ * This function will yield execution of the calling workload module and return
+ * execution back to the kernel. The workload currently being processed will be
+ * put into a ready state.
+ *
+ * \note This function will exit the workload module and is not re-entrant.
+ */
 void mars_module_workload_yield(void);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Returns execution to kernel with workload in finished state.
+ *
+ * This function will yield execution of the calling workload module and return
+ * execution back to the kernel. The workload currently being processed will be
+ * put into a finished state.
+ *
+ * \note This function will exit the workload module and is not re-entrant.
+ */
 void mars_module_workload_finish(void);
 
 #if defined(__cplusplus)

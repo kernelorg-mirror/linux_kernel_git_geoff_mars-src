@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_mutex
- * \brief MARS Mutex Types
+ * \brief <b>[host/MPU]</b> MARS Mutex Types
  */
 
 #include <stdint.h>

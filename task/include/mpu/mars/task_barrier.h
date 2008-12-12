@@ -58,7 +58,7 @@ extern "C" {
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function notifies the barrier that the caller task has reached the
  * synchronization point. Once a task reaches the synchronization point and
@@ -108,7 +108,7 @@ int mars_task_barrier_try_notify(uint64_t barrier_ea);
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function should be called after the caller task has previously called
  * \ref mars_task_barrier_notify. This function should be called when the task

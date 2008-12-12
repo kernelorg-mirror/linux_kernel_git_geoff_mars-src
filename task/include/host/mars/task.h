@@ -76,11 +76,13 @@ extern "C" {
  * length must not exceed \ref MARS_TASK_NAME_LEN_MAX.
  * - An empty string will be treated the same as passing NULL, and will return
  * NULL if \ref mars_task_get_name is called on the task.
- *
+ * - The name does need to be kept allocated after this function returns.
+
  * \e elf_image
- * - The address of MPU program elf image in host storage that will be to be run
+ * - The address of MPU program elf image in host storage that will be run
  * by this task.
- *
+ * - The elf image must remain allocated until the task is destroyed.
+
  * \e save_units
  * - A list of structures defining the areas of MPU storage to save and restore
  * during a task context switch.
@@ -109,6 +111,7 @@ extern "C" {
  * base address (\ref MARS_TASK_BASE_ADDR) and the size of the unit.
  * - The address must be aligned to a 16-byte address and the size must be a
  * multiple of 16 bytes. Otherwise \ref MARS_ERROR_PARAMS will be returned.
+ * - The list does need to be kept allocated after this function returns.
  *
  * \note The efficiency and validity of the specified context save unit
  * list is left up to the responsibility of the user.
@@ -121,7 +124,7 @@ extern "C" {
  * \return
  *	MARS_SUCCESS		- successfully created MARS task
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_PARAMS	- bad task params specified
+ * \n	MARS_ERROR_PARAMS	- bad params specified
  * \n	MARS_ERROR_MEMORY	- not enough memory
  * \n	MARS_ERROR_LIMIT	- task queue is currently full
  */

@@ -53,7 +53,7 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief <b>[MPU]</b> Clears the bits specified in the task event flag.
+ * \brief <b>[host/MPU]</b> Clears the bits specified in the task event flag.
  *
  * This function will clear all bits currently set in the event flag.
  * Tasks waiting on some events will remain in the waiting state.
@@ -74,7 +74,7 @@ int mars_task_event_flag_clear(uint64_t event_flag_ea, uint32_t bits);
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief <b>[MPU]</b> Sets the bits specified in the task event flag.
+ * \brief <b>[host/MPU]</b> Sets the bits specified in the task event flag.
  *
  * This function will set the bits specified. The bits are OR'd with bits
  * already set in the event flag at the time of this call.
@@ -99,12 +99,12 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits);
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief <b>[MPU]</b> Waits on a task event flag.
+ * \brief <b>[host/MPU]</b> Waits on a task event flag.
  * <b>(Task Switch Call)</b>
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This call will put the task into a waiting state until the specified event
  * flag condition is met.
@@ -149,7 +149,7 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
 
 /**
  * \ingroup group_mars_task_event_flag
- * \brief <b>[MPU]</b> Waits on a task event flag.
+ * \brief <b>[host/MPU]</b> Waits on a task event flag.
  *
  * This call will test to see if the specified event flag condition is met
  * returns immediately with \ref  MARS_ERROR_BUSY if it did not.

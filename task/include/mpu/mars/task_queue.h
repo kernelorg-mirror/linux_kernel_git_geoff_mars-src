@@ -53,7 +53,7 @@ extern "C" {
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[MPU]</b> Returns the number of data items in the task queue.
+ * \brief <b>[host/MPU]</b> Returns the number of data items in the task queue.
  *
  * This function will return the total number of data items in the queue at the
  * time of the call.
@@ -69,7 +69,7 @@ int mars_task_queue_count(uint64_t queue_ea, uint32_t *count);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[MPU]</b> Clears the data items in the task queue.
+ * \brief <b>[host/MPU]</b> Clears the data items in the task queue.
  *
  * This function will clear all data items currently in the queue.
  * Entities waiting to pop data from the queue will remain waiting.
@@ -85,12 +85,12 @@ int mars_task_queue_clear(uint64_t queue_ea);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[MPU]</b> Pushes the data specified into the task queue.
+ * \brief <b>[host/MPU]</b> Pushes the data specified into the task queue.
  * <b>(Task Switch Call)</b>
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will push the data specified into the queue.
  * The entity waiting longest to pop data from the queue can resume.
@@ -104,6 +104,7 @@ int mars_task_queue_clear(uint64_t queue_ea);
  * \e data
  * - Specify the pointer to user data to copy into the queue.
  * - The size of data should be equal to the size specified at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
  * \param[in] data		- address of data to be pushed into queue
@@ -124,7 +125,7 @@ int mars_task_queue_push(uint64_t queue_ea, const void *data);
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will begin pushing the data specified into the queue.
  * This only initiates the memory transfer of data into the queue.
@@ -140,6 +141,7 @@ int mars_task_queue_push(uint64_t queue_ea, const void *data);
  * \e data
  * - Specify the pointer to user data to copy into the queue.
  * - The size of data should be equal to the size specified at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \e tag
  * - Specify a memory transfer tag value between 0-31.
@@ -191,7 +193,7 @@ int mars_task_queue_push_end(uint64_t queue_ea, uint32_t tag);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[MPU]</b> Pushes the data specified into the task queue.
+ * \brief <b>[host/MPU]</b> Pushes the data specified into the task queue.
  *
  * This function will push the data specified into the queue.
  * The entity waiting longest to pop data from the queue can resume.
@@ -204,6 +206,7 @@ int mars_task_queue_push_end(uint64_t queue_ea, uint32_t tag);
  * \e data
  * - Specify the pointer to user data to copy into the queue.
  * - The size of data should be equal to the size specified at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
  * \param[in] data		- address of data to be pushed into queue
@@ -233,6 +236,7 @@ int mars_task_queue_try_push(uint64_t queue_ea, const void *data);
  * \e data
  * - Specify the pointer to user data to copy into the queue.
  * - The size of data should be equal to the size specified at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \e tag
  * - Specify a memory transfer tag value between 0-31.
@@ -255,12 +259,12 @@ int mars_task_queue_try_push_begin(uint64_t queue_ea, const void *data,
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[MPU]</b> Pops data from a task queue.
+ * \brief <b>[host/MPU]</b> Pops data from a task queue.
  * <b>(Task Switch Call)</b>
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will pop data from the queue.
  *
@@ -274,9 +278,10 @@ int mars_task_queue_try_push_begin(uint64_t queue_ea, const void *data,
  * - Specify the pointer to some allocated memory to copy the popped data.
  * - The size of the allocated memory area should be equal to the size specified
  * at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
- * \param[in] data		- address of data to be popped from queue
+ * \param[out] data		- address of data to be popped from queue
  * \return
  *	MARS_SUCCESS		- successfully popped data from queue
  * \n	MARS_ERROR_NULL		- ea or data is 0
@@ -294,7 +299,7 @@ int mars_task_queue_pop(uint64_t queue_ea, void *data);
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will begin popping data from the queue.
  * This only initiates the memory transfer of data from the queue.
@@ -311,9 +316,10 @@ int mars_task_queue_pop(uint64_t queue_ea, void *data);
  * - Specify the pointer to some allocated memory to copy the popped data.
  * - The size of the allocated memory area should be equal to the size specified
  * at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
- * \param[in] data		- address of data to be popped from queue
+ * \param[out] data		- address of data to be popped from queue
  * \param[in] tag		- tag identifier for memory transfer
  * \return
  *	MARS_SUCCESS		- successfully popped data from queue
@@ -356,7 +362,7 @@ int mars_task_queue_pop_end(uint64_t queue_ea, uint32_t tag);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[MPU]</b> Pops data from a task queue.
+ * \brief <b>[host/MPU]</b> Pops data from a task queue.
  *
  * This function will pop data from the queue.
  *
@@ -369,9 +375,10 @@ int mars_task_queue_pop_end(uint64_t queue_ea, uint32_t tag);
  * - Specify the pointer to some allocated memory to copy the popped data.
  * - The size of the allocated memory area should be equal to the size specified
  * at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
- * \param[in] data		- address for data to be popped from queue
+ * \param[out] data		- address for data to be popped from queue
  * \return
  *	MARS_SUCCESS		- successfully popped data from queue
  * \n	MARS_ERROR_NULL		- ea or data is 0
@@ -399,10 +406,10 @@ int mars_task_queue_try_pop(uint64_t queue_ea, void *data);
  * - Specify the pointer to some allocated memory to copy the popped data.
  * - The size of the allocated memory area should be equal to the size specified
  * at queue creation.
- *
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
- * \param[in] data		- address for data to be popped from queue
+ * \param[out] data		- address for data to be popped from queue
  * \param[in] tag		- tag identifier for memory transfer
  * \return
  *	MARS_SUCCESS		- successfully popped data from queue
@@ -416,12 +423,12 @@ int mars_task_queue_try_pop_begin(uint64_t queue_ea, void *data, uint32_t tag);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[MPU]</b> Pops data from a task queue without removing it.
+ * \brief <b>[host/MPU]</b> Pops data from a task queue without removing it.
  * <b>(Task Switch Call)</b>
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will retrieve data from the queue without removing it from the
  * queue.
@@ -436,9 +443,10 @@ int mars_task_queue_try_pop_begin(uint64_t queue_ea, void *data, uint32_t tag);
  * - Specify the pointer to some allocated memory to copy the popped data.
  * - The size of the allocated memory area should be equal to the size specified
  * at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
- * \param[in] data		- address of data to be popped from queue
+ * \param[out] data		- address of data to be popped from queue
  * \return
  *	MARS_SUCCESS		- successfully popped data from queue
  * \n	MARS_ERROR_NULL		- ea or data is 0
@@ -456,7 +464,7 @@ int mars_task_queue_peek(uint64_t queue_ea, void *data);
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will begin retriveing data from the queue without removing the
  * data from the queue.
@@ -474,9 +482,10 @@ int mars_task_queue_peek(uint64_t queue_ea, void *data);
  * - Specify the pointer to some allocated memory to copy the popped data.
  * - The size of the allocated memory area should be equal to the size specified
  * at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
- * \param[in] data		- address of data to be popped from queue
+ * \param[out] data		- address of data to be popped from queue
  * \param[in] tag		- tag identifier for memory transfer
  * \return
  *	MARS_SUCCESS		- successfully popped data from queue
@@ -519,7 +528,7 @@ int mars_task_queue_peek_end(uint64_t queue_ea, uint32_t tag);
 
 /**
  * \ingroup group_mars_task_queue
- * \brief <b>[MPU]</b> Pops data from a task queue without removing it.
+ * \brief <b>[host/MPU]</b> Pops data from a task queue without removing it.
  *
  * This function will retrieve data from the queue without removing it from the
  * queue.
@@ -533,9 +542,10 @@ int mars_task_queue_peek_end(uint64_t queue_ea, uint32_t tag);
  * - Specify the pointer to some allocated memory to copy the popped data.
  * - The size of the allocated memory area should be equal to the size specified
  * at queue creation.
- *
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
+ * .
  * \param[in] queue_ea		- ea of initialized queue instance
- * \param[in] data		- address of data to be popped from queue
+ * \param[out] data		- address of data to be popped from queue
  * \return
  *	MARS_SUCCESS		- successfully popped data from queue
  * \n	MARS_ERROR_NULL		- ea or data is 0
@@ -564,9 +574,10 @@ int mars_task_queue_try_peek(uint64_t queue_ea, void *data);
  * - Specify the pointer to some allocated memory to copy the popped data.
  * - The size of the allocated memory area should be equal to the size specified
  * at queue creation.
+ * - <b>Note:</b> In the Cell B.E. processor, data must be aligned to 16-bytes.
  *
  * \param[in] queue_ea		- ea of initialized queue instance
- * \param[in] data		- address of data to be popped from queue
+ * \param[out] data		- address of data to be popped from queue
  * \param[in] tag		- tag identifier for memory transfer
  * \return
  *	MARS_SUCCESS		- successfully popped data from queue

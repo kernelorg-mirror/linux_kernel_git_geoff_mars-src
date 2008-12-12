@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task
- * \brief MARS Task Types
+ * \brief <b>[host/MPU]</b> MARS Task Types
  */
 
 #include <stdint.h>

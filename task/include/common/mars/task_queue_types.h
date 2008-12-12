@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_queue
- * \brief MARS Task Queue Types
+ * \brief <b>[host/MPU]</b> MARS Task Queue Types
  */
 
 /**

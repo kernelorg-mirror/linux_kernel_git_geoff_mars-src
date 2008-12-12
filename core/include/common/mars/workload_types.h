@@ -38,25 +38,77 @@
 #ifndef MARS_WORKLOAD_TYPES_H
 #define MARS_WORKLOAD_TYPES_H
 
+/**
+ * \file
+ * \ingroup group_mars_workload_queue
+ * \ingroup group_mars_workload_module
+ * \brief <b>[host/MPU]</b> MARS Workload Types
+ */
+
 #include <stdint.h>
 
-#define MARS_WORKLOAD_MODULE_BASE_ADDR		0x4000  /* module base addr */
-#define MARS_WORKLOAD_MODULE_SIZE		20	/* size of 20 bytes */
+/**
+ * \ingroup group_mars_workload_module
+ * \brief Base address of workload module
+ */
+#define MARS_WORKLOAD_MODULE_BASE_ADDR		0x4000
 
-#define MARS_WORKLOAD_CONTEXT_SIZE		128	/* size of 128 bytes */
-#define MARS_WORKLOAD_CONTEXT_ALIGN		128	/* align to 128 bytes */
+/**
+ * \ingroup group_mars_workload_module
+ * \brief Size of workload module structure
+ */
+#define MARS_WORKLOAD_MODULE_SIZE		20
 
-/* mars workload module */
+/**
+ * \ingroup group_mars_workload_queue
+ * \brief Size of workload context structure
+ */
+#define MARS_WORKLOAD_CONTEXT_SIZE		128
+
+/**
+ * \ingroup group_mars_workload_queue
+ * \brief Alignment of workload context structure
+ */
+#define MARS_WORKLOAD_CONTEXT_ALIGN		128
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief MARS workload module structure
+ *
+ * This structure stores information about the workload module executable that
+ * needs to be loaded and executed in order to handle processing of a workload
+ * context.
+ *
+ * The workload model implementation is responsible for populating this
+ * structure inside the workload context before adding the workload context to
+ * the workload queue.
+ */
 struct mars_workload_module {
-	uint64_t exec_ea;	/* ea of exec */
-	uint32_t exec_size;	/* size of text and data of exec */
-	uint32_t bss_size;	/* size of bss in memory of exec */
-	uint32_t entry;		/* entry address of exec */
+	/** ea of exec */
+	uint64_t exec_ea;
+	/** size of text and data of exec */
+	uint32_t exec_size;
+	/** size of bss in memory of exec */
+	uint32_t bss_size;
+	/** entry address of exec */
+	uint32_t entry;
 } __attribute__((packed));
 
-/* mars workload context */
+/**
+ * \ingroup group_mars_workload_context
+ * \brief MARS workload context structure
+ *
+ * This structure stores information about a specific workload.
+ * The first \ref MARS_WORKLOAD_MODULE_SIZE bytes of the workload context
+ * structure is reserved for the \ref mars_workload_module information.
+ *
+ * The remaining area of the structure can be used by the specific workload
+ * model implementation as needed.
+ */
 struct mars_workload_context {
+	/** workload module information */
 	struct mars_workload_module module;
+	/** workload model specific data */
 	uint8_t context[MARS_WORKLOAD_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE];
 } __attribute__((aligned(MARS_WORKLOAD_CONTEXT_ALIGN)));
 

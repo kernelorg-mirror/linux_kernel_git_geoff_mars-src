@@ -93,7 +93,7 @@ int mars_task_main(const struct mars_task_args *args);
  * - The value passed into here can be obtained when calling \ref mars_task_wait
  * or \ref mars_task_try_wait.
  *
- * \param[in] exit_code		- value to be returned to the task wait call
+ * \param[out] exit_code	- value to be returned to the task wait call
  */
 void mars_task_exit(int32_t exit_code);
 
@@ -104,7 +104,7 @@ void mars_task_exit(int32_t exit_code);
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function causes the task to yield and allow other tasks to be
  * scheduled to run if available. If other tasks are available to be scheduled
@@ -145,6 +145,7 @@ int mars_task_yield(void);
  * need to be passed in if the task executable expects it.
  * - If NULL is specified the task args passed into the task executable's main
  * function will not be initialized.
+ * - The args does need to be kept allocated after this function returns.
  *
  * \e priority
  * - This is the priority of the task between 0 to 255, 0 being the lowest
@@ -154,7 +155,7 @@ int mars_task_yield(void);
  *
  * \param[in] id		- pointer to task id to schedule
  * \param[in] args		- pointer to task args to pass into task main
- * \param[out] priority		- priority of scheduling for the task
+ * \param[in] priority		- priority of scheduling for the task
  * \return
  *	MARS_SUCCESS		- successfully scheduled MARS task for execution
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -171,7 +172,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
  *
  * \note The <b>[MPU]</b> call may result in a task switch and put this
  * task into the waiting state. Understand all the limitations before calling
- * a <b>Task Switch Call</b> (<b>See</b> \ref sec_6_5).
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
  * This function will block until the scheduled task specified is finished.
  *
@@ -192,7 +193,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
  * the caller task into a waiting state.
  *
  * \param[in] id		- pointer to task id to wait for
- * \param[in] exit_code		- pointer to variable to store task exit code
+ * \param[out] exit_code	- pointer to variable to store task exit code
  * \return
  *	MARS_SUCCESS		- task execution finished
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -217,7 +218,7 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code);
  * completes and returns.
  *
  * \param[in] id		- pointer to task id to wait for
- * \param[in] exit_code		- pointer to variable to store task exit code
+ * \param[out] exit_code	- pointer to variable to store task exit code
  * \return
  *	MARS_SUCCESS		- task execution finished
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -234,7 +235,7 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code);
  * \note Counter's frequency depends on runtime environment.
  *
  * \return
- *	uint32_t		- 32-bit tick counter value
+ *	uint32_t			- 32-bit tick counter value
  */
 uint32_t mars_task_get_ticks(void);
 
@@ -243,7 +244,7 @@ uint32_t mars_task_get_ticks(void);
  * \brief <b>[MPU]</b> Gets id of kernel that the task is being executed on.
  *
  * \return
- *	id of MARS kernel [0 to number of MPUS used by MARS context]
+ *	uint32_t			- id of MARS kernel
  */
 uint32_t mars_task_get_kernel_id(void);
 
@@ -252,7 +253,7 @@ uint32_t mars_task_get_kernel_id(void);
  * \brief <b>[MPU]</b> Gets id of caller task.
  *
  * \return
- *	pointer to task id in MPU storage
+ *	const struct mars_task_id *	- pointer to task id in MPU storage
  */
 const struct mars_task_id *mars_task_get_id(void);
 
@@ -261,7 +262,7 @@ const struct mars_task_id *mars_task_get_id(void);
  * \brief <b>[MPU]</b> Gets name of caller task.
  *
  * \return
- *	pointer to task name in MPU storage
+ *	const char *			- pointer to task name in MPU storage
  */
 const char *mars_task_get_name(void);
 

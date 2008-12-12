@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_event_flag
- * \brief MARS Task Event Flag Types
+ * \brief <b>[host/MPU]</b> MARS Task Event Flag Types
  */
 
 /**

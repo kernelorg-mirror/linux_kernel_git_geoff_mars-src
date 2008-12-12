@@ -82,6 +82,20 @@ void *mars_realloc(void *ptr, size_t size);
 
 /**
  * \ingroup group_mars_core
+ * \brief <b>[host]</b> Allocates memory on the stack
+ *
+ * \param[in] boundary		- memory address will be a multiple of boundary
+ * \param[in] size		- size of memory block to allocate
+ * \return
+ *	void *			- pointer to allocated memory block
+ */
+#define mars_alloca_align(boundary, size)				\
+	( (void *)( ( (uintptr_t)alloca((size) + (boundary) - 1) +	\
+		      (boundary) - 1) &				\
+		    ~(uintptr_t)((boundary) - 1) ) )
+
+/**
+ * \ingroup group_mars_core
  * \brief <b>[host]</b> Frees memory allocated in host storage.
  *
  * \param[in] ptr		- ptr to memory block to free
@@ -109,30 +123,6 @@ void mars_ea_free(uint64_t ea);
 
 /**
  * \ingroup group_mars_core
- * \brief <b>[host]</b> Allocates memory on the stack
- *
- * \param[in] boundary		- memory address will be a multiple of boundary
- * \param[in] size		- size of memory block to allocate
- * \return
- *	void *			- pointer to allocated memory block
- */
-#define mars_alloca_align(boundary, size)				\
-	( (void *)( ( (uintptr_t)alloca((size) + (boundary) - 1) +	\
-		      (boundary) - 1) &				\
-		    ~(uintptr_t)((boundary) - 1) ) )
-
-/**
- * \ingroup group_mars_core
- * \brief <b>[host]</b> Copy memory block from host memory to shared memory.
- *
- * \param[in] ea		- 64-bit address of destination
- * \param[in] ptr		- pointer to source
- * \param[in] size		- size of memory block to copy
- */
-void mars_ea_put(uint64_t ea, const void *ptr, size_t size);
-
-/**
- * \ingroup group_mars_core
  * \brief <b>[host]</b> Copy memory block from shared memory to host memory.
  *
  * \param[in] ea		- 64-bit address of source
@@ -140,12 +130,6 @@ void mars_ea_put(uint64_t ea, const void *ptr, size_t size);
  * \param[in] size		- size of memory block to copy
  */
 void mars_ea_get(uint64_t ea, void *ptr, size_t size);
-
-/**
- * \ingroup group_mars_core
- * \brief <b>[host]</b> Memory barrier
- */
-void mars_ea_sync(void);
 
 /**
  * \ingroup group_mars_core
@@ -160,15 +144,6 @@ uint16_t mars_ea_get_uint16(uint64_t ea);
 
 /**
  * \ingroup group_mars_core
- * \brief <b>[host]</b> Put 16-bit integer value to shared memory atomically
- *
- * \param[in] ea		- 64-bit address of destination
- * \param[in] value		- 16-bit value to be stored in shared memory, no guarantee that it is stored atomically
- */
-void mars_ea_put_uint16(uint64_t ea, uint16_t value);
-
-/**
- * \ingroup group_mars_core
  * \brief <b>[host]</b> Get 32-bit integer value from shared memory atomically
  *
  * \param[in] ea		- 64-bit address of source
@@ -176,16 +151,8 @@ void mars_ea_put_uint16(uint64_t ea, uint16_t value);
  * \return
  *	uint32_t		- 32-bit result
  */
-uint32_t mars_ea_get_uint32(uint64_t ea);
 
-/**
- * \ingroup group_mars_core
- * \brief <b>[host]</b> Put 32-bit integer value to shared memory atomically
- *
- * \param[in] ea		- 64-bit address of destination
- * \param[in] value		- 32-bit value to be stored in shared memory
- */
-void mars_ea_put_uint32(uint64_t ea, uint32_t value);
+uint32_t mars_ea_get_uint32(uint64_t ea);
 
 /**
  * \ingroup group_mars_core
@@ -197,6 +164,34 @@ void mars_ea_put_uint32(uint64_t ea, uint32_t value);
  *	uint64_t		- 64-bit result, no guarantee that it is loaded atomically
  */
 uint64_t mars_ea_get_uint64(uint64_t ea);
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Copy memory block from host memory to shared memory.
+ *
+ * \param[in] ea		- 64-bit address of destination
+ * \param[in] ptr		- pointer to source
+ * \param[in] size		- size of memory block to copy
+ */
+void mars_ea_put(uint64_t ea, const void *ptr, size_t size);
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Put 16-bit integer value to shared memory atomically
+ *
+ * \param[in] ea		- 64-bit address of destination
+ * \param[in] value		- 16-bit value to be stored in shared memory, no guarantee that it is stored atomically
+ */
+void mars_ea_put_uint16(uint64_t ea, uint16_t value);
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Put 32-bit integer value to shared memory atomically
+ *
+ * \param[in] ea		- 64-bit address of destination
+ * \param[in] value		- 32-bit value to be stored in shared memory
+ */
+void mars_ea_put_uint32(uint64_t ea, uint32_t value);
 
 /**
  * \ingroup group_mars_core
@@ -228,12 +223,27 @@ uint64_t mars_ea_map(void *ptr, size_t size);
  */
 void mars_ea_unmap(uint64_t ea, size_t size);
 
+/* test_cond:
+ *	MARS_SUCCESS: the condition is satisfied
+ *	<0: the condition is not satisfied
+ *	>0: error code
+ */
+int mars_ea_cond_wait(uint64_t watch_point_ea,
+		      int (*test_cond)(uint32_t , void *),
+		      void *test_cond_param);
+
 #ifdef MARS_ENABLE_DISCRETE_SHARED_MEMORY
 #  define mars_ea_work_area_get(ea, boundary, size) mars_alloca_align(boundary, size)
 #else /* !MARS_ENABLE_DISCRETE_SHARED_MEMORY */
 	/* work area is unnecessary for non-discrete shared memory model */
 #  define mars_ea_work_area_get(ea, boundary, size) mars_ea_to_ptr(ea)
 #endif /* !MARS_ENABLE_DISCRETE_SHARED_MEMORY */
+
+/**
+ * \ingroup group_mars_core
+ * \brief <b>[host]</b> Memory barrier
+ */
+void mars_ea_sync(void);
 
 /**
  * \ingroup group_mars_core
@@ -271,15 +281,6 @@ static inline uint64_t mars_ptr_to_ea(const void *ptr)
  *	uint32_t		- 32-bit tick counter value
  */
 uint32_t mars_get_ticks(void);
-
-/* test_cond:
- *	MARS_SUCCESS: the condition is satisfied
- *	<0: the condition is not satisfied
- *	>0: error code
- */
-int mars_ea_cond_wait(uint64_t watch_point_ea,
-		      int (*test_cond)(uint32_t , void *),
-		      void *test_cond_param);
 
 #if defined(__cplusplus)
 }

@@ -41,7 +41,7 @@
 /**
  * \file
  * \ingroup group_mars_task_barrier
- * \brief MARS Task Barrier Types
+ * \brief <b>[host/MPU]</b> MARS Task Barrier Types
  */
 
 /**

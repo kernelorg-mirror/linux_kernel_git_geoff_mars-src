@@ -38,32 +38,32 @@
 #ifndef MARS_DMA_H
 #define MARS_DMA_H
 
-/*
+/**
  * \file
- * \ingroup group_mars_dma
- * \brief [MPU] MARS DMA API
+ * \ingroup group_mars_core
+ * \brief <b>[MPU]</b> MARS DMA API
  */
 
 #include <assert.h>
 #include <spu_mfcio.h>
 
-/* dma tag reserved for MARS */
+/** dma tag reserved for MARS */
 #define MARS_DMA_TAG			31
-/* dma tag 0~31 */
+/** dma tag 0~31 */
 #define MARS_DMA_TAG_MAX		31
-/* dma 16 byte alignment mask */
+/** dma 16 byte alignment mask */
 #define MARS_DMA_ALIGN_MASK		0xf
-/* dma 16 byte size mask */
+/** dma 16 byte size mask */
 #define MARS_DMA_SIZE_MASK		0xf
-/* dma single tranfer size max 16KB */
+/** dma single tranfer size max 16KB */
 #define MARS_DMA_SIZE_MAX		16384
 
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
-/*
- * \ingroup group_mars_dma
+/**
+ * \ingroup group_mars_core
  * \brief [MPU] Waits for a dma transfer to complete.
  *
  * This function will wait until all dma transfer operations currently
@@ -82,8 +82,8 @@ static inline void mars_dma_wait(uint32_t tag)
 	mfc_read_tag_status();
 }
 
-/*
- * \ingroup group_mars_dma
+/**
+ * \ingroup group_mars_core
  * \brief [MPU] Syncs all dma requests with specified tag.
  *
  * This function will wait until all dma requests with the specified tag are
@@ -100,8 +100,8 @@ static inline void mars_dma_sync(uint32_t tag)
 	mfc_sync(tag);
 }
 
-/*
- * \ingroup group_mars_dma
+/**
+ * \ingroup group_mars_core
  * \brief [MPU] Starts dma transfer from host storage to MPU storage.
  *
  * This function will start a dma transfer to copy the specified number of
@@ -138,8 +138,8 @@ static inline void mars_dma_get(void *ls, uint64_t ea,
 	}
 }
 
-/*
- * \ingroup group_mars_dma
+/**
+ * \ingroup group_mars_core
  * \brief [MPU] Starts dma get operation and waits for completion.
  *
  * \param[in] ls	- destination MPU storage address [16 byte aligned]
@@ -156,8 +156,8 @@ static inline void mars_dma_get_and_wait(void *ls, uint64_t ea,
 	mars_dma_wait(tag);
 }
 
-/*
- * \ingroup group_mars_dma
+/**
+ * \ingroup group_mars_core
  * \brief [MPU] Starts dma transfer from MPU storage to host storage.
  *
  * This function will start a dma transfer to copy the specified number of
@@ -194,8 +194,8 @@ static inline void mars_dma_put(const void *ls, uint64_t ea,
 	}
 }
 
-/*
- * \ingroup group_mars_dma
+/**
+ * \ingroup group_mars_core
  * \brief [MPU] Starts dma put operation and waits for completion.
  *
  * \param[in] ls	- source MPU storage address [16 byte aligned]
