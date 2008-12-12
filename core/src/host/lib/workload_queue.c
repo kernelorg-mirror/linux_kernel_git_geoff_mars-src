@@ -44,7 +44,7 @@
 #include "mars/mutex.h"
 #include "mars/workload_queue.h"
 
-#include "context_internal_types.h"
+#include "context_internal.h"
 #include "kernel_internal_types.h"
 #include "workload_internal_types.h"
 

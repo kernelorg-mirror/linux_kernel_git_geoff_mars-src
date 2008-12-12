@@ -40,7 +40,7 @@
 
 #include "mars/error.h"
 
-#include "context_internal_types.h"
+#include "context_internal.h"
 
 /* global locks */
 pthread_mutex_t mars_shared_context_lock = PTHREAD_MUTEX_INITIALIZER;

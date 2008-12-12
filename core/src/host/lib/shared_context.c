@@ -40,7 +40,7 @@
 #include "mars/context.h"
 #include "mars/error.h"
 
-#include "context_internal_types.h"
+#include "context_internal.h"
 #include "numa_internal.h"
 
 #ifdef MARS_ENABLE_NUMA

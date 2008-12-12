@@ -45,7 +45,7 @@
 #include "mars/error.h"
 #include "mars/workload_queue.h"
 
-#include "context_internal_types.h"
+#include "context_internal.h"
 #include "kernel_internal_types.h"
 
 uint32_t mars_get_ticks(void)
