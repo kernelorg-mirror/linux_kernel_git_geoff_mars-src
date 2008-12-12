@@ -8,8 +8,8 @@ URL: ftp://ftp.infradead.org/pub/Sony-PS3/mars/
 Source0: ftp://ftp.infradead.org/pub/Sony-PS3/mars/%{version}/mars-src-%{version}.tar.gz
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root
 
-Requires: libspe2
-BuildRequires: ppu-gcc, spu-gcc, libspe2-devel, doxygen, librsvg2
+Requires: libspe2, numactl
+BuildRequires: ppu-gcc, spu-gcc, libspe2-devel, numactl-devel, doxygen, librsvg2
 
 %define __os_install_post	/usr/lib/rpm/brp-compress
 
@@ -42,13 +42,14 @@ Group: Development/Libraries
 Requires: %{name} = %{version}
 
 %description samples
-Samples MARS (Multicore Application Runtime System).
+Samples of MARS (Multicore Application Runtime System).
 
 %prep
 %setup -q -n mars-src-%{version}
 
 %build
 
+PPU_CC='ppu-gcc'
 %ifarch ppc
 PPU_CFLAGS='-m32'
 %endif
@@ -56,16 +57,30 @@ PPU_CFLAGS='-m32'
 PPU_CFLAGS='-m64'
 %endif
 
-cd core
-./configure \
-	PPU_CC=ppu-gcc PPU_CFLAGS="$PPU_CFLAGS -g -O2" \
-	--host=%{_host} \
-	--build=%{_build} \
-	--prefix=%{_prefix} \
-	--libdir=%{_libdir} \
+tmp_install_dir="`pwd`/install_dir"
+
+%define mars_configure_opts \\\
+	PPU_CC="$PPU_CC" PPU_CFLAGS="$PPU_CFLAGS -g -O2" \\\
+	PPU_CPPFLAGS="-I$tmp_install_dir%{_prefix}/include" \\\
+	PPU_LDFLAGS="-Wl,-L$tmp_install_dir%{_libdir}" \\\
+	SPU_CPPFLAGS="-I$tmp_install_dir%{_prefix}/spu/include" \\\
+	SPU_LDFLAGS="-Wl,-L$tmp_install_dir%{_prefix}/spu/lib" \\\
+	--host=%{_host} \\\
+	--build=%{_build} \\\
+	--prefix=%{_prefix} \\\
+	--libdir=%{_libdir} \\\
 	--with-mars-platform=cell
+
+cd core
+./configure %{mars_configure_opts}
 make
+make DESTDIR="$tmp_install_dir" install
 cd ..
+
+cd modules/task
+./configure %{mars_configure_opts}
+make
+cd ../..
 
 cd doxygen
 make VERSION=%{version}
@@ -81,6 +96,10 @@ rm -rf %{buildroot}
 cd core
 make install DESTDIR=%{buildroot}
 cd ..
+
+cd modules/task
+make install DESTDIR=%{buildroot}
+cd ../..
 
 mkdir -p %{buildroot}%{_docdir}/%{name}-%{version}
 cp -a doxygen/mars-docs-%{version} %{buildroot}%{_docdir}/%{name}-%{version}/mars-doc
@@ -114,5 +133,8 @@ rm -rf %{buildroot}
 %{_datadir}/%{name}-%{version}/samples/*
 
 %changelog
+* Thu Dec 11 2008 Kazunori Asayama <asayama@sm.sony.co.jp> - 1.1.0-1
+- Add task module to the package.
+
 * Mon Oct 27 2008 Kazunori Asayama <asayama@sm.sony.co.jp> - 1.0.1-1
 - Initial build.
