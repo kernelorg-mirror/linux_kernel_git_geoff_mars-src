@@ -44,6 +44,8 @@
 #include <pthread.h>
 #endif
 
+#define MARS_SHARED_CONTEXT_MAX		16
+
 #ifdef HAVE_LIBSPE2
 typedef pthread_t mars_mpu_context_t;
 #endif

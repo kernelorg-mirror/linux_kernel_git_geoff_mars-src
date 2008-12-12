@@ -35,13 +35,108 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-
 #include "config.h"
 
 #include "mars/context.h"
 #include "mars/error.h"
 
 #include "context_internal_types.h"
+#include "numa_internal.h"
+
+#ifdef MARS_ENABLE_NUMA
+
+struct mars_numa_shared_context
+{
+	struct mars_context *mars;
+	nodemask_t mask;
+};
+
+static int num_numa_shared_contexts;
+static struct mars_numa_shared_context
+	numa_shared_context_map[MARS_SHARED_CONTEXT_MAX];
+
+static struct mars_context *numa_shared_context_get(void)
+{
+	int i;
+	nodemask_t mask;
+
+	if (num_numa_shared_contexts == 0)
+		return NULL;
+
+	mask = numa_get_run_node_mask();
+	for (i = 0; i < MARS_SHARED_CONTEXT_MAX; i++) {
+		struct mars_numa_shared_context *entry =
+			&numa_shared_context_map[i];
+		if (entry->mars && nodemask_equal(&mask, &entry->mask)) {
+			return entry->mars;
+		}
+	}
+
+	return NULL;
+}
+
+static int numa_shared_context_register(struct mars_context *mars)
+{
+	int i;
+
+	for (i = 0; i < MARS_SHARED_CONTEXT_MAX; i++) {
+		struct mars_numa_shared_context *entry =
+			&numa_shared_context_map[i];
+		if (!entry->mars) {
+			entry->mask = numa_get_run_node_mask();
+			entry->mars = mars;
+			num_numa_shared_contexts++;
+			return MARS_SUCCESS;
+		}
+	}
+
+	return MARS_ERROR_LIMIT;
+}
+
+static int numa_shared_context_unregister(struct mars_context *mars)
+{
+	int i;
+
+	if (num_numa_shared_contexts == 0)
+		return MARS_SUCCESS;
+
+	for (i = 0; i < MARS_SHARED_CONTEXT_MAX; i++) {
+		struct mars_numa_shared_context *entry =
+			&numa_shared_context_map[i];
+		if (entry->mars == mars) {
+			entry->mars = NULL;
+			num_numa_shared_contexts--;
+			return MARS_SUCCESS;
+		}
+	}
+
+	return MARS_ERROR_INTERNAL;
+}
+
+#else /* ! MARS_ENABLE_NUMA */
+
+/* These functions must not be called */
+static struct mars_context *numa_shared_context_get(void)
+{
+	return NULL;
+}
+
+static int numa_shared_context_register(struct mars_context *mars)
+{
+	(void)mars;
+
+	return MARS_ERROR_INTERNAL;
+}
+
+static int numa_shared_context_unregister(struct mars_context *mars)
+{
+	(void)mars;
+
+	return MARS_ERROR_INTERNAL;
+}
+
+#endif /* ! MARS_ENABLE_NUMA */
+
 
 /* Note that it is assumed that global data access in this file is
  * protected by caller's lock.
@@ -50,7 +145,10 @@ static struct mars_context *shared_context;
 
 int mars_shared_context_get(struct mars_context **mars)
 {
-	*mars = shared_context;
+	if (mars_numa_enabled())
+		*mars = numa_shared_context_get();
+	else
+		*mars = shared_context;
 
 	if (!*mars)
 		return MARS_ERROR_INTERNAL;
@@ -60,15 +158,21 @@ int mars_shared_context_get(struct mars_context **mars)
 
 int mars_shared_context_register(struct mars_context *mars)
 {
-	shared_context = mars;
-
-	return MARS_SUCCESS;
+	if (mars_numa_enabled())
+		return numa_shared_context_register(mars);
+	else {
+		shared_context = mars;
+		return MARS_SUCCESS;
+	}
 }
 
 int mars_shared_context_unregister(struct mars_context *mars)
 {
-	if (mars == shared_context)
-		shared_context = NULL;
-
-	return MARS_SUCCESS;
+	if (mars_numa_enabled())
+		return numa_shared_context_unregister(mars);
+	else {
+		if (mars == shared_context)
+			shared_context = NULL;
+		return MARS_SUCCESS;
+	}
 }
