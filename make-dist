@@ -17,8 +17,10 @@ fi
 DEST_DIR=.
 DIST_DIR=$DEST_DIR/mars-src-$VERSION
 CORE_DIR=./core
+TASK_DIR=./modules/task
 DOXYGEN_DIR=./doxygen
 SAMPLES_DIR=./samples
+TESTS_DIR=./tests
 
 # create the dist dir
 mkdir $DIST_DIR
@@ -31,11 +33,23 @@ make dist
 popd
 mv $CORE_DIR/mars-core-$VERSION.tar.gz $DIST_DIR
 
+pushd $TASK_DIR
+./bootstrap $VERSION
+./configure --with-mars-platform=cell
+make dist
+popd
+mv $TASK_DIR/mars-task-$VERSION.tar.gz $DIST_DIR
+
 pushd $DOXYGEN_DIR && make dist VERSION=$VERSION && popd
 mv $DOXYGEN_DIR/mars-doxygen-$VERSION.tar.gz $DIST_DIR
 
 pushd $SAMPLES_DIR && make dist VERSION=$VERSION && popd
 mv $SAMPLES_DIR/mars-samples-$VERSION.tar.gz $DIST_DIR
+
+pushd $TESTS_DIR
+make distclean
+popd
+find $TESTS_DIR ! -name '.[^.]*' -type f | tar cf - -T - | tar xf - -C $DIST_DIR
 
 mkdir $DIST_DIR/scripts
 cp scripts/*.m4 $DIST_DIR/scripts/
@@ -45,6 +59,8 @@ sed -e "s,@version@,$VERSION,g" mars.spec.in > $DIST_DIR/mars.spec
 
 pushd $DIST_DIR
 tar xvzf mars-core-$VERSION.tar.gz && mv mars-core-$VERSION core
+mkdir -p modules && tar xvzf mars-task-$VERSION.tar.gz -C modules &&
+	mv modules/mars-task-$VERSION modules/task
 tar xvzf mars-doxygen-$VERSION.tar.gz && mv mars-doxygen-$VERSION doxygen
 tar xvzf mars-samples-$VERSION.tar.gz && mv mars-samples-$VERSION samples
 rm -f *.tar.gz
