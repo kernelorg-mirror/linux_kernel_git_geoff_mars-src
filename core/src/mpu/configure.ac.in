@@ -38,13 +38,14 @@
 
 AC_INIT([mars], [@version@], [MARS <cbe-oss-dev@ozlabs.org>])
 
-AC_CONFIG_MARS_MPU
-
 AC_CONFIG_AUX_DIR([.])
 
 AC_PROG_LIBTOOL
 AM_INIT_AUTOMAKE
 AM_PROG_AS
+
+AC_CONFIG_MARS_MPU
+
 AC_SUBST([DESTDIR])
 AC_CONFIG_HEADERS([lib/config.h])
 AC_CONFIG_FILES([Makefile lib/Makefile kernel/Makefile])
