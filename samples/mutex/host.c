@@ -49,7 +49,7 @@ extern struct spe_program_handle mpu_task_prog;
 static struct mars_context *mars_ctx;
 static struct mars_task_id task_id[NUM_TASKS];
 static struct mars_task_args task_args;
-static uint64_t mutex;
+static uint64_t mutex_ea;
 static pthread_t thread_id[NUM_TASKS];
 static uint32_t shared_resource __attribute__((aligned(16)));
 
@@ -58,7 +58,7 @@ static void *thread(void *arg)
 	(void)arg;
 	int ret;
 
-	ret = mars_mutex_lock(mutex);
+	ret = mars_mutex_lock(mutex_ea);
 	if (ret) {
 		printf("MARS mutex lock failed! (%d)\n", ret);
 		pthread_exit(&ret);
@@ -69,7 +69,7 @@ static void *thread(void *arg)
 	printf("HOST  : Main() - Increment Shared Resource Counter = %d\n",
 		shared_resource);
 
-	ret = mars_mutex_unlock(mutex);
+	ret = mars_mutex_unlock(mutex_ea);
 	if (ret) {
 		printf("MARS mutex unlock failed! (%d)\n", ret);
 		pthread_exit(&ret);
@@ -92,7 +92,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_mutex_create(&mutex);
+	ret = mars_mutex_create(&mutex_ea);
 	if (ret) {
 		printf("MARS mutex create failed! (%d)\n", ret);
 		return 1;
@@ -114,7 +114,7 @@ int main(void)
 			return 1;
 		}
 
-		task_args.type.u64[0] = mutex;
+		task_args.type.u64[0] = mutex_ea;
 		task_args.type.u64[1] = mars_ptr_to_ea(&shared_resource);
 		ret = mars_task_schedule(&task_id[i], &task_args, 0);
 		if (ret) {
@@ -144,7 +144,7 @@ int main(void)
 	printf("HOST  : Main() - Shared Resource Counter = %d\n",
 		shared_resource);
 
-	ret = mars_mutex_destroy(mutex);
+	ret = mars_mutex_destroy(mutex_ea);
 	if (ret) {
 		printf("MARS mutex destroy failed! (%d)\n", ret);
 		return 1;

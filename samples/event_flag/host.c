@@ -58,9 +58,9 @@ static struct mars_context *mars_ctx;
 static struct mars_task_id task1_id;
 static struct mars_task_id task2_id;
 static struct mars_task_args task_args;
-static uint64_t host_to_mpu;
-static uint64_t mpu_to_host;
-static uint64_t mpu_to_mpu;
+static uint64_t host_to_mpu_ea;
+static uint64_t mpu_to_host_ea;
+static uint64_t mpu_to_mpu_ea;
 
 int main(void)
 {
@@ -74,7 +74,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_event_flag_create(mars_ctx, &host_to_mpu,
+	ret = mars_task_event_flag_create(mars_ctx, &host_to_mpu_ea,
 					MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
 					MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 	if (ret) {
@@ -82,7 +82,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_event_flag_create(mars_ctx, &mpu_to_host,
+	ret = mars_task_event_flag_create(mars_ctx, &mpu_to_host_ea,
 					MARS_TASK_EVENT_FLAG_MPU_TO_HOST,
 					MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 	if (ret) {
@@ -90,7 +90,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_event_flag_create(mars_ctx, &mpu_to_mpu,
+	ret = mars_task_event_flag_create(mars_ctx, &mpu_to_mpu_ea,
 					MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
 					MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 	if (ret) {
@@ -112,16 +112,16 @@ int main(void)
 		return 1;
 	}
 
-	task_args.type.u64[0] = host_to_mpu;
-	task_args.type.u64[1] = mpu_to_mpu;
+	task_args.type.u64[0] = host_to_mpu_ea;
+	task_args.type.u64[1] = mpu_to_mpu_ea;
 	ret = mars_task_schedule(&task1_id, &task_args, 0);
 	if (ret) {
 		printf("MARS task 1 schedule failed! (%d)\n", ret);
 		return 1;
 	}
 
-	task_args.type.u64[0] = mpu_to_mpu;
-	task_args.type.u64[1] = mpu_to_host;
+	task_args.type.u64[0] = mpu_to_mpu_ea;
+	task_args.type.u64[1] = mpu_to_host_ea;
 	ret = mars_task_schedule(&task2_id, &task_args, 0);
 	if (ret) {
 		printf("MARS task 2 schedule failed! (%d)\n", ret);
@@ -133,7 +133,7 @@ int main(void)
 
 	printf("HOST  : Main() - Set HOST to MPU event\n");
 
-	ret = mars_task_event_flag_set(host_to_mpu, 0x1);
+	ret = mars_task_event_flag_set(host_to_mpu_ea, 0x1);
 	if (ret) {
 		printf("MARS task event flag set failed! (%d)\n", ret);
 		return 1;
@@ -141,7 +141,7 @@ int main(void)
 
 	printf("HOST  : Main() - Wait for MPU to HOST event\n");
 
-	ret = mars_task_event_flag_wait(mpu_to_host, 0x1,
+	ret = mars_task_event_flag_wait(mpu_to_host_ea, 0x1,
 				MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
 	if (ret) {
 		printf("MARS task event flag wait failed! (%d)\n", ret);
@@ -174,19 +174,19 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_event_flag_destroy(host_to_mpu);
+	ret = mars_task_event_flag_destroy(host_to_mpu_ea);
 	if (ret) {
 		printf("MARS task event flag destroy failed! (%d)\n", ret);
 		return 1;
 	}
 
-	ret = mars_task_event_flag_destroy(mpu_to_host);
+	ret = mars_task_event_flag_destroy(mpu_to_host_ea);
 	if (ret) {
 		printf("MARS task event flag destroy failed! (%d)\n", ret);
 		return 1;
 	}
 
-	ret = mars_task_event_flag_destroy(mpu_to_mpu);
+	ret = mars_task_event_flag_destroy(mpu_to_mpu_ea);
 	if (ret) {
 		printf("MARS task event flag destroy failed! (%d)\n", ret);
 		return 1;

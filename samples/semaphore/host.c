@@ -49,7 +49,7 @@ extern struct spe_program_handle mpu_task_prog;
 static struct mars_context *mars_ctx;
 static struct mars_task_id task_id[NUM_TASKS];
 static struct mars_task_args task_args;
-static uint64_t semaphore;
+static uint64_t semaphore_ea;
 
 int main(void)
 {
@@ -64,7 +64,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_semaphore_create(mars_ctx, &semaphore, 1);
+	ret = mars_task_semaphore_create(mars_ctx, &semaphore_ea, 1);
 	if (ret) {
 		printf("MARS task semaphore create failed! (%d)\n", ret);
 		return 1;
@@ -86,7 +86,7 @@ int main(void)
 			return 1;
 		}
 
-		task_args.type.u64[0] = semaphore;
+		task_args.type.u64[0] = semaphore_ea;
 		task_args.type.u64[1] = mars_ptr_to_ea(&shared_resource);
 		ret = mars_task_schedule(&task_id[i], &task_args, 0);
 		if (ret) {
@@ -112,7 +112,7 @@ int main(void)
 	printf("HOST  : Main() - Shared Resource Counter = %d\n",
 		shared_resource);
 
-	ret = mars_task_semaphore_destroy(semaphore);
+	ret = mars_task_semaphore_destroy(semaphore_ea);
 	if (ret) {
 		printf("MARS task semaphore destroy failed! (%d)\n", ret);
 		return 1;

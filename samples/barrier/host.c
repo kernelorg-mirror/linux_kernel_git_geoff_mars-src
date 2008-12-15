@@ -43,7 +43,7 @@ extern struct spe_program_handle mpu_task_prog;
 static struct mars_context *mars_ctx;
 static struct mars_task_id task_id[NUM_TASKS];
 static struct mars_task_args task_args;
-static uint64_t barrier;
+static uint64_t barrier_ea;
 
 int main(void)
 {
@@ -57,7 +57,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_barrier_create(mars_ctx, &barrier, NUM_TASKS);
+	ret = mars_task_barrier_create(mars_ctx, &barrier_ea, NUM_TASKS);
 	if (ret) {
 		printf("MARS task barrier create failed! (%d)\n", ret);
 		return 1;
@@ -74,8 +74,8 @@ int main(void)
 			return 1;
 		}
 
-		task_args.type.u64[0] = barrier;
-		task_args.type.u64[1] = i;
+		task_args.type.u64[0] = barrier_ea;
+		task_args.type.u32[2] = i;
 		ret = mars_task_schedule(&task_id[i], &task_args, 0);
 		if (ret) {
 			printf("MARS task schedule failed! (%d)\n", ret);
@@ -97,7 +97,7 @@ int main(void)
 		}
 	}
 
-	ret = mars_task_barrier_destroy(barrier);
+	ret = mars_task_barrier_destroy(barrier_ea);
 	if (ret) {
 		printf("MARS task barrier destroy failed! (%d)\n", ret);
 		return 1;

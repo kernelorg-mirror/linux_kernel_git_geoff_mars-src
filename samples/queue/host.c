@@ -74,9 +74,9 @@ static struct mars_context *mars_ctx;
 static struct mars_task_id task1_id[NUM_TASKS];
 static struct mars_task_id task2_id[NUM_TASKS];
 static struct mars_task_args task_args;
-static uint64_t host_to_mpu;
-static uint64_t mpu_to_host;
-static uint64_t mpu_to_mpu;
+static uint64_t host_to_mpu_ea;
+static uint64_t mpu_to_host_ea;
+static uint64_t mpu_to_mpu_ea;
 
 int main(void)
 {
@@ -91,7 +91,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_queue_create(mars_ctx, &host_to_mpu,
+	ret = mars_task_queue_create(mars_ctx, &host_to_mpu_ea,
 				sizeof(struct queue_entry), QUEUE_DEPTH,
 				MARS_TASK_QUEUE_HOST_TO_MPU);
 	if (ret) {
@@ -99,7 +99,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_queue_create(mars_ctx, &mpu_to_host,
+	ret = mars_task_queue_create(mars_ctx, &mpu_to_host_ea,
 				sizeof(struct queue_entry), QUEUE_DEPTH,
 				MARS_TASK_QUEUE_MPU_TO_HOST);
 	if (ret) {
@@ -107,7 +107,7 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_task_queue_create(mars_ctx, &mpu_to_mpu,
+	ret = mars_task_queue_create(mars_ctx, &mpu_to_mpu_ea,
 				sizeof(struct queue_entry), QUEUE_DEPTH,
 				MARS_TASK_QUEUE_MPU_TO_MPU);
 	if (ret) {
@@ -134,8 +134,8 @@ int main(void)
 			return 1;
 		}
 
-		task_args.type.u64[0] = host_to_mpu;
-		task_args.type.u64[1] = mpu_to_mpu;
+		task_args.type.u64[0] = host_to_mpu_ea;
+		task_args.type.u64[1] = mpu_to_mpu_ea;
 		task_args.type.u32[4] = NUM_ENTRIES;
 		ret = mars_task_schedule(&task1_id[i], &task_args, 0);
 		if (ret) {
@@ -143,8 +143,8 @@ int main(void)
 			return 1;
 		}
 
-		task_args.type.u64[0] = mpu_to_mpu;
-		task_args.type.u64[1] = mpu_to_host;
+		task_args.type.u64[0] = mpu_to_mpu_ea;
+		task_args.type.u64[1] = mpu_to_host_ea;
 		task_args.type.u32[4] = NUM_ENTRIES;
 		ret = mars_task_schedule(&task2_id[i], &task_args, 0);
 		if (ret) {
@@ -156,7 +156,7 @@ int main(void)
 	for (i = 0; i < QUEUE_DEPTH; i++) {
 		sprintf(data.text, "Host Data %d", i + 1);
 
-		ret = mars_task_queue_push(host_to_mpu, &data);
+		ret = mars_task_queue_push(host_to_mpu_ea, &data);
 		if (ret) {
 			printf("MARS task queue push failed! (%d)\n", ret);
 			return 1;
@@ -166,7 +166,7 @@ int main(void)
 	}
 
 	for (i = 0; i < QUEUE_DEPTH; i++) {
-		ret = mars_task_queue_pop(mpu_to_host, &data);
+		ret = mars_task_queue_pop(mpu_to_host_ea, &data);
 		if (ret) {
 			printf("MARS task queue pop failed! (%d)\n", ret);
 			return 1;

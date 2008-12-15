@@ -58,7 +58,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret, i;
 	uint64_t barrier_ea = task_args->type.u64[0];
-	uint64_t task_index = task_args->type.u64[1];
+	uint32_t task_index = task_args->type.u32[2];
 
 	for (i = 0; i < ITERATIONS; i++) {
 		printf("Iteration %d: MPU(%d): %s - Pre Processing...\n",

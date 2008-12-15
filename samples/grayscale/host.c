@@ -87,8 +87,8 @@ static struct mars_context *mars_ctx;
 static struct mars_task_id task1_id;
 static struct mars_task_id task2_id[NUM_TASKS] __attribute__((aligned(16)));
 static struct mars_task_args task_args;
-static uint64_t event;
-static uint64_t queue;
+static uint64_t ea_event;
+static uint64_t ea_queue;
 
 static grayscale_params_t grayscale_params __attribute__((aligned(16)));
 
@@ -103,7 +103,7 @@ void rgb2y(unsigned char *src, unsigned char *dst, int num)
 		exit(1);
 	}
 
-	ret = mars_task_event_flag_create(mars_ctx, &event,
+	ret = mars_task_event_flag_create(mars_ctx, &ea_event,
 					MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
 					MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 	if (ret) {
@@ -111,7 +111,7 @@ void rgb2y(unsigned char *src, unsigned char *dst, int num)
 		exit(1);
 	}
 
-	ret = mars_task_queue_create(mars_ctx, &queue,
+	ret = mars_task_queue_create(mars_ctx, &ea_queue,
 					sizeof(grayscale_queue_elem_t),
 					QUEUE_DEPTH,
 					MARS_TASK_QUEUE_MPU_TO_MPU);
@@ -138,8 +138,8 @@ void rgb2y(unsigned char *src, unsigned char *dst, int num)
 	}
 
 	grayscale_params.ea_task_id = mars_ptr_to_ea(&task2_id);
-	grayscale_params.ea_event   = event;
-	grayscale_params.ea_queue   = queue;
+	grayscale_params.ea_event   = ea_event;
+	grayscale_params.ea_queue   = ea_queue;
 	grayscale_params.ea_src     = mars_ptr_to_ea(src);
 	grayscale_params.ea_dst     = mars_ptr_to_ea(dst);
 	grayscale_params.num        = num;
@@ -171,13 +171,13 @@ void rgb2y(unsigned char *src, unsigned char *dst, int num)
 		}
 	}
 
-	ret = mars_task_event_flag_destroy(event);
+	ret = mars_task_event_flag_destroy(ea_event);
 	if (ret) {
 		printf("MARS task event flag destroy failed! (%d)\n", ret);
 		exit(1);
 	}
 
-	ret = mars_task_queue_destroy(queue);
+	ret = mars_task_queue_destroy(ea_queue);
 	if (ret) {
 		printf("MARS task queue destroy failed! (%d)\n", ret);
 		exit(1);
