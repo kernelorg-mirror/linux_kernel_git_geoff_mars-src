@@ -10,6 +10,24 @@
    id="svg14637">
   <defs
      id="defs14639">
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient2712"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0170346,0,0,0.1508154,205.51931,164.62299)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient19810"
+       xlink:href="#Grad1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0170346,0,0,0.1508154,205.51931,142.89596)" />
     <marker
        markerUnits="strokeWidth"
        refX="0"
@@ -2776,6 +2794,24 @@
        id="linearGradient2799"
        xlink:href="#Grad21"
        gradientUnits="userSpaceOnUse" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient22475"
+       xlink:href="#Grad1"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0170346,0,0,0.1508154,533.23518,142.89596)" />
+    <linearGradient
+       x1="52.5"
+       y1="0"
+       x2="52.5"
+       y2="145"
+       id="linearGradient22479"
+       xlink:href="#Grad27"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(1.0170346,0,0,0.1508154,533.04098,164.18135)" />
   </defs>
   <g
      transform="matrix(0.6610931,0,0,1.373623,205.48964,33.793424)"
@@ -2791,50 +2827,9 @@
      style="fill:url(#linearGradient2785);fill-rule:evenodd;stroke:#161413;stroke-width:1.21471822;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
      id="path15820" />
   <path
-     d="M 205.08594,144.5206 C 205.08594,144.5206 311.31919,144.5206 311.31919,144.5206 C 311.31919,144.5206 311.31919,186.65516 311.31919,186.65516 C 311.31919,186.65516 205.08594,186.65516 205.08594,186.65516 C 205.08594,186.65516 205.08594,144.5206 205.08594,144.5206 z "
-     style="fill:url(#linearGradient2782);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-     id="path15822" />
-  <text
-     x="259.82486"
-     y="122.33449"
-     transform="scale(0.9888602,1.0112653)"
-     style="font-size:11.92877769px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-     id="text15826">
-    <tspan
-       x="259.82486"
-       y="122.33449"
-       style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:text-align"
-       id="tspan16349">MARS</tspan>
-    <tspan
-       x="259.82486"
-       y="134.26328"
-       style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:text-align"
-       id="tspan16351">Task</tspan>
-  </text>
-  <path
      d="M 256.93046,123.71263 C 256.93046,123.71263 322.79086,123.71263 322.79086,123.71263 C 322.79086,123.71263 322.79086,162.91458 322.79086,162.91458 C 322.79086,162.91458 256.93046,162.91458 256.93046,162.91458 C 256.93046,162.91458 256.93046,123.71263 256.93046,123.71263 z "
      style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
      id="path15854" />
-  <g
-     transform="matrix(0.9894034,0,0,0.9630883,239.96182,160.77041)"
-     id="g5291">
-    <text
-       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
-       id="text5293">
-      <tspan
-         x="0"
-         y="0"
-         id="tspan5323">MARS</tspan>
-      <tspan
-         x="0"
-         y="15"
-         id="tspan5325">kernel</tspan>
-    </text>
-    <path
-       d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
-       style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-       id="path5321" />
-  </g>
   <g
      transform="matrix(0.9743265,0,0,1.0089098,245.33224,14.076195)"
      id="g15861">
@@ -2884,50 +2879,9 @@
      style="fill:url(#linearGradient2758);fill-rule:evenodd;stroke:#161413;stroke-width:1.20432556;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
      id="path18609" />
   <path
-     d="M 532.19251,143.96275 C 532.19251,143.96275 638.42576,143.96275 638.42576,143.96275 C 638.42576,143.96275 638.42576,186.09731 638.42576,186.09731 C 638.42576,186.09731 532.19251,186.09731 532.19251,186.09731 C 532.19251,186.09731 532.19251,143.96275 532.19251,143.96275 z "
-     style="fill:url(#linearGradient2755);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
-     id="path18611" />
-  <text
-     x="590.55139"
-     y="121.7193"
-     transform="scale(0.9888602,1.0112653)"
-     style="font-size:11.92877769px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-     id="text18615">
-    <tspan
-       x="590.55139"
-       y="121.7193"
-       style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:text-align"
-       id="tspan18617">MARS</tspan>
-    <tspan
-       x="590.55139"
-       y="133.64809"
-       style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:text-align"
-       id="tspan18619">Task</tspan>
-  </text>
-  <path
      d="M 583.97275,123.09051 C 583.97275,123.09051 649.83315,123.09051 649.83315,123.09051 C 649.83315,123.09051 649.83315,162.29246 649.83315,162.29246 C 649.83315,162.29246 583.97275,162.29246 583.97275,162.29246 C 583.97275,162.29246 583.97275,123.09051 583.97275,123.09051 z "
      style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
      id="path18621" />
-  <g
-     transform="matrix(0.9894034,0,0,0.9630883,567.58253,162.59046)"
-     id="g18623">
-    <text
-       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
-       id="text18625">
-      <tspan
-         x="0"
-         y="0"
-         id="tspan18627">MARS</tspan>
-      <tspan
-         x="0"
-         y="15"
-         id="tspan18629">kernel</tspan>
-    </text>
-    <path
-       d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
-       style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-       id="path18631" />
-  </g>
   <text
      x="527.08868"
      y="135.36497"
@@ -3037,11 +2991,15 @@
      y="33.313324"
      style="opacity:0.99479167;fill:#000000;fill-opacity:0;stroke:#ff0000;stroke-width:4.28649378;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      id="rect2705" />
+  <path
+     d="M 205.51932,142.89596 C 205.51932,142.89596 312.30797,142.89596 312.30797,142.89596 C 312.30797,142.89596 312.30797,164.76419 312.30797,164.76419 C 312.30797,164.76419 205.51932,164.76419 205.51932,164.76419 C 205.51932,164.76419 205.51932,142.89596 205.51932,142.89596 z "
+     style="fill:url(#linearGradient19810);fill-opacity:1;fill-rule:evenodd;stroke:#161413;stroke-width:1.44460738;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path19808" />
   <rect
      width="108.82321"
      height="35.944042"
      x="203.75035"
-     y="107.67065"
+     y="106.76535"
      style="opacity:0.99479167;fill:#000000;fill-opacity:0;stroke:#ff0000;stroke-width:4.28649378;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      id="rect3688" />
   <rect
@@ -3138,23 +3096,6 @@
          id="path18359" />
     </g>
   </g>
-  <text
-     x="424.17322"
-     y="88.632896"
-     transform="scale(0.9888602,1.0112653)"
-     style="font-size:11.92877769px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
-     id="text3702">
-    <tspan
-       x="424.17322"
-       y="88.632896"
-       style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:text-align"
-       id="tspan3704">MARS</tspan>
-    <tspan
-       x="424.17322"
-       y="100.56168"
-       style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:text-align"
-       id="tspan3706">Task</tspan>
-  </text>
   <path
      d="M 419.44801,89.631374 C 419.44801,89.631374 485.30841,89.631374 485.30841,89.631374 C 485.30841,89.631374 485.30841,128.83333 485.30841,128.83333 C 485.30841,128.83333 419.44801,128.83333 419.44801,128.83333 C 419.44801,128.83333 419.44801,89.631374 419.44801,89.631374 z "
      style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
@@ -3238,11 +3179,15 @@
      y="32.722561"
      style="opacity:0.99479167;fill:#000000;fill-opacity:0;stroke:#ff0000;stroke-width:4.28649378;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      id="rect3750" />
+  <path
+     d="M 532.32991,143.80126 C 532.32991,143.80126 639.11856,143.80126 639.11856,143.80126 C 639.11856,143.80126 639.11856,165.66949 639.11856,165.66949 C 639.11856,165.66949 532.32991,165.66949 532.32991,165.66949 C 532.32991,165.66949 532.32991,143.80126 532.32991,143.80126 z "
+     style="fill:url(#linearGradient22475);fill-opacity:1;fill-rule:evenodd;stroke:#161413;stroke-width:1.44460738;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path22473" />
   <rect
      width="108.82321"
      height="35.944042"
      x="531.25677"
-     y="108.01672"
+     y="107.11143"
      style="opacity:0.99479167;fill:#000000;fill-opacity:0;stroke:#ff0000;stroke-width:4.28649378;stroke-linejoin:round;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1"
      id="rect3752" />
   <text
@@ -3314,4 +3259,89 @@
      d="M 173.91884,32.390272 C 197.29724,32.390272 197.29724,32.390272 197.29724,32.390272"
      style="fill:none;fill-rule:evenodd;stroke:#0000ff;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
      id="path4769" />
+  <text
+     x="260.77875"
+     y="126.65108"
+     transform="scale(0.9888602,1.0112653)"
+     style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:Bitstream Vera Sans"
+     id="text20803">
+    <tspan
+       x="260.77875"
+       y="126.65108"
+       id="tspan20805">task</tspan>
+  </text>
+  <text
+     x="425.56711"
+     y="94.423607"
+     transform="scale(0.9888602,1.0112653)"
+     style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:Bitstream Vera Sans"
+     id="text22457">
+    <tspan
+       x="425.56711"
+       y="94.423607"
+       id="tspan22459">task</tspan>
+  </text>
+  <text
+     x="590.35547"
+     y="128.4415"
+     transform="scale(0.9888602,1.0112653)"
+     style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:Bitstream Vera Sans"
+     id="text22461">
+    <tspan
+       x="590.35547"
+       y="128.4415"
+       id="tspan22463">task</tspan>
+  </text>
+  <text
+     x="263.79486"
+     y="156.19293"
+     transform="scale(0.9888602,1.0112653)"
+     style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:Bitstream Vera Sans"
+     id="text20793">
+    <tspan
+       x="263.79486"
+       y="156.19293"
+       id="tspan20797">task module</tspan>
+  </text>
+  <path
+     d="M 205.51932,164.62299 C 205.51932,164.62299 312.30797,164.62299 312.30797,164.62299 C 312.30797,164.62299 312.30797,186.49122 312.30797,186.49122 C 312.30797,186.49122 205.51932,186.49122 205.51932,186.49122 C 205.51932,186.49122 205.51932,164.62299 205.51932,164.62299 z "
+     style="fill:url(#linearGradient2712);fill-rule:evenodd;stroke:#161413;stroke-width:1.44460738;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path15822" />
+  <text
+     x="223.53665"
+     y="181.94243"
+     transform="scale(1.0135698,0.9866119)"
+     style="font-size:10.73772907px;text-align:start;line-height:100%;writing-mode:lr-tb;text-anchor:start;font-family:Bitstream Vera Sans"
+     id="text5293">
+    <tspan
+       x="223.53665"
+       y="181.94243"
+       id="tspan20791">MARS kernel</tspan>
+  </text>
+  <path
+     d="M 532.32991,164.62299 C 532.32991,164.62299 639.11856,164.62299 639.11856,164.62299 C 639.11856,164.62299 639.11856,186.49122 639.11856,186.49122 C 639.11856,186.49122 532.32991,186.49122 532.32991,186.49122 C 532.32991,186.49122 532.32991,164.62299 532.32991,164.62299 z "
+     style="fill:url(#linearGradient22479);fill-rule:evenodd;stroke:#161413;stroke-width:1.44460738;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
+     id="path22477" />
+  <text
+     x="593.37158"
+     y="156.19295"
+     transform="scale(0.9888602,1.0112653)"
+     style="font-size:10.93471336px;text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle;font-family:Bitstream Vera Sans"
+     id="text22481">
+    <tspan
+       x="593.37158"
+       y="156.19295"
+       id="tspan22483">task module</tspan>
+  </text>
+  <text
+     x="544.18555"
+     y="181.02484"
+     transform="scale(1.0135698,0.9866119)"
+     style="font-size:10.73772907px;text-align:start;line-height:100%;writing-mode:lr-tb;text-anchor:start;font-family:Bitstream Vera Sans"
+     id="text22485">
+    <tspan
+       x="544.18555"
+       y="181.02484"
+       id="tspan22487">MARS kernel</tspan>
+  </text>
 </svg>
