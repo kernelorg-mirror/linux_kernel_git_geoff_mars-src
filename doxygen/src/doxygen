@@ -749,6 +749,7 @@ programs.
 
 A workload model typically will consist of the following 3 major components:
 
+\n
 <b>1. Workload Model Host Library</b>
 
 The host-side library of the workload model will provide the user with the
@@ -765,6 +766,7 @@ the workload model design.
 <b>Fig. 6.1a</b>, shows that for the task workload model, the host program
 depends on the MARS task host library and MARS core host library.
 
+\n
 <b>2. Workload Model MPU Library</b>
 
 The MPU-side library of the workload model will provide the user with the
@@ -782,6 +784,7 @@ interfaces should be provided between the workload module and MPU-side library.
 <b>Fig. 6.1b</b>, shows that for the task workload model, the MPU task program
 depends on the MARS task MPU library and MARS core MPU library.
 
+\n
 <b>3. Workload Model Module</b>
 
 The workload module is the MPU program that is loaded and executed by the MARS
