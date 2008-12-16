@@ -374,7 +374,7 @@ for grouped execution of tasks to run concurrently.
 
 \n
 ********************************************************************************
-\section sec_2_4 2.4 Workload Module
+\section sec_2_3 2.3 Workload Module
 
 The MARS workload module is the initial MPU program loaded into MPU storage and
 executed by the MARS kernel when a workload is scheduled for execution and
@@ -389,12 +389,12 @@ the module API provided by the MARS kernel. These kernel system calls are only
 accessible by the workload module. The interface between user programs and the
 workload module is left up to the workload model design.
 
-<b>Fig. 2.4</b>
+<b>Fig. 2.3</b>
 \image html img_workload_module.png
 
 \n
 ********************************************************************************
-\section sec_2_3 2.3 Workload Queue
+\section sec_2_4 2.4 Workload Queue
 
 The MARS workload queue is created and initialized at MARS context creation and
 resides in host storage. When workloads are created by the host program, they
@@ -412,7 +412,7 @@ same workload.
 Since this queue is shared by both host and MPU, its access is protected by
 atomic operations.
 
-<b>Fig. 2.3</b>
+<b>Fig. 2.4</b>
 \image html img_workload_queue.png
 
 \n
