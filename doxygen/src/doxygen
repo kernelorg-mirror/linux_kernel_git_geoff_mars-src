@@ -83,6 +83,7 @@ OR IMPLEMENTATION OF THE CONTENTS THEREOF.
  - \ref sec_2_2
  - \ref sec_2_3
  - \ref sec_2_4
+ - \ref sec_2_5
 - \ref sec_3
  - \ref sec_3_1
  - \ref sec_3_2
@@ -373,7 +374,26 @@ for grouped execution of tasks to run concurrently.
 
 \n
 ********************************************************************************
+\section sec_2_4 2.4 Workload Module
 
+The MARS workload module is the initial MPU program loaded into MPU storage and
+executed by the MARS kernel when a workload is scheduled for execution and
+loaded to MPU storage. The main responsibility of the workload module is to
+load and process the necessary MPU program or programs as specified by the
+design of the workload model, update the state of the workload, and return
+execution back to the MARS kernel.
+
+Each workload model needs its own workload module implementation that handles
+the model specific processing of workloads. The workload module will make use of
+the module API provided by the MARS kernel. These kernel system calls are only
+accessible by the workload module. The interface between user programs and the
+workload module is left up to the workload model design.
+
+<b>Fig. 2.4</b>
+\image html img_workload_module.png
+
+\n
+********************************************************************************
 \section sec_2_3 2.3 Workload Queue
 
 The MARS workload queue is created and initialized at MARS context creation and
@@ -381,10 +401,13 @@ resides in host storage. When workloads are created by the host program, they
 are stored in this queue.
 
 The MARS kernel is responsible for searching for a schedulable workload in this
-queue and when found it loads the workload into MPU storage for processing. When
-a workload is scheduled by the kernel, the workload's state within the queue is
-set to a reserved state so no other kernel will attempt to schedule the same
-workload.
+queue and when found it loads the workload into MPU storage for processing. Once
+the workload is loaded, the MARS kernel passes responsibility of workload
+processing to the workload module specified in the workload.
+
+When a workload is scheduled by the kernel, the workload's state within the
+queue is set to a reserved state so no other kernel will attempt to schedule the
+same workload.
 
 Since this queue is shared by both host and MPU, its access is protected by
 atomic operations.
@@ -394,14 +417,14 @@ atomic operations.
 
 \n
 ********************************************************************************
-\section sec_2_4 2.4 Context
+\section sec_2_5 2.5 Context
 
 \copydoc group_mars_context
 
-<b>Fig. 2.4</b>
+<b>Fig. 2.5</b>
 \image html img_context.png
 
-\note In <b>Fig. 2.4</b>, "other async process" means that the main
+\note In <b>Fig. 2.5</b>, "other async process" means that the main
 program can perform other processes asynchronously while the MPU programs are
 being processed by the MARS kernels on the MPUs.
 
@@ -416,7 +439,7 @@ being processed by the MARS kernels on the MPUs.
 ********************************************************************************
 \section sec_3_1 3.1 Host Library
 
-The host program needs to make use of the host library provided by MARS.
+The host program needs to make use of the host libraries provided by MARS.
 
 Depending on the target platform, MARS should install the necessary host headers
 and libraries to the appropriate host paths.
@@ -432,13 +455,18 @@ following header:
 \endcode
 
 The host program written for the host processor needs to link in the MARS host
-library.
+libraries
 
 MARS provides both static and dynamic libraries for the host processor.
 
+The following are the libraries for the MARS core and task workload model:
+
 \code
-	libmars.a		/* static library */
-	libmars.so		/* dynamic library */
+	libmars_core.a		/* MARS core static library */
+	libmars_core.so		/* MARS core dynamic library */
+
+	libmars_task.a		/* MARS task static library */
+	libmars_task.so		/* MARS task task dynamic library */
 \endcode
 
 MARS provides these libraries for both 32-bit and 64-bit runtimes.
@@ -457,7 +485,7 @@ library may vary depending on the target platform.
 	HOST_CC =	ppu-gcc
 	HOST_CFLAGS =	-m64
 
-	$(HOST_CC) $(HOST_CFLAGS) host_prog.c -lspe2 -lmars
+	$(HOST_CC) $(HOST_CFLAGS) host_prog.c -lspe2 -lmars_task -lmars_core
 \endcode
 
 \note
@@ -467,6 +495,10 @@ library may vary depending on the target platform.
 - In the Cell B.E. compile example, libspe2 is linked in. This is required
 because libspe2 provides the MPU program ELF image. This may vary depending on
 the platform.
+
+- Other workload model libraries other than the task libraries may be provided
+in the future. User implemented workload model libraries may also be used
+instead of the task libraries.
 
 \n
 ********************************************************************************
@@ -493,25 +525,27 @@ MPU library.
 
 MARS provides only a static library for the MPU.
 
+The following are the libraries for the MARS core and task workload model:
+
 \code
-	libmars.a		/* static library */
+	libmars_core.a		/* MARS core static library */
+
+	libmars_task.a		/* MARS task static library */
 \endcode
 
-When compiling the MPU programs, it is also necessary to specify the entry
-function as 'mars_entry' and specify the '.init' section to the workload base
-address. For example, a MARS task program should specify the task base address
-equal to \ref MARS_TASK_BASE_ADDR (currently 0x10000).
+When compiling the MPU programs, it is also necessary to specify the '.init'
+section to the workload base address specified for the workload model.
+
+For example, a MARS task program should specify the task base address
+equal to \ref MARS_TASK_BASE_ADDR (currently 0x8000).
 
 The actual procedure to compile a MARS MPU program and to link the MARS MPU
-library may vary depending on the target platform.
+library may vary depending on the workload model and target platform.
 
 \code
-	/* Example MPU compile on Cell B.E. platform */
+	/* Example MPU compile on Cell B.E. platform for task program */
 	MPU_CC =	spu-gcc
-	MPU_LD_FLAGS =	-Wl,-N -Wl,-gc-sections \
-			-Wl,--section-start,.init=0x10000 \
-			-Wl,--entry,mars_entry \
-			-Wl,-u,mars_entry
+	MPU_LD_FLAGS =	-Wl,-N -Wl,-gc-sections -Wl,--section-start,.init=0x8000
 
 	$(MPU_CC) $(MPU_LD_FLAGS) mpu_prog.c -lmars
 \endcode
@@ -519,6 +553,10 @@ library may vary depending on the target platform.
 \note
 
 - Make sure the proper include and lib paths are set for the system.
+
+- Other workload model libraries other than the task libraries may be provided
+in the future. User implemented workload model libraries may also be used
+instead of the task libraries.
 
 \n
 ********************************************************************************
@@ -704,6 +742,11 @@ only responsible for scheduling abstract workload contexts from the workload
 queue. In order for the workload context to be managed and executed, a workload
 module specific to each workload model must be provided.
 
+\note Currently MARS provides the task workload model. However, more workload
+models may be implemented in the future. It is also possible for users to
+implement their own workload model and use it specifically for their own
+programs.
+
 A workload model typically will consist of the following 3 major components:
 
 <b>1. Workload Model Host Library</b>
@@ -716,6 +759,12 @@ It is the responsibility of this host-side library to populate the contents of
 the workload context structure with all the necessary information specific to
 the workload model design.
 
+<b>Fig. 6.1a</b>
+\image html img_workload_model_host_library.png
+
+<b>Fig. 6.1a</b>, shows that for the task workload model, the host program
+depends on the MARS task host library and MARS core host library.
+
 <b>2. Workload Model MPU Library</b>
 
 The MPU-side library of the workload model will provide the user with the
@@ -726,6 +775,12 @@ the workload specific to the workload model design. This library will also need
 to call into the workload module implemented specifically for the workload
 model. It is left completely up to the design of each workload model as to what
 interfaces should be provided between the workload module and MPU-side library.
+
+<b>Fig. 6.1b</b>
+\image html img_workload_model_mpu_library.png
+
+<b>Fig. 6.1b</b>, shows that for the task workload model, the MPU task program
+depends on the MARS task MPU library and MARS core MPU library.
 
 <b>3. Workload Model Module</b>
 
@@ -740,17 +795,50 @@ and execute the MPU program specified by the currently scheduled workload
 context. The workload module also serves as the communication layer between the
 user's workload specific MPU program and the MARS kernel.
 
+<b>Fig. 6.1c</b>
+\image html img_workload_model_module.png
+
+The workload module is loaded into MPU storage by the MARS kernel at the address
+specified by \ref MARS_WORKLOAD_MODULE_BASE_ADDR. The size of the workload
+module varies for each workload model implementation. Therefore, each workload
+model will have the workload module load the workload program to a different
+address in MPU storage.
+
+\note The workload module must be run-complete, meaning once the workload module
+returns execution back to the MARS kernel, it will not resume execution. Each
+time the workload module runs, it begins execution from its entry point. If
+workloads must be resumed, it is the workload module's responsibility to save
+the workload program state and store any necessary information into the
+workload context.
+
 \n
 ********************************************************************************
 \section sec_6_2 6.2 Workload Queue API (host)
 
 \copydoc group_mars_workload_queue
 
+<b>Fig. 6.2</b>
+\image html img_workload_model_host_sequence.png
+
+<b>Fig. 6.2</b> above shows a sample sequence of how the workload queue API
+can be used to implement the task workload model's host library.
+
+\see group_mars_workload_queue
+
 \n
 ********************************************************************************
 \section sec_6_3 6.3 Workload Module API (MPU)
 
 \copydoc group_mars_workload_module
+
+<b>Fig. 6.3</b>
+\image html img_workload_model_mpu_sequence.png
+
+<b>Fig. 6.3</b> above shows a sample sequence of how the workload module API
+can be used to implement the task workload model's MPU library and task workload
+module.
+
+\see group_mars_workload_module
 
 \n
 ********************************************************************************
@@ -1901,70 +1989,55 @@ is allowed to process.
  3
  4	#define NUM_TASKS	10
  5
- 6	static void *task1_program_elf_image;
- 7	static void *task2_program_elf_image;
- 8
- 9	int main(void)
-10	{
-11		struct mars_context *mars_ctx;
-12		struct mars_task_id task1_id[NUM_TASKS];
-13		struct mars_task_id task2_id;
-14		struct mars_task_args task_args;
-15		struct mars_task_barrier *barrier;
-16		int i;
+ 6	static void *task_program_elf_image;
+ 7
+ 8	int main(void)
+ 9	{
+10		struct mars_context *mars_ctx;
+11		struct mars_task_id task_id[NUM_TASKS];
+12		struct mars_task_args task_args;
+13		uint64_t barrier_ea;
+14		int i;
+15
+16		mars_context_create(&mars_ctx, 0, 0);
 17
-18		mars_context_create(&mars_ctx, 0, 0);
+18		mars_task_barrier_create(mars_ctx, &barrier_ea, NUM_TASKS);
 19
-20		mars_task_barrier_create(mars_ctx, &barrier, NUM_TASKS);
-21
-22		for (i = 0; i < NUM_TASKS; i++) {
-23			char name[16];
-24			sprintf(name, "Task %d", i);
+20		for (i = 0; i < NUM_TASKS; i++) {
+21			char name[16];
+22			sprintf(name, "Task %d", i);
+23
+24			mars_task_create(mars_ctx, &task_id[i], name, task_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
 25
-26			mars_task_create(mars_ctx, &task1_id[i], name, task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
-27
-28			task_args.type.u64[0] = mars_ptr_to_ea(barrier);
-29			mars_task_schedule(&task1_id[i], &task_args, 0);
-30		}
-31
-32		mars_task_create(mars_ctx, &task2_id, "Task Final", task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
-33
-34		task_args.type.u64[0] = mars_ptr_to_ea(barrier);
-35		mars_task_schedule(&task2_id, &task_args, 0);
+26			task_args.type.u64[0] = barrier_ea;
+27			mars_task_schedule(&task_id[i], &task_args, 0);
+28		}
+29
+30		for (i = 0; i < NUM_TASKS; i++) {
+31			mars_task_wait(&task_id[i], NULL);
+32			mars_task_destroy(&task_id[i]);
+33		}
+34
+35		mars_task_barrier_destroy(barrier_ea);
 36
-37		for (i = 0; i < NUM_TASKS; i++) {
-38			mars_task_wait(&task1_id[i], NULL);
-39			mars_task_destroy(&task1_id[i]);
-40		}
-41
-42		mars_task_wait(&task2_id, NULL);
-43		mars_task_destroy(&task2_id);
-44
-45		mars_task_barrier_destroy(barrier);
-46
-47		mars_context_destroy(mars_ctx);
-48
-49		return 0;
-50	}
+37		mars_context_destroy(mars_ctx);
+38
+39		return 0;
+40	}
 \endcode
 
 <table border="1">
 
-<tr><td><b>Line:12</b></td><td>
-Declare an array of 10 task ids for each instance of task 1 program we plan to
+<tr><td><b>Line:11</b></td><td>
+Declare an array of 10 task ids for each instance of the task program we plan to
 create and schedule.
 </td></tr>
 
 <tr><td><b>Line:13</b></td><td>
-Declare one instance of the task id structure for the final task 2 program we
-plan to create and schedule.
+Declare an instance of the task barrier ea.
 </td></tr>
 
-<tr><td><b>Line:15</b></td><td>
-Declare an instance of the task barrier structure pointer.
-</td></tr>
-
-<tr><td><b>Line:20</b></td><td>
+<tr><td><b>Line:18</b></td><td>
 Create the task barrier instance.
 
 int \ref mars_task_barrier_create (
@@ -1973,7 +2046,7 @@ int \ref mars_task_barrier_create (
 Pass in the MARS context pointer.
 
 <b>arg2</b>:
-Pass in the address to the barrier pointer we declared at <b>Line:15</b>.
+Pass in the address to the barrier ea we declared at <b>Line:13</b>.
 
 <b>arg3</b>:
 Pass in the total number of task notifications to wait for before the barrier is
@@ -1986,138 +2059,111 @@ MARS_SUCCESS is returned on success and a negative error value otherwise.
 
 </td></tr>
 
-<tr><td><b>Line:26</b></td><td>
-Create each of the 10 task 1 instances.
-Specify the task 1 program ELF image for these task instances and a context
-save area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow these tasks to
-context switch.
+<tr><td><b>Line:24</b></td><td>
+Create each of the 10 task instances.
+Specify the task program ELF image for these task instances and a context save
+area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow these tasks to context
+switch.
 </td></tr>
 
-<tr><td><b>Lines:28-29</b></td><td>
-Initialize the task args we want passed into task 1 program's \ref
-mars_task_main function. Store the barrier address in the task args.
+<tr><td><b>Lines:26-27</b></td><td>
+Initialize the task args we want passed into the task program's \ref
+mars_task_main function. Store the barrier ea in the task args.
 Schedule the task instance for execution, passing in the task args.
 </td></tr>
 
-<tr><td><b>Lines:32</b></td><td>
-Create a single task 2 instance.
-Specify the task 2 program ELF image for these task instances and a context
-save area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow these tasks to
-context switch.
-</td></tr>
-
-<tr><td><b>Lines:34-35</b></td><td>
-Create the task args we want passed into task 2 program's \ref
-mars_task_main function. Store the barrier address in the task args.
-Schedule the task instance for execution, passing in the task args.
-</td></tr>
-
-<tr><td><b>Lines:37-47</b></td><td>
-Wait for completion and destroy all 10 task 1 instances. Wait for completion
-and destroy the final task instance. Finally destroy the barrier instance and
-the MARS context.
+<tr><td><b>Lines:30-37</b></td><td>
+Wait for completion and destroy all 10 task instances. Wait for completion and
+destroy the final task instance. Finally destroy the barrier instance and the
+MARS context.
 </td></tr>
 
 </table>
 
 \n
-<b>(task 1 program)</b>
+<b>(task program)</b>
 \code
  1	#include <stdio.h>
  2	#include <mars/mars.h>
  3
- 4	int mars_task_main(const struct mars_task_args *task_args)
- 5	{
- 6		uint64_t barrier_ea = task_args->type.u64[0];
- 7
- 8		printf("MPU(%d): %s - Hello!\n",
- 9			mars_task_get_kernel_id(), mars_task_get_name());
+ 4	#define ITERATIONS 3
+ 5
+ 6	int mars_task_main(const struct mars_task_args *task_args)
+ 7	{
+ 8		int i;
+ 9		uint64_t barrier_ea = task_args->type.u64[0];
 10
-11		mars_task_barrier_notify(barrier_ea);
-12
-13		return 0;
-14	}
+11		for (i = 0; i < ITERATIONS; i++) {
+12			pre_barrier_process();
+13
+14			mars_task_barrier_notify(barrier_ea);
+15			mars_task_barrier_wait(barrier_ea);
+16
+17			post_barrier_process();
+18		}
+19
+20		return 0;
+21	}
 \endcode
 
 <table border="1">
 
-<tr><td><b>Line:4</b></td><td>
-Since the task args were passed into \ref mars_task_schedule at <b>Line:29</b>
+<tr><td><b>Line:6</b></td><td>
+Since the task args were passed into \ref mars_task_schedule at <b>Line:27</b>
 of the <b>host program</b>, task_args is pointing to an initialized \ref
 mars_task_args structure.
 </td></tr>
 
-<tr><td><b>Line:6</b></td><td>
-Grab the host storage address of the barrier initialized in the <b>host
-program</b> from the task arg structure.
+<tr><td><b>Line:9</b></td><td>
+Grab the ea of the barrier initialized in the <b>host program</b> from the task
+arg structure.
 </td></tr>
 
 <tr><td><b>Line:11</b></td><td>
+Do several iterations of processing with the task. Each iteration of processing
+will be synchronized by the barrier.
+</td></tr>
+
+<tr><td><b>Line:12</b></td><td>
+Do some pre barrier processing. For this sample assume it processes some dummy
+work.
+</td></tr>
+
+<tr><td><b>Line:14</b></td><td>
 Notify the barrier that we have arrived at the synchronization point.
 
 int \ref mars_task_barrier_notify (
 
 <b>arg1</b>:
-Pass in the host storage address of the barrier.
+Pass in the ea of the barrier.
 
 <b>return</b>:
 MARS_SUCCESS is returned on success and a negative error value otherwise.
 
 )
 
-</td></tr>
-
-</table>
-
-\n
-<b>(task 2 program)</b>
-\code
- 1	#include <stdio.h>
- 2	#include <mars/mars.h>
- 3
- 4	int mars_task_main(const struct mars_task_args *task_args)
- 5	{
- 6		uint64_t barrier_ea = task_args->type.u64[0];
- 7
- 8		mars_task_barrier_wait(barrier_ea);
- 9
-10		printf("MPU(%d): %s - Hello!\n",
-11			mars_task_get_kernel_id(), mars_task_get_name());
-12
-13		return 0;
-14	}
-\endcode
-
-<table border="1">
-
-<tr><td><b>Line:4</b></td><td>
-Since the task args were passed into \ref mars_task_schedule at <b>Line:35</b>
-of the <b>host program</b>, task_args is pointing to an initialized \ref
-mars_task_args structure.
-</td></tr>
-
-<tr><td><b>Line:6</b></td><td>
-Grab the host storage address of the barrier initialized in the <b>host
-program</b> from the task arg structure.
-</td></tr>
-
-<tr><td><b>Line:11</b></td><td>
+<tr><td><b>Line:15</b></td><td>
 Wait for the barrier to be released.
 
 int \ref mars_task_barrier_wait (
 
 <b>arg1</b>:
-Pass in the host storage address of the barrier.
+Pass in the ea of the barrier.
 
 <b>return</b>:
 MARS_SUCCESS is returned on success and a negative error value otherwise.
 
 )
 
-If the barrier has not been released by the time of this call, this task will
-enter a wait state and its context will be switched out. When the all tasks
-notify the barrier and the barrier is released, this task will resume execution
-and continue.
+If the barrier has not been released by the time of this call, this means the
+other tasks have not yet finished the pre barrier processing and notified the
+barrier yet. If this is the case, this task will enter a wait state and its
+context will be switched out. When all tasks notify the barrier and the barrier
+is released, this task will resume execution and continue.
+
+<tr><td><b>Line:17</b></td><td>
+Do some post barrier processing. For this sample assume it processes some dummy
+work.
 </td></tr>
 
 </table>
@@ -2159,39 +2205,39 @@ event flag for the host program to continue and finish execution.
 10		struct mars_task_id task1_id;
 11		struct mars_task_id task2_id;
 12		struct mars_task_args task_args;
-13		struct mars_task_event_flag *host_to_mpu;
-14		struct mars_task_event_flag *mpu_to_host;
-15		struct mars_task_event_flag *mpu_to_mpu;
+13		uint64_t host_to_mpu_ea;
+14		uint64_t mpu_to_host_ea;
+15		uint64_t mpu_to_mpu_ea;
 16
 17		mars_context_create(&mars_ctx, 0, 0);
 18
-19		mars_task_event_flag_create(mars_ctx, &host_to_mpu,
+19		mars_task_event_flag_create(mars_ctx, &host_to_mpu_ea,
 20						MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
 21						MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 22
-23		mars_task_event_flag_create(mars_ctx, &mpu_to_host,
+23		mars_task_event_flag_create(mars_ctx, &mpu_to_host_ea,
 24						MARS_TASK_EVENT_FLAG_MPU_TO_HOST,
 25						MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 26
-27		mars_task_event_flag_create(mars_ctx, &mpu_to_mpu,
+27		mars_task_event_flag_create(mars_ctx, &mpu_to_mpu_ea,
 28						MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
 29						MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 30
 31		mars_task_create(mars_ctx, &task1_id, "Task 1", task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
 32		mars_task_create(mars_ctx, &task2_id, "Task 2", task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
 33
-34		task_args.type.u64[0] = mars_ptr_to_ea(host_to_mpu);
-35		task_args.type.u64[1] = mars_ptr_to_ea(mpu_to_mpu);
+34		task_args.type.u64[0] = host_to_mpu_ea;
+35		task_args.type.u64[1] = mpu_to_mpu_ea;
 36		mars_task_schedule(&task1_id, &task_args, 0);
 37
-38		task_args.type.u64[0] = mars_ptr_to_ea(mpu_to_mpu);
-39		task_args.type.u64[1] = mars_ptr_to_ea(mpu_to_host);
+38		task_args.type.u64[0] = mpu_to_mpu_ea;
+39		task_args.type.u64[1] = mpu_to_host_ea;
 40		mars_task_schedule(&task2_id, &task_args, 0);
 41
 42		sleep(1);
 43
-44		mars_task_event_flag_set(host_to_mpu, 0x1);
-45		mars_task_event_flag_wait(mpu_to_host, 0x1, MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
+44		mars_task_event_flag_set(host_to_mpu_ea, 0x1);
+45		mars_task_event_flag_wait(mpu_to_host_ea, 0x1, MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
 46
 47		mars_task_wait(&task1_id, NULL);
 48		mars_task_wait(&task2_id, NULL);
@@ -2199,9 +2245,9 @@ event flag for the host program to continue and finish execution.
 50		mars_task_destroy(&task1_id);
 51		mars_task_destroy(&task2_id);
 52
-53		mars_task_event_flag_destroy(host_to_mpu);
-54		mars_task_event_flag_destroy(mpu_to_host);
-55		mars_task_event_flag_destroy(mpu_to_mpu);
+53		mars_task_event_flag_destroy(host_to_mpu_ea);
+54		mars_task_event_flag_destroy(mpu_to_host_ea);
+55		mars_task_event_flag_destroy(mpu_to_mpu_ea);
 56
 57		mars_context_destroy(mars_ctx);
 58
@@ -2224,7 +2270,7 @@ int \ref mars_task_event_flag_create (
 Pass in the MARS context pointer.
 
 <b>arg2</b>:
-Pass in the address of the event flag pointer we declared at <b>Lines:13-15</b>.
+Pass in the address of the event flag ea we declared at <b>Lines:13-15</b>.
 
 <b>arg3</b>:
 Pass in the direction of events for each instance. The direction must be
@@ -2257,7 +2303,7 @@ these tasks to context switch.
 
 <tr><td><b>Lines:34-36</b></td><td>
 Initialize the task args we want passed into task 1 program's \ref
-mars_task_main function. Store the event flag addresses for both host to mpu and
+mars_task_main function. Store the event flag ea for both host to mpu and
 mpu to mpu communication. These event flags will be used to receive events from
 the host program and also to send events to task 2 program.
 Schedule the task instance for execution, passing in the task args.
@@ -2265,7 +2311,7 @@ Schedule the task instance for execution, passing in the task args.
 
 <tr><td><b>Lines:38-40</b></td><td>
 Initialize the task args we want passed into task 2 program's \ref
-mars_task_main function. Store the event flag addresses for both mpu to mpu and
+mars_task_main function. Store the event flag ea for both mpu to mpu and
 mpu to host communication. These event flags will be used to receive events from
 the task 1 program and also to send events to the host program.
 Schedule the task instance for execution, passing in the task args.
@@ -2357,13 +2403,13 @@ instances and finally destroy the MARS context.
 <table border="1">
 
 <tr><td><b>Line:6</b></td><td>
-Grab the host storage address of the event flag initialized in the <b>host
-program</b> for host to MPU communication from the task arg structure.
+Grab the ea of the event flag initialized in the <b>host program</b> for host to
+MPU communication from the task arg structure.
 </td></tr>
 
 <tr><td><b>Line:7</b></td><td>
-Grab the host storage address of the event flag initialized in the <b>host
-program</b> for MPU to MPU communication from the task arg structure.
+Grab the ea of the event flag ea initialized in the <b>host program</b> for MPU
+to MPU communication from the task arg structure.
 </td></tr>
 
 <tr><td><b>Lines:9-10</b></td><td>
@@ -2407,13 +2453,13 @@ Set the event that task 2 is waiting for to allow task 2 execution to resume.
 <table border="1">
 
 <tr><td><b>Line:6</b></td><td>
-Grab the host storage address of the event flag initialized in the <b>host
-program</b> for MPU to MPU communication from the task arg structure.
+Grab the ea of the event flag initialized in the <b>host program</b> for MPU to
+MPU communication from the task arg structure.
 </td></tr>
 
 <tr><td><b>Line:7</b></td><td>
-Grab the host storage address of the event flag initialized in the <b>host
-program</b> for MPU to host communication from the task arg structure.
+Grab the ea of the event flag initialized in the <b>host program</b> for MPU to
+host communication from the task arg structure.
 </td></tr>
 
 <tr><td><b>Lines:9-10</b></td><td>
@@ -2487,23 +2533,23 @@ the task 2 program.
 18		struct mars_task_id task1_id[NUM_TASKS];
 19		struct mars_task_id task2_id[NUM_TASKS];
 20		struct mars_task_args task_args;
-21		struct mars_task_queue *host_to_mpu;
-22		struct mars_task_queue *mpu_to_host;
-23		struct mars_task_queue *mpu_to_mpu;
+21		uint64_t host_to_mpu_ea;
+22		uint64_t mpu_to_host_ea;
+23		uint64_t mpu_to_mpu_ea;
 24		struct queue_entry data;
 25		int i;
 26
 27		mars_context_create(&mars_ctx, 0, 0);
 28
-29		mars_task_queue_create(mars_ctx, &host_to_mpu,
+29		mars_task_queue_create(mars_ctx, &host_to_mpu_ea,
 30					sizeof(struct queue_entry), QUEUE_DEPTH,
 31					MARS_TASK_QUEUE_HOST_TO_MPU);
 32
-33		mars_task_queue_create(mars_ctx, &mpu_to_host,
+33		mars_task_queue_create(mars_ctx, &mpu_to_host_ea,
 34					sizeof(struct queue_entry), QUEUE_DEPTH,
 35					MARS_TASK_QUEUE_MPU_TO_HOST);
 36
-37		mars_task_queue_create(mars_ctx, &mpu_to_mpu,
+37		mars_task_queue_create(mars_ctx, &mpu_to_mpu_ea,
 38					sizeof(struct queue_entry), QUEUE_DEPTH,
 39					MARS_TASK_QUEUE_MPU_TO_MPU);
 40
@@ -2516,24 +2562,24 @@ the task 2 program.
 47			snprintf(name, MARS_TASK_NAME_LEN_MAX, "Task 2.%d", i + 1);
 48			mars_task_create(mars_ctx, &task2_id[i], name, task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
 49
-50			task_args.type.u64[0] = mars_ptr_to_ea(host_to_mpu);
-51			task_args.type.u64[1] = mars_ptr_to_ea(mpu_to_mpu);
+50			task_args.type.u64[0] = host_to_mpu_ea;
+51			task_args.type.u64[1] = mpu_to_mpu_ea;
 52			task_args.type.u32[4] = NUM_ENTRIES;
 53			mars_task_schedule(&task1_id[i], &task_args, 0);
 54
-55			task_args.type.u64[0] = mars_ptr_to_ea(mpu_to_mpu);
-56			task_args.type.u64[1] = mars_ptr_to_ea(mpu_to_host);
+55			task_args.type.u64[0] = mpu_to_mpu_ea;
+56			task_args.type.u64[1] = mpu_to_host_ea;
 57			task_args.type.u32[4] = NUM_ENTRIES;
 58			mars_task_schedule(&task2_id[i], &task_args, 0);
 59		}
 60
 61		for (i = 0; i < QUEUE_DEPTH; i++) {
 62			sprintf(data.text, "Host Data %d", i + 1);
-63			mars_task_queue_push(host_to_mpu, &data);
+63			mars_task_queue_push(host_to_mpu_ea, &data);
 64		}
 65
 66		for (i = 0; i < QUEUE_DEPTH; i++) {
-67			mars_task_queue_pop(mpu_to_host, &data);
+67			mars_task_queue_pop(mpu_to_host_ea, &data);
 68			printf("%s\n", data.text);
 69		}
 70
@@ -2545,9 +2591,9 @@ the task 2 program.
 76			mars_task_destroy(&task2_id[i]);
 77		}
 78
-79		mars_task_queue_destroy(host_to_mpu);
-80		mars_task_queue_destroy(mpu_to_host);
-81		mars_task_queue_destroy(mpu_to_mpu);
+79		mars_task_queue_destroy(host_to_mpu_ea);
+80		mars_task_queue_destroy(mpu_to_host_ea);
+81		mars_task_queue_destroy(mpu_to_mpu_ea);
 82
 83		mars_context_destroy(mars_ctx);
 84
@@ -2578,7 +2624,7 @@ int \ref mars_task_queue_create (
 Pass in the MARS context pointer.
 
 <b>arg2</b>:
-Pass in the addresses of the queue pointer instances.
+Pass in the address of the queue ea instance.
 
 <b>arg3</b>:
 Pass in size of each queue data entry. The size must be a multiple of 16 and
@@ -2639,7 +2685,7 @@ id.
 int \ref mars_task_queue_push (
 
 <b>arg1</b>:
-Pass in the pointer to the task queue instance we created for host to MPU
+Pass in the ea of the task queue instance when we created for host to MPU
 communication.
 
 <b>arg2</b>:
@@ -2658,8 +2704,7 @@ result data.
 int \ref mars_task_queue_pop (
 
 <b>arg1</b>:
-Pass in the pointer to the task queue instance we created for host to MPU
-communication.
+Pass in the ea of the task queue instance we created for host to MPU communication.
 
 <b>arg2</b>:
 Pass in the pointer to the data queue entry to store the data from the queue.
@@ -2721,13 +2766,13 @@ This is a redefinition of <b>host program Lines:8-10</b>.
 </td></tr>
 
 <tr><td><b>Line:11</b></td><td>
-Grab the host storage address of the queue created in the <b>host
-program</b> for host to MPU communication from the task arg structure.
+Grab the ea of the queue created in the <b>host program</b> for host to
+MPU communication from the task arg structure.
 </td></tr>
 
 <tr><td><b>Line:12</b></td><td>
-Grab the host storage address of the queue created in the <b>host
-program</b> for MPU to MPU communication from the task arg structure.
+Grab the ea of the queue created in the <b>host program</b> for MPU to
+MPU communication from the task arg structure.
 </td></tr>
 
 <tr><td><b>Line:13</b></td><td>
@@ -2801,13 +2846,13 @@ This is a redefinition of <b>host program Lines:8-10</b>.
 </td></tr>
 
 <tr><td><b>Line:11</b></td><td>
-Grab the host storage address of the queue created in the <b>host
-program</b> for MPU to MPU communication from the task arg structure.
+Grab the ea of the queue created in the <b>host program</b> for MPU to MPU
+communication from the task arg structure.
 </td></tr>
 
 <tr><td><b>Line:12</b></td><td>
-Grab the host storage address of the queue created in the <b>host
-program</b> for MPU to host communication from the task arg structure.
+Grab the ea of the queue created in the <b>host program</b> for MPU to host
+communication from the task arg structure.
 </td></tr>
 
 <tr><td><b>Line:13</b></td><td>
@@ -2874,13 +2919,13 @@ when the program has completed.
 10		struct mars_context *mars_ctx;
 11		struct mars_task_id task_id[NUM_TASKS];
 12		struct mars_task_args task_args;
-13		struct mars_task_semaphore *semaphore;
+13		uint64_t semaphore_ea;
 14		uint32_t shared_resource __attribute__((aligned(16)));
 15		int i;
 16
 17		mars_context_create(&mars_ctx, 0, 0);
 18
-19		mars_task_semaphore_create(mars_ctx, &semaphore, 1);
+19		mars_task_semaphore_create(mars_ctx, &semaphore_ea, 1);
 20
 21		shared_resource = 0;
 22
@@ -2892,7 +2937,7 @@ when the program has completed.
 28
 29			mars_task_create(mars_ctx, &task_id[i], name, task_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
 30
-31			task_args.type.u64[0] = mars_ptr_to_ea(semaphore);
+31			task_args.type.u64[0] = semaphore_ea;
 32			task_args.type.u64[1] = mars_ptr_to_ea(&shared_resource);
 33			mars_task_schedule(&task_id[i], &task_args, 0);
 34		}
@@ -2920,7 +2965,7 @@ create and schedule.
 </td></tr>
 
 <tr><td><b>Line:13</b></td><td>
-Declare an instance of the task semaphore pointer.
+Declare an instance of the task semaphore ea.
 </td></tr>
 
 <tr><td><b>Line:14</b></td><td>
@@ -2937,7 +2982,7 @@ int \ref mars_task_semaphore_create (
 Pass in the MARS context pointer.
 
 <b>arg2</b>:
-Pass in the address of the sempahore pointer.
+Pass in the address of the sempahore ea.
 
 <b>arg3</b>:
 Pass in the total number of simultaneous task accesses allowed.
@@ -2964,9 +3009,9 @@ these tasks to context switch.
 
 <tr><td><b>Lines:31-33</b></td><td>
 Initialize the task args we want passed into task 1 program's \ref
-mars_task_main function. Store the host storage address of the semaphore
-instance. Also store the host storage address of the shared resource instance,
-so that each task can modify it.
+mars_task_main function. Store the ea of the semaphore instance.
+Also store the host storage address of the shared resource instance, so that
+each task can modify it.
 </td></tr>
 
 <tr><td><b>Lines:36-39</b></td><td>
@@ -3014,13 +3059,12 @@ Destroy the semaphore and MARS context.
 <table border="1">
 
 <tr><td><b>Line:5</b></td><td>
-Grab the host storage address of the semaphore initialized in the <b>host
-program</b> from the task arg structure.
+Grab the ea of the semaphore initialized in the <b>host program</b> from the
+task arg structure.
 </td></tr>
 
 <tr><td><b>Line:6</b></td><td>
-Grab the host storage address of the shared resource counter declared in the
-<b>host program</b>.
+Grab the ea of the shared resource counter declared in the <b>host program</b>.
 </td></tr>
 
 <tr><td><b>Line:7</b></td><td>
@@ -3033,8 +3077,7 @@ Attempt to acquire access to the semaphore.
 int \ref mars_task_semaphore_acquire (
 
 <b>arg1</b>:
-Pass in the host storage address of the sempahore instance initialized at
-<b>Line:5</b>.
+Pass in the ea of the sempahore instance initialized at <b>Line:5</b>.
 
 <b>return</b>:
 MARS_SUCCESS is returned on success and a negative error value otherwise.
@@ -3079,7 +3122,7 @@ Release the access to the semaphore.
 int \ref mars_task_semaphore_release (
 
 <b>arg1</b>:
-Pass in the host storage address of the sempahore instance.
+Pass in the ea of the sempahore instance.
 
 <b>return</b>:
 MARS_SUCCESS is returned on success and a negative error value otherwise.
@@ -3452,8 +3495,8 @@ processor. Implementations for other multicore architectures may differ.
  45	static struct mars_task_id task1_id;
  46	static struct mars_task_id task2_id[NUM_TASKS];
  47	static struct mars_task_args task_args;
- 48	static struct mars_task_event_flag *event;
- 49	static struct mars_task_queue *queue;
+ 48	static uint64_t ea_event;
+ 49	static uint64_t ea_queue;
  50
  51	static grayscale_params_t grayscale_params __attribute__((aligned(16)));
  52
@@ -3468,7 +3511,7 @@ processor. Implementations for other multicore architectures may differ.
  61			exit(1);
  62		}
  63
- 64		ret = mars_task_event_flag_create(mars_ctx, &event,
+ 64		ret = mars_task_event_flag_create(mars_ctx, &ea_event,
  65						MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
  66						MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
  67		if (ret) {
@@ -3476,7 +3519,7 @@ processor. Implementations for other multicore architectures may differ.
  69			exit(1);
  70		}
  71
- 72		ret = mars_task_queue_create(mars_ctx, &queue,
+ 72		ret = mars_task_queue_create(mars_ctx, &ea_queue,
  73						sizeof(grayscale_queue_elem_t),
  74						QUEUE_DEPTH,
  75						MARS_TASK_QUEUE_MPU_TO_MPU);
@@ -3507,8 +3550,8 @@ processor. Implementations for other multicore architectures may differ.
 100
 101		/* initialize grayscale params */
 102		grayscale_params.ea_task_id = mars_ptr_to_ea(&task2_id);
-103		grayscale_params.ea_event   = mars_ptr_to_ea(event);
-104		grayscale_params.ea_queue   = mars_ptr_to_ea(queue);
+103		grayscale_params.ea_event   = ea_event;
+104		grayscale_params.ea_queue   = ea_queue;
 105		grayscale_params.ea_src     = mars_ptr_to_ea(src);
 106		grayscale_params.ea_dst     = mars_ptr_to_ea(dst);
 107		grayscale_params.num        = num;
@@ -3749,10 +3792,10 @@ context switch.
 <tr><td><b>Lines:101-107</b></td><td>
 Initialize the parameters for grayscale conversion processing in the parameter
 structure declared at <b>Line:51</b>. The parameters stored in this structure
-are the host addresses of the task ids of the created sub tasks, task event
-flag and task queue, storage areas for input/output image data, and total number
-of pixels of image data. The host address of this structure is passed to the
-main task using the task argument for the main task.
+are the addresses of the task ids of the created sub tasks, task event flag and
+task queue, storage areas for input/output image data, and total number of
+pixels of image data. The host address of this structure is passed to the main
+task using the task argument for the main task.
 </td></tr>
 
 <tr><td><b>Lines:112-116</b></td><td>
@@ -4469,8 +4512,8 @@ provided by the various workload models.
 ********************************************************************************
 \defgroup group_mars_workload_queue Workload Queue Management API
 
-The workload queue API is the interface between the MARS core library and the
-host-side MARS module library. The host-side library of the workload model
+The workload queue API is the interface between the MARS context and the MARS
+workload model host library. The host library of the workload model
 implementation will need to use the workload queue API in order to provide
 proper workload management functionalities.
 
@@ -4485,9 +4528,9 @@ handling of workloads and to wait for specific workloads to complete.
 \defgroup group_mars_workload_module Workload Module Management API
 
 The workload module API is the interface between the MARS core kernel and the
-MARS module for the specified workload model. The workload specific module will
-need to use the workload module API in order to provide proper workload
-management functionalities.
+MARS workload module for the specified workload model. The workload specific
+module will need to use the workload module API in order to provide proper
+workload management functionalities.
 
 The workload module API provides the basic functions to get various workload
 information, schedule other workloads, handle workload signals, and also
