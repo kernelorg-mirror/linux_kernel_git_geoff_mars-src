@@ -1064,7 +1064,7 @@
      x="80.622223"
      y="48.209343"
      transform="scale(0.9797751,1.0206424)"
-     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:11px;line-height:100%;font-family:Arial"
      id="text15501">
     <tspan
        x="80.622223"
@@ -1085,7 +1085,7 @@
     <tspan
        x="164.24435"
        y="46.120632"
-       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
        id="tspan7746">mutex</tspan>
   </text>
   <path
@@ -1113,7 +1113,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,221.06028,200.15596)"
      id="g7851">
     <text
-       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text7853">
       <tspan
          x="0"
@@ -1135,7 +1135,7 @@
      x="224.96286"
      y="47.219597"
      transform="scale(0.9797751,1.0206424)"
-     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:11px;line-height:100%;font-family:Arial"
      id="text15497">
     <tspan
        x="224.96286"
@@ -1240,7 +1240,7 @@
      transform="matrix(0.8892138,0,0,0.9513525,80.339075,137.81521)"
      id="g4213">
     <text
-       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text4215">
       <tspan
          x="0"
@@ -1271,7 +1271,7 @@
      transform="matrix(0.8892138,0,0,0.9513525,222.22712,284.70875)"
      id="g4531">
     <text
-       style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text4533">
       <tspan
          x="0"
@@ -1293,7 +1293,7 @@
      x="80.877144"
      y="68.996071"
      transform="scale(0.9797249,1.0206947)"
-     style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+     style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
      id="text2489">
     <tspan
        x="80.877144"
@@ -1308,7 +1308,7 @@
      x="225.67834"
      y="69.871422"
      transform="scale(0.9797249,1.0206947)"
-     style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+     style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
      id="text2503">
     <tspan
        x="225.67834"

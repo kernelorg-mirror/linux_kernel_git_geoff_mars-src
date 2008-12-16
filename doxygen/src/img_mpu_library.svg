@@ -11,9 +11,9 @@
   <defs
      id="defs2352">
     <marker
+       markerUnits="strokeWidth"
        refX="0"
        refY="5"
-       markerUnits="strokeWidth"
        markerWidth="5"
        markerHeight="5"
        orient="auto"
@@ -383,7 +383,7 @@
        id="linearGradient16164"
        xlink:href="#Grad22"
        gradientUnits="userSpaceOnUse"
-       gradientTransform="matrix(0.3260693,0,0,1.9804181e-2,41.17939,51.51157)" />
+       gradientTransform="matrix(0.3260693,0,0,1.9804181e-2,42.015044,51.51157)" />
     <linearGradient
        x1="41"
        y1="0"
@@ -401,7 +401,7 @@
        id="linearGradient18132"
        xlink:href="#Grad2"
        gradientUnits="userSpaceOnUse"
-       gradientTransform="matrix(0.3260693,0,0,1.9804181e-2,177.79226,50.74368)" />
+       gradientTransform="matrix(0.3260693,0,0,1.9804181e-2,178.62792,51.161507)" />
     <linearGradient
        x1="41"
        y1="0"
@@ -424,7 +424,7 @@
      x="81.336739"
      y="79.58667"
      transform="scale(0.9797751,1.0206424)"
-     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:11px;line-height:100%;font-family:Arial"
      id="text330">
     <tspan
        x="81.336739"
@@ -438,7 +438,7 @@
        id="tspan20105">program</tspan>
   </text>
   <path
-     d="M 41.1794,51.51159 C 41.1794,51.51159 67.91708,51.51159 67.91708,51.51159 C 67.91708,51.51159 67.91708,61.90878 67.91708,61.90878 C 67.91708,61.90878 41.1794,61.90878 41.1794,61.90878 C 41.1794,61.90878 41.1794,51.51159 41.1794,51.51159 z "
+     d="M 42.015054,51.51159 C 42.015054,51.51159 68.752734,51.51159 68.752734,51.51159 C 68.752734,51.51159 68.752734,61.90878 68.752734,61.90878 C 68.752734,61.90878 42.015054,61.90878 42.015054,61.90878 C 42.015054,61.90878 42.015054,51.51159 42.015054,51.51159 z "
      style="fill:url(#linearGradient16164);fill-opacity:1;fill-rule:evenodd;stroke:#161413;stroke-width:1.63897419;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
      id="path3572" />
   <path
@@ -449,7 +449,7 @@
      x="221.3978"
      y="78.045609"
      transform="scale(0.9797751,1.0206424)"
-     style="font-size:11px;line-height:100%;text-align:center;text-anchor:middle;font-family:Bitstream Vera Sans"
+     style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
      id="text5538">
     <tspan
        x="221.3978"
@@ -461,14 +461,14 @@
        id="tspan7534">MPU library</tspan>
   </text>
   <path
-     d="M 177.79227,50.7437 C 177.79227,50.7437 204.52995,50.7437 204.52995,50.7437 C 204.52995,50.7437 204.52995,61.14089 204.52995,61.14089 C 204.52995,61.14089 177.79227,61.14089 177.79227,61.14089 C 177.79227,61.14089 177.79227,50.7437 177.79227,50.7437 z "
+     d="M 178.62793,51.161527 C 178.62793,51.161527 205.36561,51.161527 205.36561,51.161527 C 205.36561,51.161527 205.36561,61.558717 205.36561,61.558717 C 205.36561,61.558717 178.62793,61.558717 178.62793,61.558717 C 178.62793,61.558717 178.62793,51.161527 178.62793,51.161527 z "
      style="fill:url(#linearGradient18132);fill-opacity:1;fill-rule:evenodd;stroke:#161413;stroke-width:1.63897419;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none"
      id="path5562" />
   <text
      x="19.286131"
      y="21.355743"
      transform="scale(0.9797751,1.0206424)"
-     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:11px;line-height:100%;font-family:Arial"
      id="text15258">
     <tspan
        x="41.939041"
@@ -477,7 +477,7 @@
        id="tspan15260">MPU</tspan>
   </text>
   <path
-     d="M 119.06229,84.238365 C 168.81318,84.498914 168.81318,84.498914 168.81318,84.498914"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.95525777;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:7.82103132, 1.95525783;stroke-dashoffset:0;stroke-opacity:1"
+     d="M 119.05923,84.238161 C 168.46028,84.498914 168.46028,84.498914 168.46028,84.498914"
+     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.94913387;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:7.79653576, 1.94913394;stroke-dashoffset:0;stroke-opacity:1"
      id="path3567" />
 </svg>

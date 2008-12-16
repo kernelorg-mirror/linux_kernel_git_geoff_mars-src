@@ -605,6 +605,15 @@
        xlink:href="#Grad4"
        gradientUnits="userSpaceOnUse"
        gradientTransform="matrix(0.9743265,0,0,1.0089098,36.505271,231.5144)" />
+    <linearGradient
+       x1="26"
+       y1="0"
+       x2="26"
+       y2="33"
+       id="linearGradient2747"
+       xlink:href="#Grad16"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="matrix(0.9743265,0,0,1.0089098,309.07944,184.75138)" />
   </defs>
   <g
      transform="matrix(0.9743265,0,0,1.0089098,8.0125778,12.227524)"
@@ -724,7 +733,7 @@
     <text
        x="34.043549"
        y="9.4976873"
-       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
        id="text66">
       <tspan
          x="36.043549"
@@ -822,25 +831,25 @@
        id="path227" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,32.607966,366.82812)"
+     transform="matrix(0.9743265,0,0,1.0089098,34.819268,368.30232)"
      id="g229">
     <text
-       style="font-size:11px;line-height:100%;font-family:Ariel"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text231">
       <tspan
          x="19.9126"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan233">other</tspan>
       <tspan
          x="20.755899"
          y="21.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan247">async</tspan>
       <tspan
          x="13.4351"
          y="34.157398"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan259">process</tspan>
     </text>
     <path
@@ -884,12 +893,12 @@
       <tspan
          x="23.764601"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan332">host</tspan>
       <tspan
          x="12.1389"
          y="23.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan340">program</tspan>
     </text>
     <path
@@ -908,14 +917,14 @@
        id="path360" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,130.7777,46.533787)"
+     transform="matrix(0.9743265,0,0,1.0089098,135.93741,48.007988)"
      id="g362">
     <text
        id="text364">
       <tspan
          x="0"
          y="9.1640596"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan366">MARS context</tspan>
     </text>
     <path
@@ -931,7 +940,7 @@
       <tspan
          x="28.392099"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan396">exit</tspan>
     </text>
     <path
@@ -1059,12 +1068,12 @@
       <tspan
          x="17.459499"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan459">create MARS workload</tspan>
       <tspan
          x="63.196999"
          y="21.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan501">queue</tspan>
     </text>
     <path
@@ -1108,7 +1117,7 @@
       <tspan
          x="28.491699"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan528">load MARS kernels</tspan>
     </text>
     <path
@@ -1185,14 +1194,14 @@
        id="path618" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,136.69066,463.40771)"
+     transform="matrix(0.9743265,0,0,1.0089098,139.63906,464.88191)"
      id="g620">
     <text
        id="text622">
       <tspan
          x="21.444799"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan624">unload MARS kernels</tspan>
     </text>
     <path
@@ -1229,19 +1238,19 @@
        id="path673" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,134.67502,507.77355)"
+     transform="matrix(0.9743265,0,0,1.0089098,139.83473,507.77355)"
      id="g675">
     <text
        id="text677">
       <tspan
          x="13.9736"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan679">destroy MARS workload</tspan>
       <tspan
          x="63.196999"
          y="21.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan723">queue</tspan>
     </text>
     <path
@@ -1250,14 +1259,14 @@
        id="path733" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,140.52097,440.75553)"
+     transform="matrix(0.9743265,0,0,1.0089098,141.99517,437.80713)"
      id="g735">
     <text
        id="text737">
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan739">destroy</tspan>
     </text>
     <path
@@ -1294,19 +1303,19 @@
        id="path766" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,160.0075,291.36288)"
+     transform="matrix(0.9743265,0,0,1.0089098,165.16721,289.15158)"
      id="g768">
     <text
        id="text770">
       <tspan
          x="3.4245601"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan772">run MARS kernel</tspan>
       <tspan
          x="25.840799"
          y="21.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan804">on MPUs</tspan>
     </text>
     <path
@@ -1326,7 +1335,7 @@
       <tspan
          x="12.4983"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan828">main thread</tspan>
     </text>
     <path
@@ -1339,25 +1348,25 @@
      style="fill:none;stroke:#161413;stroke-width:1.91097486;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-dasharray:none"
      id="path854" />
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,305.18214,95.970365)"
+     transform="matrix(0.9743265,0,0,1.0089098,307.39344,95.970365)"
      id="g856">
     <text
-       style="font-size:11px;line-height:100%;font-family:Ariel"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text858">
       <tspan
          x="14.3706"
          y="9.1640596"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan860">MARS</tspan>
       <tspan
          x="4.8234901"
          y="23.5641"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan868">workload</tspan>
       <tspan
          x="13.197"
          y="37.9641"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan884">queue</tspan>
     </text>
     <path
@@ -1404,37 +1413,31 @@
          id="stop911" />
     </linearGradient>
   </defs>
-  <g
-     transform="matrix(0.9743265,0,0,1.0089098,309.07944,184.75138)"
-     style="fill:url(#linearGradient3244);fill-rule:evenodd;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-     id="g913">
-    <path
-       d="M 0,0 C 0,0 52,0 52,0 C 52,0 52,33 52,33 C 52,33 0,33 0,33 C 0,33 0,0 0,0 z "
-       style="fill:url(#linearGradient3176)"
-       id="path915" />
-  </g>
-  <g
-     transform="matrix(0.9743265,0,0,1.0089098,302.25916,188.79005)"
-     id="g917">
-    <text
-       style="font-size:11px;line-height:100%;font-family:Ariel"
-       id="text919">
-      <tspan
-         x="18.836901"
-         y="8.5976601"
-         style="font-size:10px"
-         id="tspan921">MARS</tspan>
-      <tspan
-         x="10.1577"
-         y="22.9977"
-         style="font-size:10px"
-         id="tspan931">workload</tspan>
-    </text>
-    <path
-       d="M 0,0 C 0,0 67,0 67,0 C 67,0 67,38.9967 67,38.9967 C 67,38.9967 0,38.9967 0,38.9967 C 0,38.9967 0,0 0,0 z "
-       style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
-       id="path947" />
-  </g>
+  <path
+     d="M 309.07944,184.75138 C 309.07944,184.75138 359.74442,184.75138 359.74442,184.75138 C 359.74442,184.75138 359.74442,218.0454 359.74442,218.0454 C 359.74442,218.0454 309.07944,218.0454 309.07944,218.0454 C 309.07944,218.0454 309.07944,184.75138 309.07944,184.75138 z "
+     style="fill:url(#linearGradient2747);fill-rule:evenodd;stroke:#161413;stroke-width:1.98293471;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+     id="path915" />
+  <text
+     x="309.07681"
+     y="184.80182"
+     transform="scale(0.9827116,1.0175925)"
+     style="font-size:10.90614128px;line-height:100%;font-family:Arial"
+     id="text919">
+    <tspan
+       x="327.75296"
+       y="193.32611"
+       style="font-size:9.91467381px"
+       id="tspan921">MARS</tspan>
+    <tspan
+       x="319.14783"
+       y="207.60329"
+       style="font-size:9.91467381px"
+       id="tspan931">workload</tspan>
+  </text>
+  <path
+     d="M 303.73336,188.05295 C 303.73336,188.05295 369.01324,188.05295 369.01324,188.05295 C 369.01324,188.05295 369.01324,227.3971 369.01324,227.3971 C 369.01324,227.3971 303.73336,227.3971 303.73336,227.3971 C 303.73336,227.3971 303.73336,188.05295 303.73336,188.05295 z "
+     style="fill:none;stroke:none;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
+     id="path947" />
   <g
      transform="matrix(0.9743265,0,0,1.0089098,304.20782,236.20881)"
      style="fill:none;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;stroke-dasharray:none"
@@ -1503,7 +1506,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,302.25916,255.3781)"
      id="g978">
     <text
-       style="font-size:11px;line-height:100%;font-family:Ariel"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text980">
       <tspan
          x="18.836901"
@@ -1565,7 +1568,7 @@
      transform="matrix(0.9743265,0,0,1.0089098,303.23348,316.92159)"
      id="g1027">
     <text
-       style="font-size:11px;line-height:100%;font-family:Ariel"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text1029">
       <tspan
          x="18.836901"
@@ -1619,12 +1622,12 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1083">n threads</tspan>
       <tspan
          x="0"
          y="23.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1101">n = num MPUs</tspan>
     </text>
     <path
@@ -1724,7 +1727,7 @@
       <tspan
          x="0"
          y="9.0190401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1167">MPU</tspan>
     </text>
     <path
@@ -1765,19 +1768,19 @@
        id="path1188" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,485.43253,83.415493)"
+     transform="matrix(0.9743265,0,0,1.0089098,486.90673,82.678392)"
      id="g1190">
     <text
        id="text1192">
       <tspan
          x="18.1238"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1194">schedule</tspan>
       <tspan
          x="17.3235"
          y="21.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1212">workload</tspan>
     </text>
     <path
@@ -1830,10 +1833,10 @@
        id="path1247" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,489.32983,125.22874)"
+     transform="matrix(0.9743265,0,0,1.0089098,493.01533,125.96584)"
      id="g1249">
     <text
-       style="font-size:11px;line-height:100%;font-family:Ariel"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text1251">
       <tspan
          x="2.31738"
@@ -1858,7 +1861,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1285">MARS kernel</tspan>
     </text>
     <path
@@ -1874,7 +1877,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1313">exit?</tspan>
     </text>
     <path
@@ -1910,7 +1913,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1341">host</tspan>
     </text>
     <path
@@ -1994,22 +1997,22 @@
       <tspan
          x="17.459499"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1383">create</tspan>
       <tspan
          x="56.485802"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1397">MARS</tspan>
       <tspan
          x="92.1875"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1407">workload</tspan>
       <tspan
          x="63.196999"
          y="21.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1425">queue</tspan>
     </text>
     <path
@@ -2046,14 +2049,14 @@
        id="path1446" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,134.67502,146.9768)"
+     transform="matrix(0.9743265,0,0,1.0089098,139.83473,149.1881)"
      id="g1448">
     <text
        id="text1450">
       <tspan
          x="28.491699"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1452">load MARS kernels</tspan>
     </text>
     <path
@@ -2069,7 +2072,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1492">create</tspan>
     </text>
     <path
@@ -2165,7 +2168,7 @@
       <tspan
          x="0"
          y="9.0190401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1552">MPU</tspan>
     </text>
     <path
@@ -2206,19 +2209,19 @@
        id="path1573" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,485.43253,277.12616)"
+     transform="matrix(0.9743265,0,0,1.0089098,487.64383,276.38906)"
      id="g1575">
     <text
        id="text1577">
       <tspan
          x="18.1238"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1579">schedule</tspan>
       <tspan
          x="17.3235"
          y="21.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1597">workload</tspan>
     </text>
     <path
@@ -2271,10 +2274,10 @@
        id="path1632" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,489.32983,318.93941)"
+     transform="matrix(0.9743265,0,0,1.0089098,493.01533,318.93941)"
      id="g1634">
     <text
-       style="font-size:11px;line-height:100%;font-family:Ariel"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text1636">
       <tspan
          x="2.31738"
@@ -2299,7 +2302,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1670">MARS kernel</tspan>
     </text>
     <path
@@ -2315,7 +2318,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1698">exit?</tspan>
     </text>
     <path
@@ -2431,7 +2434,7 @@
       <tspan
          x="0"
          y="9.0190401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1764">MPU</tspan>
     </text>
     <path
@@ -2472,19 +2475,19 @@
        id="path1785" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,485.43253,471.84574)"
+     transform="matrix(0.9743265,0,0,1.0089098,487.64383,471.10864)"
      id="g1787">
     <text
        id="text1789">
       <tspan
          x="18.1238"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1791">schedule</tspan>
       <tspan
          x="17.3235"
          y="21.757401"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1809">workload</tspan>
     </text>
     <path
@@ -2537,10 +2540,10 @@
        id="path1844" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,489.32983,513.65899)"
+     transform="matrix(0.9743265,0,0,1.0089098,493.75243,514.39609)"
      id="g1846">
     <text
-       style="font-size:11px;line-height:100%;font-family:Ariel"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text1848">
       <tspan
          x="2.31738"
@@ -2565,7 +2568,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1882">MARS Kernel</tspan>
     </text>
     <path
@@ -2581,7 +2584,7 @@
       <tspan
          x="0"
          y="9.35742"
-         style="font-size:11px;line-height:100%;font-family:Ariel"
+         style="font-size:11px;line-height:100%;font-family:Arial"
          id="tspan1910">exit?</tspan>
     </text>
     <path
@@ -2695,7 +2698,7 @@
     <text
        x="34.043549"
        y="9.4976873"
-       style="font-size:11px;line-height:100%;font-family:Ariel"
+       style="font-size:11px;line-height:100%;font-family:Arial"
        id="text3256" />
     <path
        d="M 0,0 C 0,0 70,0 70,0 C 70,0 70,38 70,38 C 70,38 0,38 0,38 C 0,38 0,0 0,0 z "
@@ -2715,12 +2718,12 @@
      style="fill:none;stroke:#161413;stroke-width:1.92514765;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none"
      id="path18996" />
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,32.237639,244.71278)"
+     transform="matrix(0.9743265,0,0,1.0089098,32.237639,246.18698)"
      id="g2738">
     <text
        x="34.043549"
        y="9.4976873"
-       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Ariel"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
        id="text2740">
       <tspan
          x="36.043549"
@@ -2739,12 +2742,12 @@
        id="path2746" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,32.237639,308.10344)"
+     transform="matrix(0.9743265,0,0,1.0089098,32.237639,306.62924)"
      id="g2748">
     <text
        x="34.043549"
        y="9.4976873"
-       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Ariel"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
        id="text2750">
       <tspan
          x="36.043549"
@@ -2763,12 +2766,12 @@
        id="path2756" />
   </g>
   <g
-     transform="matrix(0.9743265,0,0,1.0089098,31.500538,442.99287)"
+     transform="matrix(0.9743265,0,0,1.0089098,31.500538,440.04447)"
      id="g2763">
     <text
        x="34.043549"
        y="9.4976873"
-       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Ariel"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
        id="text2765">
       <tspan
          x="36.043549"

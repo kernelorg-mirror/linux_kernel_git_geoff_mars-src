@@ -2300,7 +2300,7 @@
       <text
          x="13.478011"
          y="-288.35477"
-         style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+         style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
          id="text1880">
         <tspan
            x="13.478011"
@@ -2328,7 +2328,7 @@
        x="521.36237"
        y="325.10992"
        transform="scale(0.9797751,1.0206424)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text4166">
       <tspan
          x="521.36237"
@@ -2353,7 +2353,7 @@
        x="597.5011"
        y="376.02417"
        transform="scale(0.9797751,1.0206424)"
-       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
        id="text5538">
       <tspan
          x="597.5011"
@@ -2376,7 +2376,7 @@
        x="474.00842"
        y="97.150391"
        transform="scale(0.9797751,1.0206424)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text4254">
       <tspan
          x="496.66132"
@@ -2401,7 +2401,7 @@
        x="489.72079"
        y="207.24695"
        transform="scale(0.9797751,1.0206424)"
-       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Bitstream Vera Sans"
+       style="font-size:11px;text-align:center;line-height:100%;text-anchor:middle;font-family:Arial"
        id="text4283">
       <tspan
          x="489.72079"
@@ -2584,7 +2584,7 @@
        x="0.082971215"
        y="-1.0737261"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text858">
       <tspan
          x="0.082971215"
@@ -2609,7 +2609,7 @@
        x="0.082971215"
        y="-1.0737261"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12765">
       <tspan
          x="0.082971215"
@@ -2634,7 +2634,7 @@
        x="-136.6257"
        y="11.979856"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12775">
       <tspan
          x="-136.6257"
@@ -2659,7 +2659,7 @@
        x="-84.84211"
        y="63.261787"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12785">
       <tspan
          x="-84.84211"
@@ -2678,7 +2678,7 @@
        x="-167.69585"
        y="44.613811"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12801">
       <tspan
          x="-167.69585"
@@ -2701,7 +2701,7 @@
        x="-167.69585"
        y="44.613811"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12815">
       <tspan
          x="-167.69585"
@@ -2724,7 +2724,7 @@
        x="21.832081"
        y="-23.451298"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12825">
       <tspan
          x="21.832081"
@@ -2747,7 +2747,7 @@
        x="12.511035"
        y="-98.975594"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12847">
       <tspan
          x="12.511035"
@@ -2770,7 +2770,7 @@
        x="-20.630463"
        y="18.506647"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12861">
       <tspan
          x="-20.630463"
@@ -2793,7 +2793,7 @@
        x="4.2256579"
        y="170.48764"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12875">
       <tspan
          x="4.2256579"
@@ -2818,7 +2818,7 @@
        x="-101.41286"
        y="74.450569"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12885">
       <tspan
          x="-101.41286"
@@ -2843,7 +2843,7 @@
        x="-84.84211"
        y="63.261787"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12895">
       <tspan
          x="-84.84211"
@@ -2862,7 +2862,7 @@
        x="-20.630463"
        y="18.506647"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text12919">
       <tspan
          x="-20.630463"
@@ -2882,7 +2882,7 @@
      x="449.94006"
      y="508.31339"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text12943">
     <tspan
        x="449.94006"
@@ -2893,7 +2893,7 @@
      x="449.55386"
      y="346.24655"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text12953">
     <tspan
        x="449.55386"
@@ -2904,7 +2904,7 @@
      x="155.71701"
      y="663.49872"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text12973">
     <tspan
        x="155.71701"
@@ -2915,7 +2915,7 @@
      x="510.62378"
      y="155.59787"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text12979">
     <tspan
        x="510.62378"
@@ -2926,7 +2926,7 @@
      x="155.03864"
      y="574.44745"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text12983">
     <tspan
        x="155.03864"
@@ -2937,7 +2937,7 @@
      x="519.14075"
      y="653.04169"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text12987">
     <tspan
        x="519.14075"
@@ -2948,7 +2948,7 @@
      x="331.87646"
      y="482.43478"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text12991">
     <tspan
        x="331.87646"
@@ -2959,7 +2959,7 @@
      x="541.85791"
      y="541.91168"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text13005">
     <tspan
        x="541.85791"
@@ -2979,7 +2979,7 @@
        x="196.8606"
        y="-222.98463"
        transform="scale(1.0010605,0.9989406)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text13023">
       <tspan
          x="196.8606"
@@ -3001,7 +3001,7 @@
      x="503.5314"
      y="178.65309"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text13035">
     <tspan
        x="503.5314"
@@ -3033,7 +3033,7 @@
      x="265.05508"
      y="459.48364"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text13053">
     <tspan
        x="265.05508"
@@ -3086,7 +3086,7 @@
        x="-3.036407"
        y="-1.1599804"
        transform="scale(1.0287498,0.9720537)"
-       style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+       style="font-size:10px;line-height:100%;font-family:Arial"
        id="text1577">
       <tspan
          x="-3.036407"
@@ -3112,7 +3112,7 @@
      x="46.136944"
      y="681.54718"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text4069">
     <tspan
        x="46.136944"
@@ -3135,7 +3135,7 @@
      x="540.79962"
      y="426.12863"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:10px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:10px;line-height:100%;font-family:Arial"
      id="text2878">
     <tspan
        x="540.79962"
@@ -3152,7 +3152,7 @@
      x="40.20142"
      y="24.828836"
      transform="scale(0.948833,1.0539262)"
-     style="font-size:11px;line-height:100%;font-family:Bitstream Vera Sans"
+     style="font-size:11px;line-height:100%;font-family:Arial"
      id="text2888">
     <tspan
        x="40.20142"
