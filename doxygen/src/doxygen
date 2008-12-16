@@ -479,7 +479,7 @@ library may vary depending on the target platform.
 	HOST_CC =	ppu-gcc
 	HOST_CFLAGS =	-m32
 
-	$(HOST_CC) $(HOST_CFLAGS) host_prog.c -lspe2 -lmars
+	$(HOST_CC) $(HOST_CFLAGS) host_prog.c -lspe2 -lmars_task -lmars_core
 
 	/* Example host 64-bit compile on Cell B.E. platform */
 	HOST_CC =	ppu-gcc
@@ -547,7 +547,7 @@ library may vary depending on the workload model and target platform.
 	MPU_CC =	spu-gcc
 	MPU_LD_FLAGS =	-Wl,-N -Wl,-gc-sections -Wl,--section-start,.init=0x8000
 
-	$(MPU_CC) $(MPU_LD_FLAGS) mpu_prog.c -lmars
+	$(MPU_CC) $(MPU_LD_FLAGS) mpu_prog.c -lmars_task -lmars_core
 \endcode
 
 \note
