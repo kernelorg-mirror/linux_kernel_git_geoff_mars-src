@@ -54,7 +54,7 @@ find $TESTS_DIR ! -name '.[^.]*' -type f | tar cf - -T - | tar xf - -C $DIST_DIR
 mkdir $DIST_DIR/scripts
 cp scripts/*.m4 $DIST_DIR/scripts/
 
-cp README $DIST_DIR
+cp ChangeLog README $DIST_DIR
 sed -e "s,@version@,$VERSION,g" mars.spec.in > $DIST_DIR/mars.spec
 
 pushd $DIST_DIR

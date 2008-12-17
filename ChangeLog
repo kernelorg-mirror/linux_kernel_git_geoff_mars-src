@@ -1,0 +1,47 @@
+2008-12-19  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v1.1.0
+	--------------
+	Workload Module Framework, NUMA Support with Test Suite
+
+	* add support for NUMA
+	* add initial test suite
+	* add workload module framework
+	* add tick counter API
+	* cleanup DMA API
+	* remove obsolete MPU-side mars/core.h
+	* bug fixes
+
+2008-11-11  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v1.0.1
+	--------------
+	Bug Fix Release
+
+	* hide internal implementation details from public API headers
+	* bug fixes
+
+2008-10-23  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v1.0.0
+	--------------
+	Major API Cleanups and Changes
+
+	* change API so objects are dynamically allocated
+	* change API to remove structure parameter passing
+	* clean up header files and remove mars_* prefix from header file names
+	* add support for shared MARS context
+	* add support for task partial context save
+	* add support to returning task exit code
+	* add mars/mars_context.h
+	* remove mars_debug.h and mars_timer.h from public headers
+	* bug fixes
+
+2008-09-11  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v0.9.2
+	--------------
+	Initial Public Release
+
+	* API changes/additions
+	* bug fixes
