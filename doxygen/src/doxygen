@@ -2102,9 +2102,8 @@ Schedule the task instance for execution, passing in the task args.
 </td></tr>
 
 <tr><td><b>Lines:30-37</b></td><td>
-Wait for completion and destroy all 10 task instances. Wait for completion and
-destroy the final task instance. Finally destroy the barrier instance and the
-MARS context.
+Wait for completion and destroy all 10 task instances. Finally destroy the
+barrier instance and the MARS context.
 </td></tr>
 
 </table>
