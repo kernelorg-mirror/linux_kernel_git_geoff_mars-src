@@ -347,30 +347,30 @@ for execution at a later stage.
 
 \n
 ********************************************************************************
-\section sec_2_2 2.2 Workload
+\section sec_2_2 2.2 Workload Model
 
-The workload is the term used for the generic process or set of processes that
-can be executed by the MPUs. The actual behavior of how a workload is processed
-will vary based on the workload model.
+A workload model is the programming model that defines how MPU programs will
+be processed and synchronized with each other.
+
+A workload is the term used to refer to a single unit of an MPU program or
+multiple MPU programs that must be scheduled for execution on the MPUs. The
+actual design and behavior of how a workload will be processed after the
+workload is scheduled by the kernel will vary based on the workload model.
+
+MARS aims to provide various workload models not specific to just one.
+Therefore an abstract MARS workload is necessary to accommodate various
+workload models.
 
 One example of a workload model may be a single large process that is executed
 on a single MPU, while another example of a workload model may define a large
-number of small processes that are executed on various MPUs. The workload is
-simply the encapsulation of a single process or multiple processes and is the
-unit used to schedule and execute processes on the MPUs.
-
-MARS aims to provide various programming models not specific to just one.
-Therefore an abstract MARS workload is necessary to accommodate various
-programming models.
+number of small processes that are executed on various MPUs.
 
 <b>Fig. 2.2</b>
 \image html img_workload.png
 
 \note Currently MARS only supports the MARS task model. Therefore, when we refer
 to the workload, it is synonymous with the MARS task. However, in the future the
-workload may refer to any arbitrary programming model not yet defined. One such
-example can be a task set model, which extends the current task model to allow
-for grouped execution of tasks to run concurrently.
+workload may refer to some arbitrary workload model not yet defined.
 
 \n
 ********************************************************************************
@@ -735,7 +735,7 @@ resources.
 ********************************************************************************
 \section sec_6_1 6.1 Workload Model Overview
 
-MARS provides the ability to support various workload programming models.
+MARS provides the ability to support various workload models.
 The MARS core library provides the MARS kernel and all the APIs necessary to
 implement the workload model. The MARS core library and kernel on its own are
 only responsible for scheduling abstract workload contexts from the workload
@@ -798,21 +798,43 @@ is to load and execute the MPU program specified by the currently scheduled
 workload context. The workload module also serves as the communication layer
 between the user's workload specific MPU program and the MARS kernel.
 
-<b>Fig. 6.1c</b>
-\image html img_workload_model_module.png
-
-The workload module is loaded into MPU storage by the MARS kernel at the address
-specified by \ref MARS_WORKLOAD_MODULE_BASE_ADDR. The size of the workload
-module varies for each workload model implementation. Therefore, each workload
-model will have the workload module load the workload program to a different
-address in MPU storage.
-
 \note The workload module must be run-complete, meaning once the workload module
 returns execution back to the MARS kernel, it will not resume execution. Each
 time the workload module runs, it begins execution from its entry point. If
 workloads must be resumed, it is the workload module's responsibility to save
 the workload's program state and store any necessary information into the
 workload context.
+
+<b>Fig. 6.1c</b>
+\image html img_workload_model_module.png
+
+<b>workload module entry</b>\n
+The entry point for the workload module must be <b>mars_module_entry</b>.
+
+<b>workload module base address</b>\n
+The workload module is loaded into MPU storage by the MARS kernel at the address
+specified by \ref MARS_WORKLOAD_MODULE_BASE_ADDR. The size of the workload
+module varies for each workload model implementation. Therefore, each workload
+model will have the workload module load the workload program to a different
+address in MPU storage.
+
+<b>workload module stack</b>\n
+The stack symbol for the workload module stack must also be specified. The
+stack address should be immediately below the base address of the workload
+program that the workload module will load and execute.
+
+Example of how to compile a workload module on a Cell B.E. platform:
+
+\code
+	/* Example MPU compile on Cell B.E. platform for workload module */
+	MPU_CC =	spu-gcc
+	MPU_LD_FLAGS =	-Wl,-N -Wl,-gc-sections \
+			-Wl,--entry,mars_module_entry -Wl,-u,mars_module_entry \
+			-Wl,--section-start,.init=0x4000 \
+			-Wl,--defsym=__stack=0x7ff0
+
+	$(MPU_CC) $(MPU_LD_FLAGS) workload_module.c -lmars_core
+\endcode
 
 \n
 ********************************************************************************
