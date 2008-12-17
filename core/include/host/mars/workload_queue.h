@@ -98,7 +98,7 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
  * initiated add operation.
  *
  * \param[in] mars		- address of pointer to MARS context
- * \param[out] id		- id of workload to end add
+ * \param[in] id		- id of workload to end add
  * \return
  *	MARS_SUCCESS		- workload adding complete
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -118,7 +118,7 @@ int mars_workload_queue_add_end(struct mars_context *mars,
  * be called.
  *
  * \param[in] mars		- address of pointer to MARS context
- * \param[out] id		- id of workload to cancel add
+ * \param[in] id		- id of workload to cancel add
  * \return
  *	MARS_SUCCESS		- workload adding canceled
  * \n	MARS_ERROR_NULL		- null pointer specified
