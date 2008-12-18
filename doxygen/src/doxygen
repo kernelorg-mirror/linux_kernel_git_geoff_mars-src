@@ -1539,7 +1539,7 @@ stdout and exits.
  9		int task_exit_code;
 10
 11		mars_context_create(&mars_ctx, 0, 0);
-12		mars_task_create(mars_ctx, &task_id, "Task", task_program_elf_image, 0);
+12		mars_task_create(mars_ctx, &task_id, "Task", task_program_elf_image, NULL);
 13		mars_task_schedule(&task_id, NULL, 0);
 14		mars_task_wait(&task_id, &task_exit_code);
 15		mars_task_destroy(&task_id);
@@ -1619,10 +1619,12 @@ storage. The task program specified here is what will be loaded into MPU storage
 for execution when this task is scheduled to run by the MARS kernel.
 
 <b>arg5</b>:
-Specify the context save area size for this task. Since this task will not be
-yielding execution or entering a wait state, we do not need to initialize a
-context save area so specify 0 for context save area size. Otherwise, to
-initialize a context save area, specify \ref MARS_TASK_CONTEXT_SAVE_ALL.
+Specify the context save area unit list for this task. Since this task will not
+be yielding execution or entering a wait state, we do not need to specify a
+context save list so specify NULL. Otherwise, if we want to create a task that
+can enter a wait state we must specify a context save unit list for partial task
+context saves or specify \ref MARS_TASK_CONTEXT_SAVE_ALL for full task context
+saves.
 
 <b>return</b>:
 MARS_SUCCESS is returned on success and a negative error value otherwise.
@@ -1809,7 +1811,7 @@ specified by the arguments passed in by the main task during scheduling.
 21		for (i = 0; i < NUM_SUB_TASKS; i++) {
 22			char name[16];
 23			sprintf(name, "Task 2.%d", i);
-24			mars_task_create(mars_ctx, &task2_id[i], name, task2_program_elf_image, 0);
+24			mars_task_create(mars_ctx, &task2_id[i], name, task2_program_elf_image, NULL);
 25		}
 26
 27		task_args.type.u64[0] = mars_ptr_to_ea(&task2_id[0]);

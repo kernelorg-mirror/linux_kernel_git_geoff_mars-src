@@ -243,6 +243,9 @@ uint32_t mars_task_get_ticks(void);
  * \ingroup group_mars_task
  * \brief <b>[MPU]</b> Gets id of kernel that the task is being executed on.
  *
+ * \note The kernel id refers to an index of the MPU it is being executed on and
+ * will range from 0 to (# of MPUs initiialized for MARS context) - 1.
+ *
  * \return
  *	uint32_t			- id of MARS kernel
  */

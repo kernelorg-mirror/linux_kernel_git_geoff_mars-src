@@ -69,7 +69,7 @@ extern "C" {
  * - Must not be greater than \ref MARS_TASK_SEMAPHORE_WAIT_MAX.
  *
  * \param[in] mars		- pointer to MARS context
- * \param[out] semaphore_ea	- address of 64-bit address of semaphore instance
+ * \param[out] semaphore_ea	- ea of semaphore instance
  * \param[in] count		- initial number of task accesses allowed
  * \return
  *	MARS_SUCCESS		- successfully created semaphore
@@ -87,11 +87,11 @@ int mars_task_semaphore_create(struct mars_context *mars,
  * This function will free any resources allocated during creation of the task
  * semaphore.
  *
- * \param[in] semaphore_ea	- 64-bit address of semaphore instance
+ * \param[in] semaphore_ea	- ea of semaphore instance
  * \return
  *	MARS_SUCCESS		- successfully destroyed semaphore
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not properly aligned
+ * \n	MARS_ERROR_ALIGN	- ea not properly aligned
  */
 int mars_task_semaphore_destroy(uint64_t semaphore_ea);
 

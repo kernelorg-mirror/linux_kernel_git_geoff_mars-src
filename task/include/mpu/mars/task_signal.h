@@ -64,7 +64,7 @@ extern "C" {
  * Therefore if the signal buffer is already set when a another signal is
  * received, it has no effect.
  *
- * \param[in] id		- pointer to task id in MPU storage to signal
+ * \param[in] id		- pointer to task id of task to signal
  * \return
  *	MARS_SUCCESS		- successfully yielded task
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -85,7 +85,8 @@ int mars_task_signal_send(struct mars_task_id *id);
  * This function will cause the task to enter a waiting state until some other
  * entity calls \ref mars_task_signal_send to this task to return it to the
  * ready state. The task will not be scheduled to run until it receives the
- * signal and returned to the ready state.
+ * signal and returned to the ready state. Once the task receives the signal and
+ * this function returns MARS_SUCCESS, the signal buffer is cleared.
  *
  * \return
  *	MARS_SUCCESS		- successfully yielded task
@@ -99,7 +100,8 @@ int mars_task_signal_wait(void);
  *
  * This function will check the state of a task to see if some other entity
  * has called \ref mars_task_signal_send to this task and returns immediately
- * with the result.
+ * with the result. Once the task receives the signal and this function returns
+ * MARS_SUCCESS, the signal buffer is cleared.
  *
  * \return
  *	MARS_SUCCESS		- successfully yielded task

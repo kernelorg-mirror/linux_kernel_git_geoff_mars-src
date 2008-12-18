@@ -129,11 +129,12 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits);
  * - The resulting bits will be the state of bits in the event flag prior to any
  * automatic clearing of bits (if \ref MARS_TASK_EVENT_FLAG_CLEAR_AUTO was
  * specified at creation).
+ * - The returned bits are only valid when MARS_SUCCESS is returned.
  *
  * \param[in] event_flag_ea	- ea of initialized event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
- * \param[out] bits		- pointer to instance to store bits upon release
+ * \param[out] bits		- pointer of instance to return bits state
  * \return
  *	MARS_SUCCESS		- successfully received event
  * \n	MARS_ERROR_NULL		- ea is 0
@@ -174,11 +175,12 @@ int mars_task_event_flag_wait(uint64_t event_flag_ea,
  * - The resulting bits will be the state of bits in the event flag prior to any
  * automatic clearing of bits (if \ref MARS_TASK_EVENT_FLAG_CLEAR_AUTO was
  * specified at creation).
+ * - The returned bits are only valid when MARS_SUCCESS is returned.
  *
  * \param[in] event_flag_ea	- ea of initialized event flag instance
  * \param[in] mask		- bit mask to test event flag bits against
  * \param[in] mask_mode		- specifies how to mask bits (AND, OR)
- * \param[out] bits		- pointer to instance to store bits upon release
+ * \param[out] bits		- pointer of instance to return bits state
  * \return
  *	MARS_SUCCESS		- successfully received event
  * \n	MARS_ERROR_NULL		- ea is 0

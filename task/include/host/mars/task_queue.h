@@ -107,11 +107,11 @@ int mars_task_queue_create(struct mars_context *mars,
  * This function will free any resources allocated during creation of the task
  * queue.
  *
- * \param[in] queue_ea		- 64-bit address of queue instance
+ * \param[in] queue_ea		- ea of queue instance
  * \return
  *	MARS_SUCCESS		- successfully destroyed queue
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not properly aligned
+ * \n	MARS_ERROR_ALIGN	- ea not properly aligned
  */
 int mars_task_queue_destroy(uint64_t queue_ea);
 

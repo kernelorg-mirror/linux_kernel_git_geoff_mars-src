@@ -79,7 +79,7 @@ extern "C" {
  * \ref mars_task_event_flag_clear.
  *
  * \param[in] mars		- pointer to MARS context
- * \param[out] event_flag_ea	- address of 64-bit address of event flag instance
+ * \param[out] event_flag_ea	- ea of event flag instance
  * \param[in] direction		- direction of the event flag
  * \param[in] clear_mode	- behavior of how the event flag is cleared
  * \return
@@ -99,11 +99,11 @@ int mars_task_event_flag_create(struct mars_context *mars,
  * This function will free any resources allocated during creation of the task
  * event flag.
  *
- * \param[in] event_flag_ea	- 64-bit address of event flag instance
+ * \param[in] event_flag_ea	- ea of event flag instance
  * \return
  *	MARS_SUCCESS		- successfully destroyed event flag
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_ALIGN	- instance not properly aligned
+ * \n	MARS_ERROR_ALIGN	- ea not properly aligned
  */
 int mars_task_event_flag_destroy(uint64_t event_flag_ea);
 
