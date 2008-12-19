@@ -48,9 +48,9 @@ all:	clean
 	@cp $(DOXY_SRC_DIR)/$(DOXY_LICENSE) $(DOXY_PACKAGE)
 
 	# Convert SVG images to PNG images
-	@for img in $(DOXY_SRC_IMAGES); \
-		do $(RSVG_CONVERT) -f png -o $$img.png $$img.svg || exit 1; \
-	done
+#	@for img in $(DOXY_SRC_IMAGES); \
+#		do $(RSVG_CONVERT) -f png -o $$img.png $$img.svg || exit 1; \
+#	done
 
 	# Create doxygen doc
 	@sed \
@@ -62,10 +62,12 @@ all:	clean
 	@doxygen $(DOXY_CONFIG)
 
 	# Remove generated files
-	@rm $(DOXY_CONFIG) $(DOXY_SRC_DIR)/*.png
+	@rm $(DOXY_CONFIG)
+#	@rm $(DOXY_SRC_DIR)/*.png
 
 clean:
-	@rm -rf $(DOXY_PACKAGE) $(DOXY_CONFIG) $(DOXY_SRC_DIR)/*.png
+	@rm -rf $(DOXY_PACKAGE) $(DOXY_CONFIG)
+#	$(DOXY_SRC_DIR)/*.png
 
 docs: all
 
