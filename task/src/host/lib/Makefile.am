@@ -122,7 +122,7 @@ libmars_task_la_LDFLAGS = \
 	-version-info 1:0:0 \
 	-Wl,-Map -Wl,$@.map -Wl,--cref
 
-libmars_task_la_LIBADD = -lmars_core
+libmars_task_la_LIBADD = -Wl,-lmars_core
 
 BUILT_SOURCES = mars_task_module.c
 
