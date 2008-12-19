@@ -110,15 +110,16 @@ mars_task_module.c: ${MARS_TASK_MODULE}
 	echo '};' >> $@.tmp
 	mv -f $@.tmp $@
 
-# library version-info rules (current:revision:age):
-# * increment 'current', if API is changed and compatibility is broken.
-# * keep 'current' and increment 'revision', if API is enhanced but
-#   compatibility is still kept.
-# * keep 'current' and 'revision', and increment 'age', if there's no API
-#   change but implementation is changed.
+# version-info rules (current:revision:age):
+# * If the library source code has changed since the last release, and no
+#   interfaces have been added, removed, or changed then increment revision.
+# * If any interfaces have been added, removed, or changed since the
+#   last release, then increment current and set revision to 0.
+# * If any interfaces have been removed or changed since the last release, then
+#   set age to 0, otherwise increment age
 
 libmars_task_la_LDFLAGS = \
-	-version-info 1:1:0 \
+	-version-info 1:0:0 \
 	-Wl,-Map -Wl,$@.map -Wl,--cref
 
 libmars_task_la_LIBADD = -lmars_core
