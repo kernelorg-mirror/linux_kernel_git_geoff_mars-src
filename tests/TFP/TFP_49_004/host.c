@@ -1,0 +1,131 @@
+/*
+ * Copyright 2008 Sony Corporation
+ *
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in
+ * all copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+ * THE SOFTWARE.
+ */
+
+#include <unistd.h>
+#include <mars/mars.h>
+#include <libspe2.h>
+#include <mars_test.h>
+
+struct queue_entry {
+	uint64_t val1;
+	uint64_t val2;
+};
+#define Q_DEPTH		(256)
+
+#define NUM_LOOP 5
+static uint32_t depth_size[] =
+{
+	1,
+	Q_DEPTH / 2,
+	Q_DEPTH,
+	Q_DEPTH,
+	Q_DEPTH
+};
+extern spe_program_handle_t mpu1_prog;
+extern spe_program_handle_t mpu2_prog;
+
+static struct mars_context *mars_ctx;
+static struct mars_task_args task1_args, task2_args;
+static struct mars_task_id task1_id[Q_DEPTH], task2_id;
+
+static uint64_t mpu_to_mpu[NUM_LOOP];
+static uint32_t notify[32] __attribute((aligned(128)));
+
+int main(void)
+{
+	int ret, i;
+	int32_t exit_code;
+	uint32_t num;
+
+	ret = mars_context_create(&mars_ctx, 0, 0);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	for (i = 0; i < NUM_LOOP; i++) {
+		notify[0] = 0;
+
+		ret = mars_task_queue_create(
+			mars_ctx,
+			&mpu_to_mpu[i],
+			sizeof(struct queue_entry),
+			depth_size[i],
+			MARS_TASK_QUEUE_MPU_TO_MPU);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		/* create push task */
+		for (num = 0; num < depth_size[i]; num++) {
+			ret = mars_task_create(mars_ctx, &task1_id[num], NULL,
+				mpu1_prog.elf_image,
+				MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+			task1_args.type.u64[0] = mpu_to_mpu[i];
+			task1_args.type.u64[1] = (uint64_t)i;
+			task1_args.type.u64[2] = (uint64_t)num;
+			task1_args.type.u64[3] = mars_ptr_to_ea(&notify);
+			ret = mars_task_schedule(&task1_id[num],
+				&task1_args, 0);
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		}
+
+		/* create pop task */
+		ret = mars_task_create(mars_ctx, &task2_id, NULL,
+			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+
+		/* start push task at the same time */
+		sleep(1);
+		mars_test_counter_set(&notify[0], 1);
+
+		for (num = 0; num < depth_size[i]; num++) {
+			ret = mars_task_wait(&task1_id[num], &exit_code);
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+			MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
+		}
+
+		/* run pop task */
+		task2_args.type.u64[0] = mpu_to_mpu[i];
+		task2_args.type.u64[1] = (uint64_t)i;
+		task2_args.type.u64[2] = (uint64_t)depth_size[i];
+		ret = mars_task_schedule(&task2_id, &task2_args, 0);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = mars_task_wait(&task2_id, &exit_code);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
+
+		ret = mars_task_destroy(&task2_id);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		for (num = 0; num < depth_size[i]; num++) {
+			ret = mars_task_destroy(&task1_id[num]);
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		}
+		ret = mars_task_queue_destroy(mpu_to_mpu[i]);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	}
+
+	ret = mars_context_destroy(mars_ctx);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	return 0;
+}
+

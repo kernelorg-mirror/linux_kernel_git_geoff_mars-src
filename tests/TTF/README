@@ -1,0 +1,7 @@
+* Note
+
+  - This directory contains "tests for test framework". They are *NOT*
+    a part of the MARS test suite.
+
+---
+EOF
