@@ -35,13 +35,13 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#ifndef MARS_CORE_H
-#define MARS_CORE_H
+#ifndef MARS_BASE_H
+#define MARS_BASE_H
 
 /**
  * \file
- * \ingroup group_mars_core
- * \brief <b>[host]</b> MARS Core API
+ * \ingroup group_mars_base
+ * \brief <b>[host]</b> MARS Base API
  */
 
 #include <stddef.h>
@@ -60,7 +60,7 @@ extern "C" {
 #endif
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Allocates memory in host storage.
  *
  * \param[in] size		- size of memory block to allocate
@@ -70,7 +70,7 @@ extern "C" {
 void *mars_malloc(size_t size);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Re-allocates memory in host storage.
  *
  * \param[in] ptr		- ptr to memory block to re-allocate
@@ -81,7 +81,7 @@ void *mars_malloc(size_t size);
 void *mars_realloc(void *ptr, size_t size);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Allocates memory on the stack
  *
  * \param[in] boundary		- memory address will be a multiple of boundary
@@ -95,7 +95,7 @@ void *mars_realloc(void *ptr, size_t size);
 		    ~(uintptr_t)((boundary) - 1) ) )
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Frees memory allocated in host storage.
  *
  * \param[in] ptr		- ptr to memory block to free
@@ -103,7 +103,7 @@ void *mars_realloc(void *ptr, size_t size);
 void mars_free(void *ptr);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Allocates memory in shared storage accessible from MPU.
  *
  * \param[in] boundary		- memory address will be a multiple of boundary
@@ -114,7 +114,7 @@ void mars_free(void *ptr);
 uint64_t mars_ea_memalign(size_t boundary, size_t size);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Frees memory allocated in shared storage.
  *
  * \param[in] ea		- 64-bit address of allocated memory block to free
@@ -122,7 +122,7 @@ uint64_t mars_ea_memalign(size_t boundary, size_t size);
 void mars_ea_free(uint64_t ea);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Copy memory block from shared memory to host memory.
  *
  * \param[in] ea		- 64-bit address of source
@@ -132,7 +132,7 @@ void mars_ea_free(uint64_t ea);
 void mars_ea_get(uint64_t ea, void *ptr, size_t size);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Get 16-bit integer value from shared memory
  *
  * \param[in] ea		- 64-bit address of source
@@ -143,7 +143,7 @@ void mars_ea_get(uint64_t ea, void *ptr, size_t size);
 uint16_t mars_ea_get_uint16(uint64_t ea);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Get 32-bit integer value from shared memory atomically
  *
  * \param[in] ea		- 64-bit address of source
@@ -155,7 +155,7 @@ uint16_t mars_ea_get_uint16(uint64_t ea);
 uint32_t mars_ea_get_uint32(uint64_t ea);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Get 64-bit integer value from shared memory
  *
  * \param[in] ea		- 64-bit address of source
@@ -166,7 +166,7 @@ uint32_t mars_ea_get_uint32(uint64_t ea);
 uint64_t mars_ea_get_uint64(uint64_t ea);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Copy memory block from host memory to shared memory.
  *
  * \param[in] ea		- 64-bit address of destination
@@ -176,7 +176,7 @@ uint64_t mars_ea_get_uint64(uint64_t ea);
 void mars_ea_put(uint64_t ea, const void *ptr, size_t size);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Put 16-bit integer value to shared memory atomically
  *
  * \param[in] ea		- 64-bit address of destination
@@ -185,7 +185,7 @@ void mars_ea_put(uint64_t ea, const void *ptr, size_t size);
 void mars_ea_put_uint16(uint64_t ea, uint16_t value);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Put 32-bit integer value to shared memory atomically
  *
  * \param[in] ea		- 64-bit address of destination
@@ -194,7 +194,7 @@ void mars_ea_put_uint16(uint64_t ea, uint16_t value);
 void mars_ea_put_uint32(uint64_t ea, uint32_t value);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Put 64-bit integer value to shared memory atomically
  *
  * \param[in] ea		- 64-bit address of destination
@@ -203,7 +203,7 @@ void mars_ea_put_uint32(uint64_t ea, uint32_t value);
 void mars_ea_put_uint64(uint64_t ea, uint64_t value);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Enable read access to data in specified memory block from MPU
  *
  * \param[in] ptr		- pointer to source
@@ -215,7 +215,7 @@ void mars_ea_put_uint64(uint64_t ea, uint64_t value);
 uint64_t mars_ea_map(void *ptr, size_t size);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Disable data access enabled by mars_ea_map
  *
  * \param[in] ea		- 64-bit address of memory block
@@ -240,13 +240,13 @@ int mars_ea_cond_wait(uint64_t watch_point_ea,
 #endif /* !MARS_ENABLE_DISCRETE_SHARED_MEMORY */
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Memory barrier
  */
 void mars_ea_sync(void);
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Converts a 64-bit address to pointer.
  *
  * \param[in] ea		- 64-bit address
@@ -259,7 +259,7 @@ static inline void *mars_ea_to_ptr(uint64_t ea)
 }
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Converts a pointer to 64-bit address.
  *
  * \param[in] ptr		- pointer value
@@ -272,7 +272,7 @@ static inline uint64_t mars_ptr_to_ea(const void *ptr)
 }
 
 /**
- * \ingroup group_mars_core
+ * \ingroup group_mars_base
  * \brief <b>[host/MPU]</b> Returns tick counter value.
  *
  * \note Counter's frequency depends on runtime environment.

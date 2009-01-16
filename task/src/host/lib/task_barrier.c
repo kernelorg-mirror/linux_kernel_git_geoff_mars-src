@@ -37,7 +37,7 @@
 
 #include "config.h"
 
-#include <mars/core.h>
+#include <mars/base.h>
 #include <mars/error.h>
 #include <mars/mutex.h>
 

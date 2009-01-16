@@ -95,6 +95,6 @@ mars_task_module_SOURCES = \
 	task_module.c \
 	task_module.h
 
-mars_task_module_LDADD = -lmars_core
+mars_task_module_LDADD = -lmars_base
 
 CLEANFILES = *.map

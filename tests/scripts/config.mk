@@ -28,7 +28,7 @@ CFLAGS = \
 	-g -Wall $(OPT_CFLAGS) $(DEFS_CFLAGS) \
 	$(ARCH_CFLAGS) $(INCLUDE_CFLAGS) $(EXTRA_CFLAGS)
 LDFLAGS = \
-	-lmars_task -lmars_core -lspe2 \
+	-lmars_task -lmars_base -lspe2 \
 	$(LIB_LDFLAGS) $(EXTRA_LDFLAGS)
 EMBEDSPU = $(CROSS)embedspu
 
@@ -42,7 +42,7 @@ MPU_CFLAGS = \
 MPU_TASK_CFLAGS = \
 	$(MPU_CFLAGS)
 MPU_LDFLAGS = \
-	-lmars_task -lmars_core \
+	-lmars_task -lmars_base \
 	-Wl,-gc-sections \
 	$(MPU_LIB_LDFLAGS) $(EXTRA_MPU_LDFLAGS)
 MPU_TASK_LDFLAGS = \

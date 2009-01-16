@@ -71,7 +71,7 @@ tmp_install_dir="`pwd`/install_dir"
 	--libdir=%{_libdir} \\\
 	--with-mars-platform=cell
 
-cd core
+cd base
 ./configure %{mars_configure_opts}
 make
 make DESTDIR="$tmp_install_dir" install
@@ -93,7 +93,7 @@ cd ..
 %install
 rm -rf %{buildroot}
 
-cd core
+cd base
 make install DESTDIR=%{buildroot}
 cd ..
 
@@ -103,7 +103,7 @@ cd ..
 
 mkdir -p %{buildroot}%{_docdir}/%{name}-%{version}
 cp -a doxygen/mars-docs-%{version} %{buildroot}%{_docdir}/%{name}-%{version}/mars-doc
-cp core/{README,COPYING} %{buildroot}%{_docdir}/%{name}-%{version}
+cp base/{README,COPYING} %{buildroot}%{_docdir}/%{name}-%{version}
 
 mkdir -p %{buildroot}%{_datadir}/%{name}-%{version}
 tar zxf samples/mars-samples-%{version}.tar.gz -C %{buildroot}%{_datadir}/%{name}-%{version}

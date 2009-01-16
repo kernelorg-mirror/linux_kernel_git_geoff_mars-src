@@ -26,13 +26,13 @@ PPU_CROSS = ppu-
 PPU_CC = $(PPU_CROSS)gcc
 PPU_CPPFLAGS =
 PPU_CFLAGS = $(CFLAGS) -Wall -O3 -funroll-loops
-PPU_LDFLAGS = $(LDFLAGS) -lmars_task -lmars_core -lspe2
+PPU_LDFLAGS = $(LDFLAGS) -lmars_task -lmars_base -lspe2
 PPU_EMBEDSPU = $(PPU_CROSS)embedspu
 
 SPU_CROSS = spu-
 SPU_CC = $(SPU_CROSS)gcc
 SPU_CFLAGS = -Wall -O3 -funroll-loops
-SPU_LDFLAGS = -lmars_core -Wl,-N -Wl,-gc-sections
+SPU_LDFLAGS = -lmars_base -Wl,-N -Wl,-gc-sections
 
 SPU_WM_CFLAGS = $(SPU_CFLAGS)
 SPU_WM_LDFLAGS = \

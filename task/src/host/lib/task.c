@@ -41,8 +41,8 @@
 
 #include "config.h"
 
+#include <mars/base.h>
 #include <mars/context.h>
-#include <mars/core.h>
 #include <mars/error.h>
 #include <mars/workload_queue.h>
 

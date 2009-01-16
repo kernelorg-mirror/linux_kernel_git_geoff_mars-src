@@ -47,7 +47,7 @@ Please read the README in each sub-directory for more specific details.
 |
 |---/scripts		Build configuration scripts
 |
-|---/core		Sources to build MARS core libraries.
+|---/base		Sources to build MARS base libraries.
 |
 |---/task		Sources to build MARS task libraries.
 |
@@ -67,7 +67,7 @@ The following licenses apply to the files within the listed sub-directories:
 |
 |---/scripts		License: MIT Plus
 |
-|---/core		License: MIT Plus
+|---/base		License: MIT Plus
 |
 |---/task		License: MIT Plus
 |

@@ -114,9 +114,9 @@ FULL_PATH_NAMES        = YES
 # path to strip.
 
 STRIP_FROM_PATH        = \
-	@MARS_CORE_DIR@/include/common/ \
-	@MARS_CORE_DIR@/include/host/ \
-	@MARS_CORE_DIR@/include/mpu/ \
+	@MARS_BASE_DIR@/include/common/ \
+	@MARS_BASE_DIR@/include/host/ \
+	@MARS_BASE_DIR@/include/mpu/ \
         @MARS_TASK_DIR@/include/common/ \
         @MARS_TASK_DIR@/include/host/ \
         @MARS_TASK_DIR@/include/mpu/
@@ -468,7 +468,7 @@ WARN_LOGFILE           =
 # directories like "/usr/src/myproject". Separate the files or directories
 # with spaces.
 
-INPUT                  = @DOXY_SRC_DIR@/doxygen @MARS_CORE_DIR@ @MARS_TASK_DIR@
+INPUT                  = @DOXY_SRC_DIR@/doxygen @MARS_BASE_DIR@ @MARS_TASK_DIR@
 
 # This tag can be used to specify the character encoding of the source files that
 # doxygen parses. Internally doxygen uses the UTF-8 encoding, which is also the default

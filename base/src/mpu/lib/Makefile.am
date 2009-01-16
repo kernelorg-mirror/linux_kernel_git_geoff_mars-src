@@ -40,8 +40,6 @@ extra_cppflags =
 extra_cflags =
 extra_ldflags =
 
-MARS_KERNEL = ${top_builddir}/../mpu/kernel/mars_kernel
-
 if DEBUG
  extra_cppflags += "-DDEBUG"
 else
@@ -49,12 +47,6 @@ else
 endif
 
 if MARS_PLATFORM_CELL
-MARS_PLATFORM_SPECIFIC_SOURCES = \
-	cond_cell.c \
-	ea_cell.c \
-	host_mutex_linux.c \
-	mpu_cell.c \
-	mutex_cell.c
 endif
 
 if MARS_PLATFORM_SPURSENGINE
@@ -66,19 +58,18 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/common/mars/error.h \
 	$(srcdir)/../../../include/common/mars/mutex_types.h \
 	$(srcdir)/../../../include/common/mars/workload_types.h \
-	$(srcdir)/../../../include/host/mars/context.h \
-	$(srcdir)/../../../include/host/mars/core.h \
-	$(srcdir)/../../../include/host/mars/mars.h \
-	$(srcdir)/../../../include/host/mars/mutex.h \
-	$(srcdir)/../../../include/host/mars/workload_queue.h
+	$(srcdir)/../../../include/mpu/mars/dma.h \
+	$(srcdir)/../../../include/mpu/mars/mars.h \
+	$(srcdir)/../../../include/mpu/mars/module.h \
+	$(srcdir)/../../../include/mpu/mars/mutex.h
 
 nodist_pkginclude_HEADERS = \
-	$(builddir)/../../../include/host/mars/core_features.h
+	$(builddir)/../../../include/mpu/mars/base_features.h
 
 AM_CPPFLAGS = \
 	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/common \
-	-I$(srcdir)/../../../include/host \
+	-I$(srcdir)/../../../include/mpu \
 	-I$(srcdir)/../../../src/common
 
 AM_CFLAGS = \
@@ -93,42 +84,12 @@ AM_CFLAGS = \
 	-Wmissing-declarations
 
 AM_LDFLAGS = \
-	$(extra_ldflags)
+	$(extra_ldflags) \
+	-static
 
-lib_LTLIBRARIES = libmars_core.la
+lib_LTLIBRARIES = libmars_base.la
 
-libmars_core_la_SOURCES = \
+libmars_base_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
-	${MARS_PLATFORM_SPECIFIC_SOURCES} \
-	alloc.c \
-	context.c \
-	context_internal.h \
-	numa_internal.h \
-	shared_context.c \
-	workload_queue.c
-
-nodist_libmars_core_la_SOURCES = \
-	mars_kernel.c
-
-mars_kernel.c: ${MARS_KERNEL}
-	echo '__attribute__((aligned(128))) const unsigned char mars_kernel_entry[] = {' > $@.tmp
-	od -v -A n -t x1 ${MARS_KERNEL} | \
-		sed -e 's/  */,0x/g' -e 's/^,//' -e 's/ *$$/,/' >> $@.tmp
-	echo '};' >> $@.tmp
-	mv -f $@.tmp $@
-
-# version-info rules (current:revision:age):
-# * If the library source code has changed since the last release, and no
-#   interfaces have been added, removed, or changed then increment revision.
-# * If any interfaces have been added, removed, or changed since the
-#   last release, then increment current and set revision to 0.
-# * If any interfaces have been removed or changed since the last release, then
-#   set age to 0, otherwise increment age
-
-libmars_core_la_LDFLAGS = \
-	-version-info 1:0:0 \
-	-Wl,-Map -Wl,$@.map -Wl,--cref
-
-BUILT_SOURCES = mars_kernel.c
-
-CLEANFILES = mars_kernel.c *.eo *.map
+	module.c \
+	mutex.c

@@ -42,7 +42,7 @@
 
 #include "config.h"
 
-#include "mars/core.h"
+#include "mars/base.h"
 
 #include "numa_internal.h"
 

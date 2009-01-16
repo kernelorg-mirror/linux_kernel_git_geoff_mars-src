@@ -100,4 +100,4 @@ libmars_task_la_SOURCES = \
 	task_semaphore.c \
 	task_signal.c
 
-libmars_task_la_LIBADD = -lmars_core
+libmars_task_la_LIBADD = -lmars_base

@@ -16,7 +16,7 @@ fi
 
 DEST_DIR=.
 DIST_DIR=$DEST_DIR/mars-src-$VERSION
-CORE_DIR=./core
+BASE_DIR=./base
 TASK_DIR=./task
 DOXYGEN_DIR=./doxygen
 SAMPLES_DIR=./samples
@@ -26,12 +26,12 @@ TESTS_DIR=./tests
 mkdir $DIST_DIR
 
 # make src dist tarball
-pushd $CORE_DIR
+pushd $BASE_DIR
 ./bootstrap $VERSION
 ./configure --with-mars-platform=cell
 make dist
 popd
-mv $CORE_DIR/mars-core-$VERSION.tar.gz $DIST_DIR
+mv $BASE_DIR/mars-base-$VERSION.tar.gz $DIST_DIR
 
 pushd $TASK_DIR
 ./bootstrap $VERSION
@@ -58,7 +58,7 @@ cp README RELEASES $DIST_DIR
 sed -e "s,@version@,$VERSION,g" mars.spec.in > $DIST_DIR/mars.spec
 
 pushd $DIST_DIR
-tar xvzf mars-core-$VERSION.tar.gz && mv mars-core-$VERSION core
+tar xvzf mars-base-$VERSION.tar.gz && mv mars-base-$VERSION base
 tar xvzf mars-task-$VERSION.tar.gz && mv mars-task-$VERSION task
 tar xvzf mars-doxygen-$VERSION.tar.gz && mv mars-doxygen-$VERSION doxygen
 tar xvzf mars-samples-$VERSION.tar.gz && mv mars-samples-$VERSION samples

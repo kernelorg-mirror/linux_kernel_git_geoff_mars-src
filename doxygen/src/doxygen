@@ -459,11 +459,11 @@ libraries.
 
 MARS provides both static and dynamic libraries for the host processor.
 
-The following are the libraries for the MARS core and task workload model:
+The following are the libraries for the MARS base and task workload model:
 
 \code
-	libmars_core.a		/* MARS core static library */
-	libmars_core.so		/* MARS core dynamic library */
+	libmars_base.a		/* MARS base static library */
+	libmars_base.so		/* MARS base dynamic library */
 
 	libmars_task.a		/* MARS task static library */
 	libmars_task.so		/* MARS task task dynamic library */
@@ -479,13 +479,13 @@ library may vary depending on the target platform.
 	HOST_CC =	ppu-gcc
 	HOST_CFLAGS =	-m32
 
-	$(HOST_CC) $(HOST_CFLAGS) host_prog.c -lspe2 -lmars_task -lmars_core
+	$(HOST_CC) $(HOST_CFLAGS) host_prog.c -lspe2 -lmars_task -lmars_base
 
 	/* Example host 64-bit compile on Cell B.E. platform */
 	HOST_CC =	ppu-gcc
 	HOST_CFLAGS =	-m64
 
-	$(HOST_CC) $(HOST_CFLAGS) host_prog.c -lspe2 -lmars_task -lmars_core
+	$(HOST_CC) $(HOST_CFLAGS) host_prog.c -lspe2 -lmars_task -lmars_base
 \endcode
 
 \note
@@ -525,10 +525,10 @@ MPU library.
 
 MARS provides only a static library for the MPU.
 
-The following are the libraries for the MARS core and task workload model:
+The following are the libraries for the MARS base and task workload model:
 
 \code
-	libmars_core.a		/* MARS core static library */
+	libmars_base.a		/* MARS base static library */
 
 	libmars_task.a		/* MARS task static library */
 \endcode
@@ -547,7 +547,7 @@ library may vary depending on the workload model and target platform.
 	MPU_CC =	spu-gcc
 	MPU_LD_FLAGS =	-Wl,-N -Wl,-gc-sections -Wl,--section-start,.init=0x8000
 
-	$(MPU_CC) $(MPU_LD_FLAGS) mpu_prog.c -lmars_task -lmars_core
+	$(MPU_CC) $(MPU_LD_FLAGS) mpu_prog.c -lmars_task -lmars_base
 \endcode
 
 \note
@@ -585,7 +585,7 @@ The general sequence of usage for MARS is described below:
 ********************************************************************************
 \section sec_4_1 4.1 Context Overview
 
-A MARS context must be created before any core MARS functionalities can be
+A MARS context must be created before any base MARS functionalities can be
 utilized. The context creation should be the very first thing done by the host
 program.
 
@@ -736,8 +736,8 @@ resources.
 \section sec_6_1 6.1 Workload Model Overview
 
 MARS provides the ability to support various workload models.
-The MARS core library provides the MARS kernel and all the APIs necessary to
-implement the workload model. The MARS core library and kernel on its own are
+The MARS base library provides the MARS kernel and all the APIs necessary to
+implement the workload model. The MARS base library and kernel on its own are
 only responsible for scheduling abstract workload contexts from the workload
 queue. In order for the workload context to be managed and executed, a workload
 module specific to each workload model must be provided.
@@ -764,7 +764,7 @@ the workload model design.
 \image html img_workload_model_host_library.png
 
 <b>Fig. 6.1a</b>, shows that for the task workload model, the host program
-depends on the MARS task host library and MARS core host library.
+depends on the MARS task host library and MARS base host library.
 
 \n
 <b>2. Workload Model MPU Library</b>
@@ -782,7 +782,7 @@ interfaces should be provided between the workload module and MPU-side library.
 \image html img_workload_model_mpu_library.png
 
 <b>Fig. 6.1b</b>, shows that for the task workload model, the MPU task program
-depends on the MARS task MPU library and MARS core MPU library.
+depends on the MARS task MPU library and MARS base MPU library.
 
 \n
 <b>3. Workload Model Module</b>
@@ -833,7 +833,7 @@ Example of how to compile a workload module on a Cell B.E. platform:
 			-Wl,--section-start,.init=0x4000 \
 			-Wl,--defsym=__stack=0x7ff0
 
-	$(MPU_CC) $(MPU_LD_FLAGS) workload_module.c -lmars_core
+	$(MPU_CC) $(MPU_LD_FLAGS) workload_module.c -lmars_base
 \endcode
 
 \n
@@ -4300,7 +4300,7 @@ Set the task event flag bits specified by this sub task's identification number.
 This section will describe the MARS API.
 
 - Host Library API
- - Core Management
+ - Base Management
   - \ref mars_malloc
   - \ref mars_realloc
   - \ref mars_alloca_align
@@ -4379,7 +4379,7 @@ This section will describe the MARS API.
    - \ref group_mars_task_signal "mars_task_signal_send"
 
 - MPU Library API
- - Core Management
+ - Base Management
   - \ref mars_dma_get
   - \ref mars_dma_get_and_wait
   - \ref mars_dma_put
@@ -4468,7 +4468,7 @@ This section will describe the MARS API.
 
 /**
 ********************************************************************************
-\defgroup group_mars_core Core Management API
+\defgroup group_mars_base Base Management API
 
 ********************************************************************************
 **/
@@ -4557,7 +4557,7 @@ handling of workloads and to wait for specific workloads to complete.
 ********************************************************************************
 \defgroup group_mars_workload_module Workload Module Management API
 
-The workload module API is the interface between the MARS core kernel and the
+The workload module API is the interface between the MARS kernel and the
 MARS workload module for the specified workload model. The workload specific
 module will need to use the workload module API in order to provide proper
 workload management functionalities.

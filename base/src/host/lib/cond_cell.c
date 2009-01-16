@@ -35,23 +35,21 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <stdlib.h>
+#include <sched.h>
 
 #include "config.h"
 
-#include "mars/core.h"
+#include "mars/base.h"
 
-void *mars_malloc(size_t size)
+int mars_ea_cond_wait(uint64_t watch_point_ea,
+		      int (*test_cond)(uint32_t , void *),
+		      void *test_cond_param)
 {
-	return malloc(size);
-}
+	int ret;
 
-void *mars_realloc(void *ptr, size_t size)
-{
-	return realloc(ptr, size);
-}
+	while ((ret = (*test_cond)(mars_ea_get_uint32(watch_point_ea),
+				   test_cond_param)) < 0)
+		sched_yield();
 
-void mars_free(void *ptr)
-{
-	free(ptr);
+	return ret;
 }

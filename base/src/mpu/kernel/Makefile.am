@@ -92,6 +92,6 @@ mars_kernel_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
 	kernel.c
 
-mars_kernel_LDADD = $(builddir)/../lib/libmars_core.la
+mars_kernel_LDADD = $(builddir)/../lib/libmars_base.la
 
 CLEANFILES = *.map

@@ -35,34 +35,23 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#ifndef MARS_ERROR_H
-#define MARS_ERROR_H
+#include <stdlib.h>
 
-/**
- * \file
- * \ingroup group_mars_core
- * \brief <b>[host/MPU]</b> MARS Error Values
- */
+#include "config.h"
 
-/**
- * \brief MARS error values
- *
- * These are the generic error values returned by MARS API functions.
- *
- * For specific reasons for the error, please refer to the specific function
- * reference in the API documentation.
- */
-enum {
-	MARS_SUCCESS = 0,	/**< successful with no errors */
-	MARS_ERROR_NULL,	/**< null pointer passed in */
-	MARS_ERROR_PARAMS,	/**< invalid parameter specified */
-	MARS_ERROR_INTERNAL,	/**< internal library error */
-	MARS_ERROR_MEMORY,	/**< out of memory */
-	MARS_ERROR_ALIGN,	/**< bad memory alignment */
-	MARS_ERROR_LIMIT,	/**< some limit exceeded */
-	MARS_ERROR_STATE,	/**< something is in an invalid state */
-	MARS_ERROR_FORMAT,	/**< invalid format specified */
-	MARS_ERROR_BUSY		/**< operation returned due to being busy */
-};
+#include "mars/base.h"
 
-#endif
+void *mars_malloc(size_t size)
+{
+	return malloc(size);
+}
+
+void *mars_realloc(void *ptr, size_t size)
+{
+	return realloc(ptr, size);
+}
+
+void mars_free(void *ptr)
+{
+	free(ptr);
+}

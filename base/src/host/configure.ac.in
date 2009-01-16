@@ -1,4 +1,4 @@
-## Makefile.am -- Process this file with automake to produce Makefile.in
+## configure.ac -- Process this file with autoconf to produce configure
 #
 #  Copyright 2008 Sony Corporation of America
 #
@@ -36,60 +36,39 @@
 #  LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
 #
 
-extra_cppflags =
-extra_cflags =
-extra_ldflags =
+AC_INIT([mars], [@version@], [MARS <cbe-oss-dev@ozlabs.org>])
 
-if DEBUG
- extra_cppflags += "-DDEBUG"
-else
- extra_cppflags += "-DNDEBUG"
-endif
+AC_CONFIG_AUX_DIR([.])
 
-if MARS_PLATFORM_CELL
-endif
+AC_PROG_LIBTOOL
+AM_INIT_AUTOMAKE
 
-if MARS_PLATFORM_SPURSENGINE
-endif
+AC_CONFIG_MARS_HOST
 
-MAINTAINERCLEANFILES = Makefile.in
+# OS specific checks
+case "$host_os" in
+     cygwin* | mingw*)
+	;;
+     *)
+	AC_CHECK_HEADERS(pthread.h)
+	AC_CHECK_LIB(pthread, pthread_create)
+	;;
+esac
 
-pkginclude_HEADERS = \
-	$(srcdir)/../../../include/common/mars/error.h \
-	$(srcdir)/../../../include/common/mars/mutex_types.h \
-	$(srcdir)/../../../include/common/mars/workload_types.h \
-	$(srcdir)/../../../include/mpu/mars/dma.h \
-	$(srcdir)/../../../include/mpu/mars/mars.h \
-	$(srcdir)/../../../include/mpu/mars/module.h \
-	$(srcdir)/../../../include/mpu/mars/mutex.h
+# Platform specific checks
+case "$with_mars_platform" in
+     cell)
+	AC_CHECK_LIB(spe2, spe_context_create)
+	;;
+esac
 
-nodist_pkginclude_HEADERS = \
-	$(builddir)/../../../include/mpu/mars/core_features.h
+if test "x$enable_numa" = "xyes"; then
+	AC_CHECK_HEADERS(numa.h)
+	AC_CHECK_LIB(numa, numa_available)
+fi
 
-AM_CPPFLAGS = \
-	$(extra_cppflags) \
-	-I$(srcdir)/../../../include/common \
-	-I$(srcdir)/../../../include/mpu \
-	-I$(srcdir)/../../../src/common
+AC_SUBST([DESTDIR])
+AC_CONFIG_HEADERS([lib/config.h ../../include/host/mars/base_features.h])
+AC_CONFIG_FILES([Makefile lib/Makefile])
 
-AM_CFLAGS = \
-	$(extra_cflags) \
-	-W \
-	-Wall \
-	-Wunused \
-	-Winline \
-	-Wredundant-decls \
-	-Wstrict-prototypes \
-	-Wmissing-prototypes \
-	-Wmissing-declarations
-
-AM_LDFLAGS = \
-	$(extra_ldflags) \
-	-static
-
-lib_LTLIBRARIES = libmars_core.la
-
-libmars_core_la_SOURCES = \
-	$(srcdir)/../../../src/common/*.h \
-	module.c \
-	mutex.c
+AC_OUTPUT

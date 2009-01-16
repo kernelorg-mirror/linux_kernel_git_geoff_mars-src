@@ -35,21 +35,34 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <sched.h>
+#ifndef MARS_ERROR_H
+#define MARS_ERROR_H
 
-#include "config.h"
+/**
+ * \file
+ * \ingroup group_mars_base
+ * \brief <b>[host/MPU]</b> MARS Error Values
+ */
 
-#include "mars/core.h"
+/**
+ * \brief MARS error values
+ *
+ * These are the generic error values returned by MARS API functions.
+ *
+ * For specific reasons for the error, please refer to the specific function
+ * reference in the API documentation.
+ */
+enum {
+	MARS_SUCCESS = 0,	/**< successful with no errors */
+	MARS_ERROR_NULL,	/**< null pointer passed in */
+	MARS_ERROR_PARAMS,	/**< invalid parameter specified */
+	MARS_ERROR_INTERNAL,	/**< internal library error */
+	MARS_ERROR_MEMORY,	/**< out of memory */
+	MARS_ERROR_ALIGN,	/**< bad memory alignment */
+	MARS_ERROR_LIMIT,	/**< some limit exceeded */
+	MARS_ERROR_STATE,	/**< something is in an invalid state */
+	MARS_ERROR_FORMAT,	/**< invalid format specified */
+	MARS_ERROR_BUSY		/**< operation returned due to being busy */
+};
 
-int mars_ea_cond_wait(uint64_t watch_point_ea,
-		      int (*test_cond)(uint32_t , void *),
-		      void *test_cond_param)
-{
-	int ret;
-
-	while ((ret = (*test_cond)(mars_ea_get_uint32(watch_point_ea),
-				   test_cond_param)) < 0)
-		sched_yield();
-
-	return ret;
-}
+#endif

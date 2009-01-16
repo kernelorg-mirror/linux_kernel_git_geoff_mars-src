@@ -39,7 +39,7 @@
 
 #include "config.h"
 
-#include "mars/core.h"
+#include "mars/base.h"
 #include "mars/error.h"
 #include "mars/mutex.h"
 #include "mars/workload_queue.h"
