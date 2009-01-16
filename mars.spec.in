@@ -5,7 +5,7 @@ Release: 1
 License: MIT plus and MIT
 Group: System Environment/Libraries
 URL: ftp://ftp.infradead.org/pub/Sony-PS3/mars/
-Source0: ftp://ftp.infradead.org/pub/Sony-PS3/mars/%{version}/mars-src-%{version}.tar.gz
+Source0: ftp://ftp.infradead.org/pub/Sony-PS3/mars/%{version}/mars-%{version}.tar.gz
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root
 
 Requires: libspe2, numactl
@@ -45,7 +45,7 @@ Requires: %{name} = %{version}
 Samples of MARS (Multicore Application Runtime System).
 
 %prep
-%setup -q -n mars-src-%{version}
+%setup -q -n mars-%{version}
 
 %build
 
@@ -57,58 +57,29 @@ PPU_CFLAGS='-m32'
 PPU_CFLAGS='-m64'
 %endif
 
-tmp_install_dir="`pwd`/install_dir"
-
 %define mars_configure_opts \\\
 	PPU_CC="$PPU_CC" PPU_CFLAGS="$PPU_CFLAGS -g -O2" \\\
-	PPU_CPPFLAGS="-I$tmp_install_dir%{_prefix}/include" \\\
-	PPU_LDFLAGS="-Wl,-L$tmp_install_dir%{_libdir}" \\\
-	SPU_CPPFLAGS="-I$tmp_install_dir%{_prefix}/spu/include" \\\
-	SPU_LDFLAGS="-Wl,-L$tmp_install_dir%{_prefix}/spu/lib" \\\
 	--host=%{_host} \\\
 	--build=%{_build} \\\
 	--prefix=%{_prefix} \\\
 	--libdir=%{_libdir} \\\
 	--with-mars-platform=cell
 
-cd base
 ./configure %{mars_configure_opts}
 make
-make DESTDIR="$tmp_install_dir" install
-cd ..
-
-cd task
-./configure %{mars_configure_opts}
-make
-cd ..
-
-cd doxygen
-make VERSION=%{version}
-cd ..
-
-cd samples
-make VERSION=%{version} dist
-cd ..
 
 %install
 rm -rf %{buildroot}
 
-cd base
 make install DESTDIR=%{buildroot}
+
+cd doxygen
+make install DESTDIR=%{buildroot} VERSION=%{version}
 cd ..
 
-cd task
-make install DESTDIR=%{buildroot}
+cd samples
+make install DESTDIR=%{buildroot} VERSION=%{version}
 cd ..
-
-mkdir -p %{buildroot}%{_docdir}/%{name}-%{version}
-cp -a doxygen/mars-docs-%{version} %{buildroot}%{_docdir}/%{name}-%{version}/mars-doc
-cp base/{README,COPYING} %{buildroot}%{_docdir}/%{name}-%{version}
-
-mkdir -p %{buildroot}%{_datadir}/%{name}-%{version}
-tar zxf samples/mars-samples-%{version}.tar.gz -C %{buildroot}%{_datadir}/%{name}-%{version}
-mv %{buildroot}%{_datadir}/%{name}-%{version}/mars-samples-%{version} \
-   %{buildroot}%{_datadir}/%{name}-%{version}/samples
 
 %clean
 rm -rf %{buildroot}
@@ -133,6 +104,9 @@ rm -rf %{buildroot}
 %{_datadir}/%{name}-%{version}/samples/*
 
 %changelog
+* Thu Dec 25 2008 Kazunori Asayama <asayama@sm.sony.co.jp> - 1.1.0-2
+- Support top level Makefile and configure.
+
 * Thu Dec 11 2008 Kazunori Asayama <asayama@sm.sony.co.jp> - 1.1.0-1
 - Add task module to the package.
 

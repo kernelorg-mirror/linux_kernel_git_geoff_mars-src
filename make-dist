@@ -14,58 +14,18 @@ else
 	exit 1
 fi
 
+SRC_DIR=.
 DEST_DIR=.
-DIST_DIR=$DEST_DIR/mars-src-$VERSION
-BASE_DIR=./base
-TASK_DIR=./task
-DOXYGEN_DIR=./doxygen
-SAMPLES_DIR=./samples
-TESTS_DIR=./tests
 
-# create the dist dir
-mkdir $DIST_DIR
+DOXYGEN_DIR=$SRC_DIR/doxygen
 
 # make src dist tarball
-pushd $BASE_DIR
+pushd $SRC_DIR
 ./bootstrap $VERSION
 ./configure --with-mars-platform=cell
 make dist
 popd
-mv $BASE_DIR/mars-base-$VERSION.tar.gz $DIST_DIR
-
-pushd $TASK_DIR
-./bootstrap $VERSION
-./configure --with-mars-platform=cell
-make dist
-popd
-mv $TASK_DIR/mars-task-$VERSION.tar.gz $DIST_DIR
-
-pushd $DOXYGEN_DIR && make dist VERSION=$VERSION && popd
-mv $DOXYGEN_DIR/mars-doxygen-$VERSION.tar.gz $DIST_DIR
-
-pushd $SAMPLES_DIR && make dist VERSION=$VERSION && popd
-mv $SAMPLES_DIR/mars-samples-$VERSION.tar.gz $DIST_DIR
-
-pushd $TESTS_DIR
-make distclean
-popd
-find $TESTS_DIR ! -name '.[^.]*' -type f | tar cf - -T - | tar xf - -C $DIST_DIR
-
-mkdir $DIST_DIR/scripts
-cp scripts/*.m4 $DIST_DIR/scripts/
-
-cp README RELEASES $DIST_DIR
-sed -e "s,@version@,$VERSION,g" mars.spec.in > $DIST_DIR/mars.spec
-
-pushd $DIST_DIR
-tar xvzf mars-base-$VERSION.tar.gz && mv mars-base-$VERSION base
-tar xvzf mars-task-$VERSION.tar.gz && mv mars-task-$VERSION task
-tar xvzf mars-doxygen-$VERSION.tar.gz && mv mars-doxygen-$VERSION doxygen
-tar xvzf mars-samples-$VERSION.tar.gz && mv mars-samples-$VERSION samples
-rm -f *.tar.gz
-popd
-tar cvzf $DIST_DIR.tar.gz $DIST_DIR
-rm -rf $DIST_DIR
+mv $SRC_DIR/mars-$VERSION.tar.gz $DEST_DIR
 
 # make docs dist tarball
 pushd $DOXYGEN_DIR && make docs-dist VERSION=$VERSION && popd
