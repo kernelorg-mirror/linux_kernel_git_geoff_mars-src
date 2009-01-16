@@ -89,7 +89,8 @@ int mars_task_queue_create(struct mars_context *mars,
 		MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
 
 	/* allocate queue buffer instance */
-	buffer_ea = mars_ea_memalign(MARS_TASK_QUEUE_BUFFER_ALIGN, size * depth);
+	buffer_ea = mars_ea_memalign(
+		MARS_TASK_QUEUE_BUFFER_ALIGN, size * depth);
 	if (!buffer_ea) {
 		mars_ea_free(queue_ea);
 		return MARS_ERROR_MEMORY;
