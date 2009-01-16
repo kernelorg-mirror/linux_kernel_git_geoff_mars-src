@@ -40,6 +40,8 @@
 
 #include <stdint.h>
 
+#include "mars/workload_types.h"
+
 #define MARS_WORKLOAD_ID_NONE			0xffff	/* workload id none */
 
 #define MARS_WORKLOAD_STATE_NONE		0x00	/* workload undefined */
