@@ -73,7 +73,10 @@ AM_CPPFLAGS = \
 	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/common \
 	-I$(srcdir)/../../../include/host \
-	-I$(srcdir)/../../../src/common
+	-I$(srcdir)/../../../src/common \
+	-I$(builddir)/../../../../base/include/host \
+	-I$(srcdir)/../../../../base/include/common \
+	-I$(srcdir)/../../../../base/include/host
 
 AM_CFLAGS = \
 	$(extra_cflags) \
@@ -120,6 +123,7 @@ mars_task_module.c: ${MARS_TASK_MODULE}
 
 libmars_task_la_LDFLAGS = \
 	-version-info 1:0:0 \
+	-Wl,-L$(builddir)/../../../../base/src/host/lib/.libs \
 	-Wl,-Map -Wl,$@.map -Wl,--cref \
 	-Wl,-lmars_base
 

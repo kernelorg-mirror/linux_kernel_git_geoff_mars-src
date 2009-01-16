@@ -64,7 +64,10 @@ AM_CPPFLAGS = \
 	-I$(srcdir)/../../../include/common \
 	-I$(srcdir)/../../../include/mpu \
 	-I$(srcdir)/../../../src/common \
-	-I$(srcdir)/../../../src/mpu/lib
+	-I$(srcdir)/../../../src/mpu/lib \
+	-I$(builddir)/../../../../base/include/mpu \
+	-I$(srcdir)/../../../../base/include/common \
+	-I$(srcdir)/../../../../base/include/mpu
 
 AM_CCASFLAGS = \
 	$(extra_cppflags)
@@ -82,6 +85,7 @@ AM_CFLAGS = \
 
 AM_LDFLAGS = \
 	$(extra_ldflags) \
+	-L$(builddir)/../../../../base/src/mpu/lib/.libs \
 	-Wl,--entry,mars_module_entry -Wl,-u,mars_module_entry \
 	-Wl,-Map -Wl,$@.map -Wl,--cref \
 	-Wl,-gc-sections \
