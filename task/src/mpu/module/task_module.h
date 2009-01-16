@@ -38,15 +38,7 @@
 #ifndef MARS_TASK_MODULE_H
 #define MARS_TASK_MODULE_H
 
-#include <stdio.h>
-#include <stdlib.h>
 #include <stdint.h>
-#include <string.h>
-
-#include <mars/dma.h>
-#include <mars/error.h>
-#include <mars/module.h>
-#include <mars/mutex.h>
 
 #include "mars/task_types.h"
 

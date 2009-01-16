@@ -35,6 +35,15 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <spu_mfcio.h>
+
+#include <mars/dma.h>
+#include <mars/error.h>
+#include <mars/module.h>
+
 #include "config.h"
 
 #include "task_module.h"

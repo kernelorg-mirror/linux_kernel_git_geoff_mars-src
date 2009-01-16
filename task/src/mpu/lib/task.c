@@ -35,7 +35,11 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <stdlib.h>
+
 #include "config.h"
+
+#include <mars/error.h>
 
 #include "mars/task.h"
 
