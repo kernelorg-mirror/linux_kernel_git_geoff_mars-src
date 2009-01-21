@@ -163,3 +163,8 @@ void mars_module_workload_finish(void)
 {
 	(*kernel_syscalls->exit)(MARS_WORKLOAD_STATE_FINISHED);
 }
+
+int mars_module_host_signal_send(uint64_t watch_point_ea)
+{
+	return (*kernel_syscalls->host_signal_send)(watch_point_ea);
+}

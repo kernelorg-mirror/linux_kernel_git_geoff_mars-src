@@ -402,6 +402,16 @@ static int module_workload_schedule_cancel(uint16_t id)
 			    NULL);
 }
 
+static int module_host_signal_send(uint64_t watch_point_ea)
+{
+#ifdef ENABLE_COND_WAIT_FUTEX
+	spu_write_out_mbox((uint32_t)(watch_point_ea >> 32));
+	spu_write_out_intr_mbox((uint32_t)(watch_point_ea & 0xffffffff));
+#endif
+
+	return MARS_SUCCESS;
+}
+
 static void module_exit(uint8_t state)
 {
 	workload_state = state;
@@ -412,7 +422,6 @@ static void module_exit(uint8_t state)
 		"br	_module_exit;"
 	);
 }
-
 static struct mars_kernel_syscalls kernel_syscalls =
 {
 	get_ticks,
@@ -429,6 +438,7 @@ static struct mars_kernel_syscalls kernel_syscalls =
 	module_workload_schedule_begin,
 	module_workload_schedule_end,
 	module_workload_schedule_cancel,
+	module_host_signal_send,
 	module_exit
 };
 
@@ -540,6 +550,16 @@ static int reserve_block(int block)
 	return index;
 }
 
+static void notify_host_bits(uint64_t block_ea, int index)
+{
+	uint64_t bits_ea =
+		block_ea +
+		offsetof(struct mars_workload_queue_block, bits) +
+		sizeof(uint64_t) * index;
+
+	module_host_signal_send(bits_ea);
+}
+
 static void release_block(int block, int index)
 {
 	uint64_t block_ea = get_block_ea(block);
@@ -550,6 +570,9 @@ static void release_block(int block, int index)
 	MARS_BITS_SET(&queue_block.bits[index], STATE, workload_state);
 
 	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
+
+	if (workload_state == MARS_WORKLOAD_STATE_FINISHED)
+		notify_host_bits(block_ea, index);
 }
 
 static int __attribute__((noinline)) reserve_workload(void)
@@ -715,6 +738,8 @@ int main(unsigned long long mpu_context_id,
 			break;
 		}
 	}
+
+	module_host_signal_send(MARS_HOST_SIGNAL_EXIT);
 
 	return MARS_SUCCESS;
 }

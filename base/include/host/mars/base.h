@@ -232,6 +232,8 @@ int mars_ea_cond_wait(uint64_t watch_point_ea,
 		      int (*test_cond)(uint32_t , void *),
 		      void *test_cond_param);
 
+int mars_ea_cond_signal(uint64_t watch_point_ea, int broadcast);
+
 #ifdef MARS_ENABLE_DISCRETE_SHARED_MEMORY
 #  define mars_ea_work_area_get(ea, boundary, size) mars_alloca_align(boundary, size)
 #else /* !MARS_ENABLE_DISCRETE_SHARED_MEMORY */

@@ -104,6 +104,8 @@
 	(*bits) = ((*(bits) & ~MARS_BITS_MASK_##name) | \
 		((uint64_t)(val) << MARS_BITS_SHIFT_##name))
 
+#define MARS_HOST_SIGNAL_EXIT			0
+
 /* 128 byte workload queue header structure */
 struct mars_workload_queue_header {
 	uint64_t queue_ea;

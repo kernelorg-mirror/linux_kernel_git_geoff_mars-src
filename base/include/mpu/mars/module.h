@@ -289,6 +289,17 @@ void mars_module_workload_yield(void);
  */
 void mars_module_workload_finish(void);
 
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Notify host a particular 32-bit area is modified.
+ *
+ * \param[in] watch_point_ea	- ea of modified area
+ *
+ * \return
+ *	MARS_SUCCESS		- signal sent to host
+ */
+int mars_module_host_signal_send(uint64_t watch_point_ea);
+
 #if defined(__cplusplus)
 }
 #endif

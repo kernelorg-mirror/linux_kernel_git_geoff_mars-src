@@ -36,20 +36,76 @@
  */
 
 #include <sched.h>
+#include <errno.h>
+#include <limits.h>
 
 #include "config.h"
 
 #include "mars/base.h"
+#include "mars/error.h"
+
+#ifdef ENABLE_COND_WAIT_FUTEX
+
+#include <unistd.h>
+#include <sys/syscall.h>
+#include <linux/futex.h>
+
+static int futex_wait(void *ptr, int val)
+{
+	int ret;
+
+	ret = syscall(__NR_futex, ptr, FUTEX_WAIT, val, NULL, NULL, 0);
+	if (ret && errno != EWOULDBLOCK)
+		return MARS_ERROR_INTERNAL;
+
+	return MARS_SUCCESS;
+}
+
+static int futex_wake(void *ptr, int val)
+{
+	int ret;
+
+	ret = syscall(__NR_futex, ptr, FUTEX_WAKE, val, NULL, NULL, 0);
+	if (ret < 0)
+		return MARS_ERROR_INTERNAL;
+
+	return MARS_SUCCESS;
+}
+
+#endif
 
 int mars_ea_cond_wait(uint64_t watch_point_ea,
 		      int (*test_cond)(uint32_t , void *),
 		      void *test_cond_param)
 {
+	int i = 0;
 	int ret;
 
-	while ((ret = (*test_cond)(mars_ea_get_uint32(watch_point_ea),
-				   test_cond_param)) < 0)
+	while (1) {
+		uint32_t val = mars_ea_get_uint32(watch_point_ea);
+
+		ret = (*test_cond)(val, test_cond_param);
+		if (ret >= 0)
+			break;
+
+#ifdef ENABLE_COND_WAIT_FUTEX
+		ret = futex_wait(mars_ea_to_ptr(watch_point_ea), val);
+		if (ret != MARS_SUCCESS)
+			break;
+#else
 		sched_yield();
+#endif
+	}
 
 	return ret;
+}
+
+int mars_ea_cond_signal(uint64_t watch_point_ea, int broadcast)
+{
+#ifdef ENABLE_COND_WAIT_FUTEX
+	futex_wake(mars_ea_to_ptr(watch_point_ea),
+		   broadcast ? INT_MAX : 1);
+#endif
+
+	return MARS_SUCCESS;
 }

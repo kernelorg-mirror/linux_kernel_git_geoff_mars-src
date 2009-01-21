@@ -40,10 +40,12 @@
 
 #include "config.h"
 
+#include "mars/base.h"
 #include "mars/context.h"
 #include "mars/error.h"
 
 #include "context_internal.h"
+#include "workload_internal_types.h"
 #include "numa_internal.h"
 
 #ifdef MARS_ENABLE_NUMA
@@ -100,13 +102,87 @@ int mars_mpu_max(int *num)
 	return MARS_SUCCESS;
 }
 
+#ifdef ENABLE_COND_WAIT_FUTEX
+
+static void *mpu_handler_thread(void *arg)
+{
+	int ret;
+	spe_context_ptr_t spe = (spe_context_ptr_t)arg;
+
+	while (1) {
+  		unsigned int ea_h, ea_l;
+		uint64_t ea;
+
+		ret = spe_out_intr_mbox_read(spe, &ea_l, 1,
+					     SPE_MBOX_ANY_BLOCKING);
+		if (ret < 1)
+			goto error;
+
+		ret = spe_out_mbox_read(spe, &ea_h, 1);
+		if (ret != 1)
+			goto error;
+
+		ea = ((uint64_t)ea_h << 32) | ea_l;
+		if (ea == MARS_HOST_SIGNAL_EXIT)
+			break;
+
+		mars_ea_cond_signal(ea, 1);
+	}
+
+	return (void *)(uintptr_t)MARS_SUCCESS;
+
+error:
+	return (void *)(uintptr_t)MARS_ERROR_INTERNAL;
+}
+
+static int handler_thread_create(pthread_t *thread, spe_context_ptr_t spe)
+{
+	int ret;
+
+	ret = pthread_create(thread, NULL, mpu_handler_thread, spe);
+	if (ret)
+		return MARS_ERROR_INTERNAL;
+
+	return MARS_SUCCESS;
+}
+
+static int handler_thread_join(pthread_t thread)
+{
+	int ret;
+
+	ret = pthread_join(thread, NULL);
+	if (ret)
+		return MARS_ERROR_INTERNAL;
+
+	return MARS_SUCCESS;
+}
+
+#else /* !ENABLE_COND_WAIT_FUTEX */
+
+static int handler_thread_create(pthread_t *thread, spe_context_ptr_t spe)
+{
+	(void)thread;
+
+	return MARS_SUCCESS;
+}
+
+static int handler_thread_join(pthread_t thread)
+{
+	(void)thread;
+
+	return MARS_SUCCESS;
+}
+
+#endif /* !ENABLE_COND_WAIT_FUTEX */
+
 static void *mpu_context_thread(void *arg)
 {
 	int ret;
 	unsigned int entry = SPE_DEFAULT_ENTRY;
 	struct mars_kernel_params *params = (struct mars_kernel_params *)arg;
-	struct spe_context *spe;
+	spe_context_ptr_t spe;
 	spe_program_handle_t prog;
+	pthread_t handler_thread;
 
 	spe = spe_context_create(0, NULL);
 	if (!spe)
@@ -121,11 +197,19 @@ static void *mpu_context_thread(void *arg)
 		return (void *)MARS_ERROR_INTERNAL;
 	}
 
+	ret = handler_thread_create(&handler_thread, spe);
+	if (ret) {
+		spe_context_destroy(spe);
+		return (void *)ret;
+	}
+
 	ret = spe_context_run(spe, &entry, 0, params, NULL, NULL);
 	if (ret) {
 		spe_context_destroy(spe);
 		return (void *)MARS_ERROR_INTERNAL;
 	}
+
+	handler_thread_join(handler_thread);
 
 	ret = spe_context_destroy(spe);
 	if (ret)

@@ -66,6 +66,28 @@ AC_ARG_ENABLE(
 AC_MSG_RESULT([using enable-discrete-shared-memory ${enable_discrete_shared_memory}])
 ]) # AC_CONFIG_MARS_DISCRETE_SHARED_MEMORY
 
+AC_DEFUN([AC_CONFIG_MARS_COND_WAIT],[
+AC_ARG_ENABLE([cond-wait],
+	[AS_HELP_STRING([--enable-cond-wait=TYPE],
+		[specify how to wait for conditions (busy | futex)])],
+	[],[AS_CASE([$with_mars_platform],
+		[cell],[enable_cond_wait=futex],
+		[enable_cond_wait=busy])])
+
+AS_CASE([$enable_cond_wait],
+	[busy],[
+		AC_DEFINE([ENABLE_COND_WAIT_BUSY],[1],
+			[Define to 1 if busy loop is used to wait for conditions.])],
+	[futex],[
+		AS_CASE([$with_mars_platform],
+			[cell],[],
+			[AC_MSG_ERROR([futex is not supported on other platforms than Cell/B.E.])])
+		AC_DEFINE([ENABLE_COND_WAIT_FUTEX],[1],
+			[Define to 1 if futex is used to wait for conditions.])],
+	[AC_MSG_ERROR([invalid option --enable-cond-wait=$enable_cond_wait])])
+
+AC_MSG_RESULT([using enable-cond-wait $enable_cond_wait])
+]) # AC_CONFIG_MARS_COND_WAIT
 
 AC_DEFUN([AC_CONFIG_DEBUG],[
 
@@ -95,6 +117,7 @@ AC_DEFUN([AC_CONFIG_MARS],[
 
 AC_CONFIG_MARS_PLATFORM
 AC_CONFIG_MARS_DISCRETE_SHARED_MEMORY
+AC_CONFIG_MARS_COND_WAIT
 AC_CONFIG_DEBUG
 AC_CONFIG_MARS_POST
 
