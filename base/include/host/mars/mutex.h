@@ -57,7 +57,7 @@ extern "C" {
  * This function creates a mutex instance that can be locked or unlocked
  * from both host and MPU to restrict concurrent accesses.
  *
- * \param[in] mutex_ea		- address of 64-bit address of mutex instance
+ * \param[in] mutex_ea		- ea of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully created mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
@@ -71,7 +71,7 @@ int mars_mutex_create(uint64_t *mutex_ea);
  *
  * This function destroys a mutex instance.
  *
- * \param[in] mutex_ea		- 64-bit address of mutex instance
+ * \param[in] mutex_ea		- ea of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully destroyed mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
@@ -86,7 +86,7 @@ int mars_mutex_destroy(uint64_t mutex_ea);
  * This function resets a mutex instance and forces it into an unlocked state
  * regardless of whether it is locked or unlocked.
  *
- * \param[in] mutex_ea		- 64-bit address of mutex instance
+ * \param[in] mutex_ea		- ea of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully reset mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
@@ -100,7 +100,7 @@ int mars_mutex_reset(uint64_t mutex_ea);
  *
  * This function locks a mutex and blocks other requests to lock it.
  *
- * \param[in] mutex_ea		- 64-bit address of mutex instance
+ * \param[in] mutex_ea		- ea of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully locked mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
@@ -114,7 +114,7 @@ int mars_mutex_lock(uint64_t mutex_ea);
  *
  * This function unlocks a previously locked mutex to allow other lock requests.
  *
- * \param[in] mutex_ea		- 64-bit address of mutex instance
+ * \param[in] mutex_ea		- ea of mutex instance
  * \return
  *	MARS_SUCCESS		- successfully unlocked mutex
  * \n	MARS_ERROR_NULL		- null pointer is specified
@@ -123,11 +123,48 @@ int mars_mutex_lock(uint64_t mutex_ea);
  */
 int mars_mutex_unlock(uint64_t mutex_ea);
 
-
-/* lock the mutex, then copy the mutex from EA to host */
+/**
+ * \ingroup group_mars_mutex
+ * \brief <b>[host/MPU]</b> Locks a mutex.
+ *
+ * This function locks a mutex and blocks other requests to lock it.
+ * It also loads the mutex instance from the effective address specified
+ * into the local mutex instance.
+ *
+ * \note The <b>[host]</b> call should only be used when
+ * MARS_ENABLE_DISCRETE_SHARED_MEMORY is enabled. Otherwise, the mutex
+ * parameter is ignored and the function behaves the same as
+ * \ref mars_mutex_lock.
+ *
+ * \param[in] mutex_ea		- ea of mutex instance to lock
+ * \param[in] mutex		- pointer to local mutex instance
+ * \return
+ *	MARS_SUCCESS		- successfully locked mutex
+ * \n	MARS_ERROR_NULL		- ea is 0 or mutex is NULL
+ * \n	MARS_ERROR_ALIGN	- ea or mutex not aligned properly
+ */
 int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);
 
-/* copy the mutex from host to EA, then unlock lock the mutex */
+/**
+ * \ingroup group_mars_mutex
+ * \brief <b>[host/MPU]</b> Unlocks a mutex.
+ *
+ * This function unlocks a previously locked mutex to allow other lock requests.
+ * It also stores the local mutex instance into the effective address specified.
+ *
+ * \note The <b>[host]</b> call should only be used when
+ * MARS_ENABLE_DISCRETE_SHARED_MEMORY is enabled. Otherwise, the mutex
+ * parameter is ignored and the function behaves the same as
+ * \ref mars_mutex_unlock.
+ *
+ * \param[in] mutex_ea		- ea of mutex instance to unlock
+ * \param[in] mutex		- pointer to local mutex instance
+ * \return
+ *	MARS_SUCCESS		- successfully unlocked mutex
+ * \n	MARS_ERROR_NULL		- ea is 0 or mutex is NULL
+ * \n	MARS_ERROR_ALIGN	- ea or mutex not aligned properly
+ * \n	MARS_ERROR_STATE	- instance not in locked state
+ */
 int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex);
 
 #if defined(__cplusplus)

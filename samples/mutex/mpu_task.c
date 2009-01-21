@@ -28,6 +28,7 @@
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
+	static struct mars_mutex mutex;
 	uint64_t mutex_ea = task_args->type.u64[0];
 	uint64_t shared_resource_ea = task_args->type.u64[1];
 	uint32_t shared_resource __attribute__((aligned(16)));
@@ -35,7 +36,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	printf("MPU(%d): %s - Started\n",
 		mars_task_get_kernel_id(), mars_task_get_name());
 
-	ret = mars_mutex_lock(mutex_ea);
+	ret = mars_mutex_lock_get(mutex_ea, &mutex);
 	if (ret) {
 		printf("MARS mutex lock failed! (%d)\n", ret);
 		return 1;
@@ -61,7 +62,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	printf("MPU(%d): %s - Unlocking Mutex\n",
 		mars_task_get_kernel_id(), mars_task_get_name());
 
-	ret = mars_mutex_unlock(mutex_ea);
+	ret = mars_mutex_unlock_put(mutex_ea, &mutex);
 	if (ret) {
 		printf("MARS mutex unlock failed! (%d)\n", ret);
 		return 1;

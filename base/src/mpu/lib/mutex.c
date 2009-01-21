@@ -39,21 +39,8 @@
 
 #include "config.h"
 
-#include "mars/dma.h"
 #include "mars/error.h"
 #include "mars/mutex.h"
-
-static struct mars_mutex mutex;
-
-int mars_mutex_lock(uint64_t mutex_ea)
-{
-	return mars_mutex_lock_get(mutex_ea, &mutex);
-}
-
-int mars_mutex_unlock(uint64_t mutex_ea)
-{
-	return mars_mutex_unlock_put(mutex_ea, &mutex);
-}
 
 int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
@@ -116,9 +103,11 @@ int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 
 	mutex->lock = MARS_MUTEX_UNLOCKED;
 
-	mars_dma_sync(MARS_DMA_TAG);
-	mars_dma_put_and_wait(mutex, mutex_ea, sizeof(struct mars_mutex),
-		MARS_DMA_TAG);
+	mfc_sync(0);
+	mfc_put(mutex, mutex_ea, sizeof(struct mars_mutex), 0, 0, 0);
+	mfc_write_tag_mask(1 << 0);
+	mfc_write_tag_update_all();
+	mfc_read_tag_status();
 
 	return MARS_SUCCESS;
 }

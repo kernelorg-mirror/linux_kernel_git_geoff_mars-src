@@ -53,64 +53,11 @@ extern "C" {
 
 /**
  * \ingroup group_mars_mutex
- * \brief <b>[MPU]</b> Locks a mutex.
- *
- * This function locks a mutex and blocks other requests to lock it.
- *
- * \param[in] mutex_ea		- ea of mutex instance to lock
- * \return
- *	MARS_SUCCESS		- successfully locked mutex
- * \n	MARS_ERROR_NULL		- ea is 0
- * \n	MARS_ERROR_ALIGN	- ea not aligned properly
- */
-int mars_mutex_lock(uint64_t mutex_ea);
-
-/**
- * \ingroup group_mars_mutex
- * \brief <b>[MPU]</b> Unlocks a mutex.
- *
- * This function unlocks a previously locked mutex to allow other lock requests.
- *
- * \param[in] mutex_ea		- ea of mutex instance to unlock
- * \return
- *	MARS_SUCCESS		- successfully unlocked mutex
- * \n	MARS_ERROR_NULL		- ea is 0
- * \n	MARS_ERROR_ALIGN	- ea not aligned properly
- * \n	MARS_ERROR_STATE	- instance not in locked state
- */
-int mars_mutex_unlock(uint64_t mutex_ea);
-
-/**
- * \ingroup group_mars_mutex
- * \brief <b>[MPU]</b> Locks a mutex.
- *
- * This function locks a mutex and blocks other requests to lock it.
- * It also loads the mutex instance from the effective address specified
- * into the local mutex instance.
- *
- * \param[in] mutex_ea		- ea of mutex instance to lock
- * \param[in] mutex		- pointer to local mutex instance
- * \return
- *	MARS_SUCCESS		- successfully locked mutex
- * \n	MARS_ERROR_NULL		- ea is 0 or mutex is NULL
- * \n	MARS_ERROR_ALIGN	- ea or mutex not aligned properly
  */
 int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);
 
 /**
  * \ingroup group_mars_mutex
- * \brief <b>[MPU]</b> Unlocks a mutex.
- *
- * This function unlocks a previously locked mutex to allow other lock requests.
- * It also stores the local mutex instance into the effective address specified.
- *
- * \param[in] mutex_ea		- ea of mutex instance to unlock
- * \param[in] mutex		- pointer to local mutex instance
- * \return
- *	MARS_SUCCESS		- successfully unlocked mutex
- * \n	MARS_ERROR_NULL		- ea is 0 or mutex is NULL
- * \n	MARS_ERROR_ALIGN	- ea or mutex not aligned properly
- * \n	MARS_ERROR_STATE	- instance not in locked state
  */
 int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex);
 

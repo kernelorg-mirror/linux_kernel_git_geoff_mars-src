@@ -4329,7 +4329,9 @@ This section will describe the MARS API.
   - \ref mars_mutex_destroy
   - \ref mars_mutex_reset
   - \ref mars_mutex_lock
+  - \ref mars_mutex_lock_get
   - \ref mars_mutex_unlock
+  - \ref mars_mutex_unlock_put
  - Workload Model Management
   - \ref mars_workload_queue_add_begin
   - \ref mars_workload_queue_add_end
@@ -4387,9 +4389,7 @@ This section will describe the MARS API.
   - \ref mars_dma_wait
   - \ref mars_dma_sync
  - Mutex Management
-  - \ref mars_mutex_lock
   - \ref mars_mutex_lock_get
-  - \ref mars_mutex_unlock
   - \ref mars_mutex_unlock_put
  - Workload Model Management
   - \ref mars_module_main
