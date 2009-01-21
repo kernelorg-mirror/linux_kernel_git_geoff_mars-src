@@ -168,46 +168,32 @@ static uint64_t get_block_bits(uint16_t id)
 	return block_bits;
 }
 
-int mars_module_workload_is_initialized(uint16_t id)
+int mars_module_workload_query(uint16_t id, int query)
 {
 	uint64_t bits = get_block_bits(id);
 
-	return (MARS_BITS_GET(&bits, STATE) != MARS_WORKLOAD_STATE_NONE);
-}
+	switch (query) {
+	case MARS_QUERY_IS_INITIALIZED:
+		return (MARS_BITS_GET(&bits, STATE) !=
+			MARS_WORKLOAD_STATE_NONE);
+	case MARS_QUERY_IS_READY:
+		return (MARS_BITS_GET(&bits, STATE) ==
+			MARS_WORKLOAD_STATE_READY);
+	case MARS_QUERY_IS_WAITING:
+		return (MARS_BITS_GET(&bits, STATE) ==
+			MARS_WORKLOAD_STATE_WAITING);
+	case MARS_QUERY_IS_RUNNING:
+		return (MARS_BITS_GET(&bits, STATE) ==
+			MARS_WORKLOAD_STATE_RUNNING);
+	case MARS_QUERY_IS_FINISHED:
+		return (MARS_BITS_GET(&bits, STATE) ==
+			MARS_WORKLOAD_STATE_FINISHED);
+	case MARS_QUERY_IS_SIGNAL_SET:
+		return (MARS_BITS_GET(&bits, SIGNAL) ==
+			MARS_WORKLOAD_SIGNAL_ON);
+	}
 
-int mars_module_workload_is_ready(uint16_t id)
-{
-	uint64_t bits = get_block_bits(id);
-
-	return (MARS_BITS_GET(&bits, STATE) == MARS_WORKLOAD_STATE_READY);
-}
-
-int mars_module_workload_is_waiting(uint16_t id)
-{
-	uint64_t bits = get_block_bits(id);
-
-	return (MARS_BITS_GET(&bits, STATE) == MARS_WORKLOAD_STATE_WAITING);
-}
-
-int mars_module_workload_is_running(uint16_t id)
-{
-	uint64_t bits = get_block_bits(id);
-
-	return (MARS_BITS_GET(&bits, STATE) == MARS_WORKLOAD_STATE_RUNNING);
-}
-
-int mars_module_workload_is_finished(uint16_t id)
-{
-	uint64_t bits = get_block_bits(id);
-
-	return (MARS_BITS_GET(&bits, STATE) == MARS_WORKLOAD_STATE_FINISHED);
-}
-
-int mars_module_workload_is_signal_set(uint16_t id)
-{
-	uint64_t bits = get_block_bits(id);
-
-	return (MARS_BITS_GET(&bits, SIGNAL) == MARS_WORKLOAD_SIGNAL_ON);
+	return MARS_ERROR_PARAMS;
 }
 
 static int change_bits(uint16_t id,

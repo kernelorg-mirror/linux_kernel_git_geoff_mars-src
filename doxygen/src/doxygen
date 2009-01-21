@@ -4399,12 +4399,7 @@ This section will describe the MARS API.
   - \ref mars_module_get_workload_id
   - \ref mars_module_get_workload
   - \ref mars_module_get_workload_by_id
-  - \ref mars_module_workload_is_initialized
-  - \ref mars_module_workload_is_ready
-  - \ref mars_module_workload_is_waiting
-  - \ref mars_module_workload_is_running
-  - \ref mars_module_workload_is_finished
-  - \ref mars_module_workload_is_signal_set
+  - \ref mars_module_workload_query
   - \ref mars_module_workload_wait_set
   - \ref mars_module_workload_wait_reset
   - \ref mars_module_workload_signal_set

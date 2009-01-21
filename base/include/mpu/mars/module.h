@@ -124,64 +124,29 @@ struct mars_workload_context *mars_module_get_workload(void);
 struct mars_workload_context *mars_module_get_workload_by_id(uint16_t id);
 
 /**
- * \ingroup group_mars_workload_module
- * \brief <b>[MPU]</b> Returns whether or not specified workload is initialized.
+ * \brief MARS workload module query types
  *
- * \param[in] id		- id of workload
- * \return
- *	int			- non-zero if condition satisfied
+ * These are the query types you can pass into \ref mars_module_workload_query
  */
-int mars_module_workload_is_initialized(uint16_t id);
+enum {
+	MARS_QUERY_IS_INITIALIZED = 0,	/**< query if workload is initialized */
+	MARS_QUERY_IS_READY,		/**< query if workload is ready */
+	MARS_QUERY_IS_WAITING,		/**< query if workload is waiting */
+	MARS_QUERY_IS_RUNNING,		/**< query if workload is running */
+	MARS_QUERY_IS_FINISHED,		/**< query if workload is finished */
+	MARS_QUERY_IS_SIGNAL_SET,	/**< query if workload signal is set */
+};
 
 /**
  * \ingroup group_mars_workload_module
- * \brief <b>[MPU]</b> Returns whether or not specified workload is ready.
+ * \brief <b>[MPU]</b> Returns whether or not specified query is satisfied.
  *
  * \param[in] id		- id of workload
+ * \param[in] query		- query type
  * \return
- *	int			- non-zero if condition satisfied
+ *	int			- non-zero if query satisfied
  */
-int mars_module_workload_is_ready(uint16_t id);
-
-/**
- * \ingroup group_mars_workload_module
- * \brief <b>[MPU]</b> Returns whether or not specified workload is waiting.
- *
- * \param[in] id		- id of workload
- * \return
- *	int			- non-zero if condition satisfied
- */
-int mars_module_workload_is_waiting(uint16_t id);
-
-/**
- * \ingroup group_mars_workload_module
- * \brief <b>[MPU]</b> Returns whether or not specified workload is running.
- *
- * \param[in] id		- id of workload
- * \return
- *	int			- non-zero if condition satisfied
- */
-int mars_module_workload_is_running(uint16_t id);
-
-/**
- * \ingroup group_mars_workload_module
- * \brief <b>[MPU]</b> Returns whether or not specified workload is finished.
- *
- * \param[in] id		- id of workload
- * \return
- *	int			- non-zero if condition satisfied
- */
-int mars_module_workload_is_finished(uint16_t id);
-
-/**
- * \ingroup group_mars_workload_module
- * \brief <b>[MPU]</b> Returns whether or not specified workload has signal set.
- *
- * \param[in] id		- id of workload
- * \return
- *	int			- non-zero if condition satisfied
- */
-int mars_module_workload_is_signal_set(uint16_t id);
+int mars_module_workload_query(uint16_t id, int query);
 
 /**
  * \ingroup group_mars_workload_module
