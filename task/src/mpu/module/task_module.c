@@ -360,7 +360,7 @@ static int task_wait(uint16_t workload_id)
 	int ret;
 
 	/* make sure workload is initialized */
-	if (!mars_module_workload_is_initialized(workload_id))
+	if (!mars_module_workload_query(workload_id, MARS_QUERY_IS_INITIALIZED))
 		return MARS_ERROR_STATE;
 
 	ret = mars_module_workload_wait_set(workload_id);
@@ -375,11 +375,11 @@ static int task_wait(uint16_t workload_id)
 static int task_try_wait(uint16_t workload_id)
 {
 	/* make sure workload is initialized */
-	if (!mars_module_workload_is_initialized(workload_id))
+	if (!mars_module_workload_query(workload_id, MARS_QUERY_IS_INITIALIZED))
 		return MARS_ERROR_STATE;
 
 	/* if workload not finished return busy */
-	if (!mars_module_workload_is_finished(workload_id))
+	if (!mars_module_workload_query(workload_id, MARS_QUERY_IS_FINISHED))
 		return MARS_ERROR_BUSY;
 
 	return mars_module_workload_wait_reset();
@@ -400,7 +400,8 @@ static int task_signal_wait(void)
 static int task_signal_try_wait(void)
 {
 	/* if signal not yet received return busy */
-	if (!mars_module_workload_is_signal_set(mars_module_get_workload_id()))
+	if (!mars_module_workload_query(mars_module_get_workload_id(),
+					MARS_QUERY_IS_SIGNAL_SET))
 		return MARS_ERROR_BUSY;
 
 	return mars_module_workload_signal_reset();
