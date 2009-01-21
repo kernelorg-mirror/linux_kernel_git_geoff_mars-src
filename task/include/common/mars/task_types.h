@@ -50,13 +50,13 @@
  * \ingroup group_mars_task
  * \brief Base address of task
  */
-#define MARS_TASK_BASE_ADDR			0x8000
+#define MARS_TASK_BASE_ADDR			0x4000
 
 /**
  * \ingroup group_mars_task
  * \brief Max size of context save area
  */
-#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x38000
+#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x3C000
 
 /**
  * \ingroup group_mars_task
