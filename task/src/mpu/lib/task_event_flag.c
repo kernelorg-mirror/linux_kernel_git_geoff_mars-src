@@ -35,6 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <stddef.h>
 #include <string.h>
 
 #include "config.h"
@@ -94,6 +95,13 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 
 	/* save current set bits */
 	bits = event_flag.bits;
+
+	/* signal the waiting host */
+	if (event_flag.direction != MARS_TASK_EVENT_FLAG_HOST_TO_MPU &&
+	    event_flag.direction != MARS_TASK_EVENT_FLAG_MPU_TO_MPU)
+		(*mars_task_module_syscalls->signal_host)(
+			event_flag_ea +
+			offsetof(struct mars_task_event_flag, bits));
 
 	/* search through wait list for tasks to be signalled */
 	for (i = 0; i < event_flag.wait_count; i++) {

@@ -35,6 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <stddef.h>
 #include <string.h>
 
 #include "config.h"
@@ -84,6 +85,13 @@ int mars_task_queue_clear(uint64_t queue_ea)
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)&queue);
 
+	/* signal the waiting host */
+	if (queue.count == queue.depth &&
+	    queue.direction != MARS_TASK_QUEUE_MPU_TO_HOST &&
+	    queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU)
+		(*mars_task_module_syscalls->signal_host)(
+			queue_ea + offsetof(struct mars_task_queue, count));
+
 	/* signal all waiting tasks that queue is ready for push */
 	for (i = 0; i < queue.push_wait_count; i++)
 		(*mars_task_module_syscalls->signal_send)
@@ -102,8 +110,15 @@ int mars_task_queue_clear(uint64_t queue_ea)
 	return MARS_SUCCESS;
 }
 
-static void push_update(void)
+static void push_update(uint64_t queue_ea)
 {
+	/* signal the waiting host */
+	if (queue.count == 0 &&
+	    queue.direction != MARS_TASK_QUEUE_HOST_TO_MPU &&
+	    queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU)
+		(*mars_task_module_syscalls->signal_host)(
+			queue_ea + offsetof(struct mars_task_queue, count));
+
 	/* signal waiting task that queue is ready for pop */
 	if (queue.pop_wait_count) {
 		/* signal waiting task */
@@ -198,7 +213,7 @@ static int push(uint64_t queue_ea, const void *data,
 	mars_dma_wait(tag);
 
 	/* update queue data */
-	push_update();
+	push_update(queue_ea);
 
 	mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 
@@ -230,7 +245,7 @@ int mars_task_queue_push_end(uint64_t queue_ea, uint32_t tag)
 	mars_dma_wait(tag);
 
 	/* update queue data */
-	push_update();
+	push_update(queue_ea);
 
 	mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 
@@ -248,8 +263,15 @@ int mars_task_queue_try_push_begin(uint64_t queue_ea, const void *data,
 	return push(queue_ea, data, 1, 1, tag);
 }
 
-static void pop_update(void)
+static void pop_update(uint64_t queue_ea)
 {
+	/* signal the waiting host */
+	if (queue.count == queue.depth &&
+	    queue.direction != MARS_TASK_QUEUE_MPU_TO_HOST &&
+	    queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU)
+		(*mars_task_module_syscalls->signal_host)(
+			queue_ea + offsetof(struct mars_task_queue, count));
+
 	/* signal waiting task that queue is ready for push */
 	if (queue.push_wait_count) {
 		/* signal waiting task */
@@ -344,7 +366,7 @@ static int pop(uint64_t queue_ea, void *data,
 
 	/* update queue data only if this is not a peek operation */
 	if (!peek)
-		pop_update();
+		pop_update(queue_ea);
 
 	mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 
@@ -375,7 +397,7 @@ int mars_task_queue_pop_end(uint64_t queue_ea, uint32_t tag)
 	mars_dma_wait(tag);
 
 	/* update queue data */
-	pop_update();
+	pop_update(queue_ea);
 
 	mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 

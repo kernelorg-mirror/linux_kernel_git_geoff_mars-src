@@ -58,6 +58,7 @@ struct mars_task_module_syscalls {
 			    uint8_t priority);
 	int	(*wait)(uint16_t workload_id);
 	int	(*try_wait)(uint16_t workload_id);
+	int	(*signal_host)(uint64_t watch_point_ea);
 	int	(*signal_send)(uint16_t workload_id);
 	int	(*signal_wait)(void);
 	int	(*signal_try_wait)(void);

@@ -400,6 +400,11 @@ static int task_try_wait(uint16_t workload_id)
 	return mars_module_workload_wait_reset();
 }
 
+static int task_signal_host(uint64_t watch_point_ea)
+{
+	return mars_module_host_signal_send(watch_point_ea);
+}
+
 static int task_signal_send(uint16_t workload_id)
 {
 	return mars_module_workload_signal_set(workload_id);
@@ -434,6 +439,7 @@ static struct mars_task_module_syscalls task_module_syscalls =
 	task_schedule,
 	task_wait,
 	task_try_wait,
+	task_signal_host,
 	task_signal_send,
 	task_signal_wait,
 	task_signal_try_wait
