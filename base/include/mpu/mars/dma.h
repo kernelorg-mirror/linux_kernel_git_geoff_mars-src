@@ -44,17 +44,12 @@
  * \brief <b>[MPU]</b> MARS DMA API
  */
 
-#include <assert.h>
-#include <spu_mfcio.h>
+#include <stdint.h>
 
 /** dma tag reserved for MARS */
 #define MARS_DMA_TAG			31
 /** dma tag 0~31 */
 #define MARS_DMA_TAG_MAX		31
-/** dma 16 byte alignment mask */
-#define MARS_DMA_ALIGN_MASK		0xf
-/** dma 16 byte size mask */
-#define MARS_DMA_SIZE_MASK		0xf
 /** dma single tranfer size max 16KB */
 #define MARS_DMA_SIZE_MAX		16384
 
@@ -73,14 +68,7 @@ extern "C" {
  * \return
  *	none
  */
-static inline void mars_dma_wait(uint32_t tag)
-{
-	assert(tag <= MARS_DMA_TAG_MAX);
-
-	mfc_write_tag_mask(1 << tag);
-	mfc_write_tag_update_all();
-	mfc_read_tag_status();
-}
+void mars_dma_wait(uint32_t tag);
 
 /**
  * \ingroup group_mars_core
@@ -93,12 +81,7 @@ static inline void mars_dma_wait(uint32_t tag)
  * \return
  *	none
  */
-static inline void mars_dma_sync(uint32_t tag)
-{
-	assert(tag <= MARS_DMA_TAG_MAX);
-
-	mfc_sync(tag);
-}
+void mars_dma_sync(uint32_t tag);
 
 /**
  * \ingroup group_mars_core
@@ -114,29 +97,7 @@ static inline void mars_dma_sync(uint32_t tag)
  * \return
  *	none
  */
-static inline void mars_dma_get(void *ls, uint64_t ea,
-				uint32_t size, uint32_t tag)
-{
-	assert((size == 1 || size == 2 || size == 4 || size == 8 ||
-	       (size & MARS_DMA_SIZE_MASK) == 0) &&
-	       ((uintptr_t)ls & MARS_DMA_ALIGN_MASK) ==
-	       ((uintptr_t)ea & MARS_DMA_ALIGN_MASK) &&
-	       ((uintptr_t)ea & (size - 1) & MARS_DMA_ALIGN_MASK) == 0);
-	assert(tag <= MARS_DMA_TAG_MAX);
-
-	while (size) {
-		unsigned int block_size;
-
-		block_size = (size < MARS_DMA_SIZE_MAX) ?
-			      size : MARS_DMA_SIZE_MAX;
-
-		mfc_get((volatile void *)ls, ea, block_size, tag, 0, 0);
-
-		ls += block_size;
-		ea += block_size;
-		size -= block_size;
-	}
-}
+void mars_dma_get(void *ls, uint64_t ea, uint32_t size, uint32_t tag);
 
 /**
  * \ingroup group_mars_core
@@ -150,7 +111,7 @@ static inline void mars_dma_get(void *ls, uint64_t ea,
  *	none
  */
 static inline void mars_dma_get_and_wait(void *ls, uint64_t ea,
-					uint32_t size, uint32_t tag)
+					 uint32_t size, uint32_t tag)
 {
 	mars_dma_get(ls, ea, size, tag);
 	mars_dma_wait(tag);
@@ -170,29 +131,7 @@ static inline void mars_dma_get_and_wait(void *ls, uint64_t ea,
  * \return
  *	none
  */
-static inline void mars_dma_put(const void *ls, uint64_t ea,
-				uint32_t size, uint32_t tag)
-{
-	assert((size == 1 || size == 2 || size == 4 || size == 8 ||
-	       (size & MARS_DMA_SIZE_MASK) == 0) &&
-	       ((uintptr_t)ls & MARS_DMA_ALIGN_MASK) ==
-	       ((uintptr_t)ea & MARS_DMA_ALIGN_MASK) &&
-	       ((uintptr_t)ea & (size - 1) & MARS_DMA_ALIGN_MASK) == 0);
-	assert(tag <= MARS_DMA_TAG_MAX);
-
-	while (size) {
-		unsigned int block_size;
-
-		block_size = (size < MARS_DMA_SIZE_MAX) ?
-			      size : MARS_DMA_SIZE_MAX;
-
-		mfc_put((volatile void *)ls, ea, block_size, tag, 0, 0);
-
-		ls += block_size;
-		ea += block_size;
-		size -= block_size;
-	}
-}
+void mars_dma_put(const void *ls, uint64_t ea, uint32_t size, uint32_t tag);
 
 /**
  * \ingroup group_mars_core
@@ -206,9 +145,9 @@ static inline void mars_dma_put(const void *ls, uint64_t ea,
  *	none
  */
 static inline void mars_dma_put_and_wait(const void *ls, uint64_t ea,
-					uint32_t size, uint32_t tag)
+					 uint32_t size, uint32_t tag)
 {
-	mars_dma_put(ls, ea, size, tag);
+	mars_dma_put((void *)ls, ea, size, tag);
 	mars_dma_wait(tag);
 }
 
