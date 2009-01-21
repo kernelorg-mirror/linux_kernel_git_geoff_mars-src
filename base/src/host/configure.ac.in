@@ -50,21 +50,27 @@ case "$host_os" in
      cygwin* | mingw*)
 	;;
      *)
-	AC_CHECK_HEADERS(pthread.h)
-	AC_CHECK_LIB(pthread, pthread_create)
+	AC_CHECK_HEADERS(pthread.h, [], [AC_MSG_ERROR([cannot find pthread.h])])
+	AC_CHECK_LIB(pthread, pthread_create, [],
+		[AC_MSG_ERROR([cannot find the library libpthread])])
 	;;
 esac
 
 # Platform specific checks
 case "$with_mars_platform" in
      cell)
-	AC_CHECK_LIB(spe2, spe_context_create)
+	AC_CHECK_HEADERS(libspe2.h, [],
+		[AC_MSG_ERROR([Cell/B.E. support is enabled but libspe2.h is not found])])
+	AC_CHECK_LIB(spe2, spe_context_create, [],
+		[AC_MSG_ERROR([Cell/B.E. support is enabled but the library libspe2 is not found])])
 	;;
 esac
 
 if test "x$enable_numa" = "xyes"; then
-	AC_CHECK_HEADERS(numa.h)
-	AC_CHECK_LIB(numa, numa_available)
+	AC_CHECK_HEADERS(numa.h, [],
+		[AC_MSG_ERROR(NUMA support is enabled but numa.h is not found)])
+	AC_CHECK_LIB(numa, numa_available, [],
+		[AC_MSG_ERROR(NUMA support is enabled but the library libnuma is not found)])
 fi
 
 AC_SUBST([DESTDIR])
