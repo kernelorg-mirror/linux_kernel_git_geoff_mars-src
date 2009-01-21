@@ -51,7 +51,7 @@
  * \ingroup group_mars_workload_module
  * \brief Base address of workload module
  */
-#define MARS_WORKLOAD_MODULE_BASE_ADDR		0x4000
+#define MARS_WORKLOAD_MODULE_BASE_ADDR		0x2800
 
 /**
  * \ingroup group_mars_workload_module
