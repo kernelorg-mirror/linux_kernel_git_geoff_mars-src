@@ -55,7 +55,7 @@ struct mars_task_module_syscalls {
 	void	(*exit)(void);
 	void	(*yield)(void);
 	int	(*schedule)(uint16_t workload_id, struct mars_task_args *args,
-			uint8_t priority);
+			    uint8_t priority);
 	int	(*wait)(uint16_t workload_id);
 	int	(*try_wait)(uint16_t workload_id);
 	int	(*signal_send)(uint16_t workload_id);

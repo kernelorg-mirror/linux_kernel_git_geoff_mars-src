@@ -195,20 +195,14 @@ static void __attribute__((noinline)) registers_restore(void)
 	);
 }
 
-static void __attribute__((noinline)) context_save(void)
+static void process_context_save_list(int save)
 {
 	int i, offset = 0;
 
-	/* save registers state */
-	registers_save();
-
-	/* save workload stack pointer */
-	task->stack = (uint32_t)_task_stack;
-
-	/* get context save unit list */
 	mars_dma_get_and_wait(list, task->context_save_unit_ea,
-		MARS_TASK_CONTEXT_SAVE_UNIT_SIZE *
-		MARS_TASK_CONTEXT_SAVE_UNIT_MAX, MARS_DMA_TAG);
+			      MARS_TASK_CONTEXT_SAVE_UNIT_SIZE *
+			      MARS_TASK_CONTEXT_SAVE_UNIT_MAX,
+			      MARS_DMA_TAG);
 
 	/* loop through save unit list */
 	for (i = 0; i < MARS_TASK_CONTEXT_SAVE_UNIT_MAX; i++) {
@@ -216,10 +210,18 @@ static void __attribute__((noinline)) context_save(void)
 		if (!list[i].size)
 			break;
 
-		/* request dma put of the context save unit specified */
-		mars_dma_put((void *)(MARS_TASK_BASE_ADDR + list[i].addr),
-			task->context_save_area_ea + offset,
-			list[i].size, MARS_DMA_TAG);
+		/* save or restore context save unit specified */
+		if (save) {
+			mars_dma_put(
+				(void *)(MARS_TASK_BASE_ADDR + list[i].addr),
+				task->context_save_area_ea + offset,
+				list[i].size, MARS_DMA_TAG);
+		} else {
+			mars_dma_get(
+				(void *)(MARS_TASK_BASE_ADDR + list[i].addr),
+				task->context_save_area_ea + offset,
+				list[i].size, MARS_DMA_TAG);
+		}
 
 		offset += list[i].size;
 	}
@@ -228,31 +230,20 @@ static void __attribute__((noinline)) context_save(void)
 	mars_dma_wait(MARS_DMA_TAG);
 }
 
+static void __attribute__((noinline)) context_save(void)
+{
+	/* save registers state */
+	registers_save();
+
+	/* save workload stack pointer */
+	task->stack = (uint32_t)_task_stack;
+
+	process_context_save_list(1);
+}
+
 static void __attribute__((noinline)) context_restore(void)
 {
-	int i, offset = 0;
-
-	/* get save context save unit list */
-	mars_dma_get_and_wait(list, task->context_save_unit_ea,
-		MARS_TASK_CONTEXT_SAVE_UNIT_SIZE *
-		MARS_TASK_CONTEXT_SAVE_UNIT_MAX, MARS_DMA_TAG);
-
-	/* loop through save unit list */
-	for (i = 0; i < MARS_TASK_CONTEXT_SAVE_UNIT_MAX; i++) {
-		/* list terminator so exit loop */
-		if (!list[i].size)
-			break;
-
-		/* request dma get of the context save unit specified */
-		mars_dma_get((void *)(MARS_TASK_BASE_ADDR + list[i].addr),
-			task->context_save_area_ea + offset,
-			list[i].size, MARS_DMA_TAG);
-
-		offset += list[i].size;
-	}
-
-	/* wait for all dmas to complete */
-	mars_dma_wait(MARS_DMA_TAG);
+	process_context_save_list(0);
 
 	/* restore workload stack pointer */
 	_task_stack = (void *)task->stack;
@@ -327,14 +318,14 @@ static void task_yield(void)
 }
 
 static int task_schedule(uint16_t workload_id, struct mars_task_args *args,
-	uint8_t priority)
+			 uint8_t priority)
 {
 	int ret;
 	struct mars_task_context *schedule_task;
 	struct mars_workload_context *schedule_workload;
 
 	ret = mars_module_workload_schedule_begin(workload_id, priority,
-		&schedule_workload);
+						  &schedule_workload);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
@@ -345,7 +336,7 @@ static int task_schedule(uint16_t workload_id, struct mars_task_args *args,
 	schedule_task->stack = 0;
 	if (args)
 		memcpy(&schedule_task->args, args,
-			sizeof(struct mars_task_args));
+		       sizeof(struct mars_task_args));
 
 	/* end process to schedule the workload in the workload queue */
 	ret = mars_module_workload_schedule_end(workload_id);
