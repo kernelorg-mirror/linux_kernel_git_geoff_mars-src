@@ -43,21 +43,32 @@
 #define MARS_KERNEL_STATUS_BUSY			0x0
 #define MARS_KERNEL_STATUS_IDLE			0x1
 #define MARS_KERNEL_STATUS_EXIT			0x2
+
 #define MARS_KERNEL_TICKS_FLAG_SYNC_BEGIN	0x1
 #define MARS_KERNEL_TICKS_FLAG_SYNC_END		0x2
+
 #define MARS_KERNEL_PARAMS_ALIGN		128
 #define MARS_KERNEL_PARAMS_SIZE			128
 
 /* mars kernel syscalls */
 struct mars_kernel_syscalls {
-	void				   (*module_exit)(uint8_t state);
-	uint32_t			   (*get_ticks)(void);
-	uint64_t			   (*get_mars_context_ea)(void);
-	uint32_t			   (*get_kernel_id)(void);
-	uint16_t			   (*get_workload_id)(void);
-	struct mars_workload_context *     (*get_workload)(void);
-	struct mars_workload_queue_header *(*get_workload_queue_header)(void);
-	struct mars_workload_queue_block * (*get_workload_queue_block)(void);
+	uint32_t			(*get_ticks)(void);
+	uint64_t			(*get_mars_context_ea)(void);
+	uint32_t			(*get_kernel_id)(void);
+	uint16_t			(*get_workload_id)(void);
+	struct mars_workload_context *	(*get_workload)(void);
+	struct mars_workload_context *	(*get_workload_by_id)(uint16_t id);
+
+	int	(*workload_query)(uint16_t id, int query);
+	int	(*workload_wait_set)(uint16_t id);
+	int	(*workload_wait_reset)(void);
+	int	(*workload_signal_set)(uint16_t id);
+	int	(*workload_signal_reset)(void);
+	int	(*workload_schedule_begin)(uint16_t id, uint8_t priority,
+				struct mars_workload_context **workload);
+	int	(*workload_schedule_end)(uint16_t id);
+	int	(*workload_schedule_cancel)(uint16_t id);
+	void	(*exit)(uint8_t state);
 };
 
 /* mars kernel ticks */
