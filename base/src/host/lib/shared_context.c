@@ -48,7 +48,7 @@
 struct mars_numa_shared_context
 {
 	struct mars_context *mars;
-	nodemask_t mask;
+	numa_bitmask_t mask;
 };
 
 static int num_numa_shared_contexts;
@@ -58,7 +58,8 @@ static struct mars_numa_shared_context
 static struct mars_context *numa_shared_context_get(void)
 {
 	int i;
-	nodemask_t mask;
+	numa_bitmask_t mask;
+	struct mars_context *mars = NULL;
 
 	if (num_numa_shared_contexts == 0)
 		return NULL;
@@ -67,12 +68,14 @@ static struct mars_context *numa_shared_context_get(void)
 	for (i = 0; i < MARS_SHARED_CONTEXT_MAX; i++) {
 		struct mars_numa_shared_context *entry =
 			&numa_shared_context_map[i];
-		if (entry->mars && nodemask_equal(&mask, &entry->mask)) {
-			return entry->mars;
+		if (entry->mars && numa_bitmask_equal(mask, entry->mask)) {
+			mars = entry->mars;
+			break;
 		}
 	}
+	numa_bitmask_free(mask);
 
-	return NULL;
+	return mars;
 }
 
 static int numa_shared_context_register(struct mars_context *mars)
@@ -104,6 +107,7 @@ static int numa_shared_context_unregister(struct mars_context *mars)
 		struct mars_numa_shared_context *entry =
 			&numa_shared_context_map[i];
 		if (entry->mars == mars) {
+			numa_bitmask_free(entry->mask);
 			entry->mars = NULL;
 			num_numa_shared_contexts--;
 			return MARS_SUCCESS;

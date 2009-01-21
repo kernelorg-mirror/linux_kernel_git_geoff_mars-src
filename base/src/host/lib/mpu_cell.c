@@ -52,22 +52,25 @@ static int numa_mpu_max(void)
 {
 	int i;
 	int max_node = numa_max_node();
-	nodemask_t mask = numa_get_run_node_mask();
+	numa_bitmask_t mask = numa_get_run_node_mask();
 	int num = 0;
 
 	for (i = 0; i <= max_node; i++) {
 		int ret;
-		if (nodemask_isset(&mask, i)) {
+		if (numa_bitmask_isbitset(mask, i)) {
 			/* this call assumes assignment of
 			 * each node number is identical
 			 * between numa API and libspe.
 			 */
 			ret = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, i);
-			if (ret < 0)
-				return ret;
+			if (ret < 0) {
+				num = ret;
+				break;
+			}
 			num += ret;
 		}
 	}
+	numa_bitmask_free(mask);
 
 	return num;
 }

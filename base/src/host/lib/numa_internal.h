@@ -40,7 +40,34 @@
 
 #ifdef MARS_ENABLE_NUMA
 #include <numa.h>
-#endif
+
+#if !defined(LIBNUMA_API_VERSION) || (LIBNUMA_API_VERSION <= 1)
+
+typedef nodemask_t numa_bitmask_t;
+
+static inline int numa_bitmask_isbitset(nodemask_t mask, unsigned int n)
+{
+	return nodemask_isset(&mask, n);
+}
+
+static inline int numa_bitmask_equal(nodemask_t a, nodemask_t b)
+{
+	return nodemask_equal(&a, &b);
+}
+
+static inline void numa_bitmask_free(nodemask_t mask)
+{
+	(void)mask;
+	/* do nothing */
+}
+
+#else /* LIBNUMA_API_VERSION >= 2 */
+
+typedef struct bitmask *numa_bitmask_t;
+
+#endif /* LIBNUMA_API_VERSION >= 2 */
+
+#endif /* MARS_ENABLE_NUMA */
 
 static inline int mars_numa_enabled(void)
 {
