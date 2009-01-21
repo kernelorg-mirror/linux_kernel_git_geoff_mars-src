@@ -47,7 +47,7 @@ MPU_LDFLAGS = \
 	$(MPU_LIB_LDFLAGS) $(EXTRA_MPU_LDFLAGS)
 MPU_TASK_LDFLAGS = \
 	$(MPU_LDFLAGS) \
-	-Wl,-N -Wl,--section-start,.init=0x8000
+	-Wl,-N -Wl,--section-start,.init=0x4000
 
 OPT_CFLAGS = -O3
 DEFS_CFLAGS = -DMARS_TEST_NAME=\"$(test)\"
