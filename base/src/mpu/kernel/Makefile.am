@@ -44,10 +44,12 @@ if DEBUG
  extra_cppflags += "-DDEBUG"
  # debug kernel is 64K
  extra_ldflags += -Wl,--defsym=__stack=0x0fff0
+ CFLAGS += -O0
 else
  extra_cppflags += "-DNDEBUG"
  # release kernel is 16K
  extra_ldflags += -Wl,--defsym=__stack=0x03ff0
+ CFLAGS += -Os
 endif
 
 if MARS_PLATFORM_CELL

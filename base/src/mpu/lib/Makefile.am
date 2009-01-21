@@ -42,8 +42,10 @@ extra_ldflags =
 
 if DEBUG
  extra_cppflags += "-DDEBUG"
+ CFLAGS += -O0
 else
  extra_cppflags += "-DNDEBUG"
+ CFLAGS += -Os
 endif
 
 if MARS_PLATFORM_CELL
