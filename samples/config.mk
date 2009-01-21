@@ -36,13 +36,13 @@ SPU_LDFLAGS = -lmars_base -Wl,-N -Wl,-gc-sections
 
 SPU_WM_CFLAGS = $(SPU_CFLAGS)
 SPU_WM_LDFLAGS = \
-	-Wl,--defsym=__stack=0x7ff0 \
-	-Wl,--section-start,.init=0x4000 \
+	-Wl,--defsym=__stack=0x3ff0 \
+	-Wl,--section-start,.init=0x2800 \
 	-Wl,--entry,mars_module_entry -Wl,-u,mars_module_entry \
 	$(SPU_LDFLAGS)
 
 SPU_TASK_CFLAGS = $(SPU_CFLAGS)
 SPU_TASK_LDFLAGS = \
 	-lmars_task \
-	-Wl,--section-start,.init=0x8000 \
+	-Wl,--section-start,.init=0x4000 \
 	$(SPU_LDFLAGS)
