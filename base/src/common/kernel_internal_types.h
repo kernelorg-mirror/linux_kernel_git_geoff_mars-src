@@ -50,6 +50,8 @@
 #define MARS_KERNEL_PARAMS_ALIGN		128
 #define MARS_KERNEL_PARAMS_SIZE			128
 
+#define MARS_KERNEL_DMA_TAG			31
+
 /* mars kernel syscalls */
 struct mars_kernel_syscalls {
 	uint32_t			(*get_ticks)(void);
