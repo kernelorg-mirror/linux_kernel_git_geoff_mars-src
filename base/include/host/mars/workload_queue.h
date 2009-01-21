@@ -84,8 +84,8 @@ int mars_workload_queue_exit(struct mars_context *mars);
  * \n	MARS_ERROR_LIMIT	- workload queue is full
  */
 int mars_workload_queue_add_begin(struct mars_context *mars,
-				uint16_t *id,
-				uint64_t *workload_ea);
+				  uint16_t *id,
+				  uint64_t *workload_ea);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -126,7 +126,7 @@ int mars_workload_queue_add_end(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- workload adding not started
  */
 int mars_workload_queue_add_cancel(struct mars_context *mars,
-				uint16_t id);
+				   uint16_t id);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -156,8 +156,8 @@ int mars_workload_queue_add_cancel(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- specified workload not added or finished
  */
 int mars_workload_queue_remove_begin(struct mars_context *mars,
-				uint16_t id,
-				uint64_t *workload_ea);
+				     uint16_t id,
+				     uint64_t *workload_ea);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -177,7 +177,7 @@ int mars_workload_queue_remove_begin(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- workload removing not started
  */
 int mars_workload_queue_remove_end(struct mars_context *mars,
-				uint16_t id);
+				   uint16_t id);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -196,7 +196,7 @@ int mars_workload_queue_remove_end(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- workload removing not started
  */
 int mars_workload_queue_remove_cancel(struct mars_context *mars,
-				uint16_t id);
+				      uint16_t id);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -226,8 +226,8 @@ int mars_workload_queue_remove_cancel(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- specified workload not added or finished
  */
 int mars_workload_queue_schedule_begin(struct mars_context *mars,
-				uint16_t id, uint8_t priority,
-				uint64_t *workload_ea);
+				       uint16_t id, uint8_t priority,
+				       uint64_t *workload_ea);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -248,7 +248,7 @@ int mars_workload_queue_schedule_begin(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- workload scheduling not started
  */
 int mars_workload_queue_schedule_end(struct mars_context *mars,
-				uint16_t id);
+				     uint16_t id);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -268,7 +268,7 @@ int mars_workload_queue_schedule_end(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- workload scheduling not started
  */
 int mars_workload_queue_schedule_cancel(struct mars_context *mars,
-				uint16_t id);
+					uint16_t id);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -288,8 +288,8 @@ int mars_workload_queue_schedule_cancel(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- invalid workload specified
  */
 int mars_workload_queue_wait(struct mars_context *mars,
-				uint16_t id,
-				uint64_t *workload_ea);
+			     uint16_t id,
+			     uint64_t *workload_ea);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -311,8 +311,8 @@ int mars_workload_queue_wait(struct mars_context *mars,
  * \n	MARS_ERROR_BUSY		- workload has not yet finished
  */
 int mars_workload_queue_try_wait(struct mars_context *mars,
-				uint16_t id,
-				uint64_t *workload_ea);
+				 uint16_t id,
+				 uint64_t *workload_ea);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -329,7 +329,7 @@ int mars_workload_queue_try_wait(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- invalid workload specified
  */
 int mars_workload_queue_signal_send(struct mars_context *mars,
-				uint16_t id);
+				    uint16_t id);
 
 #if defined(__cplusplus)
 }
