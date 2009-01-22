@@ -53,18 +53,22 @@ all: build
 build: html
 
 html: $(DOXY_CONFIG)
-	# Create build dir
+# Create build dir
 	@mkdir -p $(DOXY_PACKAGE) $(DOXY_HTML_DIR)
 
-	# Copy license file
+# Copy license file
 	@cp -a $(DOXY_SRC_DIR)/$(DOXY_LICENSE) $(DOXY_PACKAGE)
 
-	# Convert SVG images to PNG images
+# Convert SVG images to PNG images
 	@for img in $(DOXY_SRC_IMAGES); \
 		do $(RSVG_CONVERT) -f png -o $$img.png $$img.svg || exit 1; \
 	done
 
+# Process doxygen
 	@doxygen $(DOXY_CONFIG)
+
+# Remove generated files
+	@rm -rf $(DOXY_CONFIG) $(DOXY_SRC_DIR)/*.png
 
 $(DOXY_CONFIG): $(DOXY_CONFIG).in
 	@sed \
