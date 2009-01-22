@@ -492,27 +492,27 @@
        style="text-align:center;line-height:100%;writing-mode:lr-tb;text-anchor:middle"
        id="tspan13755">General State Diagram</tspan></text>
   <path
-     d="M 242.86104,142.39694 C 326.99978,103.35467 326.99978,103.35467 326.99978,103.35467"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.82528055;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-     id="path3365" />
+     d="M 188.69779,50.193715 L 188.69779,114.95623"
+     style="fill:none;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none"
+     id="path2344" />
   <path
-     d="M 349.15141,113.94441 C 264.46253,153.60714 264.46253,153.60714 264.46253,153.60714"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.87901223;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-     id="path4363" />
+     d="M 188.69779,220.21948 L 188.69779,284.982"
+     style="fill:none;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none"
+     id="path4326" />
   <path
-     d="M 189.48403,59.239899 C 189.48403,117.56762 189.48403,117.56762 189.48403,117.56762"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:1.8821559;stroke-linecap:butt;stroke-linejoin:miter;marker-start:none;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-     id="path4365" />
+     d="M 242.15944,141.74666 L 325.14414,101.98413"
+     style="fill:none;stroke:#161413;stroke-width:2.06314826;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none"
+     id="path4328" />
   <path
-     d="M 189.48403,219.36118 C 189.48403,275.18428 189.48403,275.18428 189.48403,275.18428"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-     id="path4367" />
+     d="M 354.41666,115.79049 L 266.09262,158.39092"
+     style="fill:none;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none"
+     id="path5320" />
   <path
-     d="M 345.29765,226.5753 C 263.79162,194.00978 263.79162,194.00978 263.79162,194.00978"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-     id="path4371" />
+     d="M 339.86259,231.26967 L 263.32366,196.11166"
+     style="fill:none;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none"
+     id="path5322" />
   <path
-     d="M 396.26536,126.5456 C 396.26536,201.30238 396.26536,201.30238 396.26536,201.30238"
-     style="fill:none;fill-rule:evenodd;stroke:#000000;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none;stroke-opacity:1"
-     id="path4375" />
+     d="M 398.62408,124.94099 L 398.62408,201.41709"
+     style="fill:none;stroke:#161413;stroke-width:2;stroke-linecap:butt;stroke-linejoin:miter;marker-end:url(#Triangle);stroke-miterlimit:4;stroke-dasharray:none"
+     id="path5324" />
 </svg>
