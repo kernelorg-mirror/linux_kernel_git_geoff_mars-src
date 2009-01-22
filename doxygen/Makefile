@@ -53,21 +53,21 @@ all: build
 build: html
 
 html: $(DOXY_CONFIG)
-# Create build dir
-	mkdir -p $(DOXY_PACKAGE) $(DOXY_HTML_DIR)
+	# Create build dir
+	@mkdir -p $(DOXY_PACKAGE) $(DOXY_HTML_DIR)
 
-# Copy license file
-	cp -a $(DOXY_SRC_DIR)/$(DOXY_LICENSE) $(DOXY_PACKAGE)
+	# Copy license file
+	@cp -a $(DOXY_SRC_DIR)/$(DOXY_LICENSE) $(DOXY_PACKAGE)
 
-# Convert SVG images to PNG images
-#	@for img in $(DOXY_SRC_IMAGES); \
-#		do $(RSVG_CONVERT) -f png -o $$img.png $$img.svg || exit 1; \
-#	done
+	# Convert SVG images to PNG images
+	@for img in $(DOXY_SRC_IMAGES); \
+		do $(RSVG_CONVERT) -f png -o $$img.png $$img.svg || exit 1; \
+	done
 
-	doxygen $(DOXY_CONFIG)
+	@doxygen $(DOXY_CONFIG)
 
 $(DOXY_CONFIG): $(DOXY_CONFIG).in
-	sed \
+	@sed \
 		-e s,@MARS_BASE_DIR@,$(MARS_BASE_DIR),g \
 		-e s,@MARS_TASK_DIR@,$(MARS_TASK_DIR),g \
 		-e s,@DOXY_SRC_DIR@,$(DOXY_SRC_DIR),g \
@@ -83,12 +83,12 @@ install: install-data
 install-data: install-html
 
 install-html: build
-	mkdir -p $(DESTDIR)$(htmldir)
-	cp -a $(DOXY_PACKAGE)/* $(DESTDIR)$(htmldir)
+	@mkdir -p $(DESTDIR)$(htmldir)
+	@cp -a $(DOXY_PACKAGE)/* $(DESTDIR)$(htmldir)
 
 clean:
 	@rm -rf $(DOXY_PACKAGE) $(DOXY_CONFIG)
-#	$(DOXY_SRC_DIR)/*.png
+	@rm -rf $(DOXY_SRC_DIR)/*.png
 
 docs: html
 
@@ -98,17 +98,17 @@ docs-dist: rebuild
 
 dist:
 	$(MAKE) distdir=$(PACKAGE) distdir
-	tar cvzf $(PACKAGE).tar.gz $(PACKAGE)
-	rm -rf $(PACKAGE)
+	@tar cvzf $(PACKAGE).tar.gz $(PACKAGE)
+	@rm -rf $(PACKAGE)
 
 distdir: distclean
-	mkdir -p $(distdir)
-	cp -rf src Makefile COPYING README $(distdir)
-	rm -f `find  $(distdir) -name '.gitignore'`
+	@mkdir -p $(distdir)
+	@cp -rf src Makefile COPYING README $(distdir)
+	@rm -f `find  $(distdir) -name '.gitignore'`
 
 distclean: clean
-	rm -rf $(DOXY_PACKAGE).tar.gz $(DOXY_PACKAGE)
-	rm -rf $(PACKAGE).tar.gz $(PACKAGE)
+	@rm -rf $(DOXY_PACKAGE).tar.gz $(DOXY_PACKAGE)
+	@rm -rf $(PACKAGE).tar.gz $(PACKAGE)
 
 mostlyclean: clean
 
