@@ -696,7 +696,7 @@ static void get_params(uint64_t kernel_params_ea)
 
 		/* host set the sync end flag so finish */
 		if (kernel_params.kernel_ticks.flag ==
-			MARS_KERNEL_TICKS_FLAG_SYNC_END)
+		    MARS_KERNEL_TICKS_FLAG_SYNC_END)
 			break;
 
 		spu_read_event_status();
@@ -717,7 +717,7 @@ static void get_params(uint64_t kernel_params_ea)
 }
 
 int main(unsigned long long mpu_context_id,
-	unsigned long long kernel_params_ea)
+	 unsigned long long kernel_params_ea)
 {
 	(void)mpu_context_id;
 
