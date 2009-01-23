@@ -78,7 +78,6 @@ int mars_ea_cond_wait(uint64_t watch_point_ea,
 		      int (*test_cond)(uint32_t , void *),
 		      void *test_cond_param)
 {
-	int i = 0;
 	int ret;
 
 	while (1) {
