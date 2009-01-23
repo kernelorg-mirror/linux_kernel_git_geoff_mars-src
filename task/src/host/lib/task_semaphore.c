@@ -48,8 +48,8 @@
 #include "task_semaphore_internal_types.h"
 
 int mars_task_semaphore_create(struct mars_context *mars,
-				uint64_t *semaphore_ea_ret,
-				int32_t count)
+			       uint64_t *semaphore_ea_ret,
+			       int32_t count)
 {
 	struct mars_task_semaphore *semaphore;
 	uint64_t semaphore_ea;
@@ -61,14 +61,15 @@ int mars_task_semaphore_create(struct mars_context *mars,
 		return MARS_ERROR_NULL;
 
 	/* allocate semaphore instance */
-	semaphore_ea = mars_ea_memalign(
-		MARS_TASK_SEMAPHORE_ALIGN, MARS_TASK_SEMAPHORE_SIZE);
+	semaphore_ea = mars_ea_memalign(MARS_TASK_SEMAPHORE_ALIGN,
+					MARS_TASK_SEMAPHORE_SIZE);
 	if (!semaphore_ea)
 		return MARS_ERROR_MEMORY;
 
 	/* prepare work area for initialization */
 	semaphore = mars_ea_work_area_get(semaphore_ea,
-		MARS_TASK_SEMAPHORE_ALIGN, MARS_TASK_SEMAPHORE_SIZE);
+					  MARS_TASK_SEMAPHORE_ALIGN,
+					  MARS_TASK_SEMAPHORE_SIZE);
 
 	/* initialize semaphore instance */
 	semaphore->mars_context_ea = mars_ptr_to_ea(mars);

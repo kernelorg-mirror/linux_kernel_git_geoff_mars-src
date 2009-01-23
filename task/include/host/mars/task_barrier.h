@@ -78,8 +78,8 @@ extern "C" {
  * \n	MARS_ERROR_PARAMS	- total is 0 or exceeds allowed limit
  */
 int mars_task_barrier_create(struct mars_context *mars,
-				uint64_t *barrier_ea,
-				uint32_t total);
+			     uint64_t *barrier_ea,
+			     uint32_t total);
 
 /**
  * \ingroup group_mars_task_barrier

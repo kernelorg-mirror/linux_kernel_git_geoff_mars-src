@@ -46,8 +46,8 @@
 #include "task_barrier_internal_types.h"
 
 int mars_task_barrier_create(struct mars_context *mars,
-				uint64_t *barrier_ea_ret,
-				uint32_t total)
+			     uint64_t *barrier_ea_ret,
+			     uint32_t total)
 {
 	struct mars_task_barrier *barrier;
 	uint64_t barrier_ea;
@@ -61,14 +61,15 @@ int mars_task_barrier_create(struct mars_context *mars,
 		return MARS_ERROR_PARAMS;
 
 	/* allocate barrier instance */
-	barrier_ea = mars_ea_memalign(
-		MARS_TASK_BARRIER_ALIGN, MARS_TASK_BARRIER_SIZE);
+	barrier_ea = mars_ea_memalign(MARS_TASK_BARRIER_ALIGN,
+				      MARS_TASK_BARRIER_SIZE);
 	if (!barrier_ea)
 		return MARS_ERROR_MEMORY;
 
 	/* prepare work area for initialization */
 	barrier = mars_ea_work_area_get(barrier_ea,
-		MARS_TASK_BARRIER_ALIGN, MARS_TASK_BARRIER_SIZE);
+					MARS_TASK_BARRIER_ALIGN,
+					MARS_TASK_BARRIER_SIZE);
 
 	/* initialize barrier instance on work area */
 	barrier->mars_context_ea = mars_ptr_to_ea(mars);

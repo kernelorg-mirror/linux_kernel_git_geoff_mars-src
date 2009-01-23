@@ -74,14 +74,14 @@ static int notify(uint64_t barrier_ea, int try)
 		/* only try so return busy */
 		if (try) {
 			mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier);
+					      (struct mars_mutex *)&barrier);
 			return MARS_ERROR_BUSY;
 		}
 
 		/* check if barrier notify wait limit reached */
 		if (barrier.notify_wait_count == barrier.total) {
 			mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier);
+					      (struct mars_mutex *)&barrier);
 			return MARS_ERROR_LIMIT;
 		}
 
@@ -151,14 +151,14 @@ static int wait(uint64_t barrier_ea, int try)
 		/* only try so return busy */
 		if (try) {
 			mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier);
+					      (struct mars_mutex *)&barrier);
 			return MARS_ERROR_BUSY;
 		}
 
 		/* check if barrier wait limit reached */
 		if (barrier.wait_count == barrier.total) {
 			mars_mutex_unlock_put(barrier_ea,
-				(struct mars_mutex *)&barrier);
+					      (struct mars_mutex *)&barrier);
 			return MARS_ERROR_LIMIT;
 		}
 
@@ -167,7 +167,7 @@ static int wait(uint64_t barrier_ea, int try)
 		barrier.wait_count++;
 
 		mars_mutex_unlock_put(barrier_ea,
-			(struct mars_mutex *)&barrier);
+				      (struct mars_mutex *)&barrier);
 
 		/* wait for signal */
 		(*mars_task_module_syscalls->signal_wait)();

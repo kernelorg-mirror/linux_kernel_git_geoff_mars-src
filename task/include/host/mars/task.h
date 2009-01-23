@@ -129,10 +129,10 @@ extern "C" {
  * \n	MARS_ERROR_LIMIT	- task queue is currently full
  */
 int mars_task_create(struct mars_context *mars,
-		struct mars_task_id *id,
-		const char *name,
-		const void *elf_image,
-		const struct mars_task_context_save_unit *save_units);
+		     struct mars_task_id *id,
+		     const char *name,
+		     const void *elf_image,
+		     const struct mars_task_context_save_unit *save_units);
 
 /**
  * \ingroup group_mars_task
@@ -159,7 +159,7 @@ int mars_task_destroy(struct mars_task_id *id);
  * \ingroup group_mars_task
  */
 int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
-			uint8_t priority);
+		       uint8_t priority);
 
 /**
  * \ingroup group_mars_task

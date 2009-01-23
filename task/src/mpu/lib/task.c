@@ -48,7 +48,7 @@
 const struct mars_task_module_syscalls *mars_task_module_syscalls;
 
 int main(const struct mars_task_args *args,
-	const struct mars_task_module_syscalls *module_syscalls)
+	 const struct mars_task_module_syscalls *module_syscalls)
 {
 	struct mars_task_context *task;
 
@@ -98,7 +98,7 @@ int mars_task_yield(void)
 }
 
 int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
-			uint8_t priority)
+		       uint8_t priority)
 {
 	/* check function params */
 	if (!id)

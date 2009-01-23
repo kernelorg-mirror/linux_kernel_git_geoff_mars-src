@@ -127,7 +127,8 @@ static void push_update(uint64_t queue_ea)
 
 		/* flush id from pop wait list */
 		queue.pop_wait_count--;
-		memmove(&queue.pop_wait_id[0], &queue.pop_wait_id[1],
+		memmove(&queue.pop_wait_id[0],
+			&queue.pop_wait_id[1],
 			sizeof(uint16_t) * queue.pop_wait_count);
 	}
 
@@ -168,7 +169,7 @@ static int push(uint64_t queue_ea, const void *data,
 
 	/* check for valid direction */
 	if (queue.direction != MARS_TASK_QUEUE_MPU_TO_HOST &&
-		queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU) {
+	    queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU) {
 		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 		return MARS_ERROR_STATE;
 	}
@@ -178,14 +179,14 @@ static int push(uint64_t queue_ea, const void *data,
 		/* only try so return busy */
 		if (try) {
 			mars_mutex_unlock_put(queue_ea,
-				(struct mars_mutex *)&queue);
+					      (struct mars_mutex *)&queue);
 			return MARS_ERROR_BUSY;
 		}
 
 		/* check if push wait list full */
 		if (queue.push_wait_count == MARS_TASK_QUEUE_WAIT_MAX) {
 			mars_mutex_unlock_put(queue_ea,
-				(struct mars_mutex *)&queue);
+					      (struct mars_mutex *)&queue);
 			return MARS_ERROR_LIMIT;
 		}
 
@@ -226,7 +227,7 @@ int mars_task_queue_push(uint64_t queue_ea, const void *data)
 }
 
 int mars_task_queue_push_begin(uint64_t queue_ea, const void *data,
-				uint32_t tag)
+			       uint32_t tag)
 {
 	return push(queue_ea, data, 0, 1, tag);
 }
@@ -258,7 +259,7 @@ int mars_task_queue_try_push(uint64_t queue_ea, const void *data)
 }
 
 int mars_task_queue_try_push_begin(uint64_t queue_ea, const void *data,
-				uint32_t tag)
+				   uint32_t tag)
 {
 	return push(queue_ea, data, 1, 1, tag);
 }
@@ -280,7 +281,8 @@ static void pop_update(uint64_t queue_ea)
 
 		/* flush id from push wait list */
 		queue.push_wait_count--;
-		memmove(&queue.push_wait_id[0], &queue.push_wait_id[1],
+		memmove(&queue.push_wait_id[0],
+			&queue.push_wait_id[1],
 			sizeof(uint16_t) * queue.push_wait_count);
 	}
 
@@ -296,7 +298,7 @@ static void pop_update(uint64_t queue_ea)
 }
 
 static int pop(uint64_t queue_ea, void *data,
-		int peek, int try, int begin, uint32_t tag)
+	       int peek, int try, int begin, uint32_t tag)
 {
 	struct mars_task_context *task;
 
@@ -321,7 +323,7 @@ static int pop(uint64_t queue_ea, void *data,
 
 	/* check for valid direction */
 	if (queue.direction != MARS_TASK_QUEUE_HOST_TO_MPU &&
-		queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU) {
+	    queue.direction != MARS_TASK_QUEUE_MPU_TO_MPU) {
 		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
 		return MARS_ERROR_STATE;
 	}
@@ -331,14 +333,14 @@ static int pop(uint64_t queue_ea, void *data,
 		/* only try so return busy */
 		if (try) {
 			mars_mutex_unlock_put(queue_ea,
-				(struct mars_mutex *)&queue);
+					      (struct mars_mutex *)&queue);
 			return MARS_ERROR_BUSY;
 		}
 
 		/* check if pop wait list full */
 		if (queue.pop_wait_count == MARS_TASK_QUEUE_WAIT_MAX) {
 			mars_mutex_unlock_put(queue_ea,
-				(struct mars_mutex *)&queue);
+					      (struct mars_mutex *)&queue);
 			return MARS_ERROR_LIMIT;
 		}
 

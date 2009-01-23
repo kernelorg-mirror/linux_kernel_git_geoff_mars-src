@@ -53,7 +53,7 @@
 static inline uint64_t event_flag_bits_ea(uint64_t event_flag_ea)
 {
 	return event_flag_ea +
-		offsetof(struct mars_task_event_flag, bits);
+	       offsetof(struct mars_task_event_flag, bits);
 }
 
 int mars_task_event_flag_create(struct mars_context *mars,
@@ -78,14 +78,15 @@ int mars_task_event_flag_create(struct mars_context *mars,
 		return MARS_ERROR_PARAMS;
 
 	/* allocate event flag instance */
-	event_flag_ea = mars_ea_memalign(
-		MARS_TASK_EVENT_FLAG_ALIGN, MARS_TASK_EVENT_FLAG_SIZE);
+	event_flag_ea = mars_ea_memalign(MARS_TASK_EVENT_FLAG_ALIGN,
+					 MARS_TASK_EVENT_FLAG_SIZE);
 	if (!event_flag_ea)
 		return MARS_ERROR_MEMORY;
 
 	/* prepare work area for initialization */
 	event_flag = mars_ea_work_area_get(event_flag_ea,
-		MARS_TASK_EVENT_FLAG_ALIGN, MARS_TASK_EVENT_FLAG_SIZE);
+					   MARS_TASK_EVENT_FLAG_ALIGN,
+					   MARS_TASK_EVENT_FLAG_SIZE);
 
 	/* intialize event flag instance on work area */
 	event_flag->mars_context_ea = mars_ptr_to_ea(mars);
@@ -151,7 +152,8 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 
 	/* prepare work area */
 	event_flag = mars_ea_work_area_get(event_flag_ea,
-		MARS_TASK_EVENT_FLAG_ALIGN, MARS_TASK_EVENT_FLAG_SIZE);
+					   MARS_TASK_EVENT_FLAG_ALIGN,
+					   MARS_TASK_EVENT_FLAG_SIZE);
 
 	/* get event flag from EA */
 	mars_mutex_lock_get(event_flag_ea, (struct mars_mutex *)event_flag);
@@ -183,14 +185,14 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 			break;
 		case MARS_TASK_EVENT_FLAG_MASK_AND:
 			if ((bits & event_flag->wait_mask[i]) !=
-				event_flag->wait_mask[i])
+			    event_flag->wait_mask[i])
 				continue;
 			break;
 		}
 
 		/* signal the task to go to ready state */
 		ret = mars_workload_queue_signal_send(mars,
-			event_flag->wait_id[i]);
+						      event_flag->wait_id[i]);
 		if (ret != MARS_SUCCESS)
 			goto end;
 
@@ -243,7 +245,8 @@ static int wait(uint64_t event_flag_ea,
 
 	/* prepare work area */
 	event_flag = mars_ea_work_area_get(event_flag_ea,
-		MARS_TASK_EVENT_FLAG_ALIGN, MARS_TASK_EVENT_FLAG_SIZE);
+					   MARS_TASK_EVENT_FLAG_ALIGN,
+					   MARS_TASK_EVENT_FLAG_SIZE);
 
 	/* get event flag from EA */
 	mars_mutex_lock_get(event_flag_ea, (struct mars_mutex *)event_flag);
@@ -315,15 +318,15 @@ end:
 }
 
 int mars_task_event_flag_wait(uint64_t event_flag_ea,
-				uint32_t mask, uint8_t mask_mode,
-				uint32_t *bits)
+			      uint32_t mask, uint8_t mask_mode,
+			      uint32_t *bits)
 {
 	return wait(event_flag_ea, mask, mask_mode, bits, 0);
 }
 
 int mars_task_event_flag_try_wait(uint64_t event_flag_ea,
-				uint32_t mask, uint8_t mask_mode,
-				uint32_t *bits)
+				  uint32_t mask, uint8_t mask_mode,
+				  uint32_t *bits)
 {
 	return wait(event_flag_ea, mask, mask_mode, bits, 1);
 }

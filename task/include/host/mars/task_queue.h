@@ -95,10 +95,10 @@ extern "C" {
  * \n	MARS_ERROR_PARAMS	- invalid direction specified
  */
 int mars_task_queue_create(struct mars_context *mars,
-				uint64_t *queue_ea,
-				uint32_t size,
-				uint32_t depth,
-				uint8_t direction);
+			   uint64_t *queue_ea,
+			   uint32_t size,
+			   uint32_t depth,
+			   uint8_t direction);
 
 /**
  * \ingroup group_mars_task_queue

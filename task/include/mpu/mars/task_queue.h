@@ -161,7 +161,7 @@ int mars_task_queue_push(uint64_t queue_ea, const void *data);
  * \n	MARS_ERROR_FORMAT	- no context save area specified
  */
 int mars_task_queue_push_begin(uint64_t queue_ea, const void *data,
-				uint32_t tag);
+			       uint32_t tag);
 
 /**
  * \ingroup group_mars_task_queue
@@ -255,7 +255,7 @@ int mars_task_queue_try_push(uint64_t queue_ea, const void *data);
  * \n	MARS_ERROR_PARAMS	- invalid tag
  */
 int mars_task_queue_try_push_begin(uint64_t queue_ea, const void *data,
-				uint32_t tag);
+				   uint32_t tag);
 
 /**
  * \ingroup group_mars_task_queue

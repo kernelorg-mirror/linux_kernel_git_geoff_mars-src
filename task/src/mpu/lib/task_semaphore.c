@@ -74,7 +74,7 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 	/* check if semaphore wait limit reached */
 	if (semaphore.wait_count == MARS_TASK_SEMAPHORE_WAIT_MAX) {
 		mars_mutex_unlock_put(semaphore_ea,
-			(struct mars_mutex *)&semaphore);
+				      (struct mars_mutex *)&semaphore);
 		return MARS_ERROR_LIMIT;
 	}
 
@@ -84,7 +84,7 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 		semaphore.wait_count++;
 
 		mars_mutex_unlock_put(semaphore_ea,
-			(struct mars_mutex *)&semaphore);
+				      (struct mars_mutex *)&semaphore);
 
 		/* wait for signal */
 		(*mars_task_module_syscalls->signal_wait)();

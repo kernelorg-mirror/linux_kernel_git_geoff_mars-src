@@ -55,10 +55,10 @@ static inline uint64_t queue_count_ea(uint64_t queue_ea)
 }
 
 int mars_task_queue_create(struct mars_context *mars,
-				uint64_t *queue_ea_ret,
-				uint32_t size,
-				uint32_t depth,
-				uint8_t direction)
+			   uint64_t *queue_ea_ret,
+			   uint32_t size,
+			   uint32_t depth,
+			   uint8_t direction)
 {
 	struct mars_task_queue *queue;
 	uint64_t queue_ea;
@@ -74,23 +74,24 @@ int mars_task_queue_create(struct mars_context *mars,
 	if (size > MARS_TASK_QUEUE_ENTRY_SIZE_MAX)
 		return MARS_ERROR_PARAMS;
 	if (direction != MARS_TASK_QUEUE_HOST_TO_MPU &&
-		direction != MARS_TASK_QUEUE_MPU_TO_HOST &&
-		direction != MARS_TASK_QUEUE_MPU_TO_MPU)
+	    direction != MARS_TASK_QUEUE_MPU_TO_HOST &&
+	    direction != MARS_TASK_QUEUE_MPU_TO_MPU)
 		return MARS_ERROR_PARAMS;
 
 	/* allocate queue instance */
-	queue_ea = mars_ea_memalign(
-		MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
+	queue_ea = mars_ea_memalign(MARS_TASK_QUEUE_ALIGN,
+				    MARS_TASK_QUEUE_SIZE);
 	if (!queue_ea)
 		return MARS_ERROR_MEMORY;
 
 	/* prepare work area for initialization */
 	queue = mars_ea_work_area_get(queue_ea,
-		MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
+				      MARS_TASK_QUEUE_ALIGN,
+				      MARS_TASK_QUEUE_SIZE);
 
 	/* allocate queue buffer instance */
-	buffer_ea = mars_ea_memalign(
-		MARS_TASK_QUEUE_BUFFER_ALIGN, size * depth);
+	buffer_ea = mars_ea_memalign(MARS_TASK_QUEUE_BUFFER_ALIGN,
+				     size * depth);
 	if (!buffer_ea) {
 		mars_ea_free(queue_ea);
 		return MARS_ERROR_MEMORY;
@@ -130,7 +131,8 @@ int mars_task_queue_destroy(uint64_t queue_ea)
 
 	/* prepare work area */
 	queue = mars_ea_work_area_get(queue_ea,
-		MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
+				      MARS_TASK_QUEUE_ALIGN,
+				      MARS_TASK_QUEUE_SIZE);
 
 	mars_ea_get(queue_ea, queue, MARS_TASK_QUEUE_SIZE);
 
@@ -176,7 +178,8 @@ int mars_task_queue_clear(uint64_t queue_ea)
 
 	/* prepare work area */
 	queue = mars_ea_work_area_get(queue_ea,
-		MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
+				      MARS_TASK_QUEUE_ALIGN,
+				      MARS_TASK_QUEUE_SIZE);
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)queue);
 
@@ -211,7 +214,8 @@ static void push_update(struct mars_task_queue *queue)
 
 		/* flush id from pop wait list */
 		queue->pop_wait_count--;
-		memmove(&queue->pop_wait_id[0], &queue->pop_wait_id[1],
+		memmove(&queue->pop_wait_id[0],
+			&queue->pop_wait_id[1],
 			sizeof(uint16_t) * queue->pop_wait_count);
 	}
 
@@ -247,7 +251,8 @@ static int push(uint64_t queue_ea, const void *data, int try)
 
 	/* prepare work area */
 	queue = mars_ea_work_area_get(queue_ea,
-		MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
+				      MARS_TASK_QUEUE_ALIGN,
+				      MARS_TASK_QUEUE_SIZE);
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)queue);
 
@@ -306,7 +311,8 @@ static void pop_update(struct mars_task_queue *queue)
 
 		/* flush id from push wait list */
 		queue->push_wait_count--;
-		memmove(&queue->push_wait_id[0], &queue->push_wait_id[1],
+		memmove(&queue->push_wait_id[0],
+			&queue->push_wait_id[1],
 			sizeof(uint16_t) * queue->push_wait_count);
 	}
 
@@ -341,7 +347,8 @@ static int pop(uint64_t queue_ea, void *data, int peek, int try)
 
 	/* prepare work area */
 	queue = mars_ea_work_area_get(queue_ea,
-		MARS_TASK_QUEUE_ALIGN, MARS_TASK_QUEUE_SIZE);
+				      MARS_TASK_QUEUE_ALIGN,
+				      MARS_TASK_QUEUE_SIZE);
 
 	mars_mutex_lock_get(queue_ea, (struct mars_mutex *)queue);
 

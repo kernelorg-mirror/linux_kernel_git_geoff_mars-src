@@ -163,7 +163,7 @@ int mars_task_yield(void);
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  */
 int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
-			uint8_t priority);
+		       uint8_t priority);
 
 /**
  * \ingroup group_mars_task

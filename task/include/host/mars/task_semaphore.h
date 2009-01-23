@@ -77,8 +77,8 @@ extern "C" {
  * \n	MARS_ERROR_PARAMS	- count exceeds allowed limit
  */
 int mars_task_semaphore_create(struct mars_context *mars,
-				uint64_t *semaphore_ea,
-				int32_t count);
+			       uint64_t *semaphore_ea,
+			       int32_t count);
 
 /**
  * \ingroup group_mars_task_semaphore

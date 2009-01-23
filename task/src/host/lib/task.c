@@ -64,9 +64,9 @@ static uint64_t task_exit_code_ea(uint64_t task_ea)
 }
 
 int mars_task_create(struct mars_context *mars,
-		struct mars_task_id *id_ret,
-		const char *name, const void *elf_image,
-		const struct mars_task_context_save_unit *context_save_unit)
+		     struct mars_task_id *id_ret,
+		     const char *name, const void *elf_image,
+		     const struct mars_task_context_save_unit *context_save_unit)
 {
 	int ret;
 
@@ -101,8 +101,8 @@ int mars_task_create(struct mars_context *mars,
 		((void *)ehdr_task + ehdr_task->e_phoff);
 
 	if (phdr_module->p_type != PT_LOAD || phdr_task->p_type != PT_LOAD ||
-		phdr_module->p_vaddr != MARS_WORKLOAD_MODULE_BASE_ADDR ||
-		phdr_task->p_vaddr != MARS_TASK_BASE_ADDR)
+	    phdr_module->p_vaddr != MARS_WORKLOAD_MODULE_BASE_ADDR ||
+	    phdr_task->p_vaddr != MARS_TASK_BASE_ADDR)
 		return MARS_ERROR_FORMAT;
 
 	/* begin process to add the task to the workload queue */
@@ -112,13 +112,14 @@ int mars_task_create(struct mars_context *mars,
 
 	/* prepare work area for task context */
 	task = mars_ea_work_area_get(workload_ea,
-		MARS_TASK_CONTEXT_ALIGN, MARS_TASK_CONTEXT_SIZE);
+				     MARS_TASK_CONTEXT_ALIGN,
+				     MARS_TASK_CONTEXT_SIZE);
 
 	/* initialize the module elf parameters */
 	task->module.exec_size = phdr_module->p_filesz;
 	task->module.exec_ea =
 		mars_ea_map((void *)ehdr_module + phdr_module->p_offset,
-			task->module.exec_size);
+			    task->module.exec_size);
 	if (!task->module.exec_ea) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_map_module;
@@ -157,8 +158,8 @@ int mars_task_create(struct mars_context *mars,
 	while (p->size) {
 		/* check for valid addr/size alignment and high addr boundary */
 		if (p->addr & MARS_TASK_CONTEXT_SAVE_UNIT_ADDR_ALIGN_MASK ||
-			p->size & MARS_TASK_CONTEXT_SAVE_UNIT_SIZE_ALIGN_MASK ||
-			p->addr + p->size > MARS_TASK_CONTEXT_SAVE_SIZE_MAX) {
+		    p->size & MARS_TASK_CONTEXT_SAVE_UNIT_SIZE_ALIGN_MASK ||
+		    p->addr + p->size > MARS_TASK_CONTEXT_SAVE_SIZE_MAX) {
 			ret = MARS_ERROR_PARAMS;
 			goto error_context_save_unit_addr_align;
 		}
@@ -180,17 +181,19 @@ int mars_task_create(struct mars_context *mars,
 	}
 
 	/* allocate context save unit storage */
-	task->context_save_unit_ea = mars_ea_memalign(
-		MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN,
-		context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE);
+	task->context_save_unit_ea =
+		mars_ea_memalign(MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN,
+				 MARS_TASK_CONTEXT_SAVE_UNIT_SIZE *
+				 context_save_unit_count);
 	if (!task->context_save_unit_ea) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_context_save_unit;
 	}
 
 	/* allocate context save area */
-	task->context_save_area_ea = mars_ea_memalign(
-		MARS_TASK_CONTEXT_SAVE_ALIGN, context_save_area_size);
+	task->context_save_area_ea =
+		mars_ea_memalign(MARS_TASK_CONTEXT_SAVE_ALIGN,
+				 context_save_area_size);
 	if (!task->context_save_area_ea) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_context_save_area;
@@ -198,8 +201,8 @@ int mars_task_create(struct mars_context *mars,
 
 	/* copy the context save struct into allocated storage */
 	mars_ea_put(task->context_save_unit_ea,
-		context_save_unit,
-		context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE);
+		    context_save_unit,
+		    context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE);
 
 done:
 	/* update task context on EA */
@@ -250,13 +253,14 @@ int mars_task_destroy(struct mars_task_id *id)
 
 	/* begin process to remove the task from the workload queue */
 	ret = mars_workload_queue_remove_begin(mars, id->workload_id,
-		&workload_ea);
+					       &workload_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* prepare work area for task context */
 	task = mars_ea_work_area_get(workload_ea,
-		MARS_TASK_CONTEXT_ALIGN, MARS_TASK_CONTEXT_SIZE);
+				     MARS_TASK_CONTEXT_ALIGN,
+				     MARS_TASK_CONTEXT_SIZE);
 
 	/* get task context from EA */
 	mars_ea_get(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
@@ -282,7 +286,7 @@ int mars_task_destroy(struct mars_task_id *id)
 }
 
 int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
-			uint8_t priority)
+		       uint8_t priority)
 {
 	int ret;
 	struct mars_context *mars;
@@ -300,13 +304,14 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 
 	/* begin process to schedule the workload in the workload queue */
 	ret = mars_workload_queue_schedule_begin(mars, id->workload_id,
-		priority, &workload_ea);
+						 priority, &workload_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* prepare work area for task context */
 	task = mars_ea_work_area_get(workload_ea,
-		MARS_TASK_CONTEXT_ALIGN, MARS_TASK_CONTEXT_SIZE);
+				     MARS_TASK_CONTEXT_ALIGN,
+				     MARS_TASK_CONTEXT_SIZE);
 
 	/* get task context from EA */
 	mars_ea_get(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
