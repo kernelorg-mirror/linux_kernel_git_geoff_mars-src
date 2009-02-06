@@ -53,7 +53,7 @@
 #define MARS_WORKLOAD_RESERVED		1
 
 /* kernel */
-void *_kernel_stack;
+void *__kernel_stack;
 static struct mars_kernel_params kernel_params;
 
 /* workload queue */
@@ -412,16 +412,21 @@ static int module_host_signal_send(uint64_t watch_point_ea)
 	return MARS_SUCCESS;
 }
 
-static void module_exit(uint8_t state)
+static void __attribute__((noinline)) save_workload_state(uint8_t state)
 {
 	workload_state = state;
-
-	/* restore kernel stack pointer and goto to exit label */
-	asm volatile (
-		"lqa	$sp, _kernel_stack;"
-		"br	_module_exit;"
-	);
 }
+
+static void module_exit(uint8_t state)
+{
+	register void *sp asm("$sp");
+
+	save_workload_state(state);
+
+	/* restore kernel stack pointer */
+	sp = __kernel_stack;
+}
+
 static struct mars_kernel_syscalls kernel_syscalls =
 {
 	get_ticks,
@@ -615,18 +620,13 @@ static void release_workload(void)
 
 static void __attribute__((noinline)) run_workload(void)
 {
+	register void *sp asm("$sp");
+
 	/* save kernel stack pointer */
-	asm volatile (
-		"stqa	$sp, _kernel_stack;"
-	);
+	__kernel_stack = sp;
 
 	/* call module entry function */
 	((module_entry)workload.module.entry)(&kernel_syscalls);
-
-	/* label so module can jump back here at exit */
-	asm volatile (
-		"_module_exit:"
-	);
 }
 
 static int scheduler(void)
