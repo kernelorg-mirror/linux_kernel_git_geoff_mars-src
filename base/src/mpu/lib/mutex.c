@@ -42,9 +42,12 @@
 #include "mars/error.h"
 #include "mars/mutex.h"
 
+static struct mars_mutex mutex_buffer;
+
 int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
-	int status, mask;
+	int status, mask, done = 0;
+	uint8_t id = 0;
 
 	/* check function params */
 	if (!mutex_ea)
@@ -62,21 +65,48 @@ int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 	/* set event mask for the lost event */
 	spu_write_event_mask(MFC_LLR_LOST_EVENT);
 
+	/* update waiting state */
 	do {
 		mfc_getllar(mutex, mutex_ea, 0, 0);
 		mfc_read_atomic_status();
 
-		if (mutex->lock == MARS_MUTEX_LOCKED) {
+		if (mutex->status.lock == MARS_MUTEX_UNLOCKED &&
+		    mutex->status.current_id == mutex->status.next_id) {
+			/* no other thread waiting for mutex so get lock now */
+			mutex->status.lock = MARS_MUTEX_LOCKED;
+			done = 1;
+		}
+		else {
+			/* otherwise update waiting state */
+			id = mutex->status.next_id++;
+			done = 0;
+		}
+
+		spu_dsync();
+		mfc_putllc(mutex, mutex_ea, 0, 0);
+		status = mfc_read_atomic_status() & MFC_PUTLLC_STATUS;
+	} while (status);
+
+	while (!done) {
+		mfc_getllar(mutex, mutex_ea, 0, 0);
+		mfc_read_atomic_status();
+
+		if (mutex->status.lock == MARS_MUTEX_LOCKED ||
+		    mutex->status.current_id != id) {
+			/* wait until mutex is released */
 			spu_read_event_status();
 			spu_write_event_ack(MFC_LLR_LOST_EVENT);
-			status = MFC_PUTLLC_STATUS;
-		} else {
-			mutex->lock = MARS_MUTEX_LOCKED;
+		}
+		else {
+			/* get lock */
+			mutex->status.lock = MARS_MUTEX_LOCKED;
+			mutex->status.current_id++;
+
 			spu_dsync();
 			mfc_putllc(mutex, mutex_ea, 0, 0);
-			status = mfc_read_atomic_status() & MFC_PUTLLC_STATUS;
+			done = !(mfc_read_atomic_status() & MFC_PUTLLC_STATUS);
 		}
-	} while (status);
+	}
 
 	/* restore event mask */
 	spu_write_event_mask(mask);
@@ -89,6 +119,8 @@ int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 
 int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
+	int status, mask;
+
 	/* check function params */
 	if (!mutex_ea)
 		return MARS_ERROR_NULL;
@@ -98,16 +130,34 @@ int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 		return MARS_ERROR_ALIGN;
 	if ((uintptr_t)mutex & MARS_MUTEX_ALIGN_MASK)
 		return MARS_ERROR_ALIGN;
-	if (mutex->lock != MARS_MUTEX_LOCKED)
+	if (mutex->status.lock != MARS_MUTEX_LOCKED)
 		return MARS_ERROR_STATE;
 
-	mutex->lock = MARS_MUTEX_UNLOCKED;
-
 	mfc_sync(0);
-	mfc_put(mutex, mutex_ea, sizeof(struct mars_mutex), 0, 0, 0);
-	mfc_write_tag_mask(1 << 0);
-	mfc_write_tag_update_all();
-	mfc_read_tag_status();
+
+	/* save event mask */
+	mask = spu_read_event_mask();
+
+	/* set event mask for the lost event */
+	spu_write_event_mask(MFC_LLR_LOST_EVENT);
+
+	do {
+		mfc_getllar(&mutex_buffer, mutex_ea, 0, 0);
+		mfc_read_atomic_status();
+
+		mutex->status = mutex_buffer.status;
+		mutex->status.lock = MARS_MUTEX_UNLOCKED;
+
+		spu_dsync();
+		mfc_putllc(mutex, mutex_ea, 0, 0);
+		status = mfc_read_atomic_status() & MFC_PUTLLC_STATUS;
+	} while (status);
+
+	/* restore event mask */
+	spu_write_event_mask(mask);
+
+	/* clear any remnant lost event */
+	spu_write_event_ack(MFC_LLR_LOST_EVENT);
 
 	return MARS_SUCCESS;
 }

@@ -43,6 +43,13 @@
 #include "mars/error.h"
 #include "mars/mutex.h"
 
+static void init_status(struct mars_mutex_status *status)
+{
+	status->lock = MARS_MUTEX_UNLOCKED;
+	status->current_id = 0;
+	status->next_id = 0;
+}
+
 int mars_mutex_create(uint64_t *mutex_ea_ret)
 {
 	struct mars_mutex *mutex;
@@ -58,7 +65,7 @@ int mars_mutex_create(uint64_t *mutex_ea_ret)
 
 	mutex = mars_ea_to_ptr(mutex_ea);
 
-	mutex->lock = MARS_MUTEX_UNLOCKED;
+	init_status(&mutex->status);
 	__lwsync();
 
 	*mutex_ea_ret = mutex_ea;
@@ -83,7 +90,7 @@ int mars_mutex_reset(uint64_t mutex_ea)
 	if (!mutex_ea)
 		return MARS_ERROR_NULL;
 
-	mutex->lock = MARS_MUTEX_UNLOCKED;
+	init_status(&mutex->status);
 	__lwsync();
 
 	return MARS_SUCCESS;
@@ -92,6 +99,8 @@ int mars_mutex_reset(uint64_t mutex_ea)
 int mars_mutex_lock(uint64_t mutex_ea)
 {
 	struct mars_mutex *mutex = mars_ea_to_ptr(mutex_ea);
+	struct mars_mutex_status status;
+	uint32_t value;
 
 	if (!mutex_ea) {
 		return MARS_ERROR_NULL;
@@ -99,8 +108,12 @@ int mars_mutex_lock(uint64_t mutex_ea)
 
 	do {
 		do {
-		} while (__lwarx(&mutex->lock) == MARS_MUTEX_LOCKED);
-	} while (!__stwcx(&mutex->lock, MARS_MUTEX_LOCKED));
+			value = __lwarx(&mutex->status);
+			status = *(struct mars_mutex_status *)&value;
+		} while (status.lock == MARS_MUTEX_LOCKED);
+		status.lock = MARS_MUTEX_LOCKED;
+		value = *(uint32_t *)&status;
+	} while (!__stwcx(&mutex->status, value));
 
 	__isync();
 
@@ -110,14 +123,22 @@ int mars_mutex_lock(uint64_t mutex_ea)
 int mars_mutex_unlock(uint64_t mutex_ea)
 {
 	struct mars_mutex *mutex = mars_ea_to_ptr(mutex_ea);
+	struct mars_mutex_status status;
+	uint32_t value;
 
 	if (!mutex_ea)
 		return MARS_ERROR_NULL;
-	if (mutex->lock != MARS_MUTEX_LOCKED)
+	if (mutex->status.lock != MARS_MUTEX_LOCKED)
 		return MARS_ERROR_STATE;
 
 	__lwsync();
-	mutex->lock = MARS_MUTEX_UNLOCKED;
+
+	do {
+		value = __lwarx(&mutex->status);
+		status = *(struct mars_mutex_status *)&value;
+		status.lock = MARS_MUTEX_UNLOCKED;
+		value = *(uint32_t *)&status;
+	} while (!__stwcx(&mutex->status, value));
 
 	return MARS_SUCCESS;
 }
@@ -146,7 +167,7 @@ int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 		mutex->pad, sizeof(mutex->pad));
 	ret = mars_mutex_unlock(mutex_ea);
 	if (ret == MARS_SUCCESS)
-		mutex->lock = MARS_MUTEX_UNLOCKED;
+		mutex->status.lock = MARS_MUTEX_UNLOCKED;
 	return ret;
 #else /* !MARS_ENABLE_DISCRETE_SHARED_MEMORY */
 	(void)mutex; /* ignored */

@@ -58,8 +58,16 @@
  *
  * An instance of this structure must be created when using the MARS Mutex API.
  */
+
+struct mars_mutex_status {
+	uint8_t lock;
+	uint8_t pad;
+	uint8_t current_id;
+	uint8_t next_id;
+};
+
 struct mars_mutex {
-	uint32_t lock;
+	struct mars_mutex_status status;
 	uint8_t pad[124];
 } __attribute__((aligned(MARS_MUTEX_ALIGN)));
 
