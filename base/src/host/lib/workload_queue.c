@@ -485,6 +485,8 @@ static void update_header_bits(struct mars_context *mars, uint16_t id)
 	uint64_t block_ea;
 	uint64_t header_bits_ea;
 	uint16_t header_bits;
+	uint64_t header_access_ea;
+	uint32_t header_access;
 	uint8_t block_ready = MARS_WORKLOAD_BLOCK_READY_OFF;
 	uint8_t block_waiting = MARS_WORKLOAD_BLOCK_WAITING_OFF;
 	uint8_t block_priority = MARS_WORKLOAD_BLOCK_PRIORITY_MIN;
@@ -530,6 +532,15 @@ static void update_header_bits(struct mars_context *mars, uint16_t id)
 	MARS_BITS_SET(&header_bits, BLOCK_PRIORITY, block_priority);
 
 	mars_ea_put_uint16(header_bits_ea, header_bits);
+
+	/* increment the header access value */
+	header_access_ea = queue_ea +
+			   offsetof(struct mars_workload_queue_header, access);
+	header_access = mars_ea_get_uint32(header_access_ea);
+
+	header_access++;
+
+	mars_ea_put_uint32(header_access_ea, header_access);
 
 	/* unlock the queue header */
 	mars_mutex_unlock(queue_ea);

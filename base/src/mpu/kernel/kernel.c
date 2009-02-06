@@ -254,6 +254,9 @@ static void update_header_bits(int block)
 	MARS_BITS_SET(block_bits, BLOCK_WAITING, block_waiting);
 	MARS_BITS_SET(block_bits, BLOCK_PRIORITY, block_priority);
 
+	/* increment the header access value */
+	queue_header.access++;
+
 	/* unlock the queue header */
 	mars_mutex_unlock_put(kernel_params.workload_queue_ea,
 			      (struct mars_mutex *)&queue_header);
@@ -818,6 +821,36 @@ static int scheduler(void)
 	return status;
 }
 
+static void scheduler_idle_wait(void)
+{
+	int mask;
+	struct mars_workload_queue_header cur_queue_header;
+
+	/* save event mask */
+	mask = spu_read_event_mask();
+
+	/* set event mask for the lost event */
+	spu_write_event_mask(MFC_LLR_LOST_EVENT);
+
+	/* get current atomic state of queue header */
+	mfc_getllar(&cur_queue_header, kernel_params.workload_queue_ea, 0, 0);
+	mfc_read_atomic_status();
+
+	/* check if queue header has been modified since we last fetched it */
+	if (!kernel_memcmp(&queue_header, &cur_queue_header,
+			   sizeof(struct mars_workload_queue_header))) {
+		/* wait until queue header is modified */
+		spu_read_event_status();
+		spu_write_event_ack(MFC_LLR_LOST_EVENT);
+	}
+
+	/* restore event mask */
+	spu_write_event_mask(mask);
+
+	/* clear any remnant lost event */
+	spu_write_event_ack(MFC_LLR_LOST_EVENT);
+}
+
 static void get_params(uint64_t kernel_params_ea)
 {
 	int mask;
@@ -886,6 +919,7 @@ int main(unsigned long long mpu_context_id,
 		case MARS_KERNEL_STATUS_BUSY:
 			break;
 		case MARS_KERNEL_STATUS_IDLE:
+			scheduler_idle_wait();
 			break;
 		case MARS_KERNEL_STATUS_EXIT:
 			exit_flag = 1;

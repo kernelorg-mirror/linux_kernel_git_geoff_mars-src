@@ -139,7 +139,7 @@
 /* 128 byte workload queue header structure */
 struct mars_workload_queue_header {
 	uint32_t lock;
-	uint32_t pad;
+	uint32_t access;
 	uint64_t queue_ea;
 	uint64_t context_ea;
 	uint32_t flag;
