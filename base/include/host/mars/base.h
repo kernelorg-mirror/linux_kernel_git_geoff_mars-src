@@ -133,6 +133,17 @@ void mars_ea_get(uint64_t ea, void *ptr, size_t size);
 
 /**
  * \ingroup group_mars_base
+ * \brief <b>[host]</b> Get 8-bit integer value from shared memory
+ *
+ * \param[in] ea		- 64-bit address of source
+ *
+ * \return
+ *	uint8_t			- 8-bit result, no guarantee that it is loaded atomically
+ */
+uint8_t mars_ea_get_uint8(uint64_t ea);
+
+/**
+ * \ingroup group_mars_base
  * \brief <b>[host]</b> Get 16-bit integer value from shared memory
  *
  * \param[in] ea		- 64-bit address of source
@@ -174,6 +185,15 @@ uint64_t mars_ea_get_uint64(uint64_t ea);
  * \param[in] size		- size of memory block to copy
  */
 void mars_ea_put(uint64_t ea, const void *ptr, size_t size);
+
+/**
+ * \ingroup group_mars_base
+ * \brief <b>[host]</b> Put 8-bit integer value to shared memory atomically
+ *
+ * \param[in] ea		- 64-bit address of destination
+ * \param[in] value		- 8-bit value to be stored in shared memory, no guarantee that it is stored atomically
+ */
+void mars_ea_put_uint8(uint64_t ea, uint8_t value);
 
 /**
  * \ingroup group_mars_base

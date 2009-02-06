@@ -131,6 +131,12 @@ void mars_ea_get(uint64_t ea, void *mem, size_t size)
 		memcpy(mem, src, size);
 }
 
+/* get uint8 value from EA */
+uint8_t mars_ea_get_uint8(uint64_t ea)
+{
+	return *(uint8_t *)mars_ea_to_ptr(ea);
+}
+
 /* get uint16 value from EA */
 uint16_t mars_ea_get_uint16(uint64_t ea)
 {
@@ -155,6 +161,12 @@ void mars_ea_put(uint64_t ea, const void *mem, size_t size)
 	void *dst = mars_ea_to_ptr(ea);
 	if (dst != mem)
 		memcpy(dst, mem, size);
+}
+
+/* put uint8 value to EA */
+void mars_ea_put_uint8(uint64_t ea, uint8_t value)
+{
+	*(uint8_t *)mars_ea_to_ptr(ea) = value;
 }
 
 /* put uint16 value to EA */
