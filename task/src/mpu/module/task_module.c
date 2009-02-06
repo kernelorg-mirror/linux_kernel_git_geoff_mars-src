@@ -53,8 +53,9 @@
 void *__module_stack;
 void *__task_stack;
 
-/* global task structs */
+/* global task variables */
 static struct mars_task_context *task;
+static int task_cached;
 
 /* task entry */
 typedef void (*mars_task_entry)(struct mars_task_args *args,
@@ -65,7 +66,7 @@ static uint32_t get_ticks(void)
 	return mars_module_get_ticks();
 }
 
-static uint32_t get_kernel_id(void)
+static uint16_t get_kernel_id(void)
 {
 	return mars_module_get_kernel_id();
 }
@@ -280,12 +281,15 @@ static void __attribute__((noinline)) context_save(void *task_heap)
 	/* save workload stack pointer */
 	task->stack = (uint32_t)__task_stack;
 
+	/* save context MPU storage state */
 	dma_context(1, task_heap);
 }
 
 static void __attribute__((noinline)) context_restore(void)
 {
-	dma_context(0, NULL);
+	/* if task not cashed restore context MPU storage state */
+	if (!task_cached)
+		dma_context(0, NULL);
 
 	/* restore workload stack pointer */
 	__task_stack = (void *)task->stack;
@@ -507,6 +511,10 @@ void mars_module_main(void)
 
 	/* get task context */
 	task = get_task();
+
+	/* check if task context is cached in mpu storage */
+	task_cached = mars_module_workload_query(mars_module_get_workload_id(),
+						 MARS_QUERY_IS_CACHED);
 
 	/* if stack pointer is uninitialized run fresh, otherwise resume */
 	if (!task->stack)

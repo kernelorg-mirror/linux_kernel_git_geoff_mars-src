@@ -165,7 +165,7 @@ uint32_t mars_task_get_ticks(void)
 	return mars_task_module_get_ticks();
 }
 
-uint32_t mars_task_get_kernel_id(void)
+uint16_t mars_task_get_kernel_id(void)
 {
 	return mars_task_module_get_kernel_id();
 }

@@ -248,9 +248,9 @@ uint32_t mars_task_get_ticks(void);
  * will range from 0 to (# of MPUs initiialized for MARS context) - 1.
  *
  * \return
- *	uint32_t			- id of MARS kernel
+ *	uint16_t			- id of MARS kernel
  */
-uint32_t mars_task_get_kernel_id(void);
+uint16_t mars_task_get_kernel_id(void);
 
 /**
  * \ingroup group_mars_task

@@ -52,7 +52,7 @@
 /* mars task module syscalls */
 struct mars_task_module_syscalls {
 	uint32_t			(*get_ticks)(void);
-	uint32_t			(*get_kernel_id)(void);
+	uint16_t			(*get_kernel_id)(void);
 	struct mars_task_context *	(*get_task)(void);
 	struct mars_task_context *	(*get_task_by_id)
 						(struct mars_task_id *task_id);
@@ -95,7 +95,7 @@ static inline uint32_t mars_task_module_get_ticks(void)
 	return (*mars_task_module_syscalls->get_ticks)();
 }
 
-static inline uint32_t mars_task_module_get_kernel_id(void)
+static inline uint16_t mars_task_module_get_kernel_id(void)
 {
 	return (*mars_task_module_syscalls->get_kernel_id)();
 }
