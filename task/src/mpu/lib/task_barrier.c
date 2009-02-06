@@ -61,7 +61,7 @@ static int notify(uint64_t barrier_ea, int try)
 		return MARS_ERROR_ALIGN;
 
 	/* get task context */
-	task = (*mars_task_module_syscalls->get_task)();
+	task = mars_task_module_get_task();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea && !try)
@@ -91,10 +91,10 @@ static int notify(uint64_t barrier_ea, int try)
 		barrier.notify_wait_count++;
 
 		mars_mutex_unlock_put(barrier_ea,
-			(struct mars_mutex *)&barrier);
+				      (struct mars_mutex *)&barrier);
 
 		/* wait for signal */
-		(*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
+		mars_task_module_signal_wait(mars_task_module_get_heap());
 
 		mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 	}
@@ -106,8 +106,7 @@ static int notify(uint64_t barrier_ea, int try)
 	if (barrier.notified_count == barrier.total) {
 		/* signal all task ids in wait list */
 		for (i = 0; i < barrier.wait_count; i++)
-			(*mars_task_module_syscalls->signal_send)
-				(barrier.wait_id[i]);
+			mars_task_module_signal_send(barrier.wait_id[i]);
 		barrier.wait_count = 0;
 	}
 
@@ -138,7 +137,7 @@ static int wait(uint64_t barrier_ea, int try)
 		return MARS_ERROR_ALIGN;
 
 	/* get task context */
-	task = (*mars_task_module_syscalls->get_task)();
+	task = mars_task_module_get_task();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea)
@@ -170,7 +169,7 @@ static int wait(uint64_t barrier_ea, int try)
 				      (struct mars_mutex *)&barrier);
 
 		/* wait for signal */
-		(*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
+		mars_task_module_signal_wait(mars_task_module_get_heap());
 
 		mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 	}
@@ -185,8 +184,7 @@ static int wait(uint64_t barrier_ea, int try)
 
 		/* signal all task ids in notify wait list */
 		for (i = 0; i < barrier.notify_wait_count; i++)
-			(*mars_task_module_syscalls->signal_send)
-				(barrier.notify_wait_id[i]);
+			mars_task_module_signal_send(barrier.notify_wait_id[i]);
 		barrier.notify_wait_count = 0;
 	}
 

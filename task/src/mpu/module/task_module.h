@@ -65,19 +65,85 @@ struct mars_task_module_syscalls {
 	int	(*signal_try_wait)(void);
 };
 
-/* This function must be linked not with 'task module' but with 'task'
- * to return task's heap.
- */
-static inline void *mars_task_get_heap(void)
-{
-	return sbrk(0);
-}
-
 #if defined(__cplusplus)
 extern "C" {
 #endif
 
 extern const struct mars_task_module_syscalls *mars_task_module_syscalls;
+
+static inline void *mars_task_module_get_heap(void)
+{
+	return sbrk(0);
+}
+
+static inline uint32_t mars_task_module_get_ticks(void)
+{
+	return (*mars_task_module_syscalls->get_ticks)();
+}
+
+static inline uint32_t mars_task_module_get_kernel_id(void)
+{
+	return (*mars_task_module_syscalls->get_kernel_id)();
+}
+
+static inline struct mars_task_context *mars_task_module_get_task(void)
+{
+	return (*mars_task_module_syscalls->get_task)();
+}
+
+static inline struct mars_task_context *mars_task_module_get_task_by_id
+						(struct mars_task_id *task_id)
+{
+	return (*mars_task_module_syscalls->get_task_by_id)(task_id);
+}
+
+static inline void mars_task_module_exit(void)
+{
+	(*mars_task_module_syscalls->exit)();
+}
+
+static inline void mars_task_module_yield(void *task_heap)
+{
+	(*mars_task_module_syscalls->yield)(task_heap);
+}
+
+static inline int mars_task_module_schedule(uint16_t workload_id,
+					    struct mars_task_args *args,
+					    uint8_t priority)
+{
+	return (*mars_task_module_syscalls->schedule)(workload_id, args,
+						      priority);
+}
+
+static inline int mars_task_module_wait(uint16_t workload_id, void *task_heap)
+{
+	return (*mars_task_module_syscalls->wait)(workload_id, task_heap);
+}
+
+static inline int mars_task_module_try_wait(uint16_t workload_id)
+{
+	return (*mars_task_module_syscalls->try_wait)(workload_id);
+}
+
+static inline int mars_task_module_signal_host(uint64_t watch_point_ea)
+{
+	return (*mars_task_module_syscalls->signal_host)(watch_point_ea);
+}
+
+static inline int mars_task_module_signal_send(uint16_t workload_id)
+{
+	return (*mars_task_module_syscalls->signal_send)(workload_id);
+}
+
+static inline int mars_task_module_signal_wait(void *task_heap)
+{
+	return (*mars_task_module_syscalls->signal_wait)(task_heap);
+}
+
+static inline int mars_task_module_signal_try_wait(void)
+{
+	return (*mars_task_module_syscalls->signal_try_wait)();
+}
 
 #if defined(__cplusplus)
 }

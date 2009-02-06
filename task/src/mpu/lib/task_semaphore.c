@@ -63,7 +63,7 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 		return MARS_ERROR_ALIGN;
 
 	/* get task context */
-	task = (*mars_task_module_syscalls->get_task)();
+	task = mars_task_module_get_task();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea)
@@ -87,7 +87,7 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 				      (struct mars_mutex *)&semaphore);
 
 		/* wait for signal */
-		(*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
+		mars_task_module_signal_wait(mars_task_module_get_heap());
 
 		return MARS_SUCCESS;
 	}
@@ -119,8 +119,7 @@ int mars_task_semaphore_release(uint64_t semaphore_ea)
 		semaphore.count--;
 
 		/* signal waiting task */
-		(*mars_task_module_syscalls->signal_send)
-			(semaphore.wait_id[0]);
+		mars_task_module_signal_send(semaphore.wait_id[0]);
 
 		/* flush id from wait list */
 		semaphore.wait_count--;

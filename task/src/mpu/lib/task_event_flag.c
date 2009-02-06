@@ -99,8 +99,7 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 	/* signal the waiting host */
 	if (event_flag.direction != MARS_TASK_EVENT_FLAG_HOST_TO_MPU &&
 	    event_flag.direction != MARS_TASK_EVENT_FLAG_MPU_TO_MPU)
-		(*mars_task_module_syscalls->signal_host)(
-			event_flag_ea +
+		mars_task_module_signal_host(event_flag_ea +
 			offsetof(struct mars_task_event_flag, bits));
 
 	/* search through wait list for tasks to be signalled */
@@ -119,8 +118,7 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 		}
 
 		/* signal the waiting tasks */
-		(*mars_task_module_syscalls->signal_send)
-			(event_flag.wait_id[i]);
+		mars_task_module_signal_send(event_flag.wait_id[i]);
 
 		/* flush id from wait list */
 		event_flag.wait_count--;
@@ -157,7 +155,7 @@ static int wait(uint64_t event_flag_ea,uint32_t mask, uint8_t mask_mode,
 		return MARS_ERROR_PARAMS;
 
 	/* get task context */
-	task = (*mars_task_module_syscalls->get_task)();
+	task = mars_task_module_get_task();
 
 	/* make sure task context has a context save area */
 	if (!task->context_save_area_ea && !try)
@@ -211,7 +209,7 @@ static int wait(uint64_t event_flag_ea,uint32_t mask, uint8_t mask_mode,
 				      (struct mars_mutex *)&event_flag);
 
 		/* wait for signal */
-		(*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
+		mars_task_module_signal_wait(mars_task_module_get_heap());
 
 		mars_mutex_lock_get(event_flag_ea,
 				    (struct mars_mutex *)&event_flag);

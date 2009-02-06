@@ -45,7 +45,7 @@ if DEBUG
  CFLAGS += -O0
 else
  extra_cppflags += "-DNDEBUG"
- CFLAGS += -Os
+ CFLAGS += -Os --param max-inline-insns-single=20
 endif
 
 if MARS_PLATFORM_CELL
