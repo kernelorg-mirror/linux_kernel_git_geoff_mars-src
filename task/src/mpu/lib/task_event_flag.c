@@ -211,7 +211,7 @@ static int wait(uint64_t event_flag_ea,uint32_t mask, uint8_t mask_mode,
 				      (struct mars_mutex *)&event_flag);
 
 		/* wait for signal */
-		(*mars_task_module_syscalls->signal_wait)();
+		(*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
 
 		mars_mutex_lock_get(event_flag_ea,
 				    (struct mars_mutex *)&event_flag);

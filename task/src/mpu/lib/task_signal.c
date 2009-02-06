@@ -64,7 +64,7 @@ int mars_task_signal_wait(void)
 	if (!task->context_save_area_ea)
 		return MARS_ERROR_FORMAT;
 
-	return (*mars_task_module_syscalls->signal_wait)();
+	return (*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
 }
 
 int mars_task_signal_try_wait(void)

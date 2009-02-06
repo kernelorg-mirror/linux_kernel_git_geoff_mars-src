@@ -56,19 +56,7 @@
  * \ingroup group_mars_task
  * \brief Max size of context save area
  */
-#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x3C000
-
-/**
- * \ingroup group_mars_task
- * \brief Max number of context save units
- */
-#define MARS_TASK_CONTEXT_SAVE_UNIT_MAX		16
-
-/**
- * \ingroup group_mars_task
- * \brief Parameter for full context switch
- */
-#define MARS_TASK_CONTEXT_SAVE_ALL		mars_task_context_save_all
+#define MARS_TASK_CONTEXT_SAVE_SIZE_MAX		0x3c000
 
 /**
  * \ingroup group_mars_task
@@ -114,24 +102,5 @@ struct mars_task_args {
 		uint64_t u64[4];
 	} type;
 };
-
-/**
- * \ingroup group_mars_task
- * \brief MARS task context save unit structure
- *
- * This structure is initialized by the user and passed into
- * \ref mars_task_create for MARS task creation.
- *
- * A list of this structure determines what areas of MPU storage
- * to save and restore during a task context switch.
- */
-struct mars_task_context_save_unit {
-	/** address relative to the base address of task */
-	uint32_t addr;
-	/** size of context save unit */
-	uint32_t size;
-};
-
-extern const struct mars_task_context_save_unit mars_task_context_save_all[];
 
 #endif

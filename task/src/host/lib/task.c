@@ -52,12 +52,6 @@
 
 extern const unsigned char mars_task_module_entry[];
 
-const struct mars_task_context_save_unit mars_task_context_save_all[] =
-{
-	{ .addr = 0, .size = MARS_TASK_CONTEXT_SAVE_SIZE_MAX },
-	{ .addr = 0, .size = 0 },
-};
-
 static uint64_t task_exit_code_ea(uint64_t task_ea)
 {
 	return task_ea + offsetof(struct mars_task_context, exit_code);
@@ -66,7 +60,7 @@ static uint64_t task_exit_code_ea(uint64_t task_ea)
 int mars_task_create(struct mars_context *mars,
 		     struct mars_task_id *id_ret,
 		     const char *name, const void *elf_image,
-		     const struct mars_task_context_save_unit *context_save_unit)
+		     uint32_t context_save_size)
 {
 	int ret;
 
@@ -77,10 +71,6 @@ int mars_task_create(struct mars_context *mars,
 	uint64_t workload_ea;
 	struct mars_task_context *task;
 
-	const struct mars_task_context_save_unit *p = context_save_unit;
-	int context_save_area_size = 0;
-	int context_save_unit_count = 1;
-
 	/* check function params */
 	if (!mars)
 		return MARS_ERROR_NULL;
@@ -89,6 +79,8 @@ int mars_task_create(struct mars_context *mars,
 	if (!elf_image)
 		return MARS_ERROR_NULL;
 	if (name && strlen(name) > MARS_TASK_NAME_LEN_MAX)
+		return MARS_ERROR_PARAMS;
+	if (context_save_size > MARS_TASK_CONTEXT_SAVE_SIZE_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* process elf header information */
@@ -148,61 +140,19 @@ int mars_task_create(struct mars_context *mars,
 		task->id.name[0] = 0;
 
 	/* no context save - run complete */
-	if (!context_save_unit) {
-		task->context_save_unit_ea = 0;
+	if (!context_save_size) {
 		task->context_save_area_ea = 0;
 		goto done;
-	}
-
-	/* calculate save unit count and save area size */
-	while (p->size) {
-		/* check for valid addr/size alignment and high addr boundary */
-		if (p->addr & MARS_TASK_CONTEXT_SAVE_UNIT_ADDR_ALIGN_MASK ||
-		    p->size & MARS_TASK_CONTEXT_SAVE_UNIT_SIZE_ALIGN_MASK ||
-		    p->addr + p->size > MARS_TASK_CONTEXT_SAVE_SIZE_MAX) {
-			ret = MARS_ERROR_PARAMS;
-			goto error_context_save_unit_addr_align;
-		}
-
-		/* increment save area size and check size limit */
-		context_save_area_size += p->size;
-		if (context_save_area_size > MARS_TASK_CONTEXT_SAVE_SIZE_MAX) {
-			ret = MARS_ERROR_PARAMS;
-			goto error_context_save_area_size_limit;
-		}
-
-		/* increment save unit count and check count limit */
-		context_save_unit_count++;
-		if (context_save_unit_count == MARS_TASK_CONTEXT_SAVE_UNIT_MAX)
-			break;
-
-		/* increment save unit pointer */
-		p++;
-	}
-
-	/* allocate context save unit storage */
-	task->context_save_unit_ea =
-		mars_ea_memalign(MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN,
-				 MARS_TASK_CONTEXT_SAVE_UNIT_SIZE *
-				 context_save_unit_count);
-	if (!task->context_save_unit_ea) {
-		ret = MARS_ERROR_MEMORY;
-		goto error_malloc_context_save_unit;
 	}
 
 	/* allocate context save area */
 	task->context_save_area_ea =
 		mars_ea_memalign(MARS_TASK_CONTEXT_SAVE_ALIGN,
-				 context_save_area_size);
+				 context_save_size);
 	if (!task->context_save_area_ea) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_context_save_area;
 	}
-
-	/* copy the context save struct into allocated storage */
-	mars_ea_put(task->context_save_unit_ea,
-		    context_save_unit,
-		    context_save_unit_count * MARS_TASK_CONTEXT_SAVE_UNIT_SIZE);
 
 done:
 	/* update task context on EA */
@@ -222,10 +172,6 @@ done:
 error_workload_queue_add_end:
 	mars_ea_free(task->context_save_area_ea);
 error_malloc_context_save_area:
-	mars_ea_free(task->context_save_unit_ea);
-error_malloc_context_save_unit:
-error_context_save_area_size_limit:
-error_context_save_unit_addr_align:
 	mars_ea_unmap(task->exec_ea, task->exec_size);
 error_map_exec:
 	mars_ea_unmap(task->module.exec_ea, task->module.exec_size);
@@ -268,10 +214,6 @@ int mars_task_destroy(struct mars_task_id *id)
 	/* free the allocated context save area if it has one */
 	if (task->context_save_area_ea)
 		mars_ea_free(task->context_save_area_ea);
-
-	/* free the allocated context save unit storage if it has one */
-	if (task->context_save_unit_ea)
-		mars_ea_free(task->context_save_unit_ea);
 
 	/* unmap ELFs */
 	mars_ea_unmap(task->module.exec_ea, task->module.exec_size);

@@ -45,10 +45,6 @@
 #define MARS_TASK_CONTEXT_SIZE				128
 #define MARS_TASK_CONTEXT_ALIGN				16
 #define MARS_TASK_CONTEXT_SAVE_ALIGN			128
-#define MARS_TASK_CONTEXT_SAVE_UNIT_SIZE		8
-#define MARS_TASK_CONTEXT_SAVE_UNIT_ALIGN		128
-#define MARS_TASK_CONTEXT_SAVE_UNIT_ADDR_ALIGN_MASK	0xf
-#define MARS_TASK_CONTEXT_SAVE_UNIT_SIZE_ALIGN_MASK	0xf
 
 struct mars_task_context {
 	struct mars_workload_module module;	/* workload module */
@@ -59,7 +55,8 @@ struct mars_task_context {
 	uint32_t entry;				/* entry address of exec */
 	uint32_t stack;				/* stack pointer of exec */
 	uint64_t context_save_area_ea;		/* context save area */
-	uint64_t context_save_unit_ea;		/* context save unit list */
+	uint32_t context_save_area_low_size;	/* size of low save area */
+	uint32_t context_save_area_high_size;	/* size of high save area */
 	struct mars_task_id id;			/* task id */
 	struct mars_task_args args;		/* task args */
 } __attribute__((aligned(MARS_TASK_CONTEXT_ALIGN)));

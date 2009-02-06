@@ -87,7 +87,7 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 				      (struct mars_mutex *)&semaphore);
 
 		/* wait for signal */
-		(*mars_task_module_syscalls->signal_wait)();
+		(*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
 
 		return MARS_SUCCESS;
 	}

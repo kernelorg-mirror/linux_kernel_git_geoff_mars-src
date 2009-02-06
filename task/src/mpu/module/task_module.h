@@ -39,6 +39,7 @@
 #define MARS_TASK_MODULE_H
 
 #include <stdint.h>
+#include <unistd.h>
 
 #include "mars/task_types.h"
 
@@ -53,16 +54,24 @@ struct mars_task_module_syscalls {
 						(struct mars_task_id *task_id);
 
 	void	(*exit)(void);
-	void	(*yield)(void);
+	void	(*yield)(void *heap);
 	int	(*schedule)(uint16_t workload_id, struct mars_task_args *args,
 			    uint8_t priority);
-	int	(*wait)(uint16_t workload_id);
+	int	(*wait)(uint16_t workload_id, void *heap);
 	int	(*try_wait)(uint16_t workload_id);
 	int	(*signal_host)(uint64_t watch_point_ea);
 	int	(*signal_send)(uint16_t workload_id);
-	int	(*signal_wait)(void);
+	int	(*signal_wait)(void *heap);
 	int	(*signal_try_wait)(void);
 };
+
+/* This function must be linked not with 'task module' but with 'task'
+ * to return task's heap.
+ */
+static inline void *mars_task_get_heap(void)
+{
+	return sbrk(0);
+}
 
 #if defined(__cplusplus)
 extern "C" {

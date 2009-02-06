@@ -48,8 +48,11 @@
 
 #include "task_module.h"
 
-#define MARS_TASK_MODULE_DMA_TAG	31
-#define MARS_TASK_MODULE_DMA_SIZE_MAX	16384
+#define MARS_TASK_MODULE_DMA_TAG		31
+#define MARS_TASK_MODULE_DMA_SIZE_MAX		16384
+
+#define MARS_TASK_MODULE_DMA_SIZE_MASK		0x7f
+#define MARS_TASK_REGISTER_SAVE_AREA_SIZE 	(16 * (127 - 80 + 1))
 
 /* stack pointer storage */
 void *__module_stack;
@@ -57,7 +60,6 @@ void *__task_stack;
 
 /* global task structs */
 static struct mars_task_context *task;
-static struct mars_task_context_save_unit list[MARS_TASK_CONTEXT_SAVE_UNIT_MAX];
 
 /* task entry */
 typedef void (*mars_task_entry)(struct mars_task_args *args,
@@ -69,7 +71,7 @@ static void dma_large(void *ls, uint64_t ea, uint32_t size, int put)
 		unsigned int block_size;
 
 		block_size = (size < MARS_TASK_MODULE_DMA_SIZE_MAX) ?
-			size : MARS_TASK_MODULE_DMA_SIZE_MAX;
+			      size : MARS_TASK_MODULE_DMA_SIZE_MAX;
 
 		if (put)
 			mfc_put((volatile void *)ls, ea, block_size,
@@ -222,35 +224,61 @@ static void registers_restore(void)
 		: : [ptr] "r" (__task_stack));
 }
 
-static void process_context_save_list(int save)
+static void dma_context(int save, void *task_heap)
 {
-	int i, offset = 0;
+	int offset = 0;
+	uint32_t low_size, high_size;
 
-	mfc_get(list, task->context_save_unit_ea,
-		MARS_TASK_CONTEXT_SAVE_UNIT_SIZE *
-		MARS_TASK_CONTEXT_SAVE_UNIT_MAX,
-		MARS_TASK_MODULE_DMA_TAG, 0, 0);
-	dma_wait();
+	if (save) {
+		/* text, data and heap (low address) */
+		low_size =
+			(((uintptr_t)task_heap -
+			  MARS_TASK_BASE_ADDR +
+			  MARS_TASK_MODULE_DMA_SIZE_MASK) &
+			 ~MARS_TASK_MODULE_DMA_SIZE_MASK);
 
-	/* loop through save unit list */
-	for (i = 0; i < MARS_TASK_CONTEXT_SAVE_UNIT_MAX; i++) {
-		/* list terminator so exit loop */
-		if (!list[i].size)
-			break;
+		/* stack (high address) */
+		high_size =
+			((MARS_TASK_BASE_ADDR +
+			  MARS_TASK_CONTEXT_SAVE_SIZE_MAX -
+			  (uintptr_t)__task_stack +
+			  MARS_TASK_REGISTER_SAVE_AREA_SIZE +
+			  MARS_TASK_MODULE_DMA_SIZE_MASK) &
+			 ~MARS_TASK_MODULE_DMA_SIZE_MASK);
 
-		/* save or restore context save unit specified */
-		dma_large((void *)(MARS_TASK_BASE_ADDR + list[i].addr),
-			  task->context_save_area_ea + offset,
-			  list[i].size, save);
+		/* full context save/restore */
+		if (low_size + high_size >= MARS_TASK_CONTEXT_SAVE_SIZE_MAX) {
+			low_size = MARS_TASK_CONTEXT_SAVE_SIZE_MAX;
+			high_size = 0;
+		}
 
-		offset += list[i].size;
+		/* save save sizes to task context */
+		task->context_save_area_low_size = low_size;
+		task->context_save_area_high_size = high_size;
+	}
+	else {
+		/* restore save sizes from task context */
+		low_size = task->context_save_area_low_size;
+		high_size = task->context_save_area_high_size;
 	}
 
-	/* wait for all dmas to complete */
+	/* save or restore text and heap (low address) */
+	dma_large((void *)MARS_TASK_BASE_ADDR,
+		  task->context_save_area_ea + offset,
+		  low_size, save);
+	offset += low_size;
+
+	/* save or restore stack (high addres) */
+	dma_large((void *)(MARS_TASK_BASE_ADDR +
+			   MARS_TASK_CONTEXT_SAVE_SIZE_MAX - high_size),
+		  task->context_save_area_ea + offset,
+		  high_size, save);
+	offset += high_size;
+
 	dma_wait();
 }
 
-static void __attribute__((noinline)) context_save(void)
+static void __attribute__((noinline)) context_save(void *task_heap)
 {
 	/* save registers state */
 	registers_save();
@@ -258,12 +286,12 @@ static void __attribute__((noinline)) context_save(void)
 	/* save workload stack pointer */
 	task->stack = (uint32_t)__task_stack;
 
-	process_context_save_list(1);
+	dma_context(1, task_heap);
 }
 
 static void __attribute__((noinline)) context_restore(void)
 {
-	process_context_save_list(0);
+	dma_context(0, NULL);
 
 	/* restore workload stack pointer */
 	__task_stack = (void *)task->stack;
@@ -272,7 +300,7 @@ static void __attribute__((noinline)) context_restore(void)
 	registers_restore();
 }
 
-static void __attribute__((noinline)) context_wait(void)
+static void __attribute__((noinline)) context_wait(void *task_heap)
 {
 	register void *sp asm("$sp");
 
@@ -283,7 +311,7 @@ static void __attribute__((noinline)) context_wait(void)
 	sp = __module_stack;
 
 	/* save task context */
-	context_save();
+	context_save(task_heap);
 
 	/* put workload into waiting state */
 	mars_module_workload_wait();
@@ -358,7 +386,7 @@ static int task_schedule(uint16_t workload_id, struct mars_task_args *args,
 	return MARS_SUCCESS;
 }
 
-static int task_wait(uint16_t workload_id)
+static int task_wait(uint16_t workload_id, void *task_heap)
 {
 	int ret;
 
@@ -370,7 +398,7 @@ static int task_wait(uint16_t workload_id)
 	if (ret != MARS_SUCCESS)
 		return ret;
 
-	context_wait();
+	context_wait(task_heap);
 
 	return mars_module_workload_wait_reset();
 }
@@ -398,9 +426,9 @@ static int task_signal_send(uint16_t workload_id)
 	return mars_module_workload_signal_set(workload_id);
 }
 
-static int task_signal_wait(void)
+static int task_signal_wait(void *task_heap)
 {
-	context_wait();
+	context_wait(task_heap);
 
 	return mars_module_workload_signal_reset();
 }

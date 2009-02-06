@@ -94,7 +94,7 @@ static int notify(uint64_t barrier_ea, int try)
 			(struct mars_mutex *)&barrier);
 
 		/* wait for signal */
-		(*mars_task_module_syscalls->signal_wait)();
+		(*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
 
 		mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 	}
@@ -170,7 +170,7 @@ static int wait(uint64_t barrier_ea, int try)
 				      (struct mars_mutex *)&barrier);
 
 		/* wait for signal */
-		(*mars_task_module_syscalls->signal_wait)();
+		(*mars_task_module_syscalls->signal_wait)(mars_task_get_heap());
 
 		mars_mutex_lock_get(barrier_ea, (struct mars_mutex *)&barrier);
 	}

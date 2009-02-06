@@ -92,7 +92,7 @@ int mars_task_yield(void)
 	if (!task->context_save_area_ea)
 		return MARS_ERROR_FORMAT;
 
-	(*mars_task_module_syscalls->yield)();
+	(*mars_task_module_syscalls->yield)(mars_task_get_heap());
 
 	return MARS_SUCCESS;
 }
@@ -123,7 +123,8 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	if (!task->context_save_area_ea)
 		return MARS_ERROR_FORMAT;
 
-	(*mars_task_module_syscalls->wait)(id->workload_id);
+	(*mars_task_module_syscalls->wait)(id->workload_id,
+					   mars_task_get_heap());
 
 	/* exit code requested so get it from the task context and return it */
 	if (exit_code) {
