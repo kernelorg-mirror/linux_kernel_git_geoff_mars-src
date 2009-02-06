@@ -73,6 +73,8 @@ AM_CCASFLAGS = \
 AM_CFLAGS = \
 	$(extra_cflags) \
 	-mfixed-range=80-127 \
+	-ffunction-sections \
+	-fdata-sections \
 	-W \
 	-Wall \
 	-Wunused \
@@ -86,6 +88,8 @@ AM_LDFLAGS = \
 	$(extra_ldflags) \
 	-Wl,-Map -Wl,$@.map -Wl,--cref \
 	-Wl,-gc-sections \
+	-Wl,--sort-common \
+	-Wl,--sort-section -Wl,alignment \
 	-Wl,-N \
 	-Wl,-s
 
