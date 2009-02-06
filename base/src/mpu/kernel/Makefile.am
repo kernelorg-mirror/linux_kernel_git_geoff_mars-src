@@ -48,7 +48,7 @@ if DEBUG
 else
  extra_cppflags += "-DNDEBUG"
  # release kernel is 10K
- extra_ldflags += -Wl,--defsym=__stack=0x027f0
+ extra_ldflags += -Wl,--defsym=__stack=0x02ff0
  CFLAGS += -Os
 endif
 

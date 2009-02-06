@@ -37,7 +37,7 @@ SPU_LDFLAGS = -lmars_base -Wl,-N -Wl,-gc-sections
 SPU_WM_CFLAGS = $(SPU_CFLAGS)
 SPU_WM_LDFLAGS = \
 	-Wl,--defsym=__stack=0x3ff0 \
-	-Wl,--section-start,.init=0x2800 \
+	-Wl,--section-start,.init=0x3000 \
 	-Wl,--entry,mars_module_entry -Wl,-u,mars_module_entry \
 	$(SPU_LDFLAGS)
 
