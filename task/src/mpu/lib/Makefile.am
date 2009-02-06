@@ -81,6 +81,8 @@ AM_CPPFLAGS = \
 
 AM_CFLAGS = \
 	$(extra_cflags) \
+	-ffunction-sections \
+	-fdata-sections \
 	-W \
 	-Wall \
 	-Wunused \
