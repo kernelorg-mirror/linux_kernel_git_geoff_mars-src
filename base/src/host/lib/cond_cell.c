@@ -44,6 +44,8 @@
 #include "mars/base.h"
 #include "mars/error.h"
 
+#define SPIN_MAX 50
+
 #ifdef ENABLE_COND_WAIT_FUTEX
 
 #include <unistd.h>
@@ -79,6 +81,7 @@ int mars_ea_cond_wait(uint64_t watch_point_ea,
 		      void *test_cond_param)
 {
 	int ret;
+	int spin = 0;
 
 	while (1) {
 		uint32_t val = mars_ea_get_uint32(watch_point_ea);
@@ -88,12 +91,17 @@ int mars_ea_cond_wait(uint64_t watch_point_ea,
 			break;
 
 #ifdef ENABLE_COND_WAIT_FUTEX
-		ret = futex_wait(mars_ea_to_ptr(watch_point_ea), val);
-		if (ret != MARS_SUCCESS)
-			break;
-#else
-		sched_yield();
+		if (spin >= SPIN_MAX) {
+			ret = futex_wait(mars_ea_to_ptr(watch_point_ea), val);
+			if (ret != MARS_SUCCESS)
+				break;
+		}
+		else
 #endif
+		{
+			sched_yield();
+			spin++;
+		}
 	}
 
 	return ret;
