@@ -61,6 +61,7 @@ struct mars_kernel_syscalls {
 	struct mars_workload_context *	(*get_workload)(void);
 	struct mars_workload_context *	(*get_workload_by_id)(uint16_t id);
 
+	void	(*workload_exit)(uint8_t state);
 	int	(*workload_query)(uint16_t id, int query);
 	int	(*workload_wait_set)(uint16_t id);
 	int	(*workload_wait_reset)(void);
@@ -72,8 +73,6 @@ struct mars_kernel_syscalls {
 	int	(*workload_schedule_cancel)(uint16_t id);
 
 	int	(*host_signal_send)(uint64_t watch_point_ea);
-
-	void	(*exit)(uint8_t state);
 };
 
 /* mars kernel ticks */

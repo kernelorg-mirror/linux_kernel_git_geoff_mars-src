@@ -35,8 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <stddef.h>
-
 #include "config.h"
 
 #include "mars/module.h"
@@ -73,7 +71,7 @@ void mars_module_entry(struct mars_kernel_syscalls *syscalls)
 
 	mars_module_main();
 
-	(*kernel_syscalls->exit)(MARS_WORKLOAD_STATE_FINISHED);
+	(*kernel_syscalls->workload_exit)(MARS_WORKLOAD_STATE_FINISHED);
 }
 
 uint32_t mars_module_get_ticks(void)
@@ -151,17 +149,17 @@ int mars_module_workload_schedule_cancel(uint16_t id)
 
 void mars_module_workload_wait(void)
 {
-	(*kernel_syscalls->exit)(MARS_WORKLOAD_STATE_WAITING);
+	(*kernel_syscalls->workload_exit)(MARS_WORKLOAD_STATE_WAITING);
 }
 
 void mars_module_workload_yield(void)
 {
-	(*kernel_syscalls->exit)(MARS_WORKLOAD_STATE_READY);
+	(*kernel_syscalls->workload_exit)(MARS_WORKLOAD_STATE_READY);
 }
 
 void mars_module_workload_finish(void)
 {
-	(*kernel_syscalls->exit)(MARS_WORKLOAD_STATE_FINISHED);
+	(*kernel_syscalls->workload_exit)(MARS_WORKLOAD_STATE_FINISHED);
 }
 
 int mars_module_host_signal_send(uint64_t watch_point_ea)
