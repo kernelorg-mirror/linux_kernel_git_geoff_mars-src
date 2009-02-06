@@ -40,7 +40,6 @@
 
 #include "config.h"
 
-#include <mars/dma.h>
 #include <mars/error.h>
 
 #include "mars/task_types.h"
@@ -152,7 +151,7 @@ static int push(uint64_t queue_ea, const void *data,
 		return MARS_ERROR_ALIGN;
 	if ((uintptr_t)data & MARS_TASK_QUEUE_ENTRY_ALIGN_MASK)
 		return MARS_ERROR_ALIGN;
-	if (tag > MARS_DMA_TAG_MAX)
+	if (tag > MARS_TASK_MODULE_DMA_TAG_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* get task context */
@@ -220,7 +219,7 @@ static int push(uint64_t queue_ea, const void *data,
 
 int mars_task_queue_push(uint64_t queue_ea, const void *data)
 {
-	return push(queue_ea, data, 0, 0, MARS_DMA_TAG);
+	return push(queue_ea, data, 0, 0, MARS_TASK_MODULE_DMA_TAG);
 }
 
 int mars_task_queue_push_begin(uint64_t queue_ea, const void *data,
@@ -236,7 +235,7 @@ int mars_task_queue_push_end(uint64_t queue_ea, uint32_t tag)
 		return MARS_ERROR_NULL;
 	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
 		return MARS_ERROR_ALIGN;
-	if (tag > MARS_DMA_TAG_MAX)
+	if (tag > MARS_TASK_MODULE_DMA_TAG_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* wait for dma completion */
@@ -252,7 +251,7 @@ int mars_task_queue_push_end(uint64_t queue_ea, uint32_t tag)
 
 int mars_task_queue_try_push(uint64_t queue_ea, const void *data)
 {
-	return push(queue_ea, data, 1, 0, MARS_DMA_TAG);
+	return push(queue_ea, data, 1, 0, MARS_TASK_MODULE_DMA_TAG);
 }
 
 int mars_task_queue_try_push_begin(uint64_t queue_ea, const void *data,
@@ -305,7 +304,7 @@ static int pop(uint64_t queue_ea, void *data,
 		return MARS_ERROR_ALIGN;
 	if ((uintptr_t)data & MARS_TASK_QUEUE_ENTRY_ALIGN_MASK)
 		return MARS_ERROR_ALIGN;
-	if (tag > MARS_DMA_TAG_MAX)
+	if (tag > MARS_TASK_MODULE_DMA_TAG_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* get task context */
@@ -373,7 +372,7 @@ static int pop(uint64_t queue_ea, void *data,
 
 int mars_task_queue_pop(uint64_t queue_ea, void *data)
 {
-	return pop(queue_ea, data, 0, 0, 0, MARS_DMA_TAG);
+	return pop(queue_ea, data, 0, 0, 0, MARS_TASK_MODULE_DMA_TAG);
 }
 
 int mars_task_queue_pop_begin(uint64_t queue_ea, void *data, uint32_t tag)
@@ -388,7 +387,7 @@ int mars_task_queue_pop_end(uint64_t queue_ea, uint32_t tag)
 		return MARS_ERROR_NULL;
 	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
 		return MARS_ERROR_ALIGN;
-	if (tag > MARS_DMA_TAG_MAX)
+	if (tag > MARS_TASK_MODULE_DMA_TAG_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* wait for dma completion */
@@ -404,7 +403,7 @@ int mars_task_queue_pop_end(uint64_t queue_ea, uint32_t tag)
 
 int mars_task_queue_try_pop(uint64_t queue_ea, void *data)
 {
-	return pop(queue_ea, data, 0, 1, 0, MARS_DMA_TAG);
+	return pop(queue_ea, data, 0, 1, 0, MARS_TASK_MODULE_DMA_TAG);
 }
 
 int mars_task_queue_try_pop_begin(uint64_t queue_ea, void *data, uint32_t tag)
@@ -414,7 +413,7 @@ int mars_task_queue_try_pop_begin(uint64_t queue_ea, void *data, uint32_t tag)
 
 int mars_task_queue_peek(uint64_t queue_ea, void *data)
 {
-	return pop(queue_ea, data, 1, 0, 0, MARS_DMA_TAG);
+	return pop(queue_ea, data, 1, 0, 0, MARS_TASK_MODULE_DMA_TAG);
 }
 
 int mars_task_queue_peek_begin(uint64_t queue_ea, void *data, uint32_t tag)
@@ -429,7 +428,7 @@ int mars_task_queue_peek_end(uint64_t queue_ea, uint32_t tag)
 		return MARS_ERROR_NULL;
 	if (queue_ea & MARS_TASK_QUEUE_ALIGN_MASK)
 		return MARS_ERROR_ALIGN;
-	if (tag > MARS_DMA_TAG_MAX)
+	if (tag > MARS_TASK_MODULE_DMA_TAG_MAX)
 		return MARS_ERROR_PARAMS;
 
 	/* wait for dma completion */
@@ -442,7 +441,7 @@ int mars_task_queue_peek_end(uint64_t queue_ea, uint32_t tag)
 
 int mars_task_queue_try_peek(uint64_t queue_ea, void *data)
 {
-	return pop(queue_ea, data, 1, 1, 0, MARS_DMA_TAG);
+	return pop(queue_ea, data, 1, 1, 0, MARS_TASK_MODULE_DMA_TAG);
 }
 
 int mars_task_queue_try_peek_begin(uint64_t queue_ea, void *data, uint32_t tag)

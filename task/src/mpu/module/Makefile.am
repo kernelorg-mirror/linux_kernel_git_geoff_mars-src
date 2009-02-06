@@ -65,7 +65,6 @@ AM_CPPFLAGS = \
 	-I$(srcdir)/../../../include/common \
 	-I$(srcdir)/../../../include/mpu \
 	-I$(srcdir)/../../../src/common \
-	-I$(srcdir)/../../../src/mpu/lib \
 	-I$(builddir)/../../../../base/include/mpu \
 	-I$(srcdir)/../../../../base/include/common \
 	-I$(srcdir)/../../../../base/include/mpu
