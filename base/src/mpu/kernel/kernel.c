@@ -575,7 +575,7 @@ static void release_block(int block, int index)
 		notify_host_bits(block_ea, index);
 }
 
-static int __attribute__((noinline)) reserve_workload(void)
+static int reserve_workload(void)
 {
 	int block;
 	int index = -1;
@@ -601,7 +601,7 @@ static int __attribute__((noinline)) reserve_workload(void)
 	return MARS_WORKLOAD_RESERVED;
 }
 
-static void __attribute__((noinline)) release_workload(void)
+static void release_workload(void)
 {
 	int block = workload_id / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_id % MARS_WORKLOAD_PER_BLOCK;
@@ -613,7 +613,23 @@ static void __attribute__((noinline)) release_workload(void)
 	release_block(block, index);
 }
 
-static int __attribute__((noinline)) scheduler(void)
+static void __attribute__((noinline)) run_workload(void)
+{
+	/* save kernel stack pointer */
+	asm volatile (
+		"stqa	$sp, _kernel_stack;"
+	);
+
+	/* call module entry function */
+	((module_entry)workload.module.entry)(&kernel_syscalls);
+
+	/* label so module can jump back here at exit */
+	asm volatile (
+		"_module_exit:"
+	);
+}
+
+static int scheduler(void)
 {
 	int status;
 
@@ -642,21 +658,11 @@ static int __attribute__((noinline)) scheduler(void)
 	memset((void *)MARS_WORKLOAD_MODULE_BASE_ADDR +
 	       workload.module.exec_size, 0, workload.module.bss_size);
 
-	/* save kernel stack pointer */
-	asm volatile (
-		"stqa	$sp, _kernel_stack;"
-	);
-
 	/* sync before executing loaded code */
 	spu_sync();
 
-	/* call module entry function */
-	((module_entry)workload.module.entry)(&kernel_syscalls);
-
-	/* label so module can jump back here at exit */
-	asm volatile (
-		"_module_exit:"
-	);
+	/* run workload */
+	run_workload();
 
 	/* release reservation of current workload */
 	release_workload();
