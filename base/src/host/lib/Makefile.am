@@ -68,7 +68,6 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/common/mars/workload_types.h \
 	$(srcdir)/../../../include/host/mars/base.h \
 	$(srcdir)/../../../include/host/mars/context.h \
-	$(srcdir)/../../../include/host/mars/mars.h \
 	$(srcdir)/../../../include/host/mars/mutex.h \
 	$(srcdir)/../../../include/host/mars/workload_queue.h
 
