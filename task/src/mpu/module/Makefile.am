@@ -75,6 +75,7 @@ AM_CCASFLAGS = \
 
 AM_CFLAGS = \
 	$(extra_cflags) \
+	-mfixed-range=80-127 \
 	-W \
 	-Wall \
 	-Wunused \

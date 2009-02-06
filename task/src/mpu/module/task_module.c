@@ -112,7 +112,7 @@ static struct mars_task_context *get_task_by_id(struct mars_task_id *task_id)
 		mars_module_get_workload_by_id(task_id->workload_id);
 }
 
-static void __attribute__((noinline)) registers_save(void)
+static void registers_save(void)
 {
 	/* push non-volatile registers on to the workload stack */
 	asm volatile (
@@ -169,7 +169,7 @@ static void __attribute__((noinline)) registers_save(void)
 	);
 }
 
-static void __attribute__((noinline)) registers_restore(void)
+static void registers_restore(void)
 {
 	/* pop non-volatile registers from saved workload stack */
 	asm volatile (
@@ -276,21 +276,6 @@ static void __attribute__((noinline)) context_restore(void)
 	registers_restore();
 }
 
-static void __attribute__((noinline)) context_yield(void)
-{
-	/* save task stack pointer and restore module stack pointer */
-	asm volatile (
-		"stqa	$sp, _task_stack;"
-		"lqa	$sp, _module_stack;"
-	);
-
-	/* save task context */
-	context_save();
-
-	/* yield workload and put into ready state */
-	mars_module_workload_yield();
-}
-
 static void __attribute__((noinline)) context_wait(void)
 {
 	/* save task stack pointer and restore module stack pointer */
@@ -320,7 +305,22 @@ static void __attribute__((noinline)) context_resume(void)
 	spu_sync();
 }
 
-static void __attribute__((noinline)) context_finish(void)
+static void task_yield(void *task_heap)
+{
+	/* save task stack pointer and restore module stack pointer */
+	asm volatile (
+		"stqa	$sp, _task_stack;"
+		"lqa	$sp, _module_stack;"
+	);
+
+	/* save task context */
+	context_save(task_heap);
+
+	/* yield workload and put into ready state */
+	mars_module_workload_yield();
+}
+
+static void task_exit(void)
 {
 	/* restore module stack pointer */
 	asm volatile (
@@ -329,16 +329,6 @@ static void __attribute__((noinline)) context_finish(void)
 
 	/* put workload into finished state */
 	mars_module_workload_finish();
-}
-
-static void task_exit(void)
-{
-	context_finish();
-}
-
-static void task_yield(void)
-{
-	context_yield();
 }
 
 static int task_schedule(uint16_t workload_id, struct mars_task_args *args,
