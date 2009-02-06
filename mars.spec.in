@@ -58,7 +58,9 @@ PPU_CFLAGS='-m64'
 %endif
 
 %define mars_configure_opts \\\
-	PPU_CC="$PPU_CC" PPU_CFLAGS="$PPU_CFLAGS -g -O2" \\\
+	PPU_CC="$PPU_CC" \\\
+	PPU_CFLAGS="$PPU_CFLAGS -g -O2" \\\
+	PPU_LDFLAGS="-Wl,--build-id" \\\
 	--host=%{_host} \\\
 	--build=%{_build} \\\
 	--prefix=%{_prefix} \\\
@@ -104,6 +106,9 @@ rm -rf %{buildroot}
 %{_datadir}/%{name}-%{version}/samples/*
 
 %changelog
+* Thu Jan 29 2009 Kazunori Asayama <asayama@sm.sony.co.jp> - 1.1.1-1
+- Add --build-id linker option.
+
 * Thu Dec 25 2008 Kazunori Asayama <asayama@sm.sony.co.jp> - 1.1.0-2
 - Support top level Makefile and configure.
 
