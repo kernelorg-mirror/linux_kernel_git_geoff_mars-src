@@ -431,6 +431,16 @@ static int task_signal_try_wait(void)
 	return mars_module_workload_signal_reset();
 }
 
+static int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
+{
+	return mars_module_mutex_lock_get(mutex_ea, mutex);
+}
+
+static int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
+{
+	return mars_module_mutex_unlock_put(mutex_ea, mutex);
+}
+
 static struct mars_task_module_syscalls task_module_syscalls =
 {
 	get_ticks,
@@ -446,7 +456,10 @@ static struct mars_task_module_syscalls task_module_syscalls =
 	task_signal_host,
 	task_signal_send,
 	task_signal_wait,
-	task_signal_try_wait
+	task_signal_try_wait,
+
+	mutex_lock_get,
+	mutex_unlock_put
 };
 
 static void context_start(void)

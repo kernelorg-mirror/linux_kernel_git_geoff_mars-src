@@ -41,7 +41,6 @@
 #include "config.h"
 
 #include <mars/error.h>
-#include <mars/mutex.h>
 
 #include "mars/task_types.h"
 #include "mars/task_semaphore.h"

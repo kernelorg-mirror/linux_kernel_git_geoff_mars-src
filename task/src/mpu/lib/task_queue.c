@@ -42,7 +42,6 @@
 
 #include <mars/dma.h>
 #include <mars/error.h>
-#include <mars/mutex.h>
 
 #include "mars/task_types.h"
 #include "mars/task_queue.h"

@@ -41,6 +41,7 @@
 #include <stdint.h>
 #include <unistd.h>
 
+#include "mars/mutex_types.h"
 #include "mars/task_types.h"
 
 #include "task_internal_types.h"
@@ -63,6 +64,11 @@ struct mars_task_module_syscalls {
 	int	(*signal_send)(uint16_t workload_id);
 	int	(*signal_wait)(void *heap);
 	int	(*signal_try_wait)(void);
+
+	int	(*mutex_lock_get)(uint64_t mutex_ea,
+				  struct mars_mutex *mutex);
+	int	(*mutex_unlock_put)(uint64_t mutex_ea,
+				    struct mars_mutex *mutex);
 };
 
 #if defined(__cplusplus)
@@ -143,6 +149,18 @@ static inline int mars_task_module_signal_wait(void *task_heap)
 static inline int mars_task_module_signal_try_wait(void)
 {
 	return (*mars_task_module_syscalls->signal_try_wait)();
+}
+
+static inline int mars_mutex_lock_get(uint64_t mutex_ea,
+				      struct mars_mutex *mutex)
+{
+	return (*mars_task_module_syscalls->mutex_lock_get)(mutex_ea, mutex);
+}
+
+static inline int mars_mutex_unlock_put(uint64_t mutex_ea,
+					struct mars_mutex *mutex)
+{
+	return (*mars_task_module_syscalls->mutex_unlock_put)(mutex_ea, mutex);
 }
 
 #if defined(__cplusplus)
