@@ -96,6 +96,7 @@ noinst_PROGRAMS = mars_kernel
 
 mars_kernel_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
+	dma.c \
 	kernel.c \
 	mutex.c
 

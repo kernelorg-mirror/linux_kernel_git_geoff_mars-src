@@ -102,32 +102,6 @@ static void kernel_memcpy(void *dst, const void *src, int size)
 	}
 }
 
-static void dma_get(void *ls, uint64_t ea, uint32_t size)
-{
-	mfc_get((volatile void *)ls, ea, size, MARS_KERNEL_DMA_TAG, 0, 0);
-	mfc_write_tag_mask(1 << MARS_KERNEL_DMA_TAG);
-	mfc_write_tag_update_all();
-	mfc_read_tag_status();
-}
-
-static void dma_put(void *ls, uint64_t ea, uint32_t size)
-{
-	mfc_put((volatile void *)ls, ea, size, MARS_KERNEL_DMA_TAG, 0, 0);
-	mfc_write_tag_mask(1 << MARS_KERNEL_DMA_TAG);
-	mfc_write_tag_update_all();
-	mfc_read_tag_status();
-}
-
-static int host_signal_send(uint64_t watch_point_ea)
-{
-#ifdef ENABLE_COND_WAIT_FUTEX
-	spu_write_out_mbox((uint32_t)(watch_point_ea >> 32));
-	spu_write_out_intr_mbox((uint32_t)(watch_point_ea & 0xffffffff));
-#endif
-
-	return MARS_SUCCESS;
-}
-
 static uint32_t get_ticks(void)
 {
 	return kernel_params.kernel_ticks.offset - spu_read_decrementer();
@@ -169,7 +143,8 @@ static struct mars_workload_context *get_workload_by_id(uint16_t id)
 
 	/* get the workload context from workload queue */
 	dma_get((void *)&ret_workload, get_workload_ea(id),
-		sizeof(struct mars_workload_context));
+		sizeof(struct mars_workload_context), MARS_KERNEL_DMA_TAG);
+	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	return &ret_workload;
 }
@@ -474,7 +449,8 @@ static void schedule_begin_callback(uint16_t id)
 
 	/* get the workload context from workload queue */
 	dma_get((void *)&schedule_workload, get_workload_ea(id),
-		sizeof(struct mars_workload_context));
+		sizeof(struct mars_workload_context), MARS_KERNEL_DMA_TAG);
+	dma_wait(MARS_KERNEL_DMA_TAG);
 }
 
 static int workload_schedule_begin(uint16_t id, uint8_t priority,
@@ -508,7 +484,8 @@ static void schedule_end_callback(uint16_t id)
 
 	/* put the workload context into workload queue */
 	dma_put((void *)&schedule_workload, get_workload_ea(id),
-		sizeof(struct mars_workload_context));
+		sizeof(struct mars_workload_context), MARS_KERNEL_DMA_TAG);
+	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* update queue header bits */
 	update_header_bits(id / MARS_WORKLOAD_PER_BLOCK);
@@ -536,6 +513,16 @@ static int workload_schedule_cancel(uint16_t id)
 			    NULL);
 }
 
+static int host_signal_send(uint64_t watch_point_ea)
+{
+#ifdef ENABLE_COND_WAIT_FUTEX
+	spu_write_out_mbox((uint32_t)(watch_point_ea >> 32));
+	spu_write_out_intr_mbox((uint32_t)(watch_point_ea & 0xffffffff));
+#endif
+
+	return MARS_SUCCESS;
+}
+
 static struct mars_kernel_syscalls kernel_syscalls =
 {
 	get_ticks,
@@ -553,9 +540,12 @@ static struct mars_kernel_syscalls kernel_syscalls =
 	workload_schedule_begin,
 	workload_schedule_end,
 	workload_schedule_cancel,
+	host_signal_send,
 	mutex_lock_get,
 	mutex_unlock_put,
-	host_signal_send
+	dma_get,
+	dma_put,
+	dma_wait
 };
 
 static int search_block(int block, int ready)
@@ -607,7 +597,9 @@ static int search_block(int block, int ready)
 				if (block != bl) {
 					/* fetch the necessary block */
 					dma_get(&wait_block, get_block_ea(bl),
-						sizeof(wait_block));
+						sizeof(wait_block),
+						MARS_KERNEL_DMA_TAG);
+					dma_wait(MARS_KERNEL_DMA_TAG);
 
 					/* set pointer to check fetched block */
 					p_wait_block = &wait_block;
@@ -699,7 +691,8 @@ static int reserve_workload(void)
 
 	/* get the workload queue header */
 	dma_get(&queue_header, kernel_params.workload_queue_ea,
-		sizeof(struct mars_workload_queue_header));
+		sizeof(struct mars_workload_queue_header), MARS_KERNEL_DMA_TAG);
+	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* return exit status if exit flag is set from host */
 	if (queue_header.flag == MARS_WORKLOAD_QUEUE_FLAG_EXIT)
@@ -746,7 +739,9 @@ static int reserve_workload(void)
 	workload_ea = get_workload_ea(workload_id);
 
 	/* get the workload context code from workload queue */
-	dma_get(&workload, workload_ea, sizeof(struct mars_workload_context));
+	dma_get(&workload, workload_ea, sizeof(struct mars_workload_context),
+		MARS_KERNEL_DMA_TAG);
+	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	return MARS_KERNEL_STATUS_BUSY;
 }
@@ -758,7 +753,9 @@ static void release_workload(void)
 	uint64_t block_ea = get_block_ea(block);
 
 	/* put the workload context into workload queue */
-	dma_put(&workload, workload_ea, sizeof(struct mars_workload_context));
+	dma_put(&workload, workload_ea, sizeof(struct mars_workload_context),
+		MARS_KERNEL_DMA_TAG);
+	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* lock the queue block */
 	mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
@@ -806,7 +803,9 @@ static void load_workload_module(void)
 			  sizeof(struct mars_workload_module))) {
 		/* load the exec code into mpu storage from host storage */
 		dma_get((void *)MARS_WORKLOAD_MODULE_BASE_ADDR,
-			workload.module.exec_ea, workload.module.exec_size);
+			workload.module.exec_ea, workload.module.exec_size,
+			MARS_KERNEL_DMA_TAG);
+		dma_wait(MARS_KERNEL_DMA_TAG);
 
 		/* store the current cached workload module ea */
 		kernel_memcpy(&cached_workload_module, &workload.module,

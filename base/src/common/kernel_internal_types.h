@@ -76,10 +76,15 @@ struct mars_kernel_syscalls {
 	int  (*workload_schedule_end)(uint16_t id);
 	int  (*workload_schedule_cancel)(uint16_t id);
 
+	int  (*host_signal_send)(uint64_t watch_point_ea);
+
 	int  (*mutex_lock_get)(uint64_t mutex_ea, struct mars_mutex *mutex);
 	int  (*mutex_unlock_put)(uint64_t mutex_ea, struct mars_mutex *mutex);
 
-	int  (*host_signal_send)(uint64_t watch_point_ea);
+	int  (*dma_get)(void *ls, uint64_t ea, uint32_t size, uint32_t tag);
+	int  (*dma_put)(const void *ls, uint64_t ea, uint32_t size,
+			uint32_t tag);
+	int  (*dma_wait)(uint32_t tag);
 };
 
 /* mars kernel ticks */
@@ -100,6 +105,11 @@ struct mars_kernel_params {
 /* mars kernel mutex */
 int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);
 int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex);
+
+/* mars kernel dma */
+int dma_get(void *ls, uint64_t ea, uint32_t size, uint32_t tag);
+int dma_put(const void *ls, uint64_t ea, uint32_t size, uint32_t tag);
+int dma_wait(uint32_t tag);
 
 /* mars module entry */
 void mars_module_entry(struct mars_kernel_syscalls *syscalls);

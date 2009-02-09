@@ -293,6 +293,17 @@ void mars_module_workload_finish(void);
 
 /**
  * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Notify host a particular 32-bit area is modified.
+ *
+ * \param[in] watch_point_ea	- ea of modified area
+ *
+ * \return
+ *	MARS_SUCCESS		- signal sent to host
+ */
+int mars_module_host_signal_send(uint64_t watch_point_ea);
+
+/**
+ * \ingroup group_mars_workload_module
  * \brief <b>[MPU]</b> Locks a mutex.
  *
  * This function locks a mutex and blocks other requests to lock it.
@@ -327,14 +338,56 @@ int mars_module_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex);
 
 /**
  * \ingroup group_mars_workload_module
- * \brief <b>[MPU]</b> Notify host a particular 32-bit area is modified.
+ * \brief <b>[MPU]</b> DMA transfer from host storage to MPU storage.
  *
- * \param[in] watch_point_ea	- ea of modified area
+ * This function begins a DMA transfer request from host storage to MPU storage.
+ * Transfer completion is not guaranteed until calling \ref mars_module_dma_wait
+ * with the corresponding tag used to request the transfer.
  *
+ * \param[in] ls		- address of MPU storage to transfer to
+ * \param[in] ea		- ea of host storage to transfer from
+ * \param[in] size		- size of dma transfer
+ * \param[in] tag		- tag of dma transfer
  * \return
- *	MARS_SUCCESS		- signal sent to host
+ *	MARS_SUCCESS		- successfully tranferred data
+ * \n	MARS_ERROR_PARAMS	- invalid tag specified
+ * \n	MARS_ERROR_ALIGN	- ls or ea not aligned properly
  */
-int mars_module_host_signal_send(uint64_t watch_point_ea);
+int mars_module_dma_get(void *ls, uint64_t ea, uint32_t size, uint32_t tag);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> DMA transfer from MPU storage to host storage.
+ *
+ * This function begins a DMA transfer request from MPU storage to host storage.
+ * Transfer completion is not guaranteed until calling \ref mars_module_dma_wait
+ * with the corresponding tag used to request the transfer.
+ *
+ * \param[in] ls		- address of MPU storage to transfer to
+ * \param[in] ea		- ea of host storage to transfer from
+ * \param[in] size		- size of dma transfer
+ * \param[in] tag		- tag of dma transfer
+ * \return
+ *	MARS_SUCCESS		- successfully tranferred data
+ * \n	MARS_ERROR_PARAMS	- invalid tag specified
+ * \n	MARS_ERROR_ALIGN	- ls or ea not aligned properly
+ */
+int mars_module_dma_put(const void *ls, uint64_t ea, uint32_t size,
+			uint32_t tag);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Waits for completion of requested DMA transfer.
+ *
+ * This function waits until completion of all previously started DMA transfer
+ * requests with the same tag.
+ *
+ * \param[in] tag		- tag of dma transfer
+ * \return
+ *	MARS_SUCCESS		- successfully waited for transfer completion
+ * \n	MARS_ERROR_PARAMS	- invalid tag specified
+ */
+int mars_module_dma_wait(uint32_t tag);
 
 #if defined(__cplusplus)
 }
