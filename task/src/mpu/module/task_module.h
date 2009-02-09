@@ -73,10 +73,10 @@ struct mars_task_module_syscalls {
 	int	(*mutex_unlock_put)(uint64_t mutex_ea,
 				    struct mars_mutex *mutex);
 
-	void	(*dma_get)(void *ls, uint64_t ea, uint32_t size, uint32_t tag);
-	void	(*dma_put)(const void *ls, uint64_t ea, uint32_t size,
+	int	(*dma_get)(void *ls, uint64_t ea, uint32_t size, uint32_t tag);
+	int	(*dma_put)(const void *ls, uint64_t ea, uint32_t size,
 			   uint32_t tag);
-	void	(*dma_wait)(uint32_t tag);
+	int	(*dma_wait)(uint32_t tag);
 };
 
 #if defined(__cplusplus)
@@ -171,21 +171,21 @@ static inline int mars_mutex_unlock_put(uint64_t mutex_ea,
 	return (*mars_task_module_syscalls->mutex_unlock_put)(mutex_ea, mutex);
 }
 
-static inline void mars_dma_get(void *ls, uint64_t ea, uint32_t size,
+static inline int mars_dma_get(void *ls, uint64_t ea, uint32_t size,
 				uint32_t tag)
 {
-	(*mars_task_module_syscalls->dma_get)(ls, ea, size, tag);
+	return (*mars_task_module_syscalls->dma_get)(ls, ea, size, tag);
 }
 
-static inline void mars_dma_put(const void *ls, uint64_t ea, uint32_t size,
+static inline int mars_dma_put(const void *ls, uint64_t ea, uint32_t size,
 				uint32_t tag)
 {
-	(*mars_task_module_syscalls->dma_put)(ls, ea, size, tag);
+	return (*mars_task_module_syscalls->dma_put)(ls, ea, size, tag);
 }
 
-static inline void mars_dma_wait(uint32_t tag)
+static inline int mars_dma_wait(uint32_t tag)
 {
-	(*mars_task_module_syscalls->dma_wait)(tag);
+	return (*mars_task_module_syscalls->dma_wait)(tag);
 }
 
 #if defined(__cplusplus)
