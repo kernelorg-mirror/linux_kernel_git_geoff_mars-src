@@ -22,19 +22,37 @@
  */
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <mars/mars.h>
+
+#define ITERATIONS 10
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
-	(void)task_args;
+	int i;
+	uint32_t kernel_id_start[ITERATIONS], kernel_id_end[ITERATIONS];
+	uint32_t ticks_start[ITERATIONS], ticks_end[ITERATIONS];
 
-	printf("MPU(%d): %s - Started\n",
-		mars_task_get_kernel_id(), mars_task_get_name());
+	if (task_args->type.u32[0]) {
+		malloc(task_args->type.u32[0]);
+	}
 
-	mars_task_yield();
+	for (i = 0; i < ITERATIONS; i++) {
+		kernel_id_start[i] = mars_task_get_kernel_id();
+		ticks_start[i] = mars_task_get_ticks();
 
-	printf("MPU(%d): %s - Finished\n",
-		mars_task_get_kernel_id(), mars_task_get_name());
+		mars_task_yield();
+
+		ticks_end[i] = mars_task_get_ticks();
+		kernel_id_end[i] = mars_task_get_kernel_id();
+	}
+
+	for (i = 0; i < ITERATIONS; i++) {
+		printf("MPU(%d) => MPU(%d): %s: %d ticks%s\n",
+		       kernel_id_start[i], kernel_id_end[i],
+		       mars_task_get_name(), ticks_end[i] - ticks_start[i],
+		       (i == 0 || kernel_id_start[i] != kernel_id_end[i]) ? " (unreliable)" : "");
+	}
 
 	return 0;
 }
