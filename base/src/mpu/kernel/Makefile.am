@@ -64,8 +64,7 @@ AM_CPPFLAGS = \
 	$(extra_cppflags) \
 	-I$(srcdir)/../../../include/common \
 	-I$(srcdir)/../../../include/mpu \
-	-I$(srcdir)/../../../src/common \
-	-I$(srcdir)/../../../src/mpu/lib
+	-I$(srcdir)/../../../src/common
 
 AM_CCASFLAGS = \
 	$(extra_cppflags)
@@ -99,7 +98,5 @@ mars_kernel_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
 	kernel.c \
 	mutex.c
-
-mars_kernel_LDADD = $(builddir)/../lib/libmars_base.la
 
 CLEANFILES = *.map
