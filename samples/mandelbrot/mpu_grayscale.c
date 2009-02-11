@@ -24,7 +24,7 @@
 #include <math.h>
 #include <spu_intrinsics.h>
 #include <spu_mfcio.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "mpu_grayscale.h"
 
 #define DISABLE_SIMD		0

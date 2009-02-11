@@ -25,7 +25,7 @@
 #include <termios.h>
 #include <sys/time.h>
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "mpu_mandelbrot.h"
 #include "mpu_grayscale.h"
 #include "host_vfb.h"

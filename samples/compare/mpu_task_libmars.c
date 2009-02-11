@@ -23,7 +23,7 @@
 
 #include <stdio.h>
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 
 static int garbage;
 

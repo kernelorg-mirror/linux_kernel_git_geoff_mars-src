@@ -25,7 +25,7 @@
 #include <stdint.h>
 #include <spu_intrinsics.h>
 #include <spu_mfcio.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 
 #define MAX_BUFSIZE	(16 << 10)
 

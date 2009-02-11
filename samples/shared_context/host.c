@@ -24,7 +24,7 @@
 #include <stdlib.h>
 #include <libspe2.h>
 #include <pthread.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 
 #define INFO	\
 "\

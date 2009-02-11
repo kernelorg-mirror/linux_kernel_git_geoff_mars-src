@@ -23,8 +23,8 @@
 
 #include <stdio.h>
 #include <unistd.h>
-#include <mars/mars.h>
 #include <spu_mfcio.h>
+#include <mars/task.h>
 
 static int garbage;
 

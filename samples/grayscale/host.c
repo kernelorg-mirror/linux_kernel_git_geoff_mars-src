@@ -27,7 +27,7 @@
 #include <malloc.h>
 #include <sys/stat.h>
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 
 #define INFO	\
 "\

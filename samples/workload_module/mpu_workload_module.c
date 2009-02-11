@@ -22,7 +22,6 @@
  */
 
 #include <stdio.h>
-#include <mars/mars.h>
 #include <mars/module.h>
 
 void mars_module_main(void)

@@ -24,7 +24,9 @@
 #include <stdlib.h>
 #include <libspe2.h>
 #include <elf.h>
-#include <mars/mars.h>
+#include <mars/base.h>
+#include <mars/error.h>
+#include <mars/context.h>
 #include <mars/workload_queue.h>
 
 #define INFO	\

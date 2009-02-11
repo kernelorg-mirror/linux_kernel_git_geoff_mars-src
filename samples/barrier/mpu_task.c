@@ -23,7 +23,7 @@
 
 #include <stdio.h>
 #include <limits.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 
 #define ITERATIONS 3
 #define PROCESSING_LOOP ( INT_MAX / 2 )

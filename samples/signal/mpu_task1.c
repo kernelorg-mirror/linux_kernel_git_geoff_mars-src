@@ -24,7 +24,7 @@
 #include <stdio.h>
 #include <limits.h>
 #include <spu_mfcio.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 
 #define PROCESSING_LOOP INT_MAX
 

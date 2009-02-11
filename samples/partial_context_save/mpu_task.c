@@ -23,7 +23,7 @@
 
 #include <stdio.h>
 #include <stdlib.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 
 #define ITERATIONS 10
 
