@@ -448,10 +448,10 @@ and libraries to the appropriate host paths.
 \image html img_host_library.png
 
 In order to use any of the host processor library API, the user must include the
-following header:
+necessary library API headers:
 
 \code
-	#include <mars/mars.h>	/* include header */
+	#include <mars/task.h>	/* header for task workload library API */
 \endcode
 
 The host program written for the host processor needs to link in the MARS host
@@ -513,11 +513,11 @@ and libraries to the appropriate MPU paths.
 \image html img_mpu_library.png
 
 The MPU programs written for the MPUs need to link in the MARS MPU library. In
-order to use any of the MPU library API, the user must include the following
-header:
+order to use any of the MPU library API, the user must include the necessary
+library API headers:
 
 \code
-	#include <mars/mars.h>
+	#include <mars/task.h>	/* header for task workload library API */
 \endcode
 
 The MPU program written for the MPU needs to link in the MARS
@@ -537,7 +537,7 @@ When compiling the MPU programs, it is also necessary to specify the '.init'
 section to the workload base address specified for the workload model.
 
 For example, a MARS task program should specify the task base address
-equal to \ref MARS_TASK_BASE_ADDR (currently 0x8000).
+equal to \ref MARS_TASK_BASE_ADDR (currently 0x4000).
 
 The actual procedure to compile a MARS MPU program and to link the MARS MPU
 library may vary depending on the workload model and target platform.
@@ -545,7 +545,7 @@ library may vary depending on the workload model and target platform.
 \code
 	/* Example MPU compile on Cell B.E. platform for task program */
 	MPU_CC =	spu-gcc
-	MPU_LD_FLAGS =	-Wl,-N -Wl,-gc-sections -Wl,--section-start,.init=0x8000
+	MPU_LD_FLAGS =	-Wl,-N -Wl,-gc-sections -Wl,--section-start,.init=0x4000
 
 	$(MPU_CC) $(MPU_LD_FLAGS) mpu_prog.c -lmars_task -lmars_base
 \endcode
@@ -710,6 +710,9 @@ mutex becomes unlocked and it is able to successfully lock the mutex for itself.
 		return USER_DEFINED_ERROR;		/* destroy failed */
 \endcode
 
+\note The mutex API access on the MPU-side is limited to the workload module
+API (<b>See</b> \ref group_mars_workload_module ).
+
 \n
 ********************************************************************************
 \section sec_5_4 5.4 Mutex Destroy
@@ -830,8 +833,8 @@ Example of how to compile a workload module on a Cell B.E. platform:
 	MPU_CC =	spu-gcc
 	MPU_LD_FLAGS =	-Wl,-N -Wl,-gc-sections \
 			-Wl,--entry,mars_module_entry -Wl,-u,mars_module_entry \
-			-Wl,--section-start,.init=0x4000 \
-			-Wl,--defsym=__stack=0x7ff0
+			-Wl,--section-start,.init=0x3000 \
+			-Wl,--defsym=__stack=0x3ff0
 
 	$(MPU_CC) $(MPU_LD_FLAGS) workload_module.c -lmars_base
 \endcode
@@ -926,7 +929,7 @@ is uninitialized and its state is undefined.
 	/* sample MPU side mpu_prog.c */
 
 	#include <stdio.h>
-	#include <mars/mars.h>
+	#include <mars/task.h>
 
 	int mars_task_main(const struct mars_task_args *task_args)
 	{
@@ -955,7 +958,7 @@ Typical MARS task creation code will look like below.
 	...
 
 	/* Create the task instance */
-	int ret = mars_task_create(mars_ctx, &task_id, "Task", elf_image, NULL);
+	int ret = mars_task_create(mars_ctx, &task_id, "Task", elf_image, 0);
 	if (ret != MARS_SUCCESS)			/* error checking */
 		return USER_DEFINED_ERROR;		/* create failed */
 \endcode
@@ -980,7 +983,7 @@ int mars_task_create(
 	struct mars_task_id *id,
 	const char *name,
 	const void *elf_image,
-	const struct mars_task_context_save_unit *save_units);
+	uint32_t context_save_size);
 \endcode
 
 \b mars
@@ -1002,10 +1005,10 @@ longer than \ref MARS_TASK_NAME_LEN_MAX.
 This specifies the address to the MPU program ELF image loaded into host
 storage. This MPU program needs to be a MARS task program.
 
-\b save_units
+\b context_save_size
 \n
-A list of structures defining the areas of MPU storage to save and restore
-during a task context switch (<b>See</b> \ref sec_7_5).
+The size of context save area to allocate on host storage to be used during a
+task context switch (<b>See</b> \ref sec_7_5).
 
 \n
 ********************************************************************************
@@ -1117,7 +1120,7 @@ a waiting state.
 It is important to note the limitations of a task switch:
 
 <b>1.</b> A task is only capable of doing a task switch if it is created with a
-context save area (see \ref mars_task_create).
+context save area (<b>See</b> \ref mars_task_create).
 If no context save area is specified for the task, yield calls and any blocking
 calls that may put the task into a waiting state will result in error.
 
@@ -1138,72 +1141,36 @@ a memory transfer.
 The memory transfer is not guaranteed to be completed until a paired *_end call.
 
 \n
-<b>Context save unit list</b>
+<b>Context save size</b>
 
-When creating the task context, you must specify the context save units you want
-saved during the task switch.
+When creating the task context, you must specify the size of the context save
+area that will be allocated and used during the task switch. By default, the
+task module will only save and restore the used areas of MPU storage necessary
+to perform the task switch.
 
-The last parameter of \ref mars_task_create is expecting a pointer to a
-user allocated list of contiguous struct \ref mars_task_context_save_unit. You
-can specify up to a maximum of \ref MARS_TASK_CONTEXT_SAVE_UNIT_MAX separate
-context save units. Each context save unit defines an address offset from the
-task program's base address (\ref MARS_TASK_BASE_ADDR) and the size of the unit.
-The address must be aligned to a 16-byte address and the size must be a multiple
-of 16 bytes. If you want to specify a context save unit list of size less than
-\ref MARS_TASK_CONTEXT_SAVE_UNIT_MAX, you must specify a terminating unit with
-an address and size of 0.
+You can specify one of the following for 'context_save_size' when creating the
+task with \ref mars_task_create :
 
-\note The efficiency and validity of the specified context save unit list is
-left up to the responsibility of the user.
+<b>1. 0</b> - No context save area will be allocated. Use this to create a
+run complete task that never does a task switch
 
-\see mars_task_create
-
-\n
-<b>Full context save</b>
-
-If you want to specify a full context save you can pass in the internally
-defined \ref MARS_TASK_CONTEXT_SAVE_ALL to \ref mars_task_create. A full context
-save will ensure that all code and data, including the maximum size of stack and
-heap will be saved and restored during a context switch, regardless of whether
-those areas of memory are in use or not.
-
-\ref MARS_TASK_CONTEXT_SAVE_ALL is internally defined as follows:
-
-\code
-const struct mars_task_context_save_unit MARS_TASK_CONTEXT_SAVE_ALL[] =
-{
-	{ .addr = 0, .size = MARS_TASK_CONTEXT_SAVE_SIZE_MAX },
-	{ .addr = 0, .size = 0 },
-};
-\endcode
+<b>2. \ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX</b> - maximum necessary area will be
+allocated for a context save. This option will always allocate the maximum area
+required for any task to context switch, regardless of whether all of the area
+will be necessary or not by the particular task being created.
 
 <b>Fig. 7.5b</b>
-\image html img_task_switch_full.png
+\image html img_task_switch_max.png
 
-\n
-<b>Partial context save</b>
-
-However, for maximum efficiency during the task switch, it is recommended that
-the user specify their own context save unit list that is tuned for their
-specific task.
-
-For example, if you know your task's code, data and heap occupies only 4096
-bytes (0x1000) of MPU storage above the task program's base address
-(\ref MARS_TASK_BASE_ADDR), and you also know you only occupy at most 4096 bytes
-(0x1000) of stack, you can specify the context save unit list shown below that
-is far more efficient than specifying a full context save.
-
-\code
-static struct mars_task_context_save_unit MARS_TASK_CONTEXT_SAVE_PARTIAL[] =
-{
-	{ .addr = 0, .size = 0x1000 },
-	{ .addr = MARS_TASK_CONTEXT_SAVE_SIZE_MAX - 0x1000, .size = 0x1000 },
-	{ .addr = 0, .size = 0 },
-};
-\endcode
+<b>3. user specified size</b> - user can specify the size of the context save
+area necessary to task switch their specific task. For example, the task's text,
+data, heap and stack occupies only N bytes of MPU storage, context_save_size = N
+can be specified to avoid having to allocate
+\ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX bytes that would waste
+\ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX - N bytes of unused host storage space.
 
 <b>Fig. 7.5c</b>
-\image html img_task_switch_partial.png
+\image html img_task_switch_optimal.png
 
 \n
 ********************************************************************************
@@ -1258,7 +1225,7 @@ instances resident on the host storage.
 The MARS Task Synchronization API is specific to the MARS tasks. Many of the
 synchronization methods provided are blocking calls, meaning that when called
 and certain conditions are not met, the calling tasks will enter a waiting state
-and may result in a task switch (see \ref sec_8_6).
+and may result in a task switch (<b>See</b> \ref sec_8_6).
 
 <b>Fig. 8.2</b>
 \image html img_task_sync_benefits.png
@@ -1528,7 +1495,7 @@ stdout and exits.
 \n
 <b>(host program)</b>
 \code
- 1	#include <mars/mars.h>
+ 1	#include <mars/task.h>
  2
  3      static void *task_program_elf_image;
  4
@@ -1539,7 +1506,7 @@ stdout and exits.
  9		int task_exit_code;
 10
 11		mars_context_create(&mars_ctx, 0, 0);
-12		mars_task_create(mars_ctx, &task_id, "Task", task_program_elf_image, NULL);
+12		mars_task_create(mars_ctx, &task_id, "Task", task_program_elf_image, 0);
 13		mars_task_schedule(&task_id, NULL, 0);
 14		mars_task_wait(&task_id, &task_exit_code);
 15		mars_task_destroy(&task_id);
@@ -1552,7 +1519,8 @@ stdout and exits.
 <table border="1">
 
 <tr><td><b>Line:1</b></td><td>
-Include the header file "mars/mars.h" necessary for utilizing the MARS library.
+Include the header file "mars/task.h" necessary for utilizing the MARS task
+library.
 </td></tr>
 
 <tr><td><b>Line:3</b></td><td>
@@ -1619,12 +1587,10 @@ storage. The task program specified here is what will be loaded into MPU storage
 for execution when this task is scheduled to run by the MARS kernel.
 
 <b>arg5</b>:
-Specify the context save area unit list for this task. Since this task will not
-be yielding execution or entering a wait state, we do not need to specify a
-context save list so specify NULL. Otherwise, if we want to create a task that
-can enter a wait state we must specify a context save unit list for partial task
-context saves or specify \ref MARS_TASK_CONTEXT_SAVE_ALL for full task context
-saves.
+Specify the context save area size for this task. Since this task will not task
+switch, we do not need to specify a context save size so specify 0. Otherwise,
+if we want to create a task that can task switch we must specify a context save
+size or specify \ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX.
 
 <b>return</b>:
 MARS_SUCCESS is returned on success and a negative error value otherwise.
@@ -1724,7 +1690,7 @@ function until the MARS context is created once again.
 <b>(task program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	int mars_task_main(const struct mars_task_args *task_args)
  5	{
@@ -1740,8 +1706,8 @@ function until the MARS context is created once again.
 <table border="1">
 
 <tr><td><b>Lines:1-2</b></td><td>
-Include the header file "stdio.h" for printf and "mars/mars.h" necessary for
-utilizing the MARS library.
+Include the header file "stdio.h" for printf and "mars/task.h" necessary for
+utilizing the MARS task library.
 </td></tr>
 
 <tr><td><b>Line:6</b></td><td>
@@ -1789,7 +1755,7 @@ specified by the arguments passed in by the main task during scheduling.
 <b>(host program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	#define NUM_SUB_TASKS	2
  5
@@ -1806,12 +1772,12 @@ specified by the arguments passed in by the main task during scheduling.
 16
 17		mars_context_create(&mars_ctx, 0, 0);
 18
-19		mars_task_create(mars_ctx, &task1_id, "Task 1", task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+19		mars_task_create(mars_ctx, &task1_id, "Task 1", task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 20
 21		for (i = 0; i < NUM_SUB_TASKS; i++) {
 22			char name[16];
 23			sprintf(name, "Task 2.%d", i);
-24			mars_task_create(mars_ctx, &task2_id[i], name, task2_program_elf_image, NULL);
+24			mars_task_create(mars_ctx, &task2_id[i], name, task2_program_elf_image, 0);
 25		}
 26
 27		task_args.type.u64[0] = mars_ptr_to_ea(&task2_id[0]);
@@ -1841,7 +1807,7 @@ create and schedule.
 Create the main task instance with the ELF image of task program 1. The main
 task needs to provide a context save area in order to allow for context
 switching while waiting for sub task completion. Specify
-\ref MARS_TASK_CONTEXT_SAVE_ALL for the context save area size so a context save
+\ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX for the context save area size so a context save
 area is initialized for the main task context.
 </td></tr>
 
@@ -1882,7 +1848,7 @@ Destroy the completed sub tasks also.
 \n
 <b>(task 1 program)</b>
 \code
- 1	#include <mars/mars.h>
+ 1	#include <mars/task.h>
  2
  3	int mars_task_main(const struct mars_task_args *task_args)
  4	{
@@ -1967,7 +1933,7 @@ until completion of the second sub task.
 <b>(task 2 program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	int mars_task_main(const struct mars_task_args *task_args)
  5	{
@@ -2016,7 +1982,7 @@ finish the post-processing work.
 <b>(host program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	#define NUM_TASKS	10
  5
@@ -2038,7 +2004,7 @@ finish the post-processing work.
 21			char name[16];
 22			sprintf(name, "Task %d", i);
 23
-24			mars_task_create(mars_ctx, &task_id[i], name, task_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+24			mars_task_create(mars_ctx, &task_id[i], name, task_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 25
 26			task_args.type.u64[0] = barrier_ea;
 27			mars_task_schedule(&task_id[i], &task_args, 0);
@@ -2093,7 +2059,7 @@ MARS_SUCCESS is returned on success and a negative error value otherwise.
 <tr><td><b>Line:24</b></td><td>
 Create each of the 10 task instances.
 Specify the task program ELF image for these task instances and a context save
-area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow these tasks to context
+area size of \ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX to allow these tasks to context
 switch.
 </td></tr>
 
@@ -2114,7 +2080,7 @@ barrier instance and the MARS context.
 <b>(task program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	#define ITERATIONS 3
  5
@@ -2224,7 +2190,7 @@ event flag for the host program to continue and finish execution.
 <b>(host program)</b>
 \code
  1	#include <unistd.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	static void *task1_program_elf_image;
  5	static void *task2_program_elf_image;
@@ -2253,8 +2219,8 @@ event flag for the host program to continue and finish execution.
 28						MARS_TASK_EVENT_FLAG_MPU_TO_MPU,
 29						MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 30
-31		mars_task_create(mars_ctx, &task1_id, "Task 1", task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
-32		mars_task_create(mars_ctx, &task2_id, "Task 2", task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+31		mars_task_create(mars_ctx, &task1_id, "Task 1", task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+32		mars_task_create(mars_ctx, &task2_id, "Task 2", task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 33
 34		task_args.type.u64[0] = host_to_mpu_ea;
 35		task_args.type.u64[1] = mpu_to_mpu_ea;
@@ -2327,7 +2293,7 @@ The third event flag is created for task program to task program events.
 
 <tr><td><b>Lines:31-32</b></td><td>
 Create the task instance for both the task 1 program and task 2 program.
-Specify a context save area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow
+Specify a context save area size of \ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX to allow
 these tasks to context switch.
 </td></tr>
 
@@ -2411,7 +2377,7 @@ instances and finally destroy the MARS context.
 <b>(task 1 program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	int mars_task_main(const struct mars_task_args *task_args)
  5	{
@@ -2461,7 +2427,7 @@ Set the event that task 2 is waiting for to allow task 2 execution to resume.
 <b>(task 2 program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	int mars_task_main(const struct mars_task_args *task_args)
  5	{
@@ -2544,7 +2510,7 @@ the task 2 program.
 <b>(host program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	#define NUM_TASKS	3
  5	#define NUM_ENTRIES	10
@@ -2587,10 +2553,10 @@ the task 2 program.
 42			char name[MARS_TASK_NAME_LEN_MAX];
 43
 44			snprintf(name, MARS_TASK_NAME_LEN_MAX, "Task 1.%d", i + 1);
-45			mars_task_create(mars_ctx, &task1_id[i], name, task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+45			mars_task_create(mars_ctx, &task1_id[i], name, task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 46
 47			snprintf(name, MARS_TASK_NAME_LEN_MAX, "Task 2.%d", i + 1);
-48			mars_task_create(mars_ctx, &task2_id[i], name, task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+48			mars_task_create(mars_ctx, &task2_id[i], name, task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 49
 50			task_args.type.u64[0] = host_to_mpu_ea;
 51			task_args.type.u64[1] = mpu_to_mpu_ea;
@@ -2682,7 +2648,7 @@ The third queue is created for task program to task program data passing.
 
 <tr><td><b>Lines:44-48</b></td><td>
 Create multiple task instances for both the task 1 program and task 2 program.
-Specify a context save area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow
+Specify a context save area size of \ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX to allow
 these tasks to context switch when there is no data available to be popped from
 the queues.
 </td></tr>
@@ -2761,7 +2727,7 @@ and finally destroy the MARS context.
 <b>(task 1 program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	struct queue_entry {
  5		char text[64];
@@ -2841,7 +2807,7 @@ Push the processed data into the queue for the <b>task 2 program</b> to receive.
 <b>(task 2 program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	struct queue_entry {
  5		char text[64];
@@ -2938,7 +2904,7 @@ when the program has completed.
 <b>(host program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	#define NUM_TASKS	10
  5
@@ -2965,7 +2931,7 @@ when the program has completed.
 26			char name[16];
 27			sprintf(name, "Task %d", i);
 28
-29			mars_task_create(mars_ctx, &task_id[i], name, task_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+29			mars_task_create(mars_ctx, &task_id[i], name, task_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 30
 31			task_args.type.u64[0] = semaphore_ea;
 32			task_args.type.u64[1] = mars_ptr_to_ea(&shared_resource);
@@ -3033,7 +2999,7 @@ Print the current value of the shared resource counter to stdout.
 
 <tr><td><b>Line:29</b></td><td>
 Create 10 task instances of task 1 program.
-Specify a context save area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow
+Specify a context save area size of \ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX to allow
 these tasks to context switch.
 </td></tr>
 
@@ -3064,7 +3030,7 @@ Destroy the semaphore and MARS context.
 \n
 <b>(task program)</b>
 \code
- 1	#include <mars/mars.h>
+ 1	#include <mars/task.h>
  2
  3	int mars_task_main(const struct mars_task_args *task_args)
  4	{
@@ -3179,7 +3145,7 @@ execution. The host program waits for completion of both tasks before finishing.
 <b>(host program)</b>
 \code
  1	#include <unistd.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	static void *task1_program_elf_image;
  5	static void *task2_program_elf_image;
@@ -3193,8 +3159,8 @@ execution. The host program waits for completion of both tasks before finishing.
 13
 14		mars_context_create(&mars_ctx, 0, 0);
 15
-16		mars_task_create(mars_ctx, &task1_id, "Task 1", task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
-17		mars_task_create(mars_ctx, &task2_id, "Task 2", task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+16		mars_task_create(mars_ctx, &task1_id, "Task 1", task1_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+17		mars_task_create(mars_ctx, &task2_id, "Task 2", task2_program_elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 18
 19		task_args.type.u64[0] = mars_ptr_to_ea(&task2_id);
 20		mars_task_schedule(&task1_id, &task_args, 0);
@@ -3270,7 +3236,7 @@ MARS context.
 <b>(task 1 program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	int mars_task_main(const struct mars_task_args *task_args)
  5	{
@@ -3349,7 +3315,7 @@ execution.
 <b>(task 2 program)</b>
 \code
  1	#include <stdio.h>
- 2	#include <mars/mars.h>
+ 2	#include <mars/task.h>
  3
  4	int mars_task_main(const struct mars_task_args *task_args)
  5	{
@@ -3484,7 +3450,7 @@ processor. Implementations for other multicore architectures may differ.
   4	#include <malloc.h>
   5	#include <sys/stat.h>
   6	#include <libspe2.h>
-  7	#include <mars/mars.h>
+  7	#include <mars/task.h>
   8
   9	#define IN_FILENAME	"in.ppm"
  10	#define OUT_FILENAME	"out.ppm"
@@ -3561,7 +3527,7 @@ processor. Implementations for other multicore architectures may differ.
  81		ret = mars_task_create(mars_ctx, &task1_id,
  82					"Grayscale Main Task",
  83					task1_spe_prog.elf_image,
- 84					MARS_TASK_CONTEXT_SAVE_ALL);
+ 84					MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
  85		if (ret) {
  86			printf("Could not create MARS main task! (%d)\n", ret);
  87			exit(1);
@@ -3571,7 +3537,7 @@ processor. Implementations for other multicore architectures may differ.
  91			ret = mars_task_create(mars_ctx, &task2_id[i],
  92						"Grayscale Sub Task",
  93						task2_spe_prog.elf_image,
- 94						MARS_TASK_CONTEXT_SAVE_ALL);
+ 94						MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
  95			if (ret) {
  96				printf("Could not create MARS sub task! (%d)\n", ret);
  97				exit(1);
@@ -3809,13 +3775,13 @@ be used by the main task to send grayscale processing requests to the sub tasks.
 
 <tr><td><b>Lines:81-88</b></td><td>
 Create the task for the main <b>task 1 program</b>.
-Specify a context save area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow the
+Specify a context save area size of \ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX to allow the
 main task to context switch.
 </td></tr>
 
 <tr><td><b>Lines:90-99</b></td><td>
 Create multiple instances for the sub <b>task 2 program</b>. Specify a context
-save area size of \ref MARS_TASK_CONTEXT_SAVE_ALL to allow the sub tasks to
+save area size of \ref MARS_TASK_CONTEXT_SAVE_SIZE_MAX to allow the sub tasks to
 context switch.
 </td></tr>
 
@@ -3880,7 +3846,7 @@ This is the entry function of the <b>host program</b> that does the following:
   2	#include <stdint.h>
   3	#include <spu_intrinsics.h>
   4	#include <spu_mfcio.h>
-  5	#include <mars/mars.h>
+  5	#include <mars/task.h>
   6
   7	#define NUM_TASKS	4
   8
@@ -4087,7 +4053,7 @@ Wait for completion of all sub tasks.
   2	#include <stdint.h>
   3	#include <spu_intrinsics.h>
   4	#include <spu_mfcio.h>
-  5	#include <mars/mars.h>
+  5	#include <mars/task.h>
   6
   7	#define MAX_BUFSIZE	(16 << 10)
   8
@@ -4381,16 +4347,6 @@ This section will describe the MARS API.
    - \ref group_mars_task_signal "mars_task_signal_send"
 
 - MPU Library API
- - Base Management
-  - \ref mars_dma_get
-  - \ref mars_dma_get_and_wait
-  - \ref mars_dma_put
-  - \ref mars_dma_put_and_wait
-  - \ref mars_dma_wait
-  - \ref mars_dma_sync
- - Mutex Management
-  - \ref mars_mutex_lock_get
-  - \ref mars_mutex_unlock_put
  - Workload Model Management
   - \ref mars_module_main
   - \ref mars_module_get_ticks
@@ -4410,6 +4366,12 @@ This section will describe the MARS API.
   - \ref mars_module_workload_wait
   - \ref mars_module_workload_yield
   - \ref mars_module_workload_finish
+  - \ref mars_module_host_signal_send
+  - \ref mars_module_mutex_lock_get
+  - \ref mars_module_mutex_unlock_put
+  - \ref mars_module_dma_get
+  - \ref mars_module_dma_put
+  - \ref mars_module_dma_wait
  - Task Management
   - \ref mars_task_main
   - \ref mars_task_exit
@@ -4525,6 +4487,11 @@ when some entity attempts to lock a mutex that is already locked, the mutex will
 block execution of the entity until the lock can be obtained. For the MPU-side,
 this means that the MARS kernel can not schedule any other workloads while a
 MARS mutex is waiting to lock.
+
+\note The use of mutexes should be mainly reserved for implementing the workload
+model layer. Access to the mutex API is limited to the workload module layer
+from the MPU-side. It is left up to the workload module whether or not to
+provide access to mutex routines through the workload model API.
 
 \note If you want to make use of synchronization methods that call into the
 MARS kernel's scheduler and allow for other workloads to be scheduled during the
