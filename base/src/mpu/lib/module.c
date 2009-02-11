@@ -84,7 +84,7 @@ uint64_t mars_module_get_mars_context_ea(void)
 	return (*kernel_syscalls->get_mars_context_ea)();
 }
 
-uint32_t mars_module_get_kernel_id(void)
+uint16_t mars_module_get_kernel_id(void)
 {
 	return (*kernel_syscalls->get_kernel_id)();
 }

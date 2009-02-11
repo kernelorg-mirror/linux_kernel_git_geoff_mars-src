@@ -92,9 +92,9 @@ uint64_t mars_module_get_mars_context_ea(void);
  * \brief <b>[MPU]</b> Gets id of kernel that the module is being executed on.
  *
  * \return
- *	uint32_t		- id of MARS kernel
+ *	uint16_t		- id of MARS kernel
  */
-uint32_t mars_module_get_kernel_id(void);
+uint16_t mars_module_get_kernel_id(void);
 
 /**
  * \ingroup group_mars_workload_module
@@ -130,7 +130,8 @@ struct mars_workload_context *mars_module_get_workload_by_id(uint16_t id);
  * These are the query types you can pass into \ref mars_module_workload_query
  */
 enum {
-	MARS_QUERY_IS_INITIALIZED = 0,	/**< query if workload is initialized */
+	MARS_QUERY_IS_CACHED = 0,	/**< query if workload is cached */
+	MARS_QUERY_IS_INITIALIZED,	/**< query if workload is initialized */
 	MARS_QUERY_IS_READY,		/**< query if workload is ready */
 	MARS_QUERY_IS_WAITING,		/**< query if workload is waiting */
 	MARS_QUERY_IS_RUNNING,		/**< query if workload is running */

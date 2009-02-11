@@ -107,25 +107,27 @@
 
 /*
  * MARS workload queue block workload bits (64-bits)
- * ------------------------------------------------------------------
- * |[63...60]|[59....52]|[51....33]|[  32  ]|[31.....16]|[15......0]|
- * ------------------------------------------------------------------
- * |  4-bits |  8-bits  |  19-bits |  1-bit |  16-bits  |  16-bits  |
- * ------------------------------------------------------------------
- * |  STATE  | PRIORITY | RESERVED | SIGNAL |  WAIT_ID  |  COUNTER  |
- * ------------------------------------------------------------------
+ * ----------------------------------------------------------------------------
+ * |[63...60]|[59....52]|[51....36]|[35...33]|[  32  ]|[31.....16]|[15......0]|
+ * ----------------------------------------------------------------------------
+ * |  4-bits |  8-bits  |  16-bits |  3-bits |  1-bit |  16-bits  |  16-bits  |
+ * ----------------------------------------------------------------------------
+ * |  STATE  | PRIORITY |  COUNTER |   PAD   | SIGNAL |  WAIT_ID  | KERNEL_ID |
+ * ----------------------------------------------------------------------------
  */
 #define MARS_BITS_SHIFT_WORKLOAD_STATE		60
 #define MARS_BITS_SHIFT_WORKLOAD_PRIORITY	52
+#define MARS_BITS_SHIFT_WORKLOAD_COUNTER	36
 #define MARS_BITS_SHIFT_WORKLOAD_SIGNAL		32
 #define MARS_BITS_SHIFT_WORKLOAD_WAIT_ID	16
-#define MARS_BITS_SHIFT_WORKLOAD_COUNTER	0
+#define MARS_BITS_SHIFT_WORKLOAD_KERNEL_ID	0
 
 #define MARS_BITS_MASK_WORKLOAD_STATE		0xf000000000000000ULL
 #define MARS_BITS_MASK_WORKLOAD_PRIORITY	0x0ff0000000000000ULL
+#define MARS_BITS_MASK_WORKLOAD_COUNTER		0x000ffff000000000ULL
 #define MARS_BITS_MASK_WORKLOAD_SIGNAL		0x0000000100000000ULL
 #define MARS_BITS_MASK_WORKLOAD_WAIT_ID		0x00000000ffff0000ULL
-#define MARS_BITS_MASK_WORKLOAD_COUNTER		0x000000000000ffffULL
+#define MARS_BITS_MASK_WORKLOAD_KERNEL_ID	0x000000000000ffffULL
 
 #define MARS_BITS_GET(bits, name)  \
 	((*(bits) & MARS_BITS_MASK_##name) >> MARS_BITS_SHIFT_##name)

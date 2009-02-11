@@ -263,6 +263,8 @@ static int alloc_block(uint64_t block_ea)
 		    MARS_WORKLOAD_STATE_NONE) {
 			MARS_BITS_SET(&bits, WORKLOAD_STATE,
 				      MARS_WORKLOAD_STATE_ADDING);
+			MARS_BITS_SET(&bits, WORKLOAD_KERNEL_ID,
+				      MARS_KERNEL_ID_NONE);
 			mars_ea_put_uint64(get_block_bits_ea(block_ea, index),
 					   bits);
 			ret = index;

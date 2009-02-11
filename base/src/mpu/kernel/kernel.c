@@ -57,9 +57,10 @@ static struct mars_workload_queue_block queue_block;
 
 /* workload */
 static struct mars_workload_context workload;
-static uint8_t workload_state;
 static uint16_t workload_id;
 static uint64_t workload_ea;
+static uint8_t workload_state;
+static uint8_t workload_cached;
 
 /* workload to schedule */
 static struct mars_workload_context schedule_workload;
@@ -137,7 +138,7 @@ static uint64_t get_mars_context_ea(void)
 	return kernel_params.mars_context_ea;
 }
 
-static uint32_t get_kernel_id(void)
+static uint16_t get_kernel_id(void)
 {
 	return kernel_params.kernel_id;
 }
@@ -300,6 +301,8 @@ static int workload_query(uint16_t id, int query)
 	uint64_t bits = get_block_bits(id);
 
 	switch (query) {
+	case MARS_QUERY_IS_CACHED:
+		return (id == workload_id && workload_cached);
 	case MARS_QUERY_IS_INITIALIZED:
 		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) !=
 			MARS_WORKLOAD_STATE_NONE);
@@ -651,6 +654,18 @@ static int search_block(int block, int ready)
 		/* reset the counter for reserved workload */
 		MARS_BITS_SET(&queue_block.bits[index], WORKLOAD_COUNTER,
 			      MARS_WORKLOAD_COUNTER_MIN);
+
+		/* check if this kernel ran this workload most recently */
+		workload_cached =
+			(workload_id ==
+				MARS_WORKLOAD_PER_BLOCK * block + index) &&
+			(kernel_params.kernel_id ==
+				MARS_BITS_GET(&queue_block.bits[index],
+					      WORKLOAD_KERNEL_ID));
+
+		/* set the kernel id of this kernel into block bits */
+		MARS_BITS_SET(&queue_block.bits[index], WORKLOAD_KERNEL_ID,
+			      kernel_params.kernel_id);
 
 		/* update queue header bits and reset block counter */
 		update_header_bits(block);

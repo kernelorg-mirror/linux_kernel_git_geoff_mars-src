@@ -42,6 +42,8 @@
 
 #include "mars/mutex_types.h"
 
+#define MARS_KERNEL_ID_NONE			0xffff
+
 #define MARS_KERNEL_STATUS_BUSY			0x0
 #define MARS_KERNEL_STATUS_IDLE			0x1
 #define MARS_KERNEL_STATUS_EXIT			0x2
@@ -58,7 +60,7 @@
 struct mars_kernel_syscalls {
 	uint32_t                       (*get_ticks)(void);
 	uint64_t                       (*get_mars_context_ea)(void);
-	uint32_t                       (*get_kernel_id)(void);
+	uint16_t                       (*get_kernel_id)(void);
 	uint16_t                       (*get_workload_id)(void);
 	struct mars_workload_context * (*get_workload)(void);
 	struct mars_workload_context * (*get_workload_by_id)(uint16_t id);
@@ -88,12 +90,11 @@ struct mars_kernel_ticks {
 
 /* mars kernel parameters */
 struct mars_kernel_params {
-	uint32_t kernel_id;
-	uint32_t pad1;
 	uint64_t mars_context_ea;
 	uint64_t workload_queue_ea;
 	struct mars_kernel_ticks kernel_ticks;
-	uint8_t pad2[MARS_KERNEL_PARAMS_SIZE - 32];
+	uint16_t kernel_id;
+	uint8_t pad[MARS_KERNEL_PARAMS_SIZE - 26];
 } __attribute__((aligned(MARS_KERNEL_PARAMS_ALIGN)));
 
 /* mars kernel mutex */
