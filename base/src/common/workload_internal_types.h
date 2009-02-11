@@ -73,8 +73,9 @@
 
 #define MARS_WORKLOAD_QUEUE_FLAG_NONE		0x0	/* no flag set */
 #define MARS_WORKLOAD_QUEUE_FLAG_EXIT		0x1	/* exit flag */
+
 /*
- * MARS workload queue block bits
+ * MARS workload queue block workload bits (64-bits)
  * ------------------------------------------------------------------
  * |[63...60]|[59....52]|[51....33]|[  32  ]|[31.....16]|[15......0]|
  * ------------------------------------------------------------------
@@ -83,19 +84,17 @@
  * |  STATE  | PRIORITY | RESERVED | SIGNAL |  WAIT_ID  |  COUNTER  |
  * ------------------------------------------------------------------
  */
-#define MARS_BITS_SIZE				64
+#define MARS_BITS_SHIFT_WORKLOAD_STATE		60
+#define MARS_BITS_SHIFT_WORKLOAD_PRIORITY	52
+#define MARS_BITS_SHIFT_WORKLOAD_SIGNAL		32
+#define MARS_BITS_SHIFT_WORKLOAD_WAIT_ID	16
+#define MARS_BITS_SHIFT_WORKLOAD_COUNTER	0
 
-#define MARS_BITS_SHIFT_STATE			60
-#define MARS_BITS_SHIFT_PRIORITY		52
-#define MARS_BITS_SHIFT_SIGNAL			32
-#define MARS_BITS_SHIFT_WAIT_ID			16
-#define MARS_BITS_SHIFT_COUNTER			0
-
-#define MARS_BITS_MASK_STATE			0xf000000000000000ULL
-#define MARS_BITS_MASK_PRIORITY			0x0ff0000000000000ULL
-#define MARS_BITS_MASK_SIGNAL			0x0000000100000000ULL
-#define MARS_BITS_MASK_WAIT_ID			0x00000000ffff0000ULL
-#define MARS_BITS_MASK_COUNTER			0x000000000000ffffULL
+#define MARS_BITS_MASK_WORKLOAD_STATE		0xf000000000000000ULL
+#define MARS_BITS_MASK_WORKLOAD_PRIORITY	0x0ff0000000000000ULL
+#define MARS_BITS_MASK_WORKLOAD_SIGNAL		0x0000000100000000ULL
+#define MARS_BITS_MASK_WORKLOAD_WAIT_ID		0x00000000ffff0000ULL
+#define MARS_BITS_MASK_WORKLOAD_COUNTER		0x000000000000ffffULL
 
 #define MARS_BITS_GET(bits, name)  \
 	((*(bits) & MARS_BITS_MASK_##name) >> MARS_BITS_SHIFT_##name)
@@ -104,7 +103,7 @@
 	(*bits) = ((*(bits) & ~MARS_BITS_MASK_##name) | \
 		((uint64_t)(val) << MARS_BITS_SHIFT_##name))
 
-#define MARS_HOST_SIGNAL_EXIT			0
+#define MARS_HOST_SIGNAL_EXIT			0x0	/* host exit flag */
 
 /* 128 byte workload queue header structure */
 struct mars_workload_queue_header {

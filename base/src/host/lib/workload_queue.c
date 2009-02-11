@@ -115,7 +115,7 @@ static void init_blocks(uint64_t queue_ea)
 	uint64_t bits = 0;
 
 	/* create initial bit pattern of workload queue blocks */
-	MARS_BITS_SET(&bits, STATE, MARS_WORKLOAD_STATE_NONE);
+	MARS_BITS_SET(&bits, WORKLOAD_STATE, MARS_WORKLOAD_STATE_NONE);
 
 	/* other bits are set by mars_workload_queue_schedule_begin properly */
 
@@ -171,7 +171,7 @@ static int is_block_empty(uint64_t block_ea)
 
 	/* check status */
 	for (index = 0; index < MARS_WORKLOAD_PER_BLOCK; index++) {
-		if (MARS_BITS_GET(&block->bits[index], STATE) !=
+		if (MARS_BITS_GET(&block->bits[index], WORKLOAD_STATE) !=
 		    MARS_WORKLOAD_STATE_NONE)
 			return MARS_ERROR_STATE;
 	}
@@ -245,8 +245,10 @@ static int alloc_block(uint64_t block_ea)
 	/* check status */
 	for (index = 0; index < MARS_WORKLOAD_PER_BLOCK; index++) {
 		uint64_t bits = block->bits[index];
-		if (MARS_BITS_GET(&bits, STATE) == MARS_WORKLOAD_STATE_NONE) {
-			MARS_BITS_SET(&bits, STATE, MARS_WORKLOAD_STATE_ADDING);
+		if (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+		    MARS_WORKLOAD_STATE_NONE) {
+			MARS_BITS_SET(&bits, WORKLOAD_STATE,
+				      MARS_WORKLOAD_STATE_ADDING);
 			mars_ea_put_uint64(get_block_bits_ea(block_ea, index),
 					   bits);
 			ret = index;
@@ -364,17 +366,17 @@ static int change_bits(struct mars_context *mars,
 
 static int check_state_bits(uint64_t bits, uint64_t state)
 {
-	return (MARS_BITS_GET(&bits, STATE) == state);
+	return (MARS_BITS_GET(&bits, WORKLOAD_STATE) == state);
 }
 
 static int check_state_bits_not(uint64_t bits, uint64_t state)
 {
-	return (MARS_BITS_GET(&bits, STATE) != state);
+	return (MARS_BITS_GET(&bits, WORKLOAD_STATE) != state);
 }
 
 static uint64_t set_state_bits(uint64_t bits, uint64_t state)
 {
-	MARS_BITS_SET(&bits, STATE, state);
+	MARS_BITS_SET(&bits, WORKLOAD_STATE, state);
 
 	return bits;
 }
@@ -442,11 +444,11 @@ int mars_workload_queue_remove_cancel(struct mars_context *mars,
 static uint64_t set_schedule_bits(uint64_t bits, uint64_t priority)
 {
 	/* set the info bits inside queue block for this workload */
-	MARS_BITS_SET(&bits, STATE, MARS_WORKLOAD_STATE_SCHEDULING);
-	MARS_BITS_SET(&bits, PRIORITY, priority);
-	MARS_BITS_SET(&bits, COUNTER, MARS_WORKLOAD_COUNTER_MIN);
-	MARS_BITS_SET(&bits, SIGNAL, MARS_WORKLOAD_SIGNAL_OFF);
-	MARS_BITS_SET(&bits, WAIT_ID, MARS_WORKLOAD_ID_NONE);
+	MARS_BITS_SET(&bits, WORKLOAD_STATE, MARS_WORKLOAD_STATE_SCHEDULING);
+	MARS_BITS_SET(&bits, WORKLOAD_PRIORITY, priority);
+	MARS_BITS_SET(&bits, WORKLOAD_COUNTER, MARS_WORKLOAD_COUNTER_MIN);
+	MARS_BITS_SET(&bits, WORKLOAD_SIGNAL, MARS_WORKLOAD_SIGNAL_OFF);
+	MARS_BITS_SET(&bits, WORKLOAD_WAIT_ID, MARS_WORKLOAD_ID_NONE);
 
 	return bits;
 }
@@ -483,10 +485,10 @@ static int is_workload_finished(uint32_t upper, void *param)
 {
 	(void)param;
 
-	/* this function assumes 'STATE' is stored in upper 32bits */
+	/* this function assumes 'WORKLOAD_STATE' is stored in upper 32 bits */
 	uint64_t bits = (uint64_t)upper << 32;
 
-	switch (MARS_BITS_GET(&bits, STATE)) {
+	switch (MARS_BITS_GET(&bits, WORKLOAD_STATE)) {
 	case MARS_WORKLOAD_STATE_FINISHED:
 		return MARS_SUCCESS;
 	case MARS_WORKLOAD_STATE_NONE:
@@ -560,7 +562,7 @@ int mars_workload_queue_try_wait(struct mars_context *mars,
 
 static uint64_t set_signal_bits(uint64_t bits, uint64_t signal)
 {
-	MARS_BITS_SET(&bits, SIGNAL, signal);
+	MARS_BITS_SET(&bits, WORKLOAD_SIGNAL, signal);
 
 	return bits;
 }
