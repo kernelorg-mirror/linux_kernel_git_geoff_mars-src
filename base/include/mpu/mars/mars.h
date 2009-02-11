@@ -46,7 +46,6 @@
 
 #include <mars/base_features.h>
 #include <mars/error.h>
-#include <mars/mutex.h>
 #include <mars/task.h>
 
 #endif

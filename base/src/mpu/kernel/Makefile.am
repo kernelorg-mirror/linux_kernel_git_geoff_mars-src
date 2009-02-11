@@ -97,7 +97,8 @@ noinst_PROGRAMS = mars_kernel
 
 mars_kernel_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
-	kernel.c
+	kernel.c \
+	mutex.c
 
 mars_kernel_LDADD = $(builddir)/../lib/libmars_base.la
 

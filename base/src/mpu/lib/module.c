@@ -162,6 +162,16 @@ void mars_module_workload_finish(void)
 	(*kernel_syscalls->workload_exit)(MARS_WORKLOAD_STATE_FINISHED);
 }
 
+int mars_module_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
+{
+	return (*kernel_syscalls->mutex_lock_get)(mutex_ea, mutex);
+}
+
+int mars_module_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
+{
+	return (*kernel_syscalls->mutex_unlock_put)(mutex_ea, mutex);
+}
+
 int mars_module_host_signal_send(uint64_t watch_point_ea)
 {
 	return (*kernel_syscalls->host_signal_send)(watch_point_ea);

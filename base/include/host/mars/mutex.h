@@ -125,16 +125,15 @@ int mars_mutex_unlock(uint64_t mutex_ea);
 
 /**
  * \ingroup group_mars_mutex
- * \brief <b>[host/MPU]</b> Locks a mutex.
+ * \brief <b>[host]</b> Locks a mutex.
  *
  * This function locks a mutex and blocks other requests to lock it.
  * It also loads the mutex instance from the effective address specified
  * into the local mutex instance.
  *
- * \note The <b>[host]</b> call should only be used when
- * MARS_ENABLE_DISCRETE_SHARED_MEMORY is enabled. Otherwise, the mutex
- * parameter is ignored and the function behaves the same as
- * \ref mars_mutex_lock.
+ * \note This call should only be used when MARS_ENABLE_DISCRETE_SHARED_MEMORY
+ * is enabled. Otherwise, the mutex parameter is ignored and the function
+ * behaves the same as \ref mars_mutex_lock.
  *
  * \param[in] mutex_ea		- ea of mutex instance to lock
  * \param[in] mutex		- pointer to local mutex instance
@@ -147,15 +146,14 @@ int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);
 
 /**
  * \ingroup group_mars_mutex
- * \brief <b>[host/MPU]</b> Unlocks a mutex.
+ * \brief <b>[host]</b> Unlocks a mutex.
  *
  * This function unlocks a previously locked mutex to allow other lock requests.
  * It also stores the local mutex instance into the effective address specified.
  *
- * \note The <b>[host]</b> call should only be used when
- * MARS_ENABLE_DISCRETE_SHARED_MEMORY is enabled. Otherwise, the mutex
- * parameter is ignored and the function behaves the same as
- * \ref mars_mutex_unlock.
+ * \note This call should only be used when MARS_ENABLE_DISCRETE_SHARED_MEMORY
+ * is enabled. Otherwise, the mutex parameter is ignored and the function
+ * behaves the same as \ref mars_mutex_unlock.
  *
  * \param[in] mutex_ea		- ea of mutex instance to unlock
  * \param[in] mutex		- pointer to local mutex instance

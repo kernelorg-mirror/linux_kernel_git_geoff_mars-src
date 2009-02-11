@@ -40,6 +40,8 @@
 
 #include <stdint.h>
 
+#include "mars/mutex_types.h"
+
 #define MARS_KERNEL_STATUS_BUSY			0x0
 #define MARS_KERNEL_STATUS_IDLE			0x1
 #define MARS_KERNEL_STATUS_EXIT			0x2
@@ -54,25 +56,28 @@
 
 /* mars kernel syscalls */
 struct mars_kernel_syscalls {
-	uint32_t			(*get_ticks)(void);
-	uint64_t			(*get_mars_context_ea)(void);
-	uint32_t			(*get_kernel_id)(void);
-	uint16_t			(*get_workload_id)(void);
-	struct mars_workload_context *	(*get_workload)(void);
-	struct mars_workload_context *	(*get_workload_by_id)(uint16_t id);
+	uint32_t                       (*get_ticks)(void);
+	uint64_t                       (*get_mars_context_ea)(void);
+	uint32_t                       (*get_kernel_id)(void);
+	uint16_t                       (*get_workload_id)(void);
+	struct mars_workload_context * (*get_workload)(void);
+	struct mars_workload_context * (*get_workload_by_id)(uint16_t id);
 
-	void	(*workload_exit)(uint8_t state);
-	int	(*workload_query)(uint16_t id, int query);
-	int	(*workload_wait_set)(uint16_t id);
-	int	(*workload_wait_reset)(void);
-	int	(*workload_signal_set)(uint16_t id);
-	int	(*workload_signal_reset)(void);
-	int	(*workload_schedule_begin)(uint16_t id, uint8_t priority,
-				struct mars_workload_context **workload);
-	int	(*workload_schedule_end)(uint16_t id);
-	int	(*workload_schedule_cancel)(uint16_t id);
+	void (*workload_exit)(uint8_t state);
+	int  (*workload_query)(uint16_t id, int query);
+	int  (*workload_wait_set)(uint16_t id);
+	int  (*workload_wait_reset)(void);
+	int  (*workload_signal_set)(uint16_t id);
+	int  (*workload_signal_reset)(void);
+	int  (*workload_schedule_begin)(uint16_t id, uint8_t priority,
+					struct mars_workload_context **workload);
+	int  (*workload_schedule_end)(uint16_t id);
+	int  (*workload_schedule_cancel)(uint16_t id);
 
-	int	(*host_signal_send)(uint64_t watch_point_ea);
+	int  (*mutex_lock_get)(uint64_t mutex_ea, struct mars_mutex *mutex);
+	int  (*mutex_unlock_put)(uint64_t mutex_ea, struct mars_mutex *mutex);
+
+	int  (*host_signal_send)(uint64_t watch_point_ea);
 };
 
 /* mars kernel ticks */
@@ -90,6 +95,10 @@ struct mars_kernel_params {
 	struct mars_kernel_ticks kernel_ticks;
 	uint8_t pad2[MARS_KERNEL_PARAMS_SIZE - 32];
 } __attribute__((aligned(MARS_KERNEL_PARAMS_ALIGN)));
+
+/* mars kernel mutex */
+int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);
+int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex);
 
 /* mars module entry */
 void mars_module_entry(struct mars_kernel_syscalls *syscalls);

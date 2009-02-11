@@ -62,8 +62,7 @@ pkginclude_HEADERS = \
 	$(srcdir)/../../../include/common/mars/workload_types.h \
 	$(srcdir)/../../../include/mpu/mars/dma.h \
 	$(srcdir)/../../../include/mpu/mars/mars.h \
-	$(srcdir)/../../../include/mpu/mars/module.h \
-	$(srcdir)/../../../include/mpu/mars/mutex.h
+	$(srcdir)/../../../include/mpu/mars/module.h
 
 nodist_pkginclude_HEADERS = \
 	$(builddir)/../../../include/mpu/mars/base_features.h
@@ -96,5 +95,4 @@ lib_LTLIBRARIES = libmars_base.la
 libmars_base_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
 	dma.c \
-	module.c \
-	mutex.c
+	module.c

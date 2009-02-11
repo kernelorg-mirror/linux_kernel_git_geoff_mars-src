@@ -43,7 +43,6 @@
 
 #include "mars/error.h"
 #include "mars/module.h"
-#include "mars/mutex.h"
 
 #include "kernel_internal_types.h"
 #include "workload_internal_types.h"
@@ -116,6 +115,16 @@ static void dma_put(void *ls, uint64_t ea, uint32_t size)
 	mfc_write_tag_mask(1 << MARS_KERNEL_DMA_TAG);
 	mfc_write_tag_update_all();
 	mfc_read_tag_status();
+}
+
+static int host_signal_send(uint64_t watch_point_ea)
+{
+#ifdef ENABLE_COND_WAIT_FUTEX
+	spu_write_out_mbox((uint32_t)(watch_point_ea >> 32));
+	spu_write_out_intr_mbox((uint32_t)(watch_point_ea & 0xffffffff));
+#endif
+
+	return MARS_SUCCESS;
 }
 
 static uint32_t get_ticks(void)
@@ -205,12 +214,12 @@ static uint64_t get_block_bits(uint16_t id)
 	block_ea = get_block_ea(block);
 
 	/* lock the queue block */
-	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
+	mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
 	block_bits = queue_block.bits[index];
 
 	/* unlock the queue block */
-	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
+	mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	return block_bits;
 }
@@ -246,8 +255,8 @@ static void update_header_bits(int block)
 	}
 
 	/* lock the queue header */
-	mars_mutex_lock_get(kernel_params.workload_queue_ea,
-			    (struct mars_mutex *)&queue_header);
+	mutex_lock_get(kernel_params.workload_queue_ea,
+		       (struct mars_mutex *)&queue_header);
 
 	/* set the info bits inside queue header for this queue block */
 	MARS_BITS_SET(block_bits, BLOCK_READY, block_ready);
@@ -258,8 +267,8 @@ static void update_header_bits(int block)
 	queue_header.access++;
 
 	/* unlock the queue header */
-	mars_mutex_unlock_put(kernel_params.workload_queue_ea,
-			      (struct mars_mutex *)&queue_header);
+	mutex_unlock_put(kernel_params.workload_queue_ea,
+			 (struct mars_mutex *)&queue_header);
 }
 
 static void update_header_bits_counter(int block, int reset)
@@ -268,8 +277,8 @@ static void update_header_bits_counter(int block, int reset)
 	uint8_t block_counter = MARS_WORKLOAD_BLOCK_COUNTER_MIN;
 
 	/* lock the queue header */
-	mars_mutex_lock_get(kernel_params.workload_queue_ea,
-			    (struct mars_mutex *)&queue_header);
+	mutex_lock_get(kernel_params.workload_queue_ea,
+		       (struct mars_mutex *)&queue_header);
 
 	/* reset is not specified so increment current block counter */
 	if (!reset) {
@@ -282,8 +291,8 @@ static void update_header_bits_counter(int block, int reset)
 	MARS_BITS_SET(block_bits, BLOCK_COUNTER, block_counter);
 
 	/* unlock the queue header */
-	mars_mutex_unlock_put(kernel_params.workload_queue_ea,
-			      (struct mars_mutex *)&queue_header);
+	mutex_unlock_put(kernel_params.workload_queue_ea,
+			 (struct mars_mutex *)&queue_header);
 }
 
 static int workload_query(uint16_t id, int query)
@@ -338,13 +347,12 @@ static int change_bits(uint16_t id,
 	block_ea = get_block_ea(block);
 
 	/* lock the queue block */
-	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
+	mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
 	/* check for valid state */
 	if (check_bits &&
 	    !(*check_bits)(queue_block.bits[index], check_bits_param)) {
-		mars_mutex_unlock_put(block_ea,
-				      (struct mars_mutex *)&queue_block);
+		mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 		return MARS_ERROR_STATE;
 	}
 
@@ -359,7 +367,7 @@ static int change_bits(uint16_t id,
 		(*callback)(id);
 
 	/* unlock the queue block */
-	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
+	mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	return MARS_SUCCESS;
 }
@@ -525,16 +533,6 @@ static int workload_schedule_cancel(uint16_t id)
 			    NULL);
 }
 
-static int host_signal_send(uint64_t watch_point_ea)
-{
-#ifdef ENABLE_COND_WAIT_FUTEX
-	spu_write_out_mbox((uint32_t)(watch_point_ea >> 32));
-	spu_write_out_intr_mbox((uint32_t)(watch_point_ea & 0xffffffff));
-#endif
-
-	return MARS_SUCCESS;
-}
-
 static struct mars_kernel_syscalls kernel_syscalls =
 {
 	get_ticks,
@@ -552,6 +550,8 @@ static struct mars_kernel_syscalls kernel_syscalls =
 	workload_schedule_begin,
 	workload_schedule_end,
 	workload_schedule_cancel,
+	mutex_lock_get,
+	mutex_unlock_put,
 	host_signal_send
 };
 
@@ -564,7 +564,7 @@ static int search_block(int block, int ready)
 	uint64_t block_ea = get_block_ea(block);
 
 	/* lock the queue block */
-	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
+	mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
 	/* search through all workloads in block */
 	for (i = 0; i < MARS_WORKLOAD_PER_BLOCK; i++) {
@@ -658,7 +658,7 @@ static int search_block(int block, int ready)
 	}
 
 	/* unlock the queue block */
-	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
+	mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	/* returns -1 if no runnable workload found */
 	return index;
@@ -746,7 +746,7 @@ static void release_workload(void)
 	dma_put(&workload, workload_ea, sizeof(struct mars_workload_context));
 
 	/* lock the queue block */
-	mars_mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
+	mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
 	/* update current workload state in workload queue block */
 	MARS_BITS_SET(&queue_block.bits[index], WORKLOAD_STATE, workload_state);
@@ -755,7 +755,7 @@ static void release_workload(void)
 	update_header_bits(block);
 
 	/* unlock the queue block */
-	mars_mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
+	mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	/* workload state is finished so notify host */
 	if (workload_state == MARS_WORKLOAD_STATE_FINISHED)

@@ -35,16 +35,17 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <stdint.h>
 #include <spu_mfcio.h>
 
-#include "config.h"
-
 #include "mars/error.h"
-#include "mars/mutex.h"
+#include "mars/mutex_types.h"
+
+#include "kernel_internal_types.h"
 
 static struct mars_mutex mutex_buffer;
 
-int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
+int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
 	int status, mask, done = 0;
 	uint8_t id = 0;
@@ -117,7 +118,7 @@ int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 	return MARS_SUCCESS;
 }
 
-int mars_mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
+int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
 	int status, mask;
 
