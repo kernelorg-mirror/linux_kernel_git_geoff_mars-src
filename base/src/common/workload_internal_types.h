@@ -63,8 +63,8 @@
 #define MARS_WORKLOAD_SIGNAL_ON			0x1	/* signal set on */
 
 #define MARS_WORKLOAD_PER_BLOCK			15	/* wl/block */
-#define MARS_WORKLOAD_NUM_BLOCKS		100	/* total blocks */
-#define MARS_WORKLOAD_MAX			1500	/* blocks * wl/block */
+#define MARS_WORKLOAD_NUM_BLOCKS		50	/* total blocks */
+#define MARS_WORKLOAD_MAX			750	/* blocks * wl/block */
 
 #define MARS_WORKLOAD_QUEUE_ALIGN		128	/* align to 128 bytes */
 #define MARS_WORKLOAD_QUEUE_HEADER_ALIGN	128	/* align to 128 bytes */
@@ -73,6 +73,37 @@
 
 #define MARS_WORKLOAD_QUEUE_FLAG_NONE		0x0	/* no flag set */
 #define MARS_WORKLOAD_QUEUE_FLAG_EXIT		0x1	/* exit flag */
+
+#define MARS_WORKLOAD_BLOCK_PRIORITY_MIN	MARS_WORKLOAD_PRIORITY_MIN
+#define MARS_WORKLOAD_BLOCK_PRIORITY_MAX	MARS_WORKLOAD_PRIORITY_MAX
+
+#define MARS_WORKLOAD_BLOCK_COUNTER_MIN		0x00
+#define MARS_WORKLOAD_BLOCK_COUNTER_MAX		0x3f
+
+#define MARS_WORKLOAD_BLOCK_READY_OFF		0x0
+#define MARS_WORKLOAD_BLOCK_READY_ON		0x1
+
+#define MARS_WORKLOAD_BLOCK_WAITING_OFF		0x0
+#define MARS_WORKLOAD_BLOCK_WAITING_ON		0x1
+/*
+ * MARS workload queue header block bits (16-bits)
+ * ------------------------------------------
+ * |[15.....8]|[7.....2]|[   1   ]|[   0   ]|
+ * ------------------------------------------
+ * |  8-bits  | 6-bits  |  1-bit  |  1-bit  |
+ * ------------------------------------------
+ * | PRIORITY | COUNTER |  READY  | WAITING |
+ * ------------------------------------------
+ */
+#define MARS_BITS_SHIFT_BLOCK_PRIORITY		8
+#define MARS_BITS_SHIFT_BLOCK_COUNTER		2
+#define MARS_BITS_SHIFT_BLOCK_READY		1
+#define MARS_BITS_SHIFT_BLOCK_WAITING		0
+
+#define MARS_BITS_MASK_BLOCK_PRIORITY		0x000000000000ff00ULL
+#define MARS_BITS_MASK_BLOCK_COUNTER		0x00000000000000fcULL
+#define MARS_BITS_MASK_BLOCK_READY		0x0000000000000002ULL
+#define MARS_BITS_MASK_BLOCK_WAITING		0x0000000000000001ULL
 
 /*
  * MARS workload queue block workload bits (64-bits)
@@ -107,10 +138,12 @@
 
 /* 128 byte workload queue header structure */
 struct mars_workload_queue_header {
+	uint32_t lock;
+	uint32_t pad;
 	uint64_t queue_ea;
 	uint64_t context_ea;
 	uint32_t flag;
-	uint8_t pad[MARS_WORKLOAD_QUEUE_HEADER_SIZE - 20];
+	uint16_t bits[MARS_WORKLOAD_NUM_BLOCKS];
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_HEADER_ALIGN)));
 
 /* 128 byte workload queue block structure */
