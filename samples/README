@@ -73,11 +73,6 @@ explanations about each sample program are displayed when running the samples.
 |				displays the output on to the screen using the
 |				frame buffer.
 |
-|---/mutex			Basic usage of the MARS mutex synchronization to
-|				show how you can protect concurrent accesses of
-|				code or data from multiple host threads or
-|				multiple MPU programs.
-|
 |---/partial_context_save	A simple example to show how to create and
 |				execute a task that does context switches
 |				optimized by specifying partial context save
@@ -101,9 +96,15 @@ explanations about each sample program are displayed when running the samples.
 |				shared resource from being accessed by multiple
 |				MPU programs.
 |
+|---/shared_context		A simple example of how to create and use a
+|				shared MARS context.
+|
 |---/signal			Basic usage of the MARS task signal
 |				synchronization between the host-processor main
 |				program and multiple MPU programs.
+|
+|---/workload_module		A simple example of how to create a custom
+|				workload module.
 |
 |---/yield			A simple example of how MARS tasks can yield the
 				execution right of the MPU program to let other
