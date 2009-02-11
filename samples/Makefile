@@ -33,7 +33,6 @@ SUBDIRS = \
 	grayscale \
 	hello \
 	mandelbrot \
-	mutex \
 	partial_context_save \
 	priority \
 	queue \
