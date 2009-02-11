@@ -2,7 +2,28 @@ RELEASES
 --------
 This file lists major changes and known major bugs or issues for each release.
 
-2008-12-19  Yuji Mano <yuji.mano@am.sony.com>
+2009-02-13:  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v1.1.1
+	==============
+	Kernel and Task Module Optimization and Code Size Reduction
+
+	Major Changes
+	-------------
+	* reduce kernel area to 12KB
+	* MARS_WORKLOAD_MODULE_BASE_ADDR is now 0x3000
+	* reduce task module area to 4KB
+	* MARS_TASK_BASE_ADDR is now 0x4000
+	* remove mars/mars.h (use mars/task.h instead)
+	* MPU-side mutex API moved into workload module API
+	* kernel scheduler optimization and bug fixes
+
+	Major Bugs
+	----------
+	* none known
+
+
+2008-12-19:  Yuji Mano <yuji.mano@am.sony.com>
 
 	Release v1.1.0
 	==============
@@ -24,7 +45,8 @@ This file lists major changes and known major bugs or issues for each release.
 	  workloads added to end of queue may never be scheduled if workloads at
 	  front of queue are schedulable, regardless of priority or fairness
 
-2008-11-11  Yuji Mano <yuji.mano@am.sony.com>
+
+2008-11-11:  Yuji Mano <yuji.mano@am.sony.com>
 
 	Release v1.0.1
 	==============
@@ -39,7 +61,8 @@ This file lists major changes and known major bugs or issues for each release.
 	----------
 	* none known
 
-2008-10-23  Yuji Mano <yuji.mano@am.sony.com>
+
+2008-10-23:  Yuji Mano <yuji.mano@am.sony.com>
 
 	Release v1.0.0
 	==============
@@ -63,7 +86,8 @@ This file lists major changes and known major bugs or issues for each release.
 	* mars_task_destroy() - memory leak
 	* mars_task_queue_destroy() - memory leak
 
-2008-09-11  Yuji Mano <yuji.mano@am.sony.com>
+
+2008-09-11:  Yuji Mano <yuji.mano@am.sony.com>
 
 	Release v0.9.2
 	==============
