@@ -226,7 +226,7 @@ int main(void)
 		}
 	}
 
-	for (task = 200; task <= 800; task *= 2) {
+	for (task = 200; task <= 400; task *= 2) {
 		for (loop = 1; loop <= 1000000; loop *= 10) {
 			compare(task, loop);
 		}
