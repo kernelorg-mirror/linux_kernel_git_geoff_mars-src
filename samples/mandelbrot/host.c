@@ -395,7 +395,7 @@ int main(void)
 
 	for (i = 0; i < NUM_TASKS; i++) {
 		ret = mars_task_create(mars_ctx, &mandelbrot_task_id[i],
-			"mandelbrot", mpu_mandelbrot_prog.elf_image, NULL);
+			"mandelbrot", mpu_mandelbrot_prog.elf_image, 0);
 		if (ret) {
 			printf("MARS task create failed! (%d)\n", ret);
 			return 1;
@@ -404,7 +404,7 @@ int main(void)
 
 	for (i = 0; i < NUM_TASKS; i++) {
 		ret = mars_task_create(mars_ctx, &grayscale_task_id[i],
-			"grayscale", mpu_grayscale_prog.elf_image, NULL);
+			"grayscale", mpu_grayscale_prog.elf_image, 0);
 		if (ret) {
 			printf("MARS task create failed! (%d)\n", ret);
 			return 1;

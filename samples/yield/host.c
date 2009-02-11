@@ -64,14 +64,14 @@ int main(void)
 	}
 
 	ret = mars_task_create(mars_ctx, &task1_id, "Task 1",
-		mpu_task_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+		mpu_task_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	if (ret) {
 		printf("MARS task 1 create failed! (%d)\n", ret);
 		return 1;
 	}
 
 	ret = mars_task_create(mars_ctx, &task2_id, "Task 2",
-		mpu_task_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+		mpu_task_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	if (ret) {
 		printf("MARS task 2 create failed! (%d)\n", ret);
 		return 1;

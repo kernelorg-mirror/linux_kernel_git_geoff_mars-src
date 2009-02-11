@@ -108,7 +108,7 @@ int main(void)
 
 		snprintf(name, MARS_TASK_NAME_LEN_MAX, "Task %d", i);
 		ret = mars_task_create(mars_ctx, &task_id[i], name,
-			mpu_task_prog.elf_image, NULL);
+			mpu_task_prog.elf_image, 0);
 		if (ret) {
 			printf("MARS task create failed! (%d)\n", ret);
 			return 1;

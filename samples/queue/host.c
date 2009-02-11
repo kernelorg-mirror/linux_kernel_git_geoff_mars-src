@@ -120,7 +120,7 @@ int main(void)
 
 		snprintf(name, MARS_TASK_NAME_LEN_MAX, "Task 1.%d", i + 1);
 		ret = mars_task_create(mars_ctx, &task1_id[i], name,
-			mpu_task1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu_task1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		if (ret) {
 			printf("MARS task 1 create failed! (%d)\n", ret);
 			return 1;
@@ -128,7 +128,7 @@ int main(void)
 
 		snprintf(name, MARS_TASK_NAME_LEN_MAX, "Task 2.%d", i + 1);
 		ret = mars_task_create(mars_ctx, &task2_id[i], name,
-			mpu_task2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu_task2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		if (ret) {
 			printf("MARS task 2 create failed! (%d)\n", ret);
 			return 1;

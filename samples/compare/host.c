@@ -152,7 +152,7 @@ static int libmars(int task, int loop)
 	for (i = 0; i < task; i++) {
 		sprintf((char *)&name[i], "libmars Task %d", i);
 		ret = mars_task_create(mars_ctx, &task_id[i], name[i],
-			mpu_task_libmars_prog.elf_image, NULL);
+			mpu_task_libmars_prog.elf_image, 0);
 		if (ret)
 			return -1;
 

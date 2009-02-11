@@ -121,7 +121,7 @@ void rgb2y(unsigned char *src, unsigned char *dst, int num)
 	}
 
 	ret = mars_task_create(mars_ctx, &task1_id, "Grayscale Main Task",
-		mpu_task1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+		mpu_task1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	if (ret) {
 		printf("MARS task 1 create failed! (%d)\n", ret);
 		exit(1);
@@ -130,7 +130,7 @@ void rgb2y(unsigned char *src, unsigned char *dst, int num)
 	for (i = 0; i < NUM_TASKS; i++) {
 		ret = mars_task_create(mars_ctx, &task2_id[i],
 			"Grayscale Sub Task", mpu_task2_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		if (ret) {
 			printf("MARS task 2 create failed! (%d)\n", ret);
 			exit(1);

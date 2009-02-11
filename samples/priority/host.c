@@ -69,7 +69,7 @@ int main(void)
 				"Task %d", i * NUM_TASKS_PER_PRIO + j);
 			ret = mars_task_create(mars_ctx,
 				&task_id[i * NUM_TASKS_PER_PRIO + j],
-				name, mpu_task_prog.elf_image, NULL);
+				name, mpu_task_prog.elf_image, 0);
 			if (ret) {
 				printf("MARS task create failed! (%d)\n", ret);
 				return 1;

@@ -66,7 +66,7 @@ void *thread_proc(void *arg)
 	pthread_mutex_unlock(&task_count_lock);
 
 	ret = mars_task_create(mars_ctx[index], &task_id[index], "Task",
-		mpu_task_prog.elf_image, NULL);
+		mpu_task_prog.elf_image, 0);
 	if (ret) {
 		printf("MARS task create failed! (%d)\n", ret);
 		exit(1);
