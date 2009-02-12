@@ -22,7 +22,7 @@
  */
 
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 #include "host_and_mpu.h"
 
@@ -46,7 +46,7 @@ int main(void)
 		&pusher_task_id,
 		"4A009",
 		mpu1_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_ALL);
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < TASK_COUNT; i++) {
@@ -55,7 +55,7 @@ int main(void)
 			&popers_task_ids[i],
 			"4A009",
 			mpu2_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 

@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_task_test.h>
 
 #define TEST_DIFF 1

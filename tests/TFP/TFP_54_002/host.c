@@ -22,7 +22,7 @@
  */
 
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -56,7 +56,7 @@ int main(void)
 
 	/* acuire all semaphores */
 	ret = mars_task_create(mars_ctx, &task_id[0], NULL,
-		mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+		mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	task_args.type.u64[0] = semaphore;
@@ -77,7 +77,7 @@ int main(void)
 
 		snprintf(name, MARS_TASK_NAME_LEN_MAX, "Task %d", i + 1);
 		ret = mars_task_create(mars_ctx, &task_id[i], name,
-			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task_args.type.u64[0] = semaphore;
@@ -101,7 +101,7 @@ int main(void)
 
 	/* acuire all semaphores */
 	ret = mars_task_create(mars_ctx, &task_id[0], NULL,
-		mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+		mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	task_args.type.u64[0] = semaphore;

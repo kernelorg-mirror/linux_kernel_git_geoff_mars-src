@@ -40,6 +40,7 @@ static inline void mars_test_int32_put(uint64_t ea, uint32_t val)
 
 	buf[offset] = val;
 	mfc_put(&buf[offset], ea, sizeof(buf[0]), tag, 0, 0);
+	mfc_sync(tag);
 	mfc_write_tag_mask(1 << tag);
 	mfc_read_tag_status_all();
 }
@@ -65,6 +66,7 @@ static inline void mars_test_int64_put(uint64_t ea, uint64_t val)
 
 	buf[offset] = val;
 	mfc_put(&buf[offset], ea, sizeof(buf[0]), tag, 0, 0);
+	mfc_sync(tag);
 	mfc_write_tag_mask(1 << tag);
 	mfc_read_tag_status_all();
 }

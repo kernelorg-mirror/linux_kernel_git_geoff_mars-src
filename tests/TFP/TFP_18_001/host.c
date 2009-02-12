@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 #include <unistd.h>
@@ -74,7 +74,7 @@ int main(void)
 
 	for (i = 0; i < NUM_TASK; i++) {
 		ret = mars_task_create(mars_ctx, &task_id[i], NULL,
-			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 
 		cmd[i].val = CMD_NOP;

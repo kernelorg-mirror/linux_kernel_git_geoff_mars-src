@@ -23,7 +23,7 @@
 
 #include <unistd.h>
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 #include "common.h"
 
@@ -43,7 +43,7 @@ int main(void)
 	MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 
 	ret = mars_task_create(mars_ctx, &task_id, NULL,
-		mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+		mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 
 	task_args.type.u64[0] = mars_ptr_to_ea(&shared_resource);

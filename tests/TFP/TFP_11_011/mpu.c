@@ -22,7 +22,7 @@
  */
 
 #include <string.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "mars_task_test.h"
 
 static char name[MARS_TASK_NAME_LEN_MAX];

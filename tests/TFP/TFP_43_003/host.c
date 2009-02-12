@@ -22,7 +22,7 @@
  */
 
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 
 #define QUEUE_DEPTH 16
@@ -47,7 +47,7 @@ int main(void)
 		&pusher_task_id,
 		"43003 pusher",
 		mpu1_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_ALL);
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_create(
@@ -55,7 +55,7 @@ int main(void)
 		&counter_task_id,
 		"43003 counter",
 		mpu2_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_ALL);
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_queue_create(

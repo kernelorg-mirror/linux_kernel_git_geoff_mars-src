@@ -22,7 +22,7 @@
  */
 
 #include <spu_mfcio.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "mars_task_test.h"
 #include <stdio.h>
 

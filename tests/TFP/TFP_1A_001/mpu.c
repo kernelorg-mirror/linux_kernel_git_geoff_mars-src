@@ -23,7 +23,7 @@
 
 #include <string.h>
 #include <spu_mfcio.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "mars_task_test.h"
 
 static inline void dma_wait(uint32_t tag)

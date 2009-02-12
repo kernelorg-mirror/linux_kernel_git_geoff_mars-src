@@ -22,7 +22,7 @@
  */
 
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 
 #define MAX_TASK_COUNT 256

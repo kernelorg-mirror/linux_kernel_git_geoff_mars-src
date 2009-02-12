@@ -22,10 +22,10 @@
  */
 
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 
-#define MARS_WORKLOAD_MAX 1500
+#define MARS_WORKLOAD_MAX 750
 
 extern spe_program_handle_t mpu_prog;
 

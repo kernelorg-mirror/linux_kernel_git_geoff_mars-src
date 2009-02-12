@@ -22,7 +22,7 @@
  */
 
 #include <string.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "mars_task_test.h"
 #include "host_and_mpu.h"
 

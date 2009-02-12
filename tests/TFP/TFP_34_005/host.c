@@ -22,7 +22,7 @@
  */
 
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -83,7 +83,7 @@ int main(void)
 				continue;
 			ret = mars_task_create(mars_ctx, &task_id[bits], NULL,
 				mpu_prog.elf_image,
-				MARS_TASK_CONTEXT_SAVE_ALL);
+				MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 			/* mpu tasks will set event_flags */

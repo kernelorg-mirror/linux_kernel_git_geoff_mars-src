@@ -22,7 +22,7 @@
  */
 
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -111,7 +111,7 @@ int main(void)
 	for (i = 0; i < EVENT_FLAG_SIZE; i++) {
 		/* AUTO */
 		ret = mars_task_create(mars_ctx, &task_id[i][0], NULL,
-			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task_args.type.u64[0] = mpu_to_host[i][0];
@@ -122,7 +122,7 @@ int main(void)
 
 		/* MANUAL */
 		ret = mars_task_create(mars_ctx, &task_id[i][1], NULL,
-			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task_args.type.u64[0] = mpu_to_host[i][2];

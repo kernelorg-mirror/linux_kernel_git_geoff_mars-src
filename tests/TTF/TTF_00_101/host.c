@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -48,7 +48,7 @@ int main(void)
 
 		snprintf(name, MARS_TASK_NAME_LEN_MAX, "Task %d", i + 1);
 		ret = mars_task_create(mars_ctx, &task_id[i], name,
-			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		ret = mars_task_schedule(&task_id[i], &task_args, 0);

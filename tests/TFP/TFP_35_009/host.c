@@ -22,7 +22,7 @@
  */
 
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -65,7 +65,7 @@ int main(void)
 
 		ret = mars_task_create(mars_ctx, &task_id, NULL,
 			mpu1_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task_args.type.u64[0] = mpu_to_mpu[i];
@@ -78,7 +78,7 @@ int main(void)
 		/* create flag_set task */
 		ret = mars_task_create(mars_ctx, &task3_id, NULL,
 			mpu3_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* the tasks will set event_flags for and wait condition */
@@ -124,7 +124,7 @@ int main(void)
 
 		ret = mars_task_create(mars_ctx, &task_id, NULL,
 			mpu2_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task_args.type.u64[0] = mpu_to_mpu[i];
@@ -137,7 +137,7 @@ int main(void)
 		/* create flag_set task */
 		ret = mars_task_create(mars_ctx, &task3_id, NULL,
 			mpu3_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* the tasks will set event_flag for or wait condition */

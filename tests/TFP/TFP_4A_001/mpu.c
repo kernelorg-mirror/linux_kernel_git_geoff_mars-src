@@ -23,7 +23,7 @@
 
 #include <string.h>
 #include <spu_mfcio.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "mars_task_test.h"
 
 static uint64_t queue_item[2] __attribute__((aligned(16)));

@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_task_test.h>
 
 struct queue_entry {

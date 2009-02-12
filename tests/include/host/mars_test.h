@@ -28,6 +28,7 @@
 
 #include <unistd.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <math.h>
 
 #define MARS_TEST_BUFSIZ	128
@@ -57,6 +58,8 @@ static inline void mars_test_counter_set(uint32_t *ptr, uint32_t val)
 	mars_test_lwsync();
 
 	*ptr = val;
+
+	mars_test_lwsync();
 }
 
 static inline uint32_t mars_test_counter_get(uint32_t *ptr)

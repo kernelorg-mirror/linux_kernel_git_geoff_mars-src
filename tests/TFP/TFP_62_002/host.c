@@ -22,7 +22,7 @@
  */
 
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -47,11 +47,11 @@ int main(void)
 
 	notify[0] = 0;
 	ret = mars_task_create(mars_ctx, &task1_id, NULL,
-		mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+		mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_create(mars_ctx, &task2_id, NULL,
-		mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+		mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	task_args.type.u64[0] = mars_ptr_to_ea(&notify);

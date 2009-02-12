@@ -27,13 +27,13 @@
 .c.mpu_o:
 	$(MPU_CC) $(MPU_CFLAGS) -c -o $@ $<
 .mpu_o.mpu:
-	$(MPU_CC) $(MPU_CFLAGS) -o $@ $< $(MPU_LDFLAGS)
+	$(MPU_CC) $(MPU_CFLAGS) -o $@ $(filter %.mpu_o %.o,$^) $(MPU_LDFLAGS)
 .mpu.mpu_eo:
 	$(EMBEDSPU) $(CFLAGS) $*_prog $< $@
 .c.task_o:
 	$(MPU_CC) $(MPU_TASK_CFLAGS) -c -o $@ $<
 .task_o.task:
-	$(MPU_CC) $(MPU_TASK_CFLAGS) -o $@ $< $(MPU_TASK_LDFLAGS)
+	$(MPU_CC) $(MPU_TASK_CFLAGS) -o $@  $(filter %.task_o %.o,$^) $(MPU_TASK_LDFLAGS)
 .task.task_eo:
 	$(EMBEDSPU) $(CFLAGS) $*_prog $< $@
 

@@ -22,7 +22,7 @@
  */
 
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 
 static struct mars_context *mars1, *mars2;

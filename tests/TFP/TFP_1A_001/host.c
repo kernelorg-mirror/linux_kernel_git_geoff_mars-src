@@ -22,7 +22,7 @@
  */
 
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 
 extern spe_program_handle_t mpu_prog;

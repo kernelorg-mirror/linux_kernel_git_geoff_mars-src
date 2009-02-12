@@ -24,7 +24,13 @@
 include $(top_srcdir)/scripts/config.mk
 
 INCLUDE_CFLAGS += \
-		-I$(MARS_SRC)/src/host/lib
+		-I$(MARS_SRC)/base/src/host/lib \
+		-I$(MARS_SRC)/base/src/common \
+		-I$(MARS_SRC)/task/src/host/lib \
+		-I$(MARS_SRC)/task/src/common
 
 MPU_INCLUDE_CFLAGS += \
-		-I$(MARS_SRC)/src/mpu/lib
+		-I$(MARS_SRC)/base/src/mpu/lib \
+		-I$(MARS_SRC)/base/src/common \
+		-I$(MARS_SRC)/task/src/mpu/lib \
+		-I$(MARS_SRC)/task/src/common

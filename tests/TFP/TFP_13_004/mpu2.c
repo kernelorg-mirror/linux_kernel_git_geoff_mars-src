@@ -22,7 +22,7 @@
  */
 
 #include <spu_mfcio.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "mars_test.h"
 
 int mars_task_main(const struct mars_task_args *task_args)

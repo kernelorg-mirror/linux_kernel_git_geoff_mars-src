@@ -22,7 +22,7 @@
  */
 
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -86,7 +86,7 @@ int main(void)
 		/* set all flags */
 		ret = mars_task_create(mars_ctx, &task1_id, NULL,
 			mpu_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task1_args.type.u64[0] = mpu_to_host[i];
@@ -111,7 +111,7 @@ int main(void)
 
 			ret = mars_task_create(mars_ctx, &task_id[bits], NULL,
 				mpu_prog.elf_image,
-				MARS_TASK_CONTEXT_SAVE_ALL);
+				MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 			task_args[bits].type.u64[0] = mpu_to_host[i];
@@ -165,7 +165,7 @@ int main(void)
 		/* set all flags */
 		ret = mars_task_create(mars_ctx, &task1_id, NULL,
 			mpu_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task1_args.type.u64[0] = mpu_to_host[i];
@@ -185,7 +185,7 @@ int main(void)
 		for (bits = 0; bits < EVENT_FLAG_SIZE; bits++) {
 			ret = mars_task_create(mars_ctx, &task_id[bits], NULL,
 				mpu_prog.elf_image,
-				MARS_TASK_CONTEXT_SAVE_ALL);
+				MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 			task_args[bits].type.u64[0] = mpu_to_host[i];

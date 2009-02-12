@@ -22,7 +22,17 @@
 #
 
 top_srcdir = ..
-test_items =
+test_items = \
+	TFI_01_001 \
+	TFI_11_001 \
+	TFI_11_003 \
+	TFI_14_001 \
+	TFI_14_002 \
+	TFI_14_003 \
+	TFI_15_001 \
+	TFI_15_002 \
+	TFI_15_003 \
+	TFI_15_004
 
 include $(top_srcdir)/scripts/config_internal.mk
 include $(top_srcdir)/scripts/rules_class.mk

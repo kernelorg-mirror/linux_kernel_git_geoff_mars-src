@@ -23,7 +23,7 @@
 
 #include <pthread.h>
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 
 #define TASK_COUNT 16

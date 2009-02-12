@@ -22,7 +22,7 @@
  */
 
 #include <spu_mfcio.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include "common.h"
 
 static uint32_t shared_resource __attribute__((aligned(16)));

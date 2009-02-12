@@ -63,16 +63,27 @@ ifneq ($(MARS_SRC),)
 	MARS_BUILD = $(MARS_SRC)
 
 	INCLUDE_CFLAGS = \
-		-I$(MARS_SRC)/include/host \
-		-I$(MARS_SRC)/include/common
-	LIB_LDFLAGS = -L$(MARS_BUILD)/src/host/lib/.libs
+		-I$(MARS_SRC)/base/include/host \
+		-I$(MARS_SRC)/base/include/common \
+		-I$(MARS_SRC)/task/include/host \
+		-I$(MARS_SRC)/task/include/common \
+		-I$(MARS_BUILD)/base/include/host
+	LIB_LDFLAGS = \
+		-L$(MARS_BUILD)/base/src/host/lib/.libs \
+		-L$(MARS_BUILD)/task/src/host/lib/.libs
 
 	MPU_INCLUDE_CFLAGS = \
-		-I$(MARS_SRC)/include/mpu \
-		-I$(MARS_SRC)/include/common
-	MPU_LIB_LDFLAGS = -L$(MARS_BUILD)/src/mpu/lib
+		-I$(MARS_SRC)/base/include/mpu \
+		-I$(MARS_SRC)/base/include/common \
+		-I$(MARS_SRC)/task/include/mpu \
+		-I$(MARS_SRC)/task/include/common \
+		-I$(MARS_BUILD)/base/include/mpu
+	MPU_LIB_LDFLAGS = \
+		-L$(MARS_BUILD)/base/src/mpu/lib/.libs \
+		-L$(MARS_BUILD)/task/src/mpu/lib/.libs
 
-	RUN_LD_LIBRARY_PATH = LD_LIBRARY_PATH=$(MARS_BUILD)/src/host/lib/.libs
+	RUN_LD_LIBRARY_PATH = \
+		LD_LIBRARY_PATH=$(MARS_BUILD)/base/src/host/lib/.libs:$(MARS_BUILD)/task/src/host/lib/.libs
 else
 ifneq ($(MARS_PREFIX),)
 	INCLUDE_CFLAGS = -I$(MARS_PREFIX)/include

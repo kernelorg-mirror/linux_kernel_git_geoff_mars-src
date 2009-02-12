@@ -21,7 +21,7 @@
  * THE SOFTWARE.
  */
 
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 #include <spu_mfcio.h>
 #include "common.h"

@@ -22,7 +22,7 @@
  */
 
 #include <pthread.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -150,12 +150,12 @@ int main(void)
 
 		ret = mars_task_create(mars_ctx, &task1_id, NULL,
 			mpu_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		ret = mars_task_create(mars_ctx, &task2_id, NULL,
 			mpu_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_ALL);
+			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		thread1_args.type.u32[0] = (uint32_t)i;

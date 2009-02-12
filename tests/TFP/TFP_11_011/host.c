@@ -22,7 +22,7 @@
  */
 
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 
 extern spe_program_handle_t mpu_prog;
@@ -47,7 +47,7 @@ int main(void)
 		&task_id,
 		name,
 		mpu_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_ALL);
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_schedule(&task_id, NULL, 0);

@@ -23,7 +23,7 @@
 
 #include <unistd.h>
 #include <libspe2.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <mars_test.h>
 #include "host_and_mpu.h"
 
@@ -48,7 +48,7 @@ int main(void)
 		&task_id,
 		"43012",
 		mpu_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_ALL);
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_queue_create(

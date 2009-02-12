@@ -22,7 +22,7 @@
  */
 
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -66,11 +66,11 @@ int main(void)
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		ret = mars_task_create(mars_ctx, &task1_id, NULL,
-			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		ret = mars_task_create(mars_ctx, &task2_id, NULL,
-			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* run try_wait task */
@@ -88,7 +88,7 @@ int main(void)
 
 		/* set bits for AND wait condition */
 		ret = mars_task_create(mars_ctx, &task3_id, NULL,
-			mpu3_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu3_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task3_args.type.u64[0] = mpu_to_mpu_and[i];
@@ -106,7 +106,7 @@ int main(void)
 
 		/* set bit for OR wait condition */
 		ret = mars_task_create(mars_ctx, &task3_id, NULL,
-			mpu3_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu3_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task3_args.type.u64[0] = mpu_to_mpu_or[i];

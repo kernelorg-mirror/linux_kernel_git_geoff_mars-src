@@ -24,7 +24,7 @@
 #ifndef COMMON_MARS_TEST_H
 #define COMMON_MARS_TEST_H 1
 
-#include <mars/mars.h>
+#include <mars/error.h>
 #include <stdio.h>
 #include <stdlib.h>
 

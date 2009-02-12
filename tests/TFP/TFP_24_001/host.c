@@ -22,7 +22,7 @@
  */
 
 #include <unistd.h>
-#include <mars/mars.h>
+#include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
@@ -59,7 +59,7 @@ int main(void)
 		/* create tasks and notify */
 		for (count = 0; count < chk_num[i]; count++) {
 			ret = mars_task_create(mars_ctx, &task_id[count], NULL,
-			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 			task_args[count].type.u64[0] = barrier[i];
@@ -70,7 +70,7 @@ int main(void)
 
 		/* create wait task */
 		ret = mars_task_create(mars_ctx, &task1_id, NULL,
-			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_ALL);
+			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		task1_args.type.u64[0] = barrier[i];

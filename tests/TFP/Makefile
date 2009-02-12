@@ -285,16 +285,7 @@ test_items = \
 	TFP_62_002 \
 	TFP_63_001 \
 	TFP_63_002 \
-	TFP_63_003 \
-	TFP_71_001 \
-	TFP_71_003 \
-	TFP_74_001 \
-	TFP_74_002 \
-	TFP_74_003 \
-	TFP_75_001 \
-	TFP_75_002 \
-	TFP_75_003 \
-	TFP_75_004
+	TFP_63_003
 
 include $(top_srcdir)/scripts/config.mk
 include $(top_srcdir)/scripts/rules_class.mk
