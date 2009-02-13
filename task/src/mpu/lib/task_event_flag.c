@@ -95,12 +95,6 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 	/* save current set bits */
 	bits = event_flag.bits;
 
-	/* signal the waiting host */
-	if (event_flag.direction != MARS_TASK_EVENT_FLAG_HOST_TO_MPU &&
-	    event_flag.direction != MARS_TASK_EVENT_FLAG_MPU_TO_MPU)
-		mars_task_module_signal_host(event_flag_ea +
-			offsetof(struct mars_task_event_flag, bits));
-
 	/* search through wait list for tasks to be signalled */
 	for (i = 0; i < event_flag.wait_count; i++) {
 		/* check condition based on wait mode */
@@ -134,6 +128,12 @@ int mars_task_event_flag_set(uint64_t event_flag_ea, uint32_t bits)
 	}
 
 	mars_mutex_unlock_put(event_flag_ea, (struct mars_mutex *)&event_flag);
+
+	/* signal the waiting host */
+	if (event_flag.direction != MARS_TASK_EVENT_FLAG_HOST_TO_MPU &&
+	    event_flag.direction != MARS_TASK_EVENT_FLAG_MPU_TO_MPU)
+		mars_task_module_signal_host(event_flag_ea +
+			offsetof(struct mars_task_event_flag, bits));
 
 	return MARS_SUCCESS;
 }
