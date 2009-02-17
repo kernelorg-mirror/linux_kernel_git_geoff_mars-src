@@ -708,16 +708,17 @@ static int reserve_workload(void)
 		uint16_t block_counter = MARS_BITS_GET(bits, BLOCK_COUNTER);
 
 		/* block is ready so check scheduling conditions */
-		if (block_ready &&
-		    (block < 0 || block_priority > max_block_priority ||
-		    (block_priority == max_block_priority &&
-		     block_counter > max_block_counter))) {
-			block = i;
-			max_block_priority = block_priority;
-			max_block_counter = block_counter;
+		if (block_ready) {
+			if (block < 0 || block_priority > max_block_priority ||
+			    (block_priority == max_block_priority &&
+			     block_counter > max_block_counter)) {
+				block = i;
+				max_block_priority = block_priority;
+				max_block_counter = block_counter;
+			}
 
 			/* increment block counter */
-			update_header_bits_counter(block, 0);
+			update_header_bits_counter(i, 0);
 		}
 
 		/* block is waiting so check block */
