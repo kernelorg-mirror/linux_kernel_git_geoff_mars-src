@@ -23,15 +23,10 @@
 
 MARS Samples README
 
-Index
-=====
-	* Overview
-	* Building Samples
-	* Running Samples
-
 
 Overview
 ========
+
 The MARS samples are a collection of various applications written using the
 MARS (Multicore Application Runtime System) library. They are provided to show
 the basic usage of the MARS API.
@@ -111,10 +106,9 @@ explanations about each sample program are displayed when running the samples.
 				MPU programs execute on the MPU.
 
 
-Building Samples
-================
-Run make
-----------------------
+Building
+========
+
 To build all the samples, run ./make from the top-level directory.
 To build each individual sample, run ./make in each sample directory.
 The build supports both native and cross compiling.
@@ -134,8 +128,9 @@ For 64-bit samples:
 [mars-samples]$ make CFLAGS=-m64
 
 
-Running Samples
-===============
+Running
+=======
+
 Running the samples is just a matter of executing the host program on the
 target platform.
 The host programs will be created in each sample's directory when compiling

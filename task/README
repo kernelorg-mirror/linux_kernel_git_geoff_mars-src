@@ -35,16 +35,21 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-MARS Library README
+MARS Task README
 
 Overview
 ========
 
-The MARS (Multicore Application Runtime System) core provides an API to manage
-and create user programs that will be scheduled to run on various MPUs of a
-multicore environment with minimal runtime support required of the host.
+The MARS (Multicore Application Runtime System) task package provides libraries
+to manage and create user programs as part of the task workload model.
 
-/core
+The main components of the task package are:
+
+  - MARS host task library
+  - MARS MPU task library
+  - MARS MPU task module
+
+/task
 |
 |---/include		Include directory
 |   |
@@ -60,17 +65,17 @@ multicore environment with minimal runtime support required of the host.
     |
     |---/host		All host source files
     |   |
-    |   |---/lib	Source files for host side MARS library
+    |   |---/lib	Source files for host MARS task library
     |
     |---/mpu		All MPU source files
         |
-        |---/kernel	Source files for MPU MARS kernel
+        |---/module	Source files for MPU MARS task module
         |
-        |---/lib	Source files for MPU side MARS library
+        |---/lib	Source files for MPU MARS task library
 
 
-Building Source
-================
+Building
+========
 
 * See the source file INSTALL for generic build info.
 
@@ -96,4 +101,3 @@ For example, when using the Cell SDK toolchains use options similar to these:
   ./configure \
     --libdir="/usr/lib64" \
     --with-mars-platform=cell SPU_CC=spu-gcc PPU_CC=ppu-gcc PPU_CFLAGS=-m64
-

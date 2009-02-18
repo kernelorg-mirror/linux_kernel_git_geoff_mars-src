@@ -35,14 +35,20 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-MARS Library README
+MARS Base README
 
 Overview
 ========
 
-The MARS (Multicore Application Runtime System) base provides an API to manage
-and create user programs that will be scheduled to run on various MPUs of a
-multicore environment with minimal runtime support required of the host.
+The MARS (Multicore Application Runtime System) base package provides libraries
+to manage and create user programs that will be scheduled to run on various MPUs
+of a multicore environment with minimal runtime support required of the host.
+
+The main components of the base package are:
+
+  - MARS host base library
+  - MARS MPU base library
+  - MARS MPU kernel
 
 /base
 |
@@ -60,17 +66,17 @@ multicore environment with minimal runtime support required of the host.
     |
     |---/host		All host source files
     |   |
-    |   |---/lib	Source files for host side MARS library
+    |   |---/lib	Source files for host MARS base library
     |
     |---/mpu		All MPU source files
         |
         |---/kernel	Source files for MPU MARS kernel
         |
-        |---/lib	Source files for MPU side MARS library
+        |---/lib	Source files for MPU MARS base library
 
 
-Building Source
-================
+Building
+========
 
 * See the source file INSTALL for generic build info.
 
@@ -96,4 +102,3 @@ For example, when using the Cell SDK toolchains use options similar to these:
   ./configure \
     --libdir="/usr/lib64" \
     --with-mars-platform=cell SPU_CC=spu-gcc PPU_CC=ppu-gcc PPU_CFLAGS=-m64
-
