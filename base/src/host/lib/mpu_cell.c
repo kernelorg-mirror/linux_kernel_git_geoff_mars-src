@@ -115,12 +115,16 @@ static void *mpu_handler_thread(void *arg)
 
 		ret = spe_out_intr_mbox_read(spe, &ea_l, 1,
 					     SPE_MBOX_ANY_BLOCKING);
-		if (ret < 1)
+		if (ret == 0)
 			goto error;
+		else if (ret == -1)
+			continue;
 
-		ret = spe_out_mbox_read(spe, &ea_h, 1);
-		if (ret != 1)
-			goto error;
+		do {
+			ret = spe_out_mbox_read(spe, &ea_h, 1);
+			if (ret == -1 && errno != EINTR)
+				goto error;
+		} while (ret != 1);
 
 		ea = ((uint64_t)ea_h << 32) | ea_l;
 		if (ea == MARS_HOST_SIGNAL_EXIT)
