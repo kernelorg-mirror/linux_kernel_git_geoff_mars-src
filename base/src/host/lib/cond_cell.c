@@ -118,7 +118,7 @@ static int is_watch_point(uint64_t ea)
 	int i;
 	int valid = 0;
 
-	for (i = 0; i < FUTEX_WATCH_POINT_MAX; i++) {
+	for (i = 0; futex_watch_point_count && i < FUTEX_WATCH_POINT_MAX; i++) {
 		if (futex_watch_point_ea[i] == ea)
 			return 1;
 		else if (futex_watch_point_ea[i] &&
