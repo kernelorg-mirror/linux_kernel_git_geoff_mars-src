@@ -39,6 +39,6 @@
 SUBDIRS = base task
 DIST_SUBDIRS = base task doxygen samples tests
 
-EXTRA_DIST = bootstrap configure.ac.in mars.spec mars.spec.in
+EXTRA_DIST = bootstrap configure.ac.in mars.spec mars.spec.in RELEASES
 
 MAINTAINERCLEANFILES = Makefile.in
