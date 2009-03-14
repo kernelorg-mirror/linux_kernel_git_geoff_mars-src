@@ -443,18 +443,24 @@ static void context_start(void)
 {
 	__vector unsigned char *bss_ptr, *bss_end;
 
+	/* only reload the readonly text segment if different from cached */
+	if (!task_cached)
+		mars_module_dma_get((void *)task->text_vaddr, task->text_ea,
+				    task->text_size, MARS_TASK_MODULE_DMA_TAG);
+
+	/* load the read-write data segment */
+	mars_module_dma_get((void *)task->data_vaddr, task->data_ea,
+			    task->data_size, MARS_TASK_MODULE_DMA_TAG);
+
 	/* 0 the bss section */
-	bss_ptr = (__vector unsigned char *)
-			(MARS_TASK_BASE_ADDR + task->exec_size);
-	bss_end = (__vector unsigned char *)
-			((void *)bss_ptr + task->bss_size);
+	bss_ptr = (__vector unsigned char *)(task->data_vaddr +
+					     task->data_size);
+	bss_end = (__vector unsigned char *)((void *)bss_ptr +
+					     task->bss_size);
 
 	while (bss_ptr < bss_end)
 		*bss_ptr++ = spu_splats((unsigned char)0);
 
-	/* dma the text and data section */
-	mars_module_dma_get((void *)MARS_TASK_BASE_ADDR, task->exec_ea,
-			    task->exec_size, MARS_TASK_MODULE_DMA_TAG);
 	mars_module_dma_wait(MARS_TASK_MODULE_DMA_TAG);
 
 	/* sync before executing loaded code */

@@ -50,14 +50,18 @@
 
 struct mars_task_context {
 	uint8_t workload_module[MARS_WORKLOAD_MODULE_SIZE];
-	uint8_t pad[MARS_TASK_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE - 108];
+	uint8_t pad[MARS_TASK_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE - 128];
 
-	int32_t exit_code;			/* exit code */
-	uint64_t exec_ea;			/* ea of exec */
-	uint32_t exec_size;			/* text/data size of exec */
-	uint32_t bss_size;			/* bss size of exec */
+	uint64_t text_ea;			/* ea of text segment */
+	uint64_t data_ea;			/* ea of data segment */
+	uint32_t text_vaddr;			/* vaddr of text segment */
+	uint32_t data_vaddr;			/* vaddr of data segment */
+	uint32_t text_size;			/* size of text segment */
+	uint32_t data_size;			/* size of data segment */
+	uint32_t bss_size;			/* size of bss segment */
 	uint32_t entry;				/* entry address of exec */
 	uint32_t stack;				/* stack pointer of exec */
+	uint32_t exit_code;			/* exit code */
 	uint64_t context_save_area_ea;		/* context save area */
 	uint32_t context_save_area_low_size;	/* size of low save area */
 	uint32_t context_save_area_high_size;	/* size of high save area */

@@ -57,14 +57,105 @@ static uint64_t task_exit_code_ea(uint64_t task_ea)
 	return task_ea + offsetof(struct mars_task_context, exit_code);
 }
 
+static int task_map_elf(struct mars_task_context *task, const void *elf_image)
+{
+	int ret, i;
+	int text_found = 0;
+	int data_found = 0;
+	Elf32_Ehdr *ehdr;
+	Elf32_Phdr *phdr;
+
+	/* process elf header information */
+	ehdr = (Elf32_Ehdr *)elf_image;
+	phdr = (Elf32_Phdr *)((void *)ehdr + ehdr->e_phoff);
+
+	/* elf is not executable */
+	if (ehdr->e_type != ET_EXEC)
+		return MARS_ERROR_FORMAT;
+
+	/* iterate through program header segments */
+	for (i = 0; i < ehdr->e_phnum; i++) {
+		/* readonly text segment */
+		if (phdr->p_type == PT_LOAD &&
+		    phdr->p_flags == PF_R + PF_X &&
+		    phdr->p_align == 0x80) {
+			/* make sure base addr is what we expect */
+			if (text_found ||
+			    phdr->p_vaddr != MARS_TASK_BASE_ADDR ||
+			    phdr->p_memsz != phdr->p_filesz) {
+				ret = MARS_ERROR_FORMAT;
+				goto error;
+			}
+
+			/* initialize the task context text info */
+			task->text_ea = mars_ea_map((void *)ehdr +
+						    phdr->p_offset,
+						    phdr->p_filesz);
+			if (!task->text_ea) {
+				ret = MARS_ERROR_MEMORY;
+				goto error;
+			}
+
+			task->text_vaddr = phdr->p_vaddr;
+			task->text_size = phdr->p_filesz;
+
+			/* make sure we only find 1 text segment */
+			text_found = 1;
+		/* read-write data segment */
+		} else if (phdr->p_type == PT_LOAD &&
+			   phdr->p_flags == PF_R + PF_W &&
+			   phdr->p_align == 0x80) {
+			if (data_found) {
+				ret = MARS_ERROR_FORMAT;
+				goto error;
+			}
+
+			task->data_ea = mars_ea_map((void *)ehdr +
+						    phdr->p_offset,
+						    phdr->p_filesz);
+			if (!task->data_ea) {
+				ret = MARS_ERROR_MEMORY;
+				goto error;
+			}
+
+			task->data_vaddr = phdr->p_vaddr;
+			task->data_size = phdr->p_filesz;
+			task->bss_size = phdr->p_memsz - phdr->p_filesz;
+
+			/* make sure we only find 1 data segment */
+			data_found = 1;
+		}
+
+		/* increment program header */
+		phdr = (void *)phdr + ehdr->e_phentsize;
+	}
+
+	/* make sure text and data segment is found */
+	if (!text_found || !data_found) {
+		ret = MARS_ERROR_FORMAT;
+		goto error;
+	}
+
+	/* set the entry point of execution */
+	task->entry = ehdr->e_entry;
+
+	return MARS_SUCCESS;
+
+error:
+	if (text_found)
+		mars_ea_unmap(task->text_ea, task->text_size);
+	if (data_found)
+		mars_ea_unmap(task->data_ea, task->data_size);
+
+	return ret;
+}
+
 int mars_task_create(struct mars_context *mars,
 		     struct mars_task_id *id_ret,
 		     const char *name, const void *elf_image,
 		     uint32_t context_save_size)
 {
 	int ret;
-	Elf32_Ehdr *ehdr;
-	Elf32_Phdr *phdr;
 	uint16_t workload_id;
 	uint64_t workload_ea;
 	struct mars_task_context *task;
@@ -81,13 +172,6 @@ int mars_task_create(struct mars_context *mars,
 	if (context_save_size > MARS_TASK_CONTEXT_SAVE_SIZE_MAX)
 		return MARS_ERROR_PARAMS;
 
-	/* process elf header information */
-	ehdr = (Elf32_Ehdr *)elf_image;
-	phdr = (Elf32_Phdr *)((void *)ehdr + ehdr->e_phoff);
-
-	if (phdr->p_type != PT_LOAD || phdr->p_vaddr != MARS_TASK_BASE_ADDR)
-		return MARS_ERROR_FORMAT;
-
 	/* begin process to add the task to the workload queue */
 	ret = mars_workload_queue_add_begin(mars, &workload_id, &workload_ea,
 					    mars_task_module_entry,
@@ -100,16 +184,12 @@ int mars_task_create(struct mars_context *mars,
 				     MARS_TASK_CONTEXT_ALIGN,
 				     MARS_TASK_CONTEXT_SIZE);
 
-	/* initialize the task elf parameters */
-	task->exec_size = phdr->p_filesz;
-	task->exec_ea = mars_ea_map((void *)ehdr + phdr->p_offset,
-				    task->exec_size);
-	if (!task->exec_ea) {
-		ret = MARS_ERROR_MEMORY;
-		goto error_map_exec;
+	/* map task ELF */
+	ret = task_map_elf(task, elf_image);
+	if (ret != MARS_SUCCESS) {
+		mars_workload_queue_add_cancel(mars, workload_id);
+		return ret;
 	}
-	task->bss_size = phdr->p_memsz - phdr->p_filesz;
-	task->entry = ehdr->e_entry;
 
 	/* initialize task id */
 	task->id.mars_context_ea = mars_ptr_to_ea(mars);
@@ -123,43 +203,34 @@ int mars_task_create(struct mars_context *mars,
 	task->exit_code = 0;
 
 	/* no context save - run complete */
-	if (!context_save_size) {
+	if (context_save_size) {
+		/* allocate context save area */
+		task->context_save_area_ea =
+			mars_ea_memalign(MARS_TASK_CONTEXT_SAVE_ALIGN,
+					 context_save_size);
+		if (!task->context_save_area_ea) {
+			mars_workload_queue_add_cancel(mars, workload_id);
+			return MARS_ERROR_MEMORY;
+		}
+	} else
 		task->context_save_area_ea = 0;
-		goto done;
-	}
 
-	/* allocate context save area */
-	task->context_save_area_ea =
-		mars_ea_memalign(MARS_TASK_CONTEXT_SAVE_ALIGN,
-				 context_save_size);
-	if (!task->context_save_area_ea) {
-		ret = MARS_ERROR_MEMORY;
-		goto error_malloc_context_save_area;
-	}
-
-done:
 	/* update task context on EA */
 	mars_ea_put(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
 	mars_ea_sync();
 
 	/* end process to add the task to the workload queue */
 	ret = mars_workload_queue_add_end(mars, workload_id);
-	if (ret != MARS_SUCCESS)
-		goto error_workload_queue_add_end;
+	if (ret != MARS_SUCCESS) {
+		mars_ea_free(task->context_save_area_ea);
+		mars_workload_queue_add_cancel(mars, workload_id);
+		return ret;
+	}
 
 	/* return id to caller */
 	*id_ret = task->id;
 
 	return MARS_SUCCESS;
-
-error_workload_queue_add_end:
-	mars_ea_free(task->context_save_area_ea);
-error_malloc_context_save_area:
-	mars_ea_unmap(task->exec_ea, task->exec_size);
-error_map_exec:
-	mars_workload_queue_add_cancel(mars, workload_id);
-
-	return ret;
 }
 
 int mars_task_destroy(struct mars_task_id *id)
@@ -196,8 +267,9 @@ int mars_task_destroy(struct mars_task_id *id)
 	if (task->context_save_area_ea)
 		mars_ea_free(task->context_save_area_ea);
 
-	/* unmap ELFs */
-	mars_ea_unmap(task->exec_ea, task->exec_size);
+	/* unmap task ELF */
+	mars_ea_unmap(task->text_ea, task->text_size);
+	mars_ea_unmap(task->data_ea, task->data_size);
 
 	/* end process to remove the task from the workload queue */
 	ret = mars_workload_queue_remove_end(mars, id->workload_id);
