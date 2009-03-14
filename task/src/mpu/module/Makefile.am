@@ -94,7 +94,6 @@ AM_LDFLAGS = \
 	-Wl,-gc-sections \
 	-Wl,--sort-common \
 	-Wl,--sort-section -Wl,alignment \
-	-Wl,-N \
 	-Wl,-s
 
 noinst_PROGRAMS = mars_task_module

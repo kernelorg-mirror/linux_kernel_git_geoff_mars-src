@@ -42,12 +42,16 @@
 
 #include "mars/workload_types.h"
 
-#define MARS_TASK_CONTEXT_SIZE				128
-#define MARS_TASK_CONTEXT_ALIGN				16
-#define MARS_TASK_CONTEXT_SAVE_ALIGN			128
+#define MARS_TASK_MODULE_NAME			"MARS TASK"
+
+#define MARS_TASK_CONTEXT_SIZE			MARS_WORKLOAD_CONTEXT_SIZE
+#define MARS_TASK_CONTEXT_ALIGN			MARS_WORKLOAD_CONTEXT_ALIGN
+#define MARS_TASK_CONTEXT_SAVE_ALIGN		128
 
 struct mars_task_context {
-	struct mars_workload_module module;	/* workload module */
+	uint8_t workload_module[MARS_WORKLOAD_MODULE_SIZE];
+	uint8_t pad[MARS_TASK_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE - 108];
+
 	int32_t exit_code;			/* exit code */
 	uint64_t exec_ea;			/* ea of exec */
 	uint32_t exec_size;			/* text/data size of exec */
