@@ -115,121 +115,8 @@ static void dma_context(uint32_t low_size, uint32_t high_size, int put)
 	dma_wait();
 }
 
-static void registers_save(void *ptr)
-{
-	/* push non-volatile registers on to the workload stack */
-	asm volatile (
-		"stqd	$80, -16(%[ptr]);"
-		"stqd	$81, -32(%[ptr]);"
-		"stqd	$82, -48(%[ptr]);"
-		"stqd	$83, -64(%[ptr]);"
-		"stqd	$84, -80(%[ptr]);"
-		"stqd	$85, -96(%[ptr]);"
-		"stqd	$86, -112(%[ptr]);"
-		"stqd	$87, -128(%[ptr]);"
-		"stqd	$88, -144(%[ptr]);"
-		"stqd	$89, -160(%[ptr]);"
-		"stqd	$90, -176(%[ptr]);"
-		"stqd	$91, -192(%[ptr]);"
-		"stqd	$92, -208(%[ptr]);"
-		"stqd	$93, -224(%[ptr]);"
-		"stqd	$94, -240(%[ptr]);"
-		"stqd	$95, -256(%[ptr]);"
-		"stqd	$96, -272(%[ptr]);"
-		"stqd	$97, -288(%[ptr]);"
-		"stqd	$98, -304(%[ptr]);"
-		"stqd	$99, -320(%[ptr]);"
-		"stqd	$100, -336(%[ptr]);"
-		"stqd	$101, -352(%[ptr]);"
-		"stqd	$102, -368(%[ptr]);"
-		"stqd	$103, -384(%[ptr]);"
-		"stqd	$104, -400(%[ptr]);"
-		"stqd	$105, -416(%[ptr]);"
-		"stqd	$106, -432(%[ptr]);"
-		"stqd	$107, -448(%[ptr]);"
-		"stqd	$108, -464(%[ptr]);"
-		"stqd	$109, -480(%[ptr]);"
-		"stqd	$110, -496(%[ptr]);"
-		"stqd	$111, -512(%[ptr]);"
-		"stqd	$112, -528(%[ptr]);"
-		"stqd	$113, -544(%[ptr]);"
-		"stqd	$114, -560(%[ptr]);"
-		"stqd	$115, -576(%[ptr]);"
-		"stqd	$116, -592(%[ptr]);"
-		"stqd	$117, -608(%[ptr]);"
-		"stqd	$118, -624(%[ptr]);"
-		"stqd	$119, -640(%[ptr]);"
-		"stqd	$120, -656(%[ptr]);"
-		"stqd	$121, -672(%[ptr]);"
-		"stqd	$122, -688(%[ptr]);"
-		"stqd	$123, -704(%[ptr]);"
-		"stqd	$124, -720(%[ptr]);"
-		"stqd	$125, -736(%[ptr]);"
-		"stqd	$126, -752(%[ptr]);"
-		"stqd	$127, -768(%[ptr]);"
-		: : [ptr] "r" (ptr));
-}
-
-static void registers_restore(void *ptr)
-{
-	/* pop non-volatile registers from saved workload stack */
-	asm volatile (
-		"lqd	$80, -16(%[ptr]);"
-		"lqd	$81, -32(%[ptr]);"
-		"lqd	$82, -48(%[ptr]);"
-		"lqd	$83, -64(%[ptr]);"
-		"lqd	$84, -80(%[ptr]);"
-		"lqd	$85, -96(%[ptr]);"
-		"lqd	$86, -112(%[ptr]);"
-		"lqd	$87, -128(%[ptr]);"
-		"lqd	$88, -144(%[ptr]);"
-		"lqd	$89, -160(%[ptr]);"
-		"lqd	$90, -176(%[ptr]);"
-		"lqd	$91, -192(%[ptr]);"
-		"lqd	$92, -208(%[ptr]);"
-		"lqd	$93, -224(%[ptr]);"
-		"lqd	$94, -240(%[ptr]);"
-		"lqd	$95, -256(%[ptr]);"
-		"lqd	$96, -272(%[ptr]);"
-		"lqd	$97, -288(%[ptr]);"
-		"lqd	$98, -304(%[ptr]);"
-		"lqd	$99, -320(%[ptr]);"
-		"lqd	$100, -336(%[ptr]);"
-		"lqd	$101, -352(%[ptr]);"
-		"lqd	$102, -368(%[ptr]);"
-		"lqd	$103, -384(%[ptr]);"
-		"lqd	$104, -400(%[ptr]);"
-		"lqd	$105, -416(%[ptr]);"
-		"lqd	$106, -432(%[ptr]);"
-		"lqd	$107, -448(%[ptr]);"
-		"lqd	$108, -464(%[ptr]);"
-		"lqd	$109, -480(%[ptr]);"
-		"lqd	$110, -496(%[ptr]);"
-		"lqd	$111, -512(%[ptr]);"
-		"lqd	$112, -528(%[ptr]);"
-		"lqd	$113, -544(%[ptr]);"
-		"lqd	$114, -560(%[ptr]);"
-		"lqd	$115, -576(%[ptr]);"
-		"lqd	$116, -592(%[ptr]);"
-		"lqd	$117, -608(%[ptr]);"
-		"lqd	$118, -624(%[ptr]);"
-		"lqd	$119, -640(%[ptr]);"
-		"lqd	$120, -656(%[ptr]);"
-		"lqd	$121, -672(%[ptr]);"
-		"lqd	$122, -688(%[ptr]);"
-		"lqd	$123, -704(%[ptr]);"
-		"lqd	$124, -720(%[ptr]);"
-		"lqd	$125, -736(%[ptr]);"
-		"lqd	$126, -752(%[ptr]);"
-		"lqd	$127, -768(%[ptr]);"
-		: : [ptr] "r" (ptr));
-}
-
 void __task_save(void *task_heap)
 {
-	/* save registers state */
-	registers_save(__task_stack);
-
 	/* save workload stack pointer */
 	task->stack = (uint32_t)__task_stack;
 
@@ -258,9 +145,6 @@ void __task_restore(int task_cached)
 
 	/* restore workload stack pointer */
 	__task_stack = (void *)task->stack;
-
-	/* restore registers state */
-	registers_restore(__task_stack);
 }
 
 static void task_yield(void *task_heap)
