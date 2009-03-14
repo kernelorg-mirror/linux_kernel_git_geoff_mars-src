@@ -49,6 +49,7 @@
 
 /* kernel */
 void *__kernel_stack;
+union mars_kernel_buffer kernel_buffer;
 static struct mars_kernel_params kernel_params;
 
 /* workload queue */
@@ -67,7 +68,7 @@ static struct mars_workload_context schedule_workload;
 static uint16_t schedule_workload_id;
 
 /* workload module cached */
-static struct mars_workload_module cached_workload_module = {0, 0, 0, 0};
+static struct mars_workload_module cached_workload_module;
 
 /* workload module entry */
 typedef void (*module_entry)(
@@ -586,8 +587,7 @@ static int search_block(int block, int ready)
 		} else if (!ready && state == MARS_WORKLOAD_STATE_WAITING) {
 			/* waiting for workload to finish so check status */
 			if (wait_id != MARS_WORKLOAD_ID_NONE) {
-				struct mars_workload_queue_block wait_block;
-				struct mars_workload_queue_block *p_wait_block;
+				struct mars_workload_queue_block *wait_block;
 				uint8_t wait_state;
 
 				int bl = wait_id / MARS_WORKLOAD_PER_BLOCK;
@@ -595,22 +595,23 @@ static int search_block(int block, int ready)
 
 				/* check if workload id is in the same block */
 				if (block != bl) {
+					/* set pointer to check buffer block */
+					wait_block =
+					    &kernel_buffer.workload_queue_block;
+
 					/* fetch the necessary block */
-					dma_get(&wait_block, get_block_ea(bl),
+					dma_get(wait_block, get_block_ea(bl),
 						sizeof(wait_block),
 						MARS_KERNEL_DMA_TAG);
 					dma_wait(MARS_KERNEL_DMA_TAG);
-
-					/* set pointer to check fetched block */
-					p_wait_block = &wait_block;
 				} else {
 					/* set pointer to check current block */
-					p_wait_block = &queue_block;
+					wait_block = &queue_block;
 				}
 
 				/* get state of workload its waiting for */
 				wait_state =
-					MARS_BITS_GET(&p_wait_block->bits[id],
+					MARS_BITS_GET(&wait_block->bits[id],
 						      WORKLOAD_STATE);
 
 				/* check if workload is finished and reset */
@@ -839,7 +840,8 @@ static int scheduler(void)
 static void scheduler_idle_wait(void)
 {
 	int mask;
-	struct mars_workload_queue_header cur_queue_header;
+	struct mars_workload_queue_header *cur_queue_header =
+		&kernel_buffer.workload_queue_header;
 
 	/* save event mask */
 	mask = spu_read_event_mask();
@@ -848,11 +850,11 @@ static void scheduler_idle_wait(void)
 	spu_write_event_mask(MFC_LLR_LOST_EVENT);
 
 	/* get current atomic state of queue header */
-	mfc_getllar(&cur_queue_header, kernel_params.workload_queue_ea, 0, 0);
+	mfc_getllar(cur_queue_header, kernel_params.workload_queue_ea, 0, 0);
 	mfc_read_atomic_status();
 
 	/* check if queue header has been modified since we last fetched it */
-	if (!kernel_memcmp(&queue_header, &cur_queue_header,
+	if (!kernel_memcmp(&queue_header, cur_queue_header,
 			   sizeof(struct mars_workload_queue_header))) {
 		/* wait until queue header is modified */
 		spu_read_event_status();

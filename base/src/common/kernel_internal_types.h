@@ -42,6 +42,8 @@
 
 #include "mars/mutex_types.h"
 
+#include "workload_internal_types.h"
+
 #define MARS_KERNEL_ID_NONE			0xffff
 
 #define MARS_KERNEL_STATUS_BUSY			0x0
@@ -101,6 +103,15 @@ struct mars_kernel_params {
 	uint16_t kernel_id;
 	uint8_t pad[MARS_KERNEL_PARAMS_SIZE - 26];
 } __attribute__((aligned(MARS_KERNEL_PARAMS_ALIGN)));
+
+/* mars kernel buffer */
+union mars_kernel_buffer {
+	struct mars_mutex mutex;
+	struct mars_workload_queue_header workload_queue_header;
+	struct mars_workload_queue_block workload_queue_block;
+};
+
+extern union mars_kernel_buffer kernel_buffer;
 
 /* mars kernel mutex */
 int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);
