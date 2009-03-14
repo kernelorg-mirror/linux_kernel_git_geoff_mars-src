@@ -730,7 +730,7 @@ static int workload_reserve(void)
 	/* search block for workload index to run */
 	index = search_block(block, 1);
 	if (index < 0)
-		return MARS_KERNEL_STATUS_IDLE;
+		return MARS_KERNEL_STATUS_RETRY;
 
 	/* set global workload info based on workload block and index */
 	workload_id = MARS_WORKLOAD_PER_BLOCK * block + index;
@@ -938,13 +938,14 @@ int main(unsigned long long mpu_context_id,
 		int status = scheduler();
 
 		switch (status) {
-		case MARS_KERNEL_STATUS_BUSY:
+		case MARS_KERNEL_STATUS_EXIT:
+			exit_flag = 1;
 			break;
 		case MARS_KERNEL_STATUS_IDLE:
 			scheduler_idle_wait();
 			break;
-		case MARS_KERNEL_STATUS_EXIT:
-			exit_flag = 1;
+		case MARS_KERNEL_STATUS_BUSY:
+		case MARS_KERNEL_STATUS_RETRY:
 			break;
 		}
 	}
