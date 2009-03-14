@@ -139,6 +139,9 @@ int mars_task_create(struct mars_context *mars,
 	else
 		task->id.name[0] = 0;
 
+	/* initialize task exit code */
+	task->exit_code = 0;
+
 	/* no context save - run complete */
 	if (!context_save_size) {
 		task->context_save_area_ea = 0;
@@ -260,6 +263,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 
 	/* initialize task specific context variables */
 	task->stack = 0;
+	task->exit_code = 0;
 	if (args)
 		memcpy(&task->args, args, sizeof(struct mars_task_args));
 

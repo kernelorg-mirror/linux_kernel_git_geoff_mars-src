@@ -353,6 +353,7 @@ static int task_schedule(uint16_t workload_id, struct mars_task_args *args,
 
 	/* initialize task specific context variables */
 	schedule_task->stack = 0;
+	schedule_task->exit_code = 0;
 	if (args)
 		schedule_task->args = *args;
 
