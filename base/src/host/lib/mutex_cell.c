@@ -36,12 +36,18 @@
  */
 
 #include <ppu_intrinsics.h>
+#include <unistd.h>
 
 #include "config.h"
 
 #include "mars/base.h"
 #include "mars/error.h"
 #include "mars/mutex.h"
+
+union mars_mutex_header {
+	struct mars_mutex_status status;
+	uint32_t bits;
+};
 
 static void init_status(struct mars_mutex_status *status)
 {
@@ -99,21 +105,37 @@ int mars_mutex_reset(uint64_t mutex_ea)
 int mars_mutex_lock(uint64_t mutex_ea)
 {
 	struct mars_mutex *mutex = mars_ea_to_ptr(mutex_ea);
-	struct mars_mutex_status status;
-	uint32_t value;
+	union mars_mutex_header header;
+	uint8_t id;
+	int retry;
 
 	if (!mutex_ea) {
 		return MARS_ERROR_NULL;
 	}
 
 	do {
-		do {
-			value = __lwarx(&mutex->status);
-			status = *(struct mars_mutex_status *)&value;
-		} while (status.lock == MARS_MUTEX_LOCKED);
-		status.lock = MARS_MUTEX_LOCKED;
-		value = *(uint32_t *)&status;
-	} while (!__stwcx(&mutex->status, value));
+		header.bits = __lwarx(&mutex->status);
+
+		/* get my id */
+		id = header.status.next_id++;
+	} while (!__stwcx(&mutex->status, header.bits));
+
+	do {
+		header.bits = __lwarx(&mutex->status);
+
+		if (header.status.lock == MARS_MUTEX_LOCKED ||
+		    header.status.current_id != id) {
+			/* wait until mutex is released */
+			usleep(1);
+			retry = 1;
+		}
+		else {
+			/* get lock */
+			header.status.lock = MARS_MUTEX_LOCKED;
+			header.status.current_id++;
+			retry = !__stwcx(&mutex->status, header.bits);
+		}
+	} while (retry);
 
 	__isync();
 
@@ -123,8 +145,7 @@ int mars_mutex_lock(uint64_t mutex_ea)
 int mars_mutex_unlock(uint64_t mutex_ea)
 {
 	struct mars_mutex *mutex = mars_ea_to_ptr(mutex_ea);
-	struct mars_mutex_status status;
-	uint32_t value;
+	union mars_mutex_header header;
 
 	if (!mutex_ea)
 		return MARS_ERROR_NULL;
@@ -134,11 +155,9 @@ int mars_mutex_unlock(uint64_t mutex_ea)
 	__lwsync();
 
 	do {
-		value = __lwarx(&mutex->status);
-		status = *(struct mars_mutex_status *)&value;
-		status.lock = MARS_MUTEX_UNLOCKED;
-		value = *(uint32_t *)&status;
-	} while (!__stwcx(&mutex->status, value));
+		header.bits = __lwarx(&mutex->status);
+		header.status.lock = MARS_MUTEX_UNLOCKED;
+	} while (!__stwcx(&mutex->status, header.bits));
 
 	return MARS_SUCCESS;
 }
