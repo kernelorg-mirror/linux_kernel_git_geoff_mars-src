@@ -86,7 +86,8 @@ static void numa_ea_free(uint64_t ea)
 	void *ptr = mars_ea_to_ptr(ea);
 	union mars_numa_ea_block *block = ptr - sizeof(*block);
 
-	numa_free(block->info.top, block->info.size);
+	if (ptr)
+		numa_free(block->info.top, block->info.size);
 }
 
 #else /* ! MARS_ENABLE_NUMA */
