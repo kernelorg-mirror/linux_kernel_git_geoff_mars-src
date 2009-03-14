@@ -49,12 +49,19 @@
 
 #define MARS_TASK_REGISTER_SAVE_AREA_SIZE 	(16 * (127 - 80 + 1))
 
-/* stack pointer storage */
-void *__module_stack;
-void *__task_stack;
-
 /* global task variables */
 static struct mars_task_context *task;
+
+/* called by task_switch.S */
+void __module_main(void);
+void __task_save(void *task_heap);
+void __task_restore(int task_cached);
+
+/* defined in task_switch.S */
+extern void *__task_stack;
+extern void task_exit(void);
+extern void task_save(void *task_heap, int wait);
+extern void task_restore(int task_cached);
 
 /* task entry */
 typedef void (*mars_task_entry)(struct mars_task_args *args,
@@ -218,7 +225,7 @@ static void registers_restore(void *ptr)
 		: : [ptr] "r" (ptr));
 }
 
-static void __attribute__((noinline)) context_save(void *task_heap)
+void __task_save(void *task_heap)
 {
 	/* save registers state */
 	registers_save(__task_stack);
@@ -242,7 +249,7 @@ static void __attribute__((noinline)) context_save(void *task_heap)
 		    task->context_save_area_high_size, 1);
 }
 
-static void __attribute__((noinline)) context_restore(int task_cached)
+void __task_restore(int task_cached)
 {
 	/* if task not cashed restore context MPU storage state */
 	if (!task_cached)
@@ -256,61 +263,9 @@ static void __attribute__((noinline)) context_restore(int task_cached)
 	registers_restore(__task_stack);
 }
 
-static void __attribute__((noinline)) context_wait(void *task_heap)
-{
-	register void *sp asm("$sp");
-
-	/* save task stack pointer */
-	__task_stack = sp;
-
-	/* restore module stack pointer */
-	sp = __module_stack;
-
-	/* save task context */
-	context_save(task_heap);
-
-	/* put workload into waiting state */
-	mars_module_workload_wait();
-}
-
-static void __attribute__((noinline)) context_resume(int task_cached)
-{
-	register void *sp asm("$sp");
-
-	/* restore task context */
-	context_restore(task_cached);
-
-	/* restore task stack pointer */
-	sp = __task_stack;
-
-	/* sync before executing loaded code */
-	spu_sync();
-}
-
 static void task_yield(void *task_heap)
 {
-	register void *sp asm("$sp");
-
-	/* save task stack pointer and restore module stack pointer */
-	__task_stack = sp;
-	sp = __module_stack;
-
-	/* save task context */
-	context_save(task_heap);
-
-	/* yield workload and put into ready state */
-	mars_module_workload_yield();
-}
-
-static void task_exit(void)
-{
-	/* restore module stack pointer */
-	register void *sp asm("$sp");
-
-	sp = __module_stack;
-
-	/* put workload into finished state */
-	mars_module_workload_finish();
+	task_save(task_heap, 0);
 }
 
 static int task_schedule(uint16_t workload_id, struct mars_task_args *args,
@@ -346,7 +301,7 @@ static int task_wait(uint16_t workload_id, void *task_heap)
 	if (ret != MARS_SUCCESS)
 		return ret;
 
-	context_wait(task_heap);
+	task_save(task_heap, 1);
 
 	return mars_module_workload_wait_reset();
 }
@@ -376,7 +331,7 @@ static int task_signal_send(uint16_t workload_id)
 
 static int task_signal_wait(void *task_heap)
 {
-	context_wait(task_heap);
+	task_save(task_heap, 1);
 
 	return mars_module_workload_signal_reset();
 }
@@ -416,7 +371,7 @@ static struct mars_task_module_syscalls task_module_syscalls =
 	mars_module_dma_wait
 };
 
-static void context_start(void)
+static void task_run(void)
 {
 	__vector unsigned char *bss_ptr, *bss_end;
 
@@ -441,13 +396,9 @@ static void context_start(void)
 	((mars_task_entry)task->entry)(&task->args, &task_module_syscalls);
 }
 
-void mars_module_main(void)
+void __module_main(void)
 {
-	register void *sp asm("$sp");
 	int task_cached;
-
-	/* save module stack pointer */
-	__module_stack = sp;
 
 	/* get task context */
 	task = get_task();
@@ -463,9 +414,9 @@ void mars_module_main(void)
 
 	/* if stack pointer is uninitialized run fresh, otherwise resume */
 	if (!task->stack)
-		context_start();
+		task_run();
 	else
-		context_resume(task_cached);
+		task_restore(task_cached);
 
 	/* we should never reach here */
 }

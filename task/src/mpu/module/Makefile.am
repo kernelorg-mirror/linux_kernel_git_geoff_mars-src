@@ -101,7 +101,8 @@ noinst_PROGRAMS = mars_task_module
 mars_task_module_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
 	task_module.c \
-	task_module.h
+	task_module.h \
+	task_switch.S
 
 mars_task_module_LDADD = -lmars_base
 
