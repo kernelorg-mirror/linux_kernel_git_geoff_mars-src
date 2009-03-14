@@ -47,8 +47,10 @@
 #define MARS_DMA_ALIGN_MASK	0xf
 
 static int dma_large(void *ls, uint64_t ea, uint32_t size, uint32_t tag,
-		     int put)
+		     unsigned int dma_cmd)
 {
+	unsigned int cmd = MFC_CMD_WORD(0, 0, dma_cmd);
+
 	if (tag > MARS_DMA_TAG_MAX)
 		return MARS_ERROR_PARAMS;
 	if (((uintptr_t)ls & MARS_DMA_ALIGN_MASK) ||
@@ -61,10 +63,8 @@ static int dma_large(void *ls, uint64_t ea, uint32_t size, uint32_t tag,
 		block_size = (size < MARS_DMA_SIZE_MAX) ?
 			      size : MARS_DMA_SIZE_MAX;
 
-		if (put)
-			mfc_put((volatile void *)ls, ea, block_size, tag, 0, 0);
-		else
-			mfc_get((volatile void *)ls, ea, block_size, tag, 0, 0);
+		spu_mfcdma64((volatile void *)ls, mfc_ea2h(ea), mfc_ea2l(ea),
+			     block_size, tag, cmd);
 
 		ls += block_size;
 		ea += block_size;
@@ -76,12 +76,12 @@ static int dma_large(void *ls, uint64_t ea, uint32_t size, uint32_t tag,
 
 int dma_get(void *ls, uint64_t ea, uint32_t size, uint32_t tag)
 {
-	return dma_large(ls, ea, size, tag, 0);
+	return dma_large(ls, ea, size, tag, MFC_GET_CMD);
 }
 
 int dma_put(const void *ls, uint64_t ea, uint32_t size, uint32_t tag)
 {
-	return dma_large((void *)ls, ea, size, tag, 1);
+	return dma_large((void *)ls, ea, size, tag, MFC_PUT_CMD);
 }
 
 int dma_wait(uint32_t tag)
