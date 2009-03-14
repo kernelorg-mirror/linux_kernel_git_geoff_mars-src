@@ -123,7 +123,4 @@ int dma_get(void *ls, uint64_t ea, uint32_t size, uint32_t tag);
 int dma_put(const void *ls, uint64_t ea, uint32_t size, uint32_t tag);
 int dma_wait(uint32_t tag);
 
-/* mars module entry */
-void mars_module_entry(struct mars_kernel_syscalls *syscalls);
-
 #endif

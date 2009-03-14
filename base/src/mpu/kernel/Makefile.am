@@ -98,6 +98,7 @@ mars_kernel_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
 	dma.c \
 	kernel.c \
-	mutex.c
+	mutex.c \
+	switch.S
 
 CLEANFILES = *.map

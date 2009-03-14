@@ -48,7 +48,6 @@
 #include "workload_internal_types.h"
 
 /* kernel */
-void *__kernel_stack;
 union mars_kernel_buffer kernel_buffer;
 static struct mars_kernel_params kernel_params;
 
@@ -74,6 +73,14 @@ static struct mars_workload_module cached_workload_module;
 /* workload module entry */
 typedef void (*module_entry)(
 	const struct mars_kernel_syscalls *kernel_syscalls);
+
+/* defined in switch.S */
+extern void workload_run(void);
+extern void workload_exit(uint8_t state);
+
+/* called by switch.S */
+void __workload_run(void);
+void __workload_exit(uint8_t state);
 
 static int kernel_memcmp(const void *s1, const void *s2, int size)
 {
@@ -329,22 +336,6 @@ static int change_state(uint16_t id,
 		           callback);
 }
 
-
-static void __attribute__((noinline)) save_workload_state(uint8_t state)
-{
-	workload_state = state;
-}
-
-static void workload_exit(uint8_t state)
-{
-	register void *sp asm("$sp");
-
-	save_workload_state(state);
-
-	/* restore kernel stack pointer */
-	sp = __kernel_stack;
-}
-
 static int workload_query(uint16_t id, int query)
 {
 	uint64_t bits = get_block_bits(id);
@@ -544,6 +535,17 @@ static struct mars_kernel_syscalls kernel_syscalls =
 	dma_put,
 	dma_wait
 };
+
+void __workload_run(void)
+{
+	/* call module entry function */
+	((module_entry)workload_module->entry)(&kernel_syscalls);
+}
+
+void __workload_exit(uint8_t state)
+{
+	workload_state = state;
+}
 
 static int search_block(int block, int ready)
 {
@@ -771,17 +773,6 @@ static void workload_release(void)
 	/* workload state is finished so notify host */
 	if (workload_state == MARS_WORKLOAD_STATE_FINISHED)
 		notify_host_bits(block_ea, index);
-}
-
-static void __attribute__((noinline)) workload_run(void)
-{
-	register void *sp asm("$sp");
-
-	/* save kernel stack pointer */
-	__kernel_stack = sp;
-
-	/* call module entry function */
-	((module_entry)workload_module->entry)(&kernel_syscalls);
 }
 
 static void workload_module_load(void)

@@ -42,32 +42,20 @@
 #include "kernel_internal_types.h"
 #include "workload_internal_types.h"
 
+/* global kernel syscalls pointer */
 static struct mars_kernel_syscalls *kernel_syscalls;
 
-void mars_module_entry(struct mars_kernel_syscalls *syscalls)
+/* defined in crt */
+extern void _init(void);
+
+/* called by entry.S */
+void __module_entry(struct mars_kernel_syscalls *syscalls);
+
+void __module_entry(struct mars_kernel_syscalls *syscalls)
 {
 	kernel_syscalls = syscalls;
 
-	asm volatile (
-		/* switch to module stack */
-		"ila	$sp, __stack;"
-
-		/* set module link register to NULL */
-		"il	$lr, 0;"
-
-		/* initialize back chain to NULL */
-		"stqd	$lr, 0($sp);"
-
-		/* initialize module stack frame */
-		"stqd	$sp, -32($sp);"
-		"ai	$sp, $sp, -32;"
-
-		/* save link register in link register save area */
-		"stqd	$lr, 16($sp);"
-
-		/* call _init function */
-		"brsl	$lr, _init;"
-	);
+	_init();
 
 	mars_module_main();
 
