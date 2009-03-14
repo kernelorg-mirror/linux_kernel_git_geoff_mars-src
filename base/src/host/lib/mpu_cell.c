@@ -64,7 +64,7 @@ static int numa_mpu_max(void)
 			 * each node number is identical
 			 * between numa API and libspe.
 			 */
-			ret = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, i);
+			ret = spe_cpu_info_get(SPE_COUNT_USABLE_SPES, i);
 			if (ret < 0) {
 				num = ret;
 				break;
@@ -94,7 +94,7 @@ int mars_mpu_max(int *num)
 	if (mars_numa_enabled())
 		*num = numa_mpu_max();
 	else
-		*num = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
+		*num = spe_cpu_info_get(SPE_COUNT_USABLE_SPES, -1);
 
 	if (*num <= 0)
 		return MARS_ERROR_INTERNAL;
