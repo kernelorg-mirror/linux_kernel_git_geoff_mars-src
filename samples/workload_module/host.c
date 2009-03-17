@@ -42,15 +42,11 @@ extern struct spe_program_handle mpu_workload_module_prog;
 
 static struct mars_context *mars_ctx;
 
-struct mars_workload_module module __attribute__((aligned(16)));
-
 int main(void)
 {
 	int ret;
 	uint16_t workload_id;
 	uint64_t workload_ea;
-	const Elf32_Ehdr *ehdr;
-	const Elf32_Phdr *phdr;
 
 	printf(INFO);
 
@@ -60,27 +56,13 @@ int main(void)
 		return 1;
 	}
 
-	ret = mars_workload_queue_add_begin(mars_ctx, &workload_id, &workload_ea);
+	ret = mars_workload_queue_add_begin(mars_ctx, &workload_id, &workload_ea,
+					    mpu_workload_module_prog.elf_image,
+					    "Sample Module");
 	if (ret != MARS_SUCCESS) {
 		printf("MARS workload queue add begin failed! (%d)\n", ret);
 		return 1;
 	}
-
-	ehdr = mpu_workload_module_prog.elf_image;
-	phdr = mpu_workload_module_prog.elf_image + ehdr->e_phoff;
-
-	module.exec_size = phdr->p_filesz;
-	module.exec_ea =
-		mars_ea_map((void *)ehdr + phdr->p_offset, module.exec_size);
-	if (!module.exec_ea) {
-		printf("MARS workload ELF can not be loaded!\n");
-		return 1;
-	}
-	module.bss_size = phdr->p_memsz - phdr->p_filesz;
-	module.entry = ehdr->e_entry;
-
-	mars_ea_put(workload_ea, &module, sizeof(module));
-	mars_ea_sync();
 
 	ret = mars_workload_queue_add_end(mars_ctx, workload_id);
 	if (ret != MARS_SUCCESS) {
@@ -106,7 +88,6 @@ int main(void)
 		return 1;
 	}
 
-
 	ret = mars_workload_queue_remove_begin(mars_ctx, workload_id, 0);
 	if (ret != MARS_SUCCESS) {
 		printf("MARS workload queue remove begin failed! (%d)\n", ret);
@@ -118,8 +99,6 @@ int main(void)
 		printf("MARS workload queue remove end failed! (%d)\n", ret);
 		return 1;
 	}
-
-	mars_ea_unmap(module.exec_ea, module.exec_size);
 
 	ret = mars_context_destroy(mars_ctx);
 	if (ret) {

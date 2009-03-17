@@ -32,7 +32,7 @@ PPU_EMBEDSPU = $(PPU_CROSS)embedspu
 SPU_CROSS = spu-
 SPU_CC = $(SPU_CROSS)gcc
 SPU_CFLAGS = -Wall -O3 -funroll-loops
-SPU_LDFLAGS = -lmars_base -Wl,-N -Wl,-gc-sections
+SPU_LDFLAGS = -lmars_base -Wl,-gc-sections
 
 SPU_WM_CFLAGS = $(SPU_CFLAGS)
 SPU_WM_LDFLAGS = \
