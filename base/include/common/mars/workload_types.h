@@ -55,44 +55,27 @@
 
 /**
  * \ingroup group_mars_workload_module
+ * \brief Maximum length of workload module name
+ */
+#define MARS_WORKLOAD_MODULE_NAME_LEN_MAX	23
+
+/**
+ * \ingroup group_mars_workload_module
  * \brief Size of workload module structure
  */
-#define MARS_WORKLOAD_MODULE_SIZE		20
+#define MARS_WORKLOAD_MODULE_SIZE		64
 
 /**
  * \ingroup group_mars_workload_queue
  * \brief Size of workload context structure
  */
-#define MARS_WORKLOAD_CONTEXT_SIZE		128
+#define MARS_WORKLOAD_CONTEXT_SIZE		256
 
 /**
  * \ingroup group_mars_workload_queue
  * \brief Alignment of workload context structure
  */
 #define MARS_WORKLOAD_CONTEXT_ALIGN		128
-
-/**
- * \ingroup group_mars_workload_module
- * \brief MARS workload module structure
- *
- * This structure stores information about the workload module executable that
- * needs to be loaded and executed in order to handle processing of a workload
- * context.
- *
- * The workload model implementation is responsible for populating this
- * structure inside the workload context before adding the workload context to
- * the workload queue.
- */
-struct mars_workload_module {
-	/** ea of exec */
-	uint64_t exec_ea;
-	/** size of text and data of exec */
-	uint32_t exec_size;
-	/** size of bss in memory of exec */
-	uint32_t bss_size;
-	/** entry address of exec */
-	uint32_t entry;
-} __attribute__((packed));
 
 /**
  * \ingroup group_mars_workload_context
@@ -106,8 +89,8 @@ struct mars_workload_module {
  * model implementation as needed.
  */
 struct mars_workload_context {
-	/** workload module information */
-	struct mars_workload_module module;
+	/** workload module reserved area */
+	uint8_t workload_module[MARS_WORKLOAD_MODULE_SIZE];
 	/** workload model specific data */
 	uint8_t context[MARS_WORKLOAD_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE];
 } __attribute__((aligned(MARS_WORKLOAD_CONTEXT_ALIGN)));

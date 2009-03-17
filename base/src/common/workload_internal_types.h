@@ -138,6 +138,8 @@
 
 #define MARS_HOST_SIGNAL_EXIT			0x0	/* host exit flag */
 
+#define MARS_WORKLOAD_MODULE_ALIGN		16
+
 /* 128 byte workload queue header structure */
 struct mars_workload_queue_header {
 	uint32_t lock;
@@ -161,5 +163,18 @@ struct mars_workload_queue {
 	struct mars_workload_queue_block block[MARS_WORKLOAD_NUM_BLOCKS];
 	struct mars_workload_context context[MARS_WORKLOAD_MAX];
 } __attribute__((aligned(MARS_WORKLOAD_QUEUE_ALIGN)));
+
+/* mars workload module structure */
+struct mars_workload_module {
+	uint64_t text_ea;
+	uint64_t data_ea;
+	uint32_t text_vaddr;
+	uint32_t data_vaddr;
+	uint32_t text_size;
+	uint32_t data_size;
+	uint32_t bss_size;
+	uint32_t entry;
+	uint8_t name[MARS_WORKLOAD_MODULE_NAME_LEN_MAX + 1];
+} __attribute__((aligned(MARS_WORKLOAD_MODULE_ALIGN)));
 
 #endif

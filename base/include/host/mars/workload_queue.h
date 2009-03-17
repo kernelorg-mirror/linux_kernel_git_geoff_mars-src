@@ -77,15 +77,19 @@ int mars_workload_queue_exit(struct mars_context *mars);
  * \param[in] mars		- address of pointer to MARS context
  * \param[out] id		- pointer to return workload id
  * \param[out] workload_ea	- address of pointer to workload context ea
+ * \param[in] module_elf	- pointer to workload module elf image
+ * \param[in] module_name	- name of module
  * \return
  *	MARS_SUCCESS		- workload adding started
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_PARAMS	- invalid mars context specified
+ * \n	MARS_ERROR_PARAMS	- invalid mars context or module specified
  * \n	MARS_ERROR_LIMIT	- workload queue is full
  */
 int mars_workload_queue_add_begin(struct mars_context *mars,
 				  uint16_t *id,
-				  uint64_t *workload_ea);
+				  uint64_t *workload_ea,
+				  const void *module_elf,
+				  const char *module_name);
 
 /**
  * \ingroup group_mars_workload_queue

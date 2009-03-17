@@ -67,7 +67,8 @@ static uint8_t workload_cached;
 static struct mars_workload_context schedule_workload;
 static uint16_t schedule_workload_id;
 
-/* workload module cached */
+/* workload module */
+static struct mars_workload_module *workload_module;
 static struct mars_workload_module cached_workload_module;
 
 /* workload module entry */
@@ -734,6 +735,7 @@ static int workload_reserve(void)
 	/* set global workload info based on workload block and index */
 	workload_id = MARS_WORKLOAD_PER_BLOCK * block + index;
 	workload_ea = get_workload_ea(workload_id);
+	workload_module = (struct mars_workload_module *)&workload;
 
 	/* get the workload context code from workload queue */
 	dma_get(&workload, workload_ea, sizeof(struct mars_workload_context),
@@ -779,35 +781,43 @@ static void __attribute__((noinline)) workload_run(void)
 	__kernel_stack = sp;
 
 	/* call module entry function */
-	((module_entry)workload.module.entry)(&kernel_syscalls);
+	((module_entry)workload_module->entry)(&kernel_syscalls);
 }
 
 static void workload_module_load(void)
 {
 	__vector unsigned char *bss_ptr, *bss_end;
 
-	/* 0 the bss section */
-	bss_ptr = (__vector unsigned char *)(MARS_WORKLOAD_MODULE_BASE_ADDR +
-					     workload.module.exec_size);
+	/* only reload the readonly text segment if different from cached */
+	if (kernel_memcmp(&cached_workload_module, workload_module,
+			  sizeof(struct mars_workload_module))) {
+		/* store the current cached workload module ea */
+		kernel_memcpy(&cached_workload_module, workload_module,
+			      sizeof(struct mars_workload_module));
+
+		/* load the text into mpu storage from host storage */
+		dma_get((void *)workload_module->text_vaddr,
+			workload_module->text_ea,
+			workload_module->text_size,
+			MARS_KERNEL_DMA_TAG);
+	}
+
+	/* load the read-write data segment */
+	dma_get((void *)workload_module->data_vaddr,
+		workload_module->data_ea,
+		workload_module->data_size,
+		MARS_KERNEL_DMA_TAG);
+
+	/* 0 the bss segment */
+	bss_ptr = (__vector unsigned char *)(workload_module->data_vaddr +
+					     workload_module->data_size);
 	bss_end = (__vector unsigned char *)((void *)bss_ptr +
-					     workload.module.bss_size);
+					     workload_module->bss_size);
 
 	while (bss_ptr < bss_end)
 		*bss_ptr++ = spu_splats((unsigned char)0);
 
-	/* only reload the workload module if different from cached */
-	if (kernel_memcmp(&cached_workload_module, &workload.module,
-			  sizeof(struct mars_workload_module))) {
-		/* load the exec code into mpu storage from host storage */
-		dma_get((void *)MARS_WORKLOAD_MODULE_BASE_ADDR,
-			workload.module.exec_ea, workload.module.exec_size,
-			MARS_KERNEL_DMA_TAG);
-		dma_wait(MARS_KERNEL_DMA_TAG);
-
-		/* store the current cached workload module ea */
-		kernel_memcpy(&cached_workload_module, &workload.module,
-			      sizeof(struct mars_workload_module));
-	}
+	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* sync before executing loaded code */
 	spu_sync();

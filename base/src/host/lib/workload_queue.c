@@ -35,6 +35,7 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
+#include <elf.h>
 #include <string.h>
 
 #include "config.h"
@@ -372,10 +373,147 @@ static int alloc_block(uint64_t block_ea)
 	return ret;
 }
 
+static int add_workload_module(uint64_t workload_ea,
+			       const void *workload_module_elf,
+			       const char *workload_module_name)
+{
+	int ret, i;
+	int text_found = 0;
+	int data_found = 0;
+	Elf32_Ehdr *ehdr;
+	Elf32_Phdr *phdr;
+	struct mars_workload_module *workload_module;
+
+	/* get work area for workload module */
+	workload_module = mars_ea_work_area_get(workload_ea,
+						MARS_WORKLOAD_MODULE_ALIGN,
+						MARS_WORKLOAD_MODULE_SIZE);
+
+	memset(workload_module, 0, MARS_WORKLOAD_MODULE_SIZE);
+
+	/* process elf header information */
+	ehdr = (Elf32_Ehdr *)workload_module_elf;
+	phdr = (Elf32_Phdr *)((void *)ehdr + ehdr->e_phoff);
+
+	/* elf is not executable */
+	if (ehdr->e_type != ET_EXEC)
+		return MARS_ERROR_FORMAT;
+
+	/* iterate through program header segments */
+	for (i = 0; i < ehdr->e_phnum; i++) {
+		/* readonly text segment */
+		if (phdr->p_type == PT_LOAD &&
+		    phdr->p_flags == PF_R + PF_X &&
+		    phdr->p_align == 0x80) {
+			/* make sure base addr is what we expect */
+			if (text_found ||
+			    phdr->p_vaddr != MARS_WORKLOAD_MODULE_BASE_ADDR ||
+			    phdr->p_memsz != phdr->p_filesz) {
+				ret = MARS_ERROR_FORMAT;
+				goto error;
+			}
+
+			/* initialize the workload module text info */
+			workload_module->text_ea = mars_ea_map((void *)ehdr +
+							       phdr->p_offset,
+							       phdr->p_filesz);
+			if (!workload_module->text_ea) {
+				ret = MARS_ERROR_MEMORY;
+				goto error;
+			}
+
+			workload_module->text_vaddr = phdr->p_vaddr;
+			workload_module->text_size = phdr->p_filesz;
+
+			/* make sure we only find 1 text segment */
+			text_found = 1;
+		/* read-write data segment */
+		} else if (phdr->p_type == PT_LOAD &&
+			   phdr->p_flags == PF_R + PF_W &&
+			   phdr->p_align == 0x80) {
+			if (data_found) {
+				ret = MARS_ERROR_FORMAT;
+				goto error;
+			}
+
+			workload_module->data_ea = mars_ea_map((void *)ehdr +
+							       phdr->p_offset,
+							       phdr->p_filesz);
+			if (!workload_module->data_ea) {
+				ret = MARS_ERROR_MEMORY;
+				goto error;
+			}
+
+			workload_module->data_vaddr = phdr->p_vaddr;
+			workload_module->data_size = phdr->p_filesz;
+			workload_module->bss_size = phdr->p_memsz -
+						    phdr->p_filesz;
+
+			/* make sure we only find 1 data segment */
+			data_found = 1;
+		}
+
+		/* increment program header */
+		phdr = (void *)phdr + ehdr->e_phentsize;
+	}
+
+	/* make sure text and data segment is found */
+	if (!text_found || !data_found) {
+		ret = MARS_ERROR_FORMAT;
+		goto error;
+	}
+
+	/* set the entry point of execution */
+	workload_module->entry = ehdr->e_entry;
+
+	if (workload_module_name)
+		strcpy((char *)workload_module->name, workload_module_name);
+	else
+		memset((char *)workload_module->name, 0,
+		       MARS_WORKLOAD_MODULE_NAME_LEN_MAX + 1);
+
+	/* update workload module on EA */
+	mars_ea_put(workload_ea, workload_module, MARS_WORKLOAD_MODULE_SIZE);
+	mars_ea_sync();
+
+	return MARS_SUCCESS;
+
+error:
+	if (text_found)
+		mars_ea_unmap(workload_module->text_ea,
+			      workload_module->text_size);
+	if (data_found)
+		mars_ea_unmap(workload_module->data_ea,
+			      workload_module->data_size);
+
+	return ret;
+}
+
+static void remove_workload_module(struct mars_context *mars, uint16_t id)
+{
+	struct mars_workload_module *workload_module;
+
+	/* prepare work area for workload module */
+	workload_module = mars_ea_work_area_get(
+				get_workload_ea(mars->workload_queue_ea, id),
+				MARS_WORKLOAD_MODULE_ALIGN,
+				MARS_WORKLOAD_MODULE_SIZE);
+
+	/* get workload module from ea */
+	mars_ea_get(mars->workload_queue_ea, workload_module,
+		    MARS_WORKLOAD_MODULE_SIZE);
+
+	mars_ea_unmap(workload_module->text_ea, workload_module->text_size);
+	mars_ea_unmap(workload_module->data_ea, workload_module->data_size);
+}
+
 int mars_workload_queue_add_begin(struct mars_context *mars,
 				  uint16_t *id,
-				  uint64_t *workload_ea)
+				  uint64_t *workload_ea,
+				  const void *workload_module_elf,
+				  const char *workload_module_name)
 {
+	int ret;
 	int block;
 	int index = 0;
 	uint64_t queue_ea;
@@ -387,6 +525,11 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
 		return MARS_ERROR_PARAMS;
 	if (!id)
 		return MARS_ERROR_NULL;
+	if (!workload_module_elf)
+		return MARS_ERROR_NULL;
+	if (workload_module_name &&
+	    strlen(workload_module_name) > MARS_WORKLOAD_MODULE_NAME_LEN_MAX)
+		return MARS_ERROR_PARAMS;
 
 	queue_ea = mars->workload_queue_ea;
 
@@ -405,6 +548,17 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
 
 	/* calculate and return workload id */
 	*id = block * MARS_WORKLOAD_PER_BLOCK + index;
+
+	/* add the workload module in workload context */
+	ret = add_workload_module(get_workload_ea(queue_ea, *id),
+				  workload_module_elf, workload_module_name);
+	if (ret != MARS_SUCCESS) {
+		change_state(mars, *id, NULL,
+			     MARS_WORKLOAD_STATE_ADDING,
+			     MARS_WORKLOAD_STATE_NONE,
+			     NULL);
+		return ret;
+	}
 
 	/* if requested set workload context pointer to return */
 	if (workload_ea)
@@ -428,7 +582,7 @@ int mars_workload_queue_add_cancel(struct mars_context *mars,
 	return change_state(mars, id, NULL,
 			    MARS_WORKLOAD_STATE_ADDING,
 			    MARS_WORKLOAD_STATE_NONE,
-			    NULL);
+			    remove_workload_module);
 }
 
 int mars_workload_queue_remove_begin(struct mars_context *mars,
@@ -447,7 +601,7 @@ int mars_workload_queue_remove_end(struct mars_context *mars,
 	return change_state(mars, id, NULL,
 			    MARS_WORKLOAD_STATE_REMOVING,
 			    MARS_WORKLOAD_STATE_NONE,
-			    NULL);
+			    remove_workload_module);
 }
 
 int mars_workload_queue_remove_cancel(struct mars_context *mars,
