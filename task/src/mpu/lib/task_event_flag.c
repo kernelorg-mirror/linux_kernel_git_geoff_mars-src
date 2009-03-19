@@ -185,8 +185,13 @@ static int wait(uint64_t event_flag_ea,uint32_t mask, uint8_t mask_mode,
 	if (wait) {
 		/* only try so return busy */
 		if (try) {
+			/* get current bits status if return bits requested */
+			if (bits)
+				*bits = event_flag.bits;
+
 			mars_mutex_unlock_put(event_flag_ea,
 					      (struct mars_mutex *)&event_flag);
+
 			return MARS_ERROR_BUSY;
 		}
 

@@ -265,6 +265,10 @@ static int wait(uint64_t event_flag_ea,
 	switch (mask_mode) {
 	case MARS_TASK_EVENT_FLAG_MASK_OR:
 		while ((event_flag->bits & mask) == 0) {
+			/* get current bits status if return bits requested */
+			if (bits)
+				*bits = event_flag->bits;
+
 			mars_mutex_unlock_put(event_flag_ea,
 					      (struct mars_mutex *)event_flag);
 
@@ -283,6 +287,10 @@ static int wait(uint64_t event_flag_ea,
 		break;
 	case MARS_TASK_EVENT_FLAG_MASK_AND:
 		while ((event_flag->bits & mask) != mask) {
+			/* get current bits status if return bits requested */
+			if (bits)
+				*bits = event_flag->bits;
+
 			mars_mutex_unlock_put(event_flag_ea,
 					      (struct mars_mutex *)event_flag);
 
