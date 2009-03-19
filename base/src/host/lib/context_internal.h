@@ -75,6 +75,10 @@ int mars_shared_context_get(struct mars_context **mars);
 int mars_shared_context_register(struct mars_context *mars);
 int mars_shared_context_unregister(struct mars_context *mars);
 
+int mars_workload_queue_create(struct mars_context *mars);
+int mars_workload_queue_destroy(struct mars_context *mars);
+int mars_workload_queue_exit(struct mars_context *mars);
+
 extern mars_host_mutex_t mars_shared_context_lock;
 
 int mars_host_mutex_lock(mars_host_mutex_t *mutex);

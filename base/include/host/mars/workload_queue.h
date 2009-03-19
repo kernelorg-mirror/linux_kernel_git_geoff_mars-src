@@ -52,11 +52,6 @@ struct mars_context;
 extern "C" {
 #endif
 
-/* These functions should only be used internally by the MARS context */
-int mars_workload_queue_create(struct mars_context *mars);
-int mars_workload_queue_destroy(struct mars_context *mars);
-int mars_workload_queue_exit(struct mars_context *mars);
-
 /**
  * \ingroup group_mars_workload_queue
  * \brief <b>[host]</b> Returns whether or not specified query is satisfied.
