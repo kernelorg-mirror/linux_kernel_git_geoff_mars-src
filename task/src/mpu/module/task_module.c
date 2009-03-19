@@ -284,19 +284,34 @@ static void task_run(void)
 
 void __module_main(void)
 {
-	int task_cached;
+	int task_cached = 0;
+	int text_cached = 0;
+	uint64_t *cached_text_ea = (uint64_t *)(MARS_TASK_BASE_ADDR - 16);
 
 	/* get task context */
 	task = get_task();
 
-	/* check if task context is cached in mpu storage */
-	task_cached = mars_module_workload_query(mars_module_get_workload_id(),
+	/* check if this workload module was in the cache */
+	if (mars_module_workload_query(mars_module_get_workload_id(),
+				       MARS_WORKLOAD_QUERY_IS_MODULE_CACHED)) {
+		/* check if task context is cached in mpu storage */
+		task_cached = mars_module_workload_query(
+					mars_module_get_workload_id(),
 					MARS_WORKLOAD_QUERY_IS_CONTEXT_CACHED);
 
+		/* check if text is cached in mpu storage */
+		text_cached = task_cached || (*cached_text_ea == task->text_ea);
+	}
+
 	/* only reload the readonly text segment if different from cached */
-	if (!task_cached)
+	if (!text_cached) {
+		/* set info of current cached text */
+		*cached_text_ea = task->text_ea;
+
+		/* dma text segment from host storage to mpu storage */
 		dma((void *)MARS_TASK_BASE_ADDR,
 		    task->text_ea, task->text_size, 0);
+	}
 
 	/* if stack pointer is uninitialized run fresh, otherwise resume */
 	if (!task->stack)
