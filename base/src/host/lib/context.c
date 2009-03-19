@@ -81,13 +81,13 @@ static int kernel_params_init(struct mars_context *mars, uint64_t params_ea,
 	struct mars_kernel_params *params =
 		mars_ea_work_area_get(params_ea,
 				      MARS_KERNEL_PARAMS_ALIGN,
-				      sizeof(struct mars_kernel_params));
+				      MARS_KERNEL_PARAMS_SIZE);
 
 	if (!params)
 		return MARS_ERROR_MEMORY;
 
 	/* zero kernel params */
-	memset(params, 0, sizeof(struct mars_kernel_params));
+	memset(params, 0, MARS_KERNEL_PARAMS_SIZE);
 
 	params->kernel_id = kernel_id;
 	params->mars_context_ea = mars_ptr_to_ea(mars);
@@ -95,7 +95,7 @@ static int kernel_params_init(struct mars_context *mars, uint64_t params_ea,
 	params->callback_queue_ea = mars->callback_queue_ea;
 
 	/* update params on EA */
-	mars_ea_put(params_ea, params, sizeof(struct mars_kernel_params));
+	mars_ea_put(params_ea, params, MARS_KERNEL_PARAMS_SIZE);
 	mars_ea_sync();
 
 	return MARS_SUCCESS;
@@ -109,7 +109,7 @@ static int mpu_contexts_create(struct mars_context *mars, uint32_t num_mpus)
 	/* create threads for each mpu context */
 	for (i = mars->mpu_context_count; i < num_mpus; i++) {
 		uint64_t params_ea = mars->kernel_params_ea +
-				     sizeof(struct mars_kernel_params) * i;
+				     MARS_KERNEL_PARAMS_SIZE * i;
 
 		/* initialize kernel params for current mpu context */
 		ret = kernel_params_init(mars, params_ea, i);
@@ -205,7 +205,7 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 	/* allocate kernel params */
 	mars->kernel_params_ea = mars_ea_memalign(
 			MARS_KERNEL_PARAMS_ALIGN,
-			sizeof(struct mars_kernel_params) * num_mpus_max);
+			MARS_KERNEL_PARAMS_SIZE * num_mpus_max);
 	if (!mars->kernel_params_ea) {
 		ret = MARS_ERROR_MEMORY;
 		goto error_malloc_kernel_params;

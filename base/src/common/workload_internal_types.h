@@ -68,9 +68,11 @@
 #define MARS_WORKLOAD_NUM_BLOCKS		50	/* total blocks */
 #define MARS_WORKLOAD_MAX			750	/* blocks * wl/block */
 
+#define MARS_WORKLOAD_QUEUE_SIZE		198528	/* size 198528 bytes */
 #define MARS_WORKLOAD_QUEUE_ALIGN		128	/* align to 128 bytes */
-#define MARS_WORKLOAD_QUEUE_HEADER_ALIGN	128	/* align to 128 bytes */
 #define MARS_WORKLOAD_QUEUE_HEADER_SIZE		128	/* size of 128 bytes */
+#define MARS_WORKLOAD_QUEUE_HEADER_ALIGN	128	/* align to 128 bytes */
+#define MARS_WORKLOAD_QUEUE_BLOCK_SIZE		128	/* size to 128 bytes */
 #define MARS_WORKLOAD_QUEUE_BLOCK_ALIGN		128	/* align to 128 bytes */
 
 #define MARS_WORKLOAD_QUEUE_FLAG_NONE		0x0	/* no flag set */

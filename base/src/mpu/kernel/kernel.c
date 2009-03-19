@@ -135,8 +135,7 @@ static struct mars_workload_context *get_workload(void)
 
 static uint64_t get_workload_ea(uint16_t id)
 {
-	return queue_header.context_ea +
-	       id * sizeof(struct mars_workload_context);
+	return queue_header.context_ea + MARS_WORKLOAD_CONTEXT_SIZE * id;
 }
 
 static struct mars_workload_context *get_workload_by_id(uint16_t id)
@@ -149,7 +148,7 @@ static struct mars_workload_context *get_workload_by_id(uint16_t id)
 
 	/* get the workload context from workload queue */
 	dma_get(&ret_workload, get_workload_ea(id),
-		sizeof(struct mars_workload_context), MARS_KERNEL_DMA_TAG);
+		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
 	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	return &ret_workload;
@@ -159,7 +158,7 @@ static uint64_t get_block_ea(int block)
 {
 	return queue_header.queue_ea +
 	       offsetof(struct mars_workload_queue, block) +
-	       sizeof(struct mars_workload_queue_block) * block;
+	       MARS_WORKLOAD_QUEUE_BLOCK_SIZE * block;
 }
 
 static uint64_t get_block_bits(uint16_t id)
@@ -442,7 +441,7 @@ static void schedule_begin_callback(uint16_t id)
 
 	/* get the workload context from workload queue */
 	dma_get(&schedule_workload, get_workload_ea(id),
-		sizeof(struct mars_workload_context), MARS_KERNEL_DMA_TAG);
+		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
 	dma_wait(MARS_KERNEL_DMA_TAG);
 }
 
@@ -477,7 +476,7 @@ static void schedule_end_callback(uint16_t id)
 
 	/* put the workload context into workload queue */
 	dma_put((void *)&schedule_workload, get_workload_ea(id),
-		sizeof(struct mars_workload_context), MARS_KERNEL_DMA_TAG);
+		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
 	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* update queue header bits */
@@ -684,7 +683,7 @@ static int search_block(int block, int ready)
 
 					/* fetch the necessary block */
 					dma_get(wait_block, get_block_ea(bl),
-						sizeof(wait_block),
+						MARS_WORKLOAD_QUEUE_BLOCK_SIZE,
 						MARS_KERNEL_DMA_TAG);
 					dma_wait(MARS_KERNEL_DMA_TAG);
 				} else {
@@ -775,7 +774,7 @@ static int workload_reserve(void)
 
 	/* get the workload queue header */
 	dma_get(&queue_header, kernel_params.workload_queue_ea,
-		sizeof(struct mars_workload_queue_header), MARS_KERNEL_DMA_TAG);
+		MARS_WORKLOAD_QUEUE_HEADER_SIZE, MARS_KERNEL_DMA_TAG);
 	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* return exit status if exit flag is set from host */
@@ -825,8 +824,8 @@ static int workload_reserve(void)
 	workload_module = (struct mars_workload_module *)&workload;
 
 	/* get the workload context code from workload queue */
-	dma_get(&workload, workload_ea, sizeof(struct mars_workload_context),
-		MARS_KERNEL_DMA_TAG);
+	dma_get(&workload, workload_ea,
+		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
 	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	return MARS_KERNEL_STATUS_BUSY;
@@ -839,8 +838,8 @@ static void workload_release(void)
 	uint64_t block_ea = get_block_ea(block);
 
 	/* put the workload context into workload queue */
-	dma_put(&workload, workload_ea, sizeof(struct mars_workload_context),
-		MARS_KERNEL_DMA_TAG);
+	dma_put(&workload, workload_ea,
+		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
 	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* lock the queue block */
@@ -866,13 +865,13 @@ static void workload_module_load(void)
 
 	workload_module_is_cached =
 		!(kernel_memcmp(&cached_workload_module, workload_module,
-				sizeof(struct mars_workload_module)));
+				MARS_WORKLOAD_MODULE_SIZE));
 
 	/* only reload the readonly text segment if different from cached */
 	if (!workload_module_is_cached) {
 		/* store the current cached workload module ea */
 		kernel_memcpy(&cached_workload_module, workload_module,
-			      sizeof(struct mars_workload_module));
+			      MARS_WORKLOAD_MODULE_SIZE);
 
 		/* load the text into mpu storage from host storage */
 		dma_get((void *)workload_module->text_vaddr,
@@ -939,7 +938,7 @@ static void scheduler_idle_wait(void)
 
 	/* check if queue header has been modified since we last fetched it */
 	if (!kernel_memcmp(&queue_header, cur_queue_header,
-			   sizeof(struct mars_workload_queue_header))) {
+			   MARS_WORKLOAD_QUEUE_HEADER_SIZE)) {
 		/* wait until queue header is modified */
 		spu_read_event_status();
 		spu_write_event_ack(MFC_LLR_LOST_EVENT);

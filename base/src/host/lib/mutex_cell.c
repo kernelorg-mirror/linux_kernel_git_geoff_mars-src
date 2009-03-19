@@ -64,8 +64,7 @@ int mars_mutex_create(uint64_t *mutex_ea_ret)
 	if (!mutex_ea_ret)
 		return MARS_ERROR_NULL;
 
-	mutex_ea = mars_ea_memalign(
-		MARS_MUTEX_ALIGN, sizeof(struct mars_mutex));
+	mutex_ea = mars_ea_memalign(MARS_MUTEX_ALIGN, MARS_MUTEX_SIZE);
 	if (!mutex_ea)
 		return MARS_ERROR_MEMORY;
 
@@ -169,7 +168,7 @@ int mars_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 	ret = mars_mutex_lock(mutex_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
-	mars_ea_get(mutex_ea, mutex, sizeof(struct mars_mutex));
+	mars_ea_get(mutex_ea, mutex, MARS_MUTEX_SIZE);
 	return MARS_SUCCESS;
 #else /* !MARS_ENABLE_DISCRETE_SHARED_MEMORY */
 	(void)mutex; /* ignored */
