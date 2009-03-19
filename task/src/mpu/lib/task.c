@@ -97,7 +97,8 @@ int mars_task_yield(void)
 	return MARS_SUCCESS;
 }
 
-int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
+int mars_task_schedule(const struct mars_task_id *id,
+		       const struct mars_task_args *args,
 		       uint8_t priority)
 {
 	/* check function params */
@@ -107,7 +108,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 	return mars_task_module_schedule(id->workload_id, args, priority);
 }
 
-int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
+int mars_task_wait(const struct mars_task_id *id, int32_t *exit_code)
 {
 	struct mars_task_context *task;
 
@@ -137,7 +138,7 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	return MARS_SUCCESS;
 }
 
-int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
+int mars_task_try_wait(const struct mars_task_id *id, int32_t *exit_code)
 {
 	struct mars_task_context *task;
 
@@ -160,7 +161,8 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 	return MARS_SUCCESS;
 }
 
-int mars_task_call_host(uint64_t callback_ea, struct mars_callback_args *in,
+int mars_task_call_host(uint64_t callback_ea,
+			const struct mars_callback_args *in,
 			struct mars_callback_args *out)
 {
 	struct mars_task_context *task;

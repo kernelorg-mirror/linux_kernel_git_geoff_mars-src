@@ -82,7 +82,8 @@ static struct mars_task_context *get_task(void)
 	return (struct mars_task_context *)mars_module_get_workload();
 }
 
-static struct mars_task_context *get_task_by_id(struct mars_task_id *task_id)
+static struct mars_task_context *
+	get_task_by_id(const struct mars_task_id *task_id)
 {
 	return (struct mars_task_context *)
 		mars_module_get_workload_by_id(task_id->workload_id);
@@ -152,7 +153,8 @@ static void task_yield(void *task_heap)
 	task_save(task_heap, 0);
 }
 
-static int task_schedule(uint16_t workload_id, struct mars_task_args *args,
+static int task_schedule(uint16_t workload_id,
+			 const struct mars_task_args *args,
 			 uint8_t priority)
 {
 	int ret;
@@ -232,7 +234,8 @@ static int task_signal_try_wait(void)
 	return mars_module_workload_signal_reset();
 }
 
-static int task_call_host(uint64_t callback_ea, struct mars_callback_args *in,
+static int task_call_host(uint64_t callback_ea,
+			  const struct mars_callback_args *in,
 			  struct mars_callback_args *out, void *task_heap)
 {
 	int ret;

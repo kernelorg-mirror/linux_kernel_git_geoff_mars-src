@@ -56,11 +56,12 @@ struct mars_task_module_syscalls {
 	uint16_t			(*get_kernel_id)(void);
 	struct mars_task_context *	(*get_task)(void);
 	struct mars_task_context *	(*get_task_by_id)
-						(struct mars_task_id *task_id);
+					   (const struct mars_task_id *task_id);
 
 	void	(*exit)(void);
 	void	(*yield)(void *heap);
-	int	(*schedule)(uint16_t workload_id, struct mars_task_args *args,
+	int	(*schedule)(uint16_t workload_id,
+			    const struct mars_task_args *args,
 			    uint8_t priority);
 	int	(*wait)(uint16_t workload_id, void *heap);
 	int	(*try_wait)(uint16_t workload_id);
@@ -69,7 +70,7 @@ struct mars_task_module_syscalls {
 	int	(*signal_wait)(void *heap);
 	int	(*signal_try_wait)(void);
 	int	(*call_host)(uint64_t callback_ea,
-			     struct mars_callback_args *in,
+			     const struct mars_callback_args *in,
 			     struct mars_callback_args *out, void *heap);
 
 	int	(*mutex_lock_get)(uint64_t mutex_ea,
@@ -110,7 +111,7 @@ static inline struct mars_task_context *mars_task_module_get_task(void)
 }
 
 static inline struct mars_task_context *mars_task_module_get_task_by_id
-						(struct mars_task_id *task_id)
+					(const struct mars_task_id *task_id)
 {
 	return (*mars_task_module_syscalls->get_task_by_id)(task_id);
 }
@@ -126,7 +127,7 @@ static inline void mars_task_module_yield(void *task_heap)
 }
 
 static inline int mars_task_module_schedule(uint16_t workload_id,
-					    struct mars_task_args *args,
+					    const struct mars_task_args *args,
 					    uint8_t priority)
 {
 	return (*mars_task_module_syscalls->schedule)(workload_id, args,
@@ -164,9 +165,9 @@ static inline int mars_task_module_signal_try_wait(void)
 }
 
 static inline int mars_task_module_call_host(uint64_t callback_ea,
-					     struct mars_callback_args *in,
-					     struct mars_callback_args *out,
-					     void *task_heap)
+					const struct mars_callback_args *in,
+					struct mars_callback_args *out,
+					void *task_heap)
 {
 	return (*mars_task_module_syscalls->call_host)(callback_ea, in, out,
 						       task_heap);
@@ -185,13 +186,13 @@ static inline int mars_mutex_unlock_put(uint64_t mutex_ea,
 }
 
 static inline int mars_dma_get(void *ls, uint64_t ea, uint32_t size,
-				uint32_t tag)
+			       uint32_t tag)
 {
 	return (*mars_task_module_syscalls->dma_get)(ls, ea, size, tag);
 }
 
 static inline int mars_dma_put(const void *ls, uint64_t ea, uint32_t size,
-				uint32_t tag)
+			       uint32_t tag)
 {
 	return (*mars_task_module_syscalls->dma_put)(ls, ea, size, tag);
 }

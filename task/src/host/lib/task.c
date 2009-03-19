@@ -233,7 +233,7 @@ int mars_task_create(struct mars_context *mars,
 	return MARS_SUCCESS;
 }
 
-int mars_task_destroy(struct mars_task_id *id)
+int mars_task_destroy(const struct mars_task_id *id)
 {
 	int ret;
 	struct mars_context *mars;
@@ -279,7 +279,8 @@ int mars_task_destroy(struct mars_task_id *id)
 	return MARS_SUCCESS;
 }
 
-int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
+int mars_task_schedule(const struct mars_task_id *id,
+		       const struct mars_task_args *args,
 		       uint8_t priority)
 {
 	int ret;
@@ -328,7 +329,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
 	return MARS_SUCCESS;
 }
 
-int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
+int mars_task_wait(const struct mars_task_id *id, int32_t *exit_code)
 {
 	int ret;
 	struct mars_context *mars;
@@ -355,7 +356,7 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code)
 	return MARS_SUCCESS;
 }
 
-int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
+int mars_task_try_wait(const struct mars_task_id *id, int32_t *exit_code)
 {
 	int ret;
 	struct mars_context *mars;

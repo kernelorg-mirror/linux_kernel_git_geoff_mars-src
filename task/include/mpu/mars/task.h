@@ -164,7 +164,8 @@ int mars_task_yield(void);
  * \n	MARS_ERROR_PARAMS	- bad task id specified
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  */
-int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
+int mars_task_schedule(const struct mars_task_id *id,
+		       const struct mars_task_args *args,
 		       uint8_t priority);
 
 /**
@@ -203,7 +204,7 @@ int mars_task_schedule(struct mars_task_id *id, struct mars_task_args *args,
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  * \n	MARS_ERROR_FORMAT	- no context save area specified
  */
-int mars_task_wait(struct mars_task_id *id, int32_t *exit_code);
+int mars_task_wait(const struct mars_task_id *id, int32_t *exit_code);
 
 /**
  * \ingroup group_mars_task
@@ -228,7 +229,7 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code);
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  * \n	MARS_ERROR_BUSY		- task has not yet finished execution
  */
-int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code);
+int mars_task_try_wait(const struct mars_task_id *id, int32_t *exit_code);
 
 /**
  * \ingroup group_mars_task
@@ -241,7 +242,8 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code);
  *	MARS_SUCCESS		- host callback successful
  * \n	MARS_ERROR_FORMAT	- no context save area specified
  */
-int mars_task_call_host(uint64_t callback_ea, struct mars_callback_args *in,
+int mars_task_call_host(uint64_t callback_ea,
+			const struct mars_callback_args *in,
 			struct mars_callback_args *out);
 
 /**
