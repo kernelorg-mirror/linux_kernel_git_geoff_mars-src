@@ -46,6 +46,7 @@
 
 #include <stdint.h>
 
+#include <mars/callback_types.h>
 #include <mars/mutex_types.h>
 #include <mars/workload_types.h>
 
@@ -287,6 +288,30 @@ void mars_module_workload_finish(void);
  *	MARS_SUCCESS		- signal sent to host
  */
 int mars_module_host_signal_send(uint64_t watch_point_ea);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Request host to call registered callback.
+ *
+ * \param[in] callback_ea	- ea of callback function
+ * \param[in] in		- pointer to input args in MPU storage
+ *
+ * \return
+ *	MARS_SUCCESS		- callback requested to host
+ */
+int mars_module_host_callback_set(uint64_t callback_ea,
+				  const struct mars_callback_args *in);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Resets a host callback request and requests result.
+ *
+ * \param[out] out		- pointer to output args to store result
+ *
+ * \return
+ *	MARS_SUCCESS		- callback request reset
+ */
+int mars_module_host_callback_reset(struct mars_callback_args *out);
 
 /**
  * \ingroup group_mars_workload_module

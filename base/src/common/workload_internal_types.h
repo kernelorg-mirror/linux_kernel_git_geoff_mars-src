@@ -40,6 +40,7 @@
 
 #include <stdint.h>
 
+#include "mars/callback_types.h"
 #include "mars/workload_types.h"
 
 #define MARS_WORKLOAD_STATE_NONE		0x00	/* workload undefined */
@@ -142,6 +143,9 @@
 #define MARS_WORKLOAD_MODULE_SIZE		64
 #define MARS_WORKLOAD_MODULE_ALIGN		16
 
+#define MARS_WORKLOAD_CALLBACK_SIZE		64
+#define MARS_WORKLOAD_CALLBACK_ALIGN		16
+
 /* 128 byte workload queue header structure */
 struct mars_workload_queue_header {
 	uint32_t lock;
@@ -177,5 +181,13 @@ struct mars_workload_module {
 	uint32_t entry;
 	uint8_t name[MARS_WORKLOAD_MODULE_NAME_LEN_MAX + 1];
 } __attribute__((aligned(MARS_WORKLOAD_MODULE_ALIGN)));
+
+/* mars workload callback structure */
+struct mars_workload_callback {
+	struct mars_callback_args callback_args;
+	uint64_t callback_ea;
+	uint32_t callback_ret;
+	uint32_t pad;
+} __attribute__((aligned(MARS_WORKLOAD_CALLBACK_ALIGN)));
 
 #endif

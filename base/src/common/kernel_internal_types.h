@@ -42,6 +42,7 @@
 
 #include "mars/mutex_types.h"
 
+#include "callback_internal_types.h"
 #include "workload_internal_types.h"
 
 #define MARS_KERNEL_ID_NONE			0xffff
@@ -54,10 +55,10 @@
 #define MARS_KERNEL_TICKS_FLAG_SYNC_BEGIN	0x1
 #define MARS_KERNEL_TICKS_FLAG_SYNC_END		0x2
 
+#define MARS_KERNEL_DMA_TAG			31
+
 #define MARS_KERNEL_PARAMS_ALIGN		128
 #define MARS_KERNEL_PARAMS_SIZE			128
-
-#define MARS_KERNEL_DMA_TAG			31
 
 /* mars kernel syscalls */
 struct mars_kernel_syscalls {
@@ -80,6 +81,9 @@ struct mars_kernel_syscalls {
 	int  (*workload_schedule_cancel)(uint16_t id);
 
 	int  (*host_signal_send)(uint64_t watch_point_ea);
+	int  (*host_callback_set)(uint64_t callback_ea,
+				  const struct mars_callback_args *in);
+	int  (*host_callback_reset)(struct mars_callback_args *out);
 
 	int  (*mutex_lock_get)(uint64_t mutex_ea, struct mars_mutex *mutex);
 	int  (*mutex_unlock_put)(uint64_t mutex_ea, struct mars_mutex *mutex);
@@ -98,21 +102,20 @@ struct mars_kernel_ticks {
 
 /* mars kernel parameters */
 struct mars_kernel_params {
-	uint64_t mars_context_ea;
-	uint64_t workload_queue_ea;
 	struct mars_kernel_ticks kernel_ticks;
 	uint16_t kernel_id;
-	uint8_t pad[MARS_KERNEL_PARAMS_SIZE - 26];
+	uint64_t mars_context_ea;
+	uint64_t workload_queue_ea;
+	uint64_t callback_queue_ea;
+	uint8_t pad[MARS_KERNEL_PARAMS_SIZE - 48];
 } __attribute__((aligned(MARS_KERNEL_PARAMS_ALIGN)));
 
 /* mars kernel buffer */
 union mars_kernel_buffer {
-	struct mars_mutex mutex;
+	struct mars_callback_queue callback_queue;
 	struct mars_workload_queue_header workload_queue_header;
 	struct mars_workload_queue_block workload_queue_block;
 };
-
-extern union mars_kernel_buffer kernel_buffer;
 
 /* mars kernel mutex */
 int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex);

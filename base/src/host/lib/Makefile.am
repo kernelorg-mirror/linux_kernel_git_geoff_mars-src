@@ -50,6 +50,7 @@ endif
 
 if MARS_PLATFORM_CELL
 MARS_PLATFORM_SPECIFIC_SOURCES = \
+	callback_cell.c \
 	cond_cell.c \
 	ea_cell.c \
 	host_mutex_linux.c \
@@ -63,6 +64,7 @@ endif
 MAINTAINERCLEANFILES = Makefile.in
 
 pkginclude_HEADERS = \
+	$(srcdir)/../../../include/common/mars/callback_types.h \
 	$(srcdir)/../../../include/common/mars/error.h \
 	$(srcdir)/../../../include/common/mars/mutex_types.h \
 	$(srcdir)/../../../include/common/mars/workload_types.h \

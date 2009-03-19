@@ -44,12 +44,14 @@
 #include "mars/error.h"
 #include "mars/module.h"
 
+#include "callback_internal_types.h"
 #include "kernel_internal_types.h"
 #include "workload_internal_types.h"
 
 /* kernel */
 union mars_kernel_buffer kernel_buffer;
 static struct mars_kernel_params kernel_params;
+static uint64_t kernel_params_ea;
 
 /* workload queue */
 static struct mars_workload_queue_header queue_header;
@@ -514,6 +516,84 @@ static int host_signal_send(uint64_t watch_point_ea)
 	return MARS_SUCCESS;
 }
 
+static int host_callback_queue_push(void)
+{
+	uint64_t queue_ea = kernel_params.callback_queue_ea;
+	struct mars_callback_queue *queue = &kernel_buffer.callback_queue;
+
+	/* lock the queue */
+	mutex_lock_get(queue_ea, (struct mars_mutex *)queue);
+
+	/* check if queue is full */
+	if (queue->count == MARS_CALLBACK_QUEUE_MAX) {
+		mutex_unlock_put(queue_ea, (struct mars_mutex *)queue);
+		return MARS_ERROR_LIMIT;
+	}
+
+	/* set the push flag to signal host of new item */
+	queue->flag = MARS_CALLBACK_QUEUE_FLAG_PUSH;
+
+	/* put workload id at tail of queue */
+	queue->workload_id[queue->tail] = workload_id;
+
+	/* increment count */
+	queue->count++;
+
+	/* increment tail */
+	queue->tail++;
+
+	/* wrap tail to front of queue if necessary */
+	if (queue->tail == MARS_CALLBACK_QUEUE_MAX)
+		queue->tail = 0;
+
+	/* unlock the queue */
+	mutex_unlock_put(queue_ea, (struct mars_mutex *)queue);
+
+	return MARS_SUCCESS;
+}
+
+static int host_callback_set(uint64_t callback_ea,
+			     const struct mars_callback_args *in)
+{
+	int ret;
+	struct mars_workload_callback *callback =
+		(struct mars_workload_callback *)
+			((void *)&workload + MARS_WORKLOAD_MODULE_SIZE);
+
+	/* set the callback function pointer into workload callback area */
+	callback->callback_ea = callback_ea;
+
+	/* input args specified so copy into workload data area */
+	if (in)
+		kernel_memcpy(&callback->callback_args, in,
+			      MARS_CALLBACK_ARGS_SIZE);
+
+	/* push workload id to callback queue */
+	ret = host_callback_queue_push();
+	if (ret != MARS_SUCCESS)
+		return ret;
+
+	/* notify host to process callback */
+	host_signal_send(kernel_params.callback_queue_ea +
+			 offsetof(struct mars_callback_queue, flag));
+
+	return MARS_SUCCESS;
+}
+
+static int host_callback_reset(struct mars_callback_args *out)
+{
+	struct mars_workload_callback *callback =
+		(struct mars_workload_callback *)
+			((void *)&workload + MARS_WORKLOAD_MODULE_SIZE);
+
+	/* output requested so dma from workload data area */
+	if (out)
+		kernel_memcpy(out, &callback->callback_args,
+			      MARS_CALLBACK_ARGS_SIZE);
+
+	return callback->callback_ret;
+}
+
 static struct mars_kernel_syscalls kernel_syscalls =
 {
 	get_ticks,
@@ -532,6 +612,8 @@ static struct mars_kernel_syscalls kernel_syscalls =
 	workload_schedule_end,
 	workload_schedule_cancel,
 	host_signal_send,
+	host_callback_set,
+	host_callback_reset,
 	mutex_lock_get,
 	mutex_unlock_put,
 	dma_get,
@@ -870,7 +952,7 @@ static void scheduler_idle_wait(void)
 	spu_write_event_ack(MFC_LLR_LOST_EVENT);
 }
 
-static void get_params(uint64_t kernel_params_ea)
+static void get_params(void)
 {
 	int mask;
 
@@ -922,14 +1004,15 @@ static void get_params(uint64_t kernel_params_ea)
 	spu_write_event_ack(MFC_LLR_LOST_EVENT);
 }
 
-int main(unsigned long long mpu_context_id,
-	 unsigned long long kernel_params_ea)
+int main(uint64_t mpu_context_id, uint64_t params_ea)
 {
 	(void)mpu_context_id;
 
 	int exit_flag = 0;
 
-	get_params(kernel_params_ea);
+	kernel_params_ea = params_ea;
+
+	get_params();
 
 	while (!exit_flag) {
 		int status = scheduler();

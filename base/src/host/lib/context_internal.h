@@ -52,19 +52,24 @@ typedef pthread_t mars_mpu_context_t;
 
 #ifdef HAVE_LIBPTHREAD
 typedef pthread_mutex_t mars_host_mutex_t;
+typedef pthread_t mars_callback_t;
 #endif
 
 struct mars_context {
 	/* parameters for the MARS kernel */
 	uint64_t kernel_params_ea;
-	/* process queue where process requests are added */
+	/* workload queue where workloads are added */
 	uint64_t workload_queue_ea;
-	/* array of mpu context threads */
-	mars_mpu_context_t *mpu_contexts;
-	/* num of mpu context threads */
-	uint32_t mpu_context_count;
+	/* callback queue where host callback requests are added */
+	uint64_t callback_queue_ea;
 	/* reference count */
 	uint32_t reference_count;
+	/* num of mpu context threads */
+	uint32_t mpu_context_count;
+	/* array of mpu contexts */
+	mars_mpu_context_t *mpu_contexts;
+	/* callback handler */
+	mars_callback_t callback_handler;
 };
 
 int mars_mpu_max(int *num);
@@ -79,9 +84,13 @@ int mars_workload_queue_create(struct mars_context *mars);
 int mars_workload_queue_destroy(struct mars_context *mars);
 int mars_workload_queue_exit(struct mars_context *mars);
 
-extern mars_host_mutex_t mars_shared_context_lock;
+int mars_callback_queue_create(struct mars_context *mars);
+int mars_callback_queue_destroy(struct mars_context *mars);
+int mars_callback_queue_exit(struct mars_context *mars);
 
 int mars_host_mutex_lock(mars_host_mutex_t *mutex);
 int mars_host_mutex_unlock(mars_host_mutex_t *mutex);
+
+extern mars_host_mutex_t mars_shared_context_lock;
 
 #endif

@@ -155,6 +155,17 @@ int mars_module_host_signal_send(uint64_t watch_point_ea)
 	return (*kernel_syscalls->host_signal_send)(watch_point_ea);
 }
 
+int mars_module_host_callback_set(uint64_t callback_ea,
+				  const struct mars_callback_args *in)
+{
+	return (*kernel_syscalls->host_callback_set)(callback_ea, in);
+}
+
+int mars_module_host_callback_reset(struct mars_callback_args *out)
+{
+	return (*kernel_syscalls->host_callback_reset)(out);
+}
+
 int mars_module_mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
 	return (*kernel_syscalls->mutex_lock_get)(mutex_ea, mutex);

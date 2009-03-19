@@ -57,6 +57,7 @@ endif
 MAINTAINERCLEANFILES = Makefile.in
 
 pkginclude_HEADERS = \
+	$(srcdir)/../../../include/common/mars/callback_types.h \
 	$(srcdir)/../../../include/common/mars/error.h \
 	$(srcdir)/../../../include/common/mars/mutex_types.h \
 	$(srcdir)/../../../include/common/mars/workload_types.h \

@@ -46,6 +46,8 @@
 #define MARS_MUTEX_STATE_NONE	0
 #define MARS_MUTEX_STATE_DONE	2
 
+static struct mars_mutex mutex_buffer;
+
 int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
 	int mask;
@@ -110,7 +112,6 @@ int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
 	int status, mask;
-	struct mars_mutex *mutex_buffer = &kernel_buffer.mutex;
 
 	/* check function params */
 	if (!mutex_ea)
@@ -133,10 +134,10 @@ int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 	spu_write_event_mask(MFC_LLR_LOST_EVENT);
 
 	do {
-		mfc_getllar(mutex_buffer, mutex_ea, 0, 0);
+		mfc_getllar(&mutex_buffer, mutex_ea, 0, 0);
 		mfc_read_atomic_status();
 
-		mutex->status = mutex_buffer->status;
+		mutex->status = mutex_buffer.status;
 		mutex->status.lock = MARS_MUTEX_UNLOCKED;
 
 		spu_dsync();

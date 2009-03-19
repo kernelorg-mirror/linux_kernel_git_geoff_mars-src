@@ -92,6 +92,7 @@ static int kernel_params_init(struct mars_context *mars, uint64_t params_ea,
 	params->kernel_id = kernel_id;
 	params->mars_context_ea = mars_ptr_to_ea(mars);
 	params->workload_queue_ea = mars->workload_queue_ea;
+	params->callback_queue_ea = mars->callback_queue_ea;
 
 	/* update params on EA */
 	mars_ea_put(params_ea, params, sizeof(struct mars_kernel_params));
@@ -223,6 +224,11 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 	if (ret != MARS_SUCCESS)
 		goto error_workload_queue_create;
 
+	/* create callback queue */
+	ret = mars_callback_queue_create(mars);
+	if (ret != MARS_SUCCESS)
+		goto error_callback_queue_create;
+
 	/* create mpu contexts */
 	ret = mpu_contexts_create(mars, num_mpus);
 	if (ret != MARS_SUCCESS)
@@ -249,6 +255,8 @@ done:
 error_shared_context_unlock:
 	mpu_contexts_destroy(mars);
 error_mpu_contexts_create:
+	mars_callback_queue_destroy(mars);
+error_callback_queue_create:
 	mars_workload_queue_destroy(mars);
 error_workload_queue_create:
 	mars_free(mars->mpu_contexts);
@@ -287,9 +295,21 @@ int mars_context_destroy(struct mars_context *mars)
 	if (ret != MARS_SUCCESS)
 		return ret;
 
+	/* shutdown the callback queue so callback handler threads exit */
+	ret = mars_callback_queue_exit(mars);
+	if (ret != MARS_SUCCESS)
+		return ret;
+
 	/* destroy mpu contexts */
 	if (mars->mpu_context_count) {
 		ret = mpu_contexts_destroy(mars);
+		if (ret != MARS_SUCCESS)
+			goto error;
+	}
+
+	/* destroy callback queue */
+	if (mars->callback_queue_ea) {
+		ret = mars_callback_queue_destroy(mars);
 		if (ret != MARS_SUCCESS)
 			goto error;
 	}
