@@ -35,9 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <stdlib.h>
-#include <string.h>
-
 #include "config.h"
 
 #include <mars/error.h>
@@ -78,8 +75,11 @@ int mars_task_semaphore_acquire(uint64_t semaphore_ea)
 	}
 
 	if (semaphore.count <= 0) {
+		uint8_t wait_tail = (semaphore.wait_head + semaphore.wait_count)
+				    % MARS_TASK_SEMAPHORE_WAIT_MAX;
+
 		/* add id to wait list */
-		semaphore.wait_id[semaphore.wait_count] = task->id.workload_id;
+		semaphore.wait_id[wait_tail] = task->id.workload_id;
 		semaphore.wait_count++;
 
 		mars_mutex_unlock_put(semaphore_ea,
@@ -118,13 +118,13 @@ int mars_task_semaphore_release(uint64_t semaphore_ea)
 		semaphore.count--;
 
 		/* signal waiting task */
-		mars_task_module_signal_send(semaphore.wait_id[0]);
+		mars_task_module_signal_send(
+			semaphore.wait_id[semaphore.wait_head]);
 
 		/* flush id from wait list */
 		semaphore.wait_count--;
-		memmove(&semaphore.wait_id[0],
-			&semaphore.wait_id[1],
-			sizeof(uint16_t) * semaphore.wait_count);
+		semaphore.wait_head++;
+		semaphore.wait_head %= MARS_TASK_SEMAPHORE_WAIT_MAX;
 	}
 
 	mars_mutex_unlock_put(semaphore_ea, (struct mars_mutex *)&semaphore);

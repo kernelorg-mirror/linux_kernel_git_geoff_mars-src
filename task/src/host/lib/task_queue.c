@@ -35,8 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <string.h>
-
 #include "config.h"
 
 #include <mars/base.h>
@@ -108,6 +106,8 @@ int mars_task_queue_create(struct mars_context *mars,
 	queue->count = 0;
 	queue->push_wait_count = 0;
 	queue->pop_wait_count = 0;
+	queue->push_wait_head = 0;
+	queue->pop_wait_head = 0;
 
 	/* update queue on EA */
 	mars_ea_put(queue_ea, queue, MARS_TASK_QUEUE_SIZE);
@@ -210,13 +210,13 @@ static void push_update(struct mars_task_queue *queue)
 	/* signal waiting task that queue is ready for pop */
 	if (queue->pop_wait_count) {
 		/* signal waiting task */
-		mars_workload_queue_signal_send(mars, queue->pop_wait_id[0]);
+		mars_workload_queue_signal_send(mars,
+			queue->pop_wait_id[queue->pop_wait_head]);
 
 		/* flush id from pop wait list */
 		queue->pop_wait_count--;
-		memmove(&queue->pop_wait_id[0],
-			&queue->pop_wait_id[1],
-			sizeof(uint16_t) * queue->pop_wait_count);
+		queue->pop_wait_head++;
+		queue->pop_wait_head %= MARS_TASK_QUEUE_WAIT_MAX;
 	}
 
 	/* increment queue count */
@@ -307,13 +307,13 @@ static void pop_update(struct mars_task_queue *queue)
 	/* signal waiting task that queue is ready for push */
 	if (queue->push_wait_count) {
 		/* signal waiting task */
-		mars_workload_queue_signal_send(mars, queue->push_wait_id[0]);
+		mars_workload_queue_signal_send(mars,
+			queue->push_wait_id[queue->push_wait_head]);
 
 		/* flush id from push wait list */
 		queue->push_wait_count--;
-		memmove(&queue->push_wait_id[0],
-			&queue->push_wait_id[1],
-			sizeof(uint16_t) * queue->push_wait_count);
+		queue->push_wait_head++;
+		queue->push_wait_head %= MARS_TASK_QUEUE_WAIT_MAX;
 	}
 
 	/* decrement queue count */

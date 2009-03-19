@@ -57,8 +57,10 @@ struct mars_task_queue {
 	uint64_t buffer_ea;
 	uint64_t push_ea;
 	uint64_t pop_ea;
+	uint8_t pad;
 	uint8_t direction;
-	uint8_t pad[3];
+	uint8_t push_wait_head;
+	uint8_t pop_wait_head;
 	uint16_t push_wait_count;
 	uint16_t pop_wait_count;
 	uint16_t push_wait_id[MARS_TASK_QUEUE_WAIT_MAX];

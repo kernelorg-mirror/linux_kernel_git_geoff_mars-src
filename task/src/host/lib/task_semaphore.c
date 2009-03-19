@@ -35,8 +35,6 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-#include <stdlib.h>
-
 #include "config.h"
 
 #include <mars/base.h>
@@ -75,6 +73,7 @@ int mars_task_semaphore_create(struct mars_context *mars,
 	semaphore->mars_context_ea = mars_ptr_to_ea(mars);
 	semaphore->count = count;
 	semaphore->wait_count = 0;
+	semaphore->wait_head = 0;
 
 	/* update semaphore on EA */
 	mars_ea_put(semaphore_ea, semaphore, MARS_TASK_SEMAPHORE_SIZE);

@@ -48,7 +48,7 @@
  * \ingroup group_mars_task_semaphore
  * \brief Maximum task accesses allowed for single semaphore
  */
-#define MARS_TASK_SEMAPHORE_WAIT_MAX		55
+#define MARS_TASK_SEMAPHORE_WAIT_MAX		54
 
 /**
  * \ingroup group_mars_task_semaphore

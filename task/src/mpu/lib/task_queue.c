@@ -36,7 +36,6 @@
  */
 
 #include <stddef.h>
-#include <string.h>
 
 #include "config.h"
 
@@ -125,13 +124,13 @@ static int push_update(void)
 	/* signal waiting task that queue is ready for pop */
 	if (queue.pop_wait_count) {
 		/* signal waiting task */
-		mars_task_module_signal_send(queue.pop_wait_id[0]);
+		mars_task_module_signal_send(
+			queue.pop_wait_id[queue.pop_wait_head]);
 
 		/* flush id from pop wait list */
 		queue.pop_wait_count--;
-		memmove(&queue.pop_wait_id[0],
-			&queue.pop_wait_id[1],
-			sizeof(uint16_t) * queue.pop_wait_count);
+		queue.pop_wait_head++;
+		queue.pop_wait_head %= MARS_TASK_QUEUE_WAIT_MAX;
 	}
 
 	/* increment queue count */
@@ -181,6 +180,8 @@ static int push(uint64_t queue_ea, const void *data,
 
 	/* queue is full so wait */
 	while (queue.count == queue.depth) {
+		uint8_t push_wait_tail;
+
 		/* only try so return busy */
 		if (try) {
 			mars_mutex_unlock_put(queue_ea,
@@ -196,8 +197,9 @@ static int push(uint64_t queue_ea, const void *data,
 		}
 
 		/* add id to push wait list */
-		queue.push_wait_id[queue.push_wait_count] =
-			task->id.workload_id;
+		push_wait_tail = (queue.push_wait_head + queue.push_wait_count)
+				 % MARS_TASK_QUEUE_WAIT_MAX;
+		queue.push_wait_id[push_wait_tail] = task->id.workload_id;
 		queue.push_wait_count++;
 
 		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
@@ -294,13 +296,13 @@ static int pop_update(void)
 	/* signal waiting task that queue is ready for push */
 	if (queue.push_wait_count) {
 		/* signal waiting task */
-		mars_task_module_signal_send(queue.push_wait_id[0]);
+		mars_task_module_signal_send(
+			queue.push_wait_id[queue.push_wait_head]);
 
 		/* flush id from push wait list */
 		queue.push_wait_count--;
-		memmove(&queue.push_wait_id[0],
-			&queue.push_wait_id[1],
-			sizeof(uint16_t) * queue.push_wait_count);
+		queue.push_wait_head++;
+		queue.push_wait_head %= MARS_TASK_QUEUE_WAIT_MAX;
 	}
 
 	/* decrement queue count */
@@ -350,6 +352,8 @@ static int pop(uint64_t queue_ea, void *data,
 
 	/* queue is empty so wait */
 	while (!queue.count) {
+		uint8_t pop_wait_tail;
+
 		/* only try so return busy */
 		if (try) {
 			mars_mutex_unlock_put(queue_ea,
@@ -365,7 +369,9 @@ static int pop(uint64_t queue_ea, void *data,
 		}
 
 		/* add id to pop wait list */
-		queue.pop_wait_id[queue.pop_wait_count] = task->id.workload_id;
+		pop_wait_tail = (queue.pop_wait_head + queue.pop_wait_count)
+				% MARS_TASK_QUEUE_WAIT_MAX;
+		queue.pop_wait_id[pop_wait_tail] = task->id.workload_id;
 		queue.pop_wait_count++;
 
 		mars_mutex_unlock_put(queue_ea, (struct mars_mutex *)&queue);
