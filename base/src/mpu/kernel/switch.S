@@ -35,13 +35,13 @@
  * LIBRARY OR THE USE OR OTHER DEALINGS IN THE LIBRARY.
  */
 
-.data
+.section .bss
 
 /* void *__kernel_stack */
 .align	4
 .globl	__kernel_stack
 __kernel_stack:
-.space	4
+.space	16
 
 
 .text
@@ -54,7 +54,7 @@ workload_run:
 	stqd	$SP, -32($SP)			/* save back chain */
 	ai	$SP, $SP, -32			/* push stack frame */
 
-	stqr	$SP, __kernel_stack		/* save kernel stack pointer */
+	stqa	$SP, __kernel_stack		/* save kernel stack pointer */
 	brsl	$LR, __workload_run		/* call body of workload_run */
 
 	ai	$SP, $SP, 32			/* pop stack frame */
@@ -72,7 +72,7 @@ workload_exit:
 	ai	$SP, $SP, -32			/* push stack frame */
 
 	brsl	$LR, __workload_exit		/* call body of workload_exit */
-	lqr	$SP, __kernel_stack		/* restore kernel stack */
+	lqa	$SP, __kernel_stack		/* restore kernel stack */
 
 	ai	$SP, $SP, 32			/* pop stack frame */
 	lqd	$LR, 16($SP)			/* restore link register */
