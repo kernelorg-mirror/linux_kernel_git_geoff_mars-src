@@ -207,7 +207,8 @@ int mars_task_create(struct mars_context *mars,
 		/* allocate context save area */
 		task->context_save_area_ea =
 			mars_ea_memalign(MARS_TASK_CONTEXT_SAVE_ALIGN,
-					 context_save_size);
+					 context_save_size +
+					 MARS_TASK_REGISTER_SAVE_AREA_SIZE);
 		if (!task->context_save_area_ea) {
 			mars_workload_queue_add_cancel(mars, workload_id);
 			return MARS_ERROR_MEMORY;

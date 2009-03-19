@@ -47,13 +47,12 @@
 #define MARS_TASK_MODULE_DMA_SIZE_MAX		16384
 #define MARS_TASK_MODULE_DMA_SIZE_MASK		0x7f
 
-#define MARS_TASK_REGISTER_SAVE_AREA_SIZE 	(16 * (127 - 80 + 1))
-
 /* global task variables */
 static struct mars_task_context *task;
 
 /* called by task_switch.S */
 void __module_main(void);
+void __dma_registers(void *ptr, int put);
 void __task_save(void *task_heap);
 void __task_restore(int task_cached);
 
@@ -102,16 +101,39 @@ static void dma(void *ls, uint64_t ea, int size, int put)
 		mars_module_dma_get(ls, ea, size, MARS_TASK_MODULE_DMA_TAG);
 }
 
+/*
+ * Structure of Context Save Area
+ *                                      High Address
+ * +------------------------------------+
+ * |       Local Storage (stack)        |
+ * +------------------------------------+
+ * | Local Storage (text + data + heap) |
+ * +------------------------------------+
+ * |      Non-volatile Registers        |
+ * +------------------------------------+
+ *                                      Low Address
+*/
 static void dma_context(uint32_t low_size, uint32_t high_size, int put)
 {
 	/* save or restore data segment and heap (low address) */
-	dma((void *)task->data_vaddr, task->context_save_area_ea,
+	dma((void *)task->data_vaddr, task->context_save_area_ea +
+	    MARS_TASK_REGISTER_SAVE_AREA_SIZE,
 	    low_size, put);
 
 	/* save or restore stack (high address) */
 	dma((void *)MARS_TASK_BASE_ADDR + MARS_TASK_CONTEXT_SAVE_SIZE_MAX -
-	    high_size, task->context_save_area_ea + low_size,
+	    high_size, task->context_save_area_ea +
+	    MARS_TASK_REGISTER_SAVE_AREA_SIZE + low_size,
 	    high_size, put);
+
+	dma_wait();
+}
+
+void __dma_registers(void *ptr, int put)
+{
+	/* dma registers state to/from the context save area */
+	dma(ptr, task->context_save_area_ea, MARS_TASK_REGISTER_SAVE_AREA_SIZE,
+	    put);
 
 	dma_wait();
 }
@@ -121,18 +143,20 @@ void __task_save(void *task_heap)
 	/* save workload stack pointer */
 	task->stack = (uint32_t)__task_stack;
 
-	/* save context MPU storage state */
+	/* save data segment and heap size (low address) */
 	task->context_save_area_low_size =
-		((uintptr_t)task_heap -
-		 task->data_vaddr + MARS_TASK_MODULE_DMA_SIZE_MASK) &
-		~MARS_TASK_MODULE_DMA_SIZE_MASK;
-
-	task->context_save_area_high_size =
-		(MARS_TASK_BASE_ADDR + MARS_TASK_CONTEXT_SAVE_SIZE_MAX -
-		 (uintptr_t)__task_stack + MARS_TASK_REGISTER_SAVE_AREA_SIZE +
+		((uintptr_t)task_heap - task->data_vaddr +
 		 MARS_TASK_MODULE_DMA_SIZE_MASK) &
 		~MARS_TASK_MODULE_DMA_SIZE_MASK;
 
+	/* save used stack size (high address) */
+	task->context_save_area_high_size =
+		(MARS_TASK_BASE_ADDR + MARS_TASK_CONTEXT_SAVE_SIZE_MAX -
+		 (uintptr_t)__task_stack +
+		 MARS_TASK_MODULE_DMA_SIZE_MASK) &
+		~MARS_TASK_MODULE_DMA_SIZE_MASK;
+
+	/* save context MPU storage state */
 	dma_context(task->context_save_area_low_size,
 		    task->context_save_area_high_size, 1);
 }
