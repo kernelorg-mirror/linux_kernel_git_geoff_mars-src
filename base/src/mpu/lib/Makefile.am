@@ -93,5 +93,4 @@ lib_LTLIBRARIES = libmars_base.la
 
 libmars_base_la_SOURCES = \
 	$(srcdir)/../../../src/common/*.h \
-	entry.S \
-	module.c
+	module.S
