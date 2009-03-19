@@ -139,6 +139,7 @@
 
 #define MARS_HOST_SIGNAL_EXIT			0x0	/* host exit flag */
 
+#define MARS_WORKLOAD_MODULE_SIZE		64
 #define MARS_WORKLOAD_MODULE_ALIGN		16
 
 /* 128 byte workload queue header structure */

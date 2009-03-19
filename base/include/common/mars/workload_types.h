@@ -60,10 +60,10 @@
 #define MARS_WORKLOAD_MODULE_NAME_LEN_MAX	23
 
 /**
- * \ingroup group_mars_workload_module
+ * \ingroup group_mars_workload_queue
  * \brief Size of workload module structure
  */
-#define MARS_WORKLOAD_MODULE_SIZE		64
+#define MARS_WORKLOAD_RESERVED_SIZE		128
 
 /**
  * \ingroup group_mars_workload_queue
@@ -82,17 +82,18 @@
  * \brief MARS workload context structure
  *
  * This structure stores information about a specific workload.
- * The first \ref MARS_WORKLOAD_MODULE_SIZE bytes of the workload context
- * structure is reserved for the \ref mars_workload_module information.
+ *
+ * The first \ref MARS_WORKLOAD_RESERVED_SIZE bytes of the workload context
+ * structure is reserved and cannot be modified.
  *
  * The remaining area of the structure can be used by the specific workload
  * model implementation as needed.
  */
 struct mars_workload_context {
-	/** workload module reserved area */
-	uint8_t workload_module[MARS_WORKLOAD_MODULE_SIZE];
+	/** workload reserved area */
+	uint8_t reserved[MARS_WORKLOAD_RESERVED_SIZE];
 	/** workload model specific data */
-	uint8_t context[MARS_WORKLOAD_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE];
+	uint8_t data[MARS_WORKLOAD_CONTEXT_SIZE - MARS_WORKLOAD_RESERVED_SIZE];
 } __attribute__((aligned(MARS_WORKLOAD_CONTEXT_ALIGN)));
 
 /**
