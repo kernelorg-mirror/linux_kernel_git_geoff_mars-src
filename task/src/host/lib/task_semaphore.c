@@ -89,9 +89,22 @@ int mars_task_semaphore_create(struct mars_context *mars,
 
 int mars_task_semaphore_destroy(uint64_t semaphore_ea)
 {
+	struct mars_task_semaphore *semaphore;
+
 	/* check function params */
 	if (!semaphore_ea)
 		return MARS_ERROR_NULL;
+
+	/* prepare work area */
+	semaphore = mars_ea_work_area_get(semaphore_ea,
+					  MARS_TASK_SEMAPHORE_ALIGN,
+					  MARS_TASK_SEMAPHORE_SIZE);
+
+	mars_ea_get(semaphore_ea, semaphore, MARS_TASK_SEMAPHORE_SIZE);
+
+	/* make sure no tasks in wait list */
+	if (semaphore->wait_count)
+		return MARS_ERROR_STATE;
 
 	mars_ea_free(semaphore_ea);
 

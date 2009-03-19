@@ -136,6 +136,10 @@ int mars_task_queue_destroy(uint64_t queue_ea)
 
 	mars_ea_get(queue_ea, queue, MARS_TASK_QUEUE_SIZE);
 
+	/* make sure no tasks in wait list */
+	if (queue->push_wait_count || queue->pop_wait_count)
+		return MARS_ERROR_STATE;
+
 	/* free shared memory */
 	mars_ea_free(queue->buffer_ea);
 	mars_ea_free(queue_ea);

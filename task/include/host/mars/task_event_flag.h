@@ -104,6 +104,7 @@ int mars_task_event_flag_create(struct mars_context *mars,
  *	MARS_SUCCESS		- successfully destroyed event flag
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_ALIGN	- ea not properly aligned
+ * \n	MARS_ERROR_STATE	- tasks still waiting
  */
 int mars_task_event_flag_destroy(uint64_t event_flag_ea);
 

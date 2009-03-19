@@ -93,9 +93,22 @@ int mars_task_barrier_create(struct mars_context *mars,
 
 int mars_task_barrier_destroy(uint64_t barrier_ea)
 {
+	struct mars_task_barrier *barrier;
+
 	/* check function params */
 	if (!barrier_ea)
 		return MARS_ERROR_NULL;
+
+	/* prepare work area */
+	barrier = mars_ea_work_area_get(barrier_ea,
+					MARS_TASK_BARRIER_ALIGN,
+					MARS_TASK_BARRIER_SIZE);
+
+	mars_ea_get(barrier_ea, barrier, MARS_TASK_BARRIER_SIZE);
+
+	/* make sure no tasks in wait list */
+	if (barrier->wait_count)
+		return MARS_ERROR_STATE;
 
 	mars_ea_free(barrier_ea);
 

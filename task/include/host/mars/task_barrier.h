@@ -93,6 +93,7 @@ int mars_task_barrier_create(struct mars_context *mars,
  *	MARS_SUCCESS		- successfully destroyed barrier
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_ALIGN	- ea not properly aligned
+ * \n	MARS_ERROR_STATE	- tasks still waiting
  */
 int mars_task_barrier_destroy(uint64_t barrier_ea);
 

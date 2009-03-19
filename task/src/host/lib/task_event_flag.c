@@ -109,9 +109,22 @@ int mars_task_event_flag_create(struct mars_context *mars,
 
 int mars_task_event_flag_destroy(uint64_t event_flag_ea)
 {
+	struct mars_task_event_flag *event_flag;
+
 	/* check function params */
 	if (!event_flag_ea)
 		return MARS_ERROR_NULL;
+
+	/* prepare work area */
+	event_flag = mars_ea_work_area_get(event_flag_ea,
+					   MARS_TASK_EVENT_FLAG_ALIGN,
+					   MARS_TASK_EVENT_FLAG_SIZE);
+
+	mars_ea_get(event_flag_ea, event_flag, MARS_TASK_EVENT_FLAG_SIZE);
+
+	/* make sure no tasks in wait list */
+	if (event_flag->wait_count)
+		return MARS_ERROR_STATE;
 
 	mars_ea_free(event_flag_ea);
 
