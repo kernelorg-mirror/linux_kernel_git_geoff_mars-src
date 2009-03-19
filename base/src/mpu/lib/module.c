@@ -43,15 +43,15 @@
 #include "workload_internal_types.h"
 
 /* global kernel syscalls pointer */
-static struct mars_kernel_syscalls *kernel_syscalls;
+static const struct mars_kernel_syscalls *kernel_syscalls;
 
 /* defined in crt */
 extern void _init(void);
 
 /* called by entry.S */
-void __module_entry(struct mars_kernel_syscalls *syscalls);
+void __module_entry(const struct mars_kernel_syscalls *syscalls);
 
-void __module_entry(struct mars_kernel_syscalls *syscalls)
+void __module_entry(const struct mars_kernel_syscalls *syscalls)
 {
 	kernel_syscalls = syscalls;
 

@@ -37,7 +37,7 @@
 
 .text
 
-/* void mars_module_entry(struct mars_kernel_syscalls *syscalls) */
+/* void mars_module_entry(const struct mars_kernel_syscalls *syscalls) */
 .global	mars_module_entry
 .type	mars_module_entry, @function
 mars_module_entry:
