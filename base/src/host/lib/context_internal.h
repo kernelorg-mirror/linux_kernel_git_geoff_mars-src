@@ -72,7 +72,7 @@ struct mars_context {
 	mars_callback_t callback_handler;
 };
 
-int mars_mpu_max(int *num);
+int mars_mpu_max(uint32_t *num);
 int mars_mpu_run(mars_mpu_context_t *mpu, uint64_t params_ea);
 int mars_mpu_wait(mars_mpu_context_t *mpu);
 

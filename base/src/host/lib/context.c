@@ -183,7 +183,7 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 			uint8_t shared)
 {
 	int ret;
-	int num_mpus_max;
+	uint32_t num_mpus_max;
 	struct mars_context *mars = NULL;
 
 	/* check function params */
@@ -194,7 +194,9 @@ int mars_context_create(struct mars_context **mars_ret, uint32_t num_mpus,
 	ret = mars_mpu_max(&num_mpus_max);
 	if (ret != MARS_SUCCESS)
 		return ret;
-	if (num_mpus_max < (int)num_mpus)
+	if (!num_mpus_max)
+		return MARS_ERROR_LIMIT;
+	if (num_mpus > num_mpus_max)
 		return MARS_ERROR_PARAMS;
 	if (!num_mpus)
 		num_mpus = num_mpus_max;

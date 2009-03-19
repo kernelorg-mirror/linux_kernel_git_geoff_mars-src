@@ -88,12 +88,13 @@ extern "C" {
  * each MARS context will suffer the large over head of MPU context switches.
  *
  * \param[out] mars		- address of pointer to MARS context
- * \param[in] num_mpus		- number of mpus utilized by MARS context
+ * \param[in] num_mpus		- number of mpus requested by MARS context
  * \param[in] shared		- specifies if context is shared or not
  * \return
  *	MARS_SUCCESS		- successfully created MARS context
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_PARAMS	- bad MARS params specified
+ * \n	MARS_ERROR_LIMIT	- no more available MPUs
+ * \n	MARS_ERROR_PARAMS	- more MPUs requested than there are available
  * \n	MARS_ERROR_MEMORY	- not enough memory
  * \n	MARS_ERROR_INTERNAL	- some internal error occurred
  */

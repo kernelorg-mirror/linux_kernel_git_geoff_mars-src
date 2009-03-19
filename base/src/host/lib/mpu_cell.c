@@ -89,15 +89,19 @@ static int numa_mpu_max(void)
 
 extern const unsigned char mars_kernel_entry[];
 
-int mars_mpu_max(int *num)
+int mars_mpu_max(uint32_t *num)
 {
-	if (mars_numa_enabled())
-		*num = numa_mpu_max();
-	else
-		*num = spe_cpu_info_get(SPE_COUNT_USABLE_SPES, -1);
+	int mpu_max;
 
-	if (*num <= 0)
+	if (mars_numa_enabled())
+		mpu_max = numa_mpu_max();
+	else
+		mpu_max = spe_cpu_info_get(SPE_COUNT_USABLE_SPES, -1);
+
+	if (mpu_max < 0)
 		return MARS_ERROR_INTERNAL;
+
+	*num = mpu_max;
 
 	return MARS_SUCCESS;
 }
