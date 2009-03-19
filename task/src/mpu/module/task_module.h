@@ -41,6 +41,7 @@
 #include <stdint.h>
 #include <unistd.h>
 
+#include "mars/callback_types.h"
 #include "mars/mutex_types.h"
 #include "mars/task_types.h"
 
@@ -67,6 +68,9 @@ struct mars_task_module_syscalls {
 	int	(*signal_send)(uint16_t workload_id);
 	int	(*signal_wait)(void *heap);
 	int	(*signal_try_wait)(void);
+	int	(*call_host)(uint64_t callback_ea,
+			     struct mars_callback_args *in,
+			     struct mars_callback_args *out, void *heap);
 
 	int	(*mutex_lock_get)(uint64_t mutex_ea,
 				  struct mars_mutex *mutex);
@@ -157,6 +161,15 @@ static inline int mars_task_module_signal_wait(void *task_heap)
 static inline int mars_task_module_signal_try_wait(void)
 {
 	return (*mars_task_module_syscalls->signal_try_wait)();
+}
+
+static inline int mars_task_module_call_host(uint64_t callback_ea,
+					     struct mars_callback_args *in,
+					     struct mars_callback_args *out,
+					     void *task_heap)
+{
+	return (*mars_task_module_syscalls->call_host)(callback_ea, in, out,
+						       task_heap);
 }
 
 static inline int mars_mutex_lock_get(uint64_t mutex_ea,

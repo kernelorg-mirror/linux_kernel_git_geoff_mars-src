@@ -232,6 +232,22 @@ static int task_signal_try_wait(void)
 	return mars_module_workload_signal_reset();
 }
 
+static int task_call_host(uint64_t callback_ea, struct mars_callback_args *in,
+			  struct mars_callback_args *out, void *task_heap)
+{
+	int ret;
+
+	ret = mars_module_host_callback_set(callback_ea, in);
+	if (ret != MARS_SUCCESS)
+		return ret;
+
+	task_save(task_heap, 1);
+
+	mars_module_workload_signal_reset();
+
+	return mars_module_host_callback_reset(out);
+}
+
 static struct mars_task_module_syscalls task_module_syscalls =
 {
 	get_ticks,
@@ -248,6 +264,7 @@ static struct mars_task_module_syscalls task_module_syscalls =
 	task_signal_send,
 	task_signal_wait,
 	task_signal_try_wait,
+	task_call_host,
 
 	mars_module_mutex_lock_get,
 	mars_module_mutex_unlock_put,

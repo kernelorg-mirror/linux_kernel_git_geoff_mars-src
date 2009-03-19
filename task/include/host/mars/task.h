@@ -47,6 +47,7 @@
 #include <stdint.h>
 
 #include <mars/base.h>
+#include <mars/callback_types.h>
 #include <mars/context.h>
 #include <mars/error.h>
 #include <mars/task_barrier.h>

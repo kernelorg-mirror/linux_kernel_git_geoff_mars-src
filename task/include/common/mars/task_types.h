@@ -103,4 +103,13 @@ struct mars_task_args {
 	} type;
 };
 
+/**
+ * \ingroup group_mars_task
+ * \brief MARS task host callback function
+ *
+ * This is the type definition of the host callback function.
+ */
+typedef int (*mars_task_host_callback)(struct mars_task_args *in,
+				       struct mars_task_args *out);
+
 #endif

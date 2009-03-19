@@ -160,6 +160,22 @@ int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code)
 	return MARS_SUCCESS;
 }
 
+int mars_task_call_host(uint64_t callback_ea, struct mars_callback_args *in,
+			struct mars_callback_args *out)
+{
+	struct mars_task_context *task;
+
+	/* get task context */
+	task = mars_task_module_get_task();
+
+	/* make sure task context has a context save area */
+	if (!task->context_save_area_ea)
+		return MARS_ERROR_FORMAT;
+
+	return mars_task_module_call_host(callback_ea, in, out,
+					  mars_task_module_get_heap());
+}
+
 uint32_t mars_task_get_ticks(void)
 {
 	return mars_task_module_get_ticks();

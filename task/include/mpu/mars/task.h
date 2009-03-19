@@ -46,6 +46,7 @@
 
 #include <stdint.h>
 
+#include <mars/callback_types.h>
 #include <mars/error.h>
 #include <mars/task_barrier.h>
 #include <mars/task_event_flag.h>
@@ -228,6 +229,20 @@ int mars_task_wait(struct mars_task_id *id, int32_t *exit_code);
  * \n	MARS_ERROR_BUSY		- task has not yet finished execution
  */
 int mars_task_try_wait(struct mars_task_id *id, int32_t *exit_code);
+
+/**
+ * \ingroup group_mars_task
+ * \brief <b>[MPU]</b> Calls the specified host callback.
+ *
+ * \param[in] callback_ea	- ea of host callback
+ * \param[in] in		- pointer to args to pass to host callback
+ * \param[out] out		- pointer to args returned by host callback
+ * \return
+ *	MARS_SUCCESS		- host callback successful
+ * \n	MARS_ERROR_FORMAT	- no context save area specified
+ */
+int mars_task_call_host(uint64_t callback_ea, struct mars_callback_args *in,
+			struct mars_callback_args *out);
 
 /**
  * \ingroup group_mars_task
