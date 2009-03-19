@@ -49,8 +49,8 @@
 #define MARS_TASK_CONTEXT_SAVE_ALIGN		128
 
 struct mars_task_context {
-	uint8_t workload_module[MARS_WORKLOAD_MODULE_SIZE];
-	uint8_t pad[MARS_TASK_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE - 128];
+	uint8_t workload_reserved[MARS_WORKLOAD_RESERVED_SIZE];
+	uint8_t pad[MARS_TASK_CONTEXT_SIZE - MARS_WORKLOAD_RESERVED_SIZE - 128];
 
 	uint64_t text_ea;			/* ea of text segment */
 	uint64_t data_ea;			/* ea of data segment */
