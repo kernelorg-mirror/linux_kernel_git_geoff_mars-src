@@ -125,21 +125,6 @@ struct mars_workload_context *mars_module_get_workload(void);
 struct mars_workload_context *mars_module_get_workload_by_id(uint16_t id);
 
 /**
- * \brief MARS workload module query types
- *
- * These are the query types you can pass into \ref mars_module_workload_query
- */
-enum {
-	MARS_QUERY_IS_CACHED = 0,	/**< query if workload is cached */
-	MARS_QUERY_IS_INITIALIZED,	/**< query if workload is initialized */
-	MARS_QUERY_IS_READY,		/**< query if workload is ready */
-	MARS_QUERY_IS_WAITING,		/**< query if workload is waiting */
-	MARS_QUERY_IS_RUNNING,		/**< query if workload is running */
-	MARS_QUERY_IS_FINISHED,		/**< query if workload is finished */
-	MARS_QUERY_IS_SIGNAL_SET,	/**< query if workload signal is set */
-};
-
-/**
  * \ingroup group_mars_workload_module
  * \brief <b>[MPU]</b> Returns whether or not specified query is satisfied.
  *
@@ -147,6 +132,7 @@ enum {
  * \param[in] query		- query type
  * \return
  *	int			- non-zero if query satisfied
+
  */
 int mars_module_workload_query(uint16_t id, int query);
 

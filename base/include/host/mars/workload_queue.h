@@ -59,6 +59,26 @@ int mars_workload_queue_exit(struct mars_context *mars);
 
 /**
  * \ingroup group_mars_workload_queue
+ * \brief <b>[host]</b> Returns whether or not specified query is satisfied.
+ *
+ * \note Query type \ref MARS_WORKLOAD_QUERY_IS_MODULE_CACHED and
+ * \ref MARS_WORKLOAD_QUERY_IS_CONTEXT_CACHED are only valid queries for the
+ * MPU-side call to \ref mars_module_workload_query.
+ * Calling \ref mars_workload_queue_query with these queries will always return
+ * 0.
+ *
+ * \param[in] mars		- address of pointer to MARS context
+ * \param[in] id		- id of workload
+ * \param[in] query		- query type
+ * \return
+ *	int			- non-zero if query satisfied
+ */
+int mars_workload_queue_query(struct mars_context *mars,
+			      uint16_t id,
+			      int query);
+
+/**
+ * \ingroup group_mars_workload_queue
  * \brief <b>[host]</b> Begins adding workload to workload queue.
  *
  * This function will begin the process to add a workload to the workload queue.

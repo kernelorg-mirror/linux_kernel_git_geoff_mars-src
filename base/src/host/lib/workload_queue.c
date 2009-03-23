@@ -338,6 +338,66 @@ int mars_workload_queue_exit(struct mars_context *mars)
 	return MARS_SUCCESS;
 }
 
+int mars_workload_queue_query(struct mars_context *mars,
+			      uint16_t id,
+			      int query)
+{
+	int block;
+	int index;
+	uint64_t queue_ea;
+	uint64_t block_ea;
+	uint64_t bits_ea;
+	uint64_t bits;
+
+	/* check function params */
+	if (!mars)
+		return 0;
+	if (!mars->workload_queue_ea)
+		return 0;
+	if (id > MARS_WORKLOAD_ID_MAX || !(id % MARS_WORKLOAD_PER_BLOCK))
+		return 0;
+
+	queue_ea = mars->workload_queue_ea;
+
+	/* calculate block/index from id */
+	block = id / MARS_WORKLOAD_PER_BLOCK;
+	index = id % MARS_WORKLOAD_PER_BLOCK;
+
+	/* prepare work area for queue block */
+	block_ea = get_block_ea(queue_ea, block);
+
+	mars_mutex_lock(block_ea);
+
+	/* get bits from workload queue block */
+	bits_ea = get_block_bits_ea(block_ea, index);
+	bits = mars_ea_get_uint64(bits_ea);
+
+	mars_mutex_unlock(block_ea);
+
+	switch (query) {
+	case MARS_WORKLOAD_QUERY_IS_INITIALIZED:
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) !=
+			MARS_WORKLOAD_STATE_NONE);
+	case MARS_WORKLOAD_QUERY_IS_READY:
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+			MARS_WORKLOAD_STATE_READY);
+	case MARS_WORKLOAD_QUERY_IS_WAITING:
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+			MARS_WORKLOAD_STATE_WAITING);
+	case MARS_WORKLOAD_QUERY_IS_RUNNING:
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+			MARS_WORKLOAD_STATE_RUNNING);
+	case MARS_WORKLOAD_QUERY_IS_FINISHED:
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+			MARS_WORKLOAD_STATE_FINISHED);
+	case MARS_WORKLOAD_QUERY_IS_SIGNAL_SET:
+		return (MARS_BITS_GET(&bits, WORKLOAD_SIGNAL) ==
+			MARS_WORKLOAD_SIGNAL_ON);
+	}
+
+	return 0;
+}
+
 static int alloc_block(uint64_t block_ea)
 {
 	int ret = -1;

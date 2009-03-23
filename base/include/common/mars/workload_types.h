@@ -95,4 +95,20 @@ struct mars_workload_context {
 	uint8_t context[MARS_WORKLOAD_CONTEXT_SIZE - MARS_WORKLOAD_MODULE_SIZE];
 } __attribute__((aligned(MARS_WORKLOAD_CONTEXT_ALIGN)));
 
+/**
+ * \brief MARS workload query types
+ *
+ * These are the query types you can pass into \ref mars_module_workload_query
+ */
+enum mars_workload_query {
+	MARS_WORKLOAD_QUERY_IS_MODULE_CACHED = 0,	/**< module cached? */
+	MARS_WORKLOAD_QUERY_IS_CONTEXT_CACHED,		/**< context cached? */
+	MARS_WORKLOAD_QUERY_IS_INITIALIZED,		/**< is initialized? */
+	MARS_WORKLOAD_QUERY_IS_READY,			/**< is ready? */
+	MARS_WORKLOAD_QUERY_IS_WAITING,			/**< is waiting? */
+	MARS_WORKLOAD_QUERY_IS_RUNNING,			/**< is running? */
+	MARS_WORKLOAD_QUERY_IS_FINISHED,		/**< is finished? */
+	MARS_WORKLOAD_QUERY_IS_SIGNAL_SET		/**< has signal set? */
+};
+
 #endif

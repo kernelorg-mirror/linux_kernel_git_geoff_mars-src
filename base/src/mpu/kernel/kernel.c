@@ -60,15 +60,16 @@ static struct mars_workload_context workload;
 static uint16_t workload_id;
 static uint64_t workload_ea;
 static uint8_t workload_state;
-static uint8_t workload_cached;
+static uint8_t workload_is_cached;
 
 /* workload to schedule */
 static struct mars_workload_context schedule_workload;
 static uint16_t schedule_workload_id;
 
 /* workload module */
-static struct mars_workload_module *workload_module;
 static struct mars_workload_module cached_workload_module;
+static struct mars_workload_module *workload_module;
+static uint8_t workload_module_is_cached;
 
 /* workload module entry */
 typedef void (*module_entry)(
@@ -341,29 +342,31 @@ static int workload_query(uint16_t id, int query)
 	uint64_t bits = get_block_bits(id);
 
 	switch (query) {
-	case MARS_QUERY_IS_CACHED:
-		return (id == workload_id && workload_cached);
-	case MARS_QUERY_IS_INITIALIZED:
+	case MARS_WORKLOAD_QUERY_IS_MODULE_CACHED:
+		return workload_module_is_cached;
+	case MARS_WORKLOAD_QUERY_IS_CONTEXT_CACHED:
+		return (id == workload_id && workload_is_cached);
+	case MARS_WORKLOAD_QUERY_IS_INITIALIZED:
 		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) !=
 			MARS_WORKLOAD_STATE_NONE);
-	case MARS_QUERY_IS_READY:
+	case MARS_WORKLOAD_QUERY_IS_READY:
 		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
 			MARS_WORKLOAD_STATE_READY);
-	case MARS_QUERY_IS_WAITING:
+	case MARS_WORKLOAD_QUERY_IS_WAITING:
 		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
 			MARS_WORKLOAD_STATE_WAITING);
-	case MARS_QUERY_IS_RUNNING:
+	case MARS_WORKLOAD_QUERY_IS_RUNNING:
 		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
 			MARS_WORKLOAD_STATE_RUNNING);
-	case MARS_QUERY_IS_FINISHED:
+	case MARS_WORKLOAD_QUERY_IS_FINISHED:
 		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
 			MARS_WORKLOAD_STATE_FINISHED);
-	case MARS_QUERY_IS_SIGNAL_SET:
+	case MARS_WORKLOAD_QUERY_IS_SIGNAL_SET:
 		return (MARS_BITS_GET(&bits, WORKLOAD_SIGNAL) ==
 			MARS_WORKLOAD_SIGNAL_ON);
 	}
 
-	return MARS_ERROR_PARAMS;
+	return 0;
 }
 
 static uint64_t set_wait_id_bits(uint64_t bits, uint64_t id)
@@ -647,7 +650,7 @@ static int search_block(int block, int ready)
 			      MARS_WORKLOAD_COUNTER_MIN);
 
 		/* check if this kernel ran this workload most recently */
-		workload_cached =
+		workload_is_cached =
 			(workload_id ==
 				MARS_WORKLOAD_PER_BLOCK * block + index) &&
 			(kernel_params.kernel_id ==
@@ -779,9 +782,12 @@ static void workload_module_load(void)
 {
 	__vector unsigned char *bss_ptr, *bss_end;
 
+	workload_module_is_cached =
+		!(kernel_memcmp(&cached_workload_module, workload_module,
+				sizeof(struct mars_workload_module)));
+
 	/* only reload the readonly text segment if different from cached */
-	if (kernel_memcmp(&cached_workload_module, workload_module,
-			  sizeof(struct mars_workload_module))) {
+	if (!workload_module_is_cached) {
 		/* store the current cached workload module ea */
 		kernel_memcpy(&cached_workload_module, workload_module,
 			      sizeof(struct mars_workload_module));
