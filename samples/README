@@ -63,6 +63,9 @@ explanations about each sample program are displayed when running the samples.
 |				that prints "Hello". This sample is the most
 |				basic of all samples.
 |
+|---/host_callback		A simple example to show how to execute a task
+|				that calls a host callback function.
+|
 |---/mandelbrot			A mandelbrot program that uses multiple MARS
 |				tasks to do computations for each frame and
 |				displays the output on to the screen using the

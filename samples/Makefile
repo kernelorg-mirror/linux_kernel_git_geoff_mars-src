@@ -32,6 +32,7 @@ SUBDIRS = \
 	exit_code \
 	grayscale \
 	hello \
+	host_callback \
 	mandelbrot \
 	partial_context_save \
 	priority \
