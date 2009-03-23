@@ -46,7 +46,6 @@
 
 #include <stdint.h>
 
-#include <mars/callback_types.h>
 #include <mars/error.h>
 #include <mars/task_barrier.h>
 #include <mars/task_event_flag.h>
@@ -108,15 +107,14 @@ void mars_task_exit(int32_t exit_code);
  * task into the waiting state. Understand all the limitations before calling
  * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
  *
- * This function causes the task to yield and allow other tasks to be
- * scheduled to run if available. If other tasks are available to be scheduled
- * to run then this task enters the waiting state until the next time it is
- * scheduled to run. If there are no other tasks available to be scheduled at
- * the time of this function call, then this function has no effect and will
- * return immediately.
+ * This function causes the task to yield and allow other workloads to be
+ * scheduled to run if available. The task's context state is saved and the
+ * kernel will reschedule the next available workload. If there are no other
+ * workloads to be scheduled, the task that called to yield will be rescheduled
+ * for resumed execution.
  *
  * \note This function is a scheduling call and may cause a task switch and put
- * the caller task into a waiting state.
+ * the caller task into a ready state.
  *
  * \return
  *	MARS_SUCCESS		- successfully yielded task
@@ -234,12 +232,38 @@ int mars_task_try_wait(const struct mars_task_id *id, int32_t *exit_code);
 /**
  * \ingroup group_mars_task
  * \brief <b>[MPU]</b> Calls the specified host callback.
+ * <b>(Task Switch Call)</b>
  *
- * \param[in] callback_ea	- ea of host callback
- * \param[in] in		- pointer to args to pass to host callback
- * \param[out] out		- pointer to args returned by host callback
+ * \note The <b>[MPU]</b> call may result in a task switch and put this
+ * task into the waiting state. Understand all the limitations before calling
+ * a <b>Task Switch Call</b> (<b>See</b> \ref sec_7_5).
+ *
+ * This function will block until the requested host callback function returns.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e callback_ea
+ * - Pass in the EA of the host callback function you want called. This function
+ * should be of type \ref mars_callback.
+ * - If an invalid EA is specified, the resulting behavior is undetermined.
+ *
+ * \e in
+ * - Pass in a pointer to an initialized callback argument structure instance.
+ * - If NULL is specified, a pointer to an uninitialized callback argument
+ * structure will be passed into the host callback function.
+ *
+ * \e out
+ * - Pass in a pointer to a callback argument structure instance, which can be
+ * initialized by the host callback function.
+ * - If NULL is specified, the output argument structure initialized by the host
+ * callback function will not be returned to the caller.
+ *
+ * \param[in] callback_ea	- ea of host callback of type \ref mars_callback
+ * \param[in] in		- pointer to args, passed into to host callback
+ * \param[out] out		- pointer to args, initialized by host callback
  * \return
  *	MARS_SUCCESS		- host callback successful
+ * \n	MARS_ERROR_LIMIT	- host callback queue is full
  * \n	MARS_ERROR_FORMAT	- no context save area specified
  */
 int mars_task_call_host(uint64_t callback_ea,

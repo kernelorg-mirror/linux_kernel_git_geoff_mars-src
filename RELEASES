@@ -2,6 +2,24 @@ RELEASES
 --------
 This file lists major changes and known major bugs or issues for each release.
 
+2009-03-25:  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v1.1.2
+	==============
+	Host Callback Framework, Optimizations, Performance Tests
+
+	Major Changes
+	-------------
+	* add host callback framework API
+	* add performance tests
+	* reduce task stack space required for context switch by 768 bytes
+	* various performance optimizations and minor bug fixes
+
+	Major Bugs
+	----------
+	* none known
+
+
 2009-02-13:  Yuji Mano <yuji.mano@am.sony.com>
 
 	Release v1.1.1

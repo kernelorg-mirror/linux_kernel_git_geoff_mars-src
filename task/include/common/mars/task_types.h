@@ -46,6 +46,8 @@
 
 #include <stdint.h>
 
+#include <mars/callback_types.h>
+
 /**
  * \ingroup group_mars_task
  * \brief Base address of task
@@ -102,14 +104,5 @@ struct mars_task_args {
 		uint64_t u64[4];
 	} type;
 };
-
-/**
- * \ingroup group_mars_task
- * \brief MARS task host callback function
- *
- * This is the type definition of the host callback function.
- */
-typedef int (*mars_task_host_callback)(struct mars_task_args *in,
-				       struct mars_task_args *out);
 
 #endif

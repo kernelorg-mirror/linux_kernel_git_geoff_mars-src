@@ -4367,6 +4367,8 @@ This section will describe the MARS API.
   - \ref mars_module_workload_yield
   - \ref mars_module_workload_finish
   - \ref mars_module_host_signal_send
+  - \ref mars_module_host_callback_set
+  - \ref mars_module_host_callback_reset
   - \ref mars_module_mutex_lock_get
   - \ref mars_module_mutex_unlock_put
   - \ref mars_module_dma_get
@@ -4379,6 +4381,7 @@ This section will describe the MARS API.
   - \ref mars_task_schedule
   - \ref mars_task_wait
   - \ref mars_task_try_wait
+  - \ref mars_task_call_host
   - \ref mars_task_get_kernel_id
   - \ref mars_task_get_id
   - \ref mars_task_get_name

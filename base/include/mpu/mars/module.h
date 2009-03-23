@@ -293,7 +293,7 @@ int mars_module_host_signal_send(uint64_t watch_point_ea);
  * \ingroup group_mars_workload_module
  * \brief <b>[MPU]</b> Request host to call registered callback.
  *
- * \param[in] callback_ea	- ea of callback function
+ * \param[in] callback_ea	- ea of function of type \ref mars_callback
  * \param[in] in		- pointer to input args in MPU storage
  *
  * \return
