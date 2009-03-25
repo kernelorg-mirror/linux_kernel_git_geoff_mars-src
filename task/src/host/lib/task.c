@@ -273,11 +273,7 @@ int mars_task_destroy(const struct mars_task_id *id)
 	mars_ea_unmap(task->data_ea, task->data_size);
 
 	/* end process to remove the task from the workload queue */
-	ret = mars_workload_queue_remove_end(mars, id->workload_id, 0);
-	if (ret != MARS_SUCCESS)
-		return ret;
-
-	return MARS_SUCCESS;
+	return mars_workload_queue_remove_end(mars, id->workload_id, 0);
 }
 
 int mars_task_schedule(const struct mars_task_id *id,
@@ -323,11 +319,48 @@ int mars_task_schedule(const struct mars_task_id *id,
 	mars_ea_sync();
 
 	/* end process to schedule the workload in the workload queue */
-	ret = mars_workload_queue_schedule_end(mars, id->workload_id, 0);
+	return mars_workload_queue_schedule_end(mars, id->workload_id, 0);
+}
+
+int mars_task_unschedule(const struct mars_task_id *id, int32_t exit_code)
+{
+	int ret;
+	struct mars_context *mars;
+	struct mars_task_context *task;
+	uint64_t workload_ea;
+
+	/* check function params */
+	if (!id)
+		return MARS_ERROR_NULL;
+	if (!id->mars_context_ea)
+		return MARS_ERROR_PARAMS;
+
+	/* get mars context pointer from task id */
+	mars = mars_ea_to_ptr(id->mars_context_ea);
+
+	/* begin process to schedule the workload in the workload queue */
+	ret = mars_workload_queue_unschedule_begin(mars, id->workload_id,
+						   &workload_ea);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
-	return MARS_SUCCESS;
+	/* prepare work area for task context */
+	task = mars_ea_work_area_get(workload_ea,
+				     MARS_TASK_CONTEXT_ALIGN,
+				     MARS_TASK_CONTEXT_SIZE);
+
+	/* get task context from EA */
+	mars_ea_get(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
+
+	/* store exit code in task context */
+	task->exit_code = exit_code;
+
+	/* update task context on EA */
+	mars_ea_put(workload_ea, task, MARS_TASK_CONTEXT_SIZE);
+	mars_ea_sync();
+
+	/* end process to unschedule the workload in the workload queue */
+	return mars_workload_queue_unschedule_end(mars, id->workload_id);
 }
 
 int mars_task_wait(const struct mars_task_id *id, int32_t *exit_code)

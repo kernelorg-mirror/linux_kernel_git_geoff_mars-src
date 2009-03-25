@@ -108,6 +108,15 @@ int mars_task_schedule(const struct mars_task_id *id,
 	return mars_task_module_schedule(id->workload_id, args, priority);
 }
 
+int mars_task_unschedule(const struct mars_task_id *id, int32_t exit_code)
+{
+	/* check function params */
+	if (!id)
+		return MARS_ERROR_NULL;
+
+	return mars_task_module_unschedule(id->workload_id, exit_code);
+}
+
 int mars_task_wait(const struct mars_task_id *id, int32_t *exit_code)
 {
 	struct mars_task_context *task;

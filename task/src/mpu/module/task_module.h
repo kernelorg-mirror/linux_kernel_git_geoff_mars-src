@@ -63,6 +63,7 @@ struct mars_task_module_syscalls {
 	int	(*schedule)(uint16_t workload_id,
 			    const struct mars_task_args *args,
 			    uint8_t priority);
+	int	(*unschedule)(uint16_t workload_id, int32_t exit_code);
 	int	(*wait)(uint16_t workload_id, void *heap);
 	int	(*try_wait)(uint16_t workload_id);
 	int	(*signal_host)(uint64_t watch_point_ea);
@@ -132,6 +133,12 @@ static inline int mars_task_module_schedule(uint16_t workload_id,
 {
 	return (*mars_task_module_syscalls->schedule)(workload_id, args,
 						      priority);
+}
+
+static inline int mars_task_module_unschedule(uint16_t workload_id,
+					      int32_t exit_code)
+{
+	return (*mars_task_module_syscalls->unschedule)(workload_id, exit_code);
 }
 
 static inline int mars_task_module_wait(uint16_t workload_id, void *task_heap)

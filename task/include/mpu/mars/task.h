@@ -168,6 +168,46 @@ int mars_task_schedule(const struct mars_task_id *id,
 
 /**
  * \ingroup group_mars_task
+ * \brief <b>[host/MPU]</b> Unschedules a MARS task from being executed.
+ *
+ * This function unschedules a previously scheduled task.
+ *
+ * When a task is unscheduled, it will behave as if the task has completed
+ * execution. The user is responsible for specifying a unique exit code when
+ * unscheduling tasks to handle the condition accordingly.
+ *
+ * If a scheduled task is unscheduled before execution, the workload will
+ * not be executed until a subsequent scheduling request is made.
+ *
+ * If the task is currently in a waiting state, calling unschedule will
+ * finish the workload and will not be resumed from the waiting state.
+ *
+ * If the task is currently in a running state, calling unschedule will
+ * immediately put the task into a finished state. However, execution of the
+ * task will only be suspended when the workload yields, waits, or finishes.
+ *
+ * \note
+ * Trying to unschedule a task that has not yet been scheduled, or has
+ * already finished a previously scheduled execution will return an error.
+ *
+ * <b>Key Parameters</b>:
+ * \n \n
+ * \e exit_code
+ * - The value passed into here can be obtained when calling \ref mars_task_wait
+ * or \ref mars_task_try_wait.
+ *
+ * \param[in] id		- pointer to task id to abort
+ * \param[out] exit_code	- value to be returned to the task wait call
+ * \return
+ *	MARS_SUCCESS		- successfully scheduled MARS task for execution
+ * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_PARAMS	- bad task id specified
+ * \n	MARS_ERROR_STATE	- task is in an invalid state
+ */
+int mars_task_unschedule(const struct mars_task_id *id, int32_t exit_code);
+
+/**
+ * \ingroup group_mars_task
  * \brief <b>[host/MPU]</b> Waits for task completion.
  * <b>(Task Switch Call)</b>
  *

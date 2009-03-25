@@ -151,6 +151,11 @@ int mars_task_schedule(const struct mars_task_id *id,
 /**
  * \ingroup group_mars_task
  */
+int mars_task_unschedule(const struct mars_task_id *id, int32_t exit_code);
+
+/**
+ * \ingroup group_mars_task
+ */
 int mars_task_wait(const struct mars_task_id *id, int32_t *exit_code);
 
 /**

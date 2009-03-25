@@ -203,6 +203,26 @@ static int task_schedule(uint16_t workload_id,
 	return mars_module_workload_schedule_end(workload_id, 0);
 }
 
+static int task_unschedule(uint16_t workload_id, int32_t exit_code)
+{
+	int ret;
+	struct mars_task_context *unschedule_task;
+	struct mars_workload_context *unschedule_workload;
+
+	ret = mars_module_workload_unschedule_begin(workload_id,
+						    &unschedule_workload);
+	if (ret != MARS_SUCCESS)
+		return ret;
+
+	/* cast workload context to task context */
+	unschedule_task = (struct mars_task_context *)unschedule_workload;
+
+	unschedule_task->exit_code = exit_code;
+
+	/* end process to unschedule the workload in the workload queue */
+	return mars_module_workload_unschedule_end(workload_id);
+}
+
 static int task_wait(uint16_t workload_id, void *task_heap)
 {
 	int ret;
@@ -285,6 +305,7 @@ static struct mars_task_module_syscalls task_module_syscalls =
 	task_exit,
 	task_yield,
 	task_schedule,
+	task_unschedule,
 	task_wait,
 	task_try_wait,
 	task_signal_host,
