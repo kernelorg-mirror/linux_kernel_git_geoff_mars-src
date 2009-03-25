@@ -118,6 +118,7 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
  *
  * \param[in] mars		- address of pointer to MARS context
  * \param[in] id		- id of workload to end add
+ * \param[in] cancel		- cancels the add operation
  * \return
  *	MARS_SUCCESS		- workload adding complete
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -125,27 +126,8 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- workload adding not started
  */
 int mars_workload_queue_add_end(struct mars_context *mars,
-				uint16_t id);
-
-/**
- * \ingroup group_mars_workload_queue
- * \brief <b>[host]</b> Cancels adding of specified workload.
- *
- * This function will cancel an add operation previously initiated with
- * \ref mars_workload_queue_add_begin.
- * If scheduling is canceled, \ref mars_workload_queue_add_end should not
- * be called.
- *
- * \param[in] mars		- address of pointer to MARS context
- * \param[in] id		- id of workload to cancel add
- * \return
- *	MARS_SUCCESS		- workload adding canceled
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_PARAMS	- invalid mars context or workload id specified
- * \n	MARS_ERROR_STATE	- workload adding not started
- */
-int mars_workload_queue_add_cancel(struct mars_context *mars,
-				   uint16_t id);
+				uint16_t id,
+				int cancel);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -190,32 +172,15 @@ int mars_workload_queue_remove_begin(struct mars_context *mars,
  *
  * \param[in] mars		- address of pointer to MARS context
  * \param[in] id		- id of workload
+ * \param[in] cancel		- cancels the remove operation
  * \return
  *	MARS_SUCCESS		- workload removing complete
  * \n	MARS_ERROR_PARAMS	- invalid mars context or workload id specified
  * \n	MARS_ERROR_STATE	- workload removing not started
  */
 int mars_workload_queue_remove_end(struct mars_context *mars,
-				   uint16_t id);
-
-/**
- * \ingroup group_mars_workload_queue
- * \brief <b>[host]</b> Cancels removing of specified workload.
- *
- * This function will cancel a remove operation previously initiated with
- * \ref mars_workload_queue_remove_begin.
- * If removing is canceled, \ref mars_workload_queue_remove_end should not
- * be called.
- *
- * \param[in] mars		- address of pointer to MARS context
- * \param[in] id		- id of workload
- * \return
- *	MARS_SUCCESS		- workload removing canceled
- * \n	MARS_ERROR_PARAMS	- invalid mars context or workload id specified
- * \n	MARS_ERROR_STATE	- workload removing not started
- */
-int mars_workload_queue_remove_cancel(struct mars_context *mars,
-				      uint16_t id);
+				   uint16_t id,
+				   int cancel);
 
 /**
  * \ingroup group_mars_workload_queue
@@ -260,6 +225,7 @@ int mars_workload_queue_schedule_begin(struct mars_context *mars,
  *
  * \param[in] mars		- address of pointer to MARS context
  * \param[in] id		- id of workload
+ * \param[in] cancel		- cancels the schedule operation
  * \return
  *	MARS_SUCCESS		- workload scheduling complete
  * \n	MARS_ERROR_NULL		- null pointer specified
@@ -267,27 +233,8 @@ int mars_workload_queue_schedule_begin(struct mars_context *mars,
  * \n	MARS_ERROR_STATE	- workload scheduling not started
  */
 int mars_workload_queue_schedule_end(struct mars_context *mars,
-				     uint16_t id);
-
-/**
- * \ingroup group_mars_workload_queue
- * \brief <b>[host]</b> Cancels scheduling of specified workload.
- *
- * This function will cancel a schedule operation previously initiated with
- * \ref mars_workload_queue_schedule_begin.
- * If scheduling is canceled, \ref mars_workload_queue_schedule_end should not
- * be called.
- *
- * \param[in] mars		- address of pointer to MARS context
- * \param[in] id		- id of workload
- * \return
- *	MARS_SUCCESS		- workload scheduling canceled
- * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_PARAMS	- invalid mars context or workload id specified
- * \n	MARS_ERROR_STATE	- workload scheduling not started
- */
-int mars_workload_queue_schedule_cancel(struct mars_context *mars,
-					uint16_t id);
+				     uint16_t id,
+				     int cancel);
 
 /**
  * \ingroup group_mars_workload_queue

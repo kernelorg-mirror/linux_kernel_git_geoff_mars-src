@@ -465,20 +465,13 @@ static void schedule_end_callback(uint16_t id)
 	update_header_bits(id / MARS_WORKLOAD_PER_BLOCK);
 }
 
-static int workload_schedule_end(uint16_t id)
+static int workload_schedule_end(uint16_t id, int cancel)
 {
 	return change_state(id,
 			    MARS_WORKLOAD_STATE_SCHEDULING,
-			    MARS_WORKLOAD_STATE_READY,
-			    schedule_end_callback);
-}
-
-static int workload_schedule_cancel(uint16_t id)
-{
-	return change_state(id,
-			    MARS_WORKLOAD_STATE_SCHEDULING,
-			    MARS_WORKLOAD_STATE_FINISHED,
-			    NULL);
+			    cancel ? MARS_WORKLOAD_STATE_FINISHED :
+				     MARS_WORKLOAD_STATE_READY,
+			    cancel ? NULL : schedule_end_callback);
 }
 
 static int host_signal_send(uint64_t watch_point_ea)
@@ -585,7 +578,6 @@ static struct mars_kernel_syscalls kernel_syscalls =
 	workload_signal_reset,
 	workload_schedule_begin,
 	workload_schedule_end,
-	workload_schedule_cancel,
 	host_signal_send,
 	host_callback_set,
 	host_callback_reset,

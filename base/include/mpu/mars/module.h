@@ -219,28 +219,14 @@ int mars_module_workload_schedule_begin(uint16_t id, uint8_t priority,
  * \ref mars_module_workload_schedule_begin to guarantee the completion of the
  * initiated schedule operation.
  *
+ * \param[in] id		- id of workload
+ * \param[in] cancel		- cancels the schedule operation
  * \return
  *	MARS_SUCCESS		- workload scheduling complete
  * \n	MARS_ERROR_PARAMS	- invalid workload id specified
  * \n	MARS_ERROR_STATE	- workload scheduling not started
  */
-int mars_module_workload_schedule_end(uint16_t id);
-
-/**
- * \ingroup group_mars_workload_module
- * \brief <b>[MPU]</b> Cancels scheduling of specified workload.
- *
- * This function will cancel a schedule operation previously initiated with
- * \ref mars_module_workload_schedule_begin.
- * If scheduling is canceled, \ref mars_module_workload_schedule_end should not
- * be called.
- *
- * \return
- *	MARS_SUCCESS		- workload scheduling canceled
- * \n	MARS_ERROR_PARAMS	- invalid workload id specified
- * \n	MARS_ERROR_STATE	- workload scheduling not started
- */
-int mars_module_workload_schedule_cancel(uint16_t id);
+int mars_module_workload_schedule_end(uint16_t id, int cancel);
 
 /**
  * \ingroup group_mars_workload_module

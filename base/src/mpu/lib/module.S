@@ -51,15 +51,14 @@
 #define workload_signal_reset		44
 #define workload_schedule_begin		48
 #define workload_schedule_end		52
-#define workload_schedule_cancel	56
-#define host_signal_send		60
-#define host_callback_set		64
-#define host_callback_reset		68
-#define mutex_lock_get			72
-#define mutex_unlock_put		76
-#define dma_get				80
-#define dma_put				84
-#define dma_wait			88
+#define host_signal_send		56
+#define host_callback_set		60
+#define host_callback_reset		64
+#define mutex_lock_get			68
+#define mutex_unlock_put		72
+#define dma_get				76
+#define dma_put				80
+#define dma_wait			84
 
 /* NOTE: Value of defines must equal defines in workload_internal_types.h */
 #define WORKLOAD_EXIT_STATE_READY	0x08 /* MARS_WORKLOAD_STATE_READY */
@@ -205,22 +204,13 @@ mars_module_workload_schedule_begin:
 .size	mars_module_workload_schedule_begin, .-mars_module_workload_schedule_begin
 
 
-/* int mars_module_workload_schedule_end(uint16_t id) */
+/* int mars_module_workload_schedule_end(uint16_t id, int cancel) */
 .global	mars_module_workload_schedule_end
 .type	mars_module_workload_schedule_end, @function
 mars_module_workload_schedule_end:
 	il	$2, workload_schedule_end
 	br	call_kernel_syscall
 .size	mars_module_workload_schedule_end, .-mars_module_workload_schedule_end
-
-
-/* int mars_module_workload_schedule_cancel(uint16_t id) */
-.global	mars_module_workload_schedule_cancel
-.type	mars_module_workload_schedule_cancel, @function
-mars_module_workload_schedule_cancel:
-	il	$2, workload_schedule_cancel
-	br	call_kernel_syscall
-.size	mars_module_workload_schedule_cancel, .-mars_module_workload_schedule_cancel
 
 
 /* void mars_module_workload_wait(void) */

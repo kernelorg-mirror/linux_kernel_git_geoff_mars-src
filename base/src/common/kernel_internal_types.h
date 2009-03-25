@@ -77,8 +77,7 @@ struct mars_kernel_syscalls {
 	int  (*workload_signal_reset)(void);
 	int  (*workload_schedule_begin)(uint16_t id, uint8_t priority,
 					struct mars_workload_context **workload);
-	int  (*workload_schedule_end)(uint16_t id);
-	int  (*workload_schedule_cancel)(uint16_t id);
+	int  (*workload_schedule_end)(uint16_t id, int cancel);
 
 	int  (*host_signal_send)(uint64_t watch_point_ea);
 	int  (*host_callback_set)(uint64_t callback_ea,

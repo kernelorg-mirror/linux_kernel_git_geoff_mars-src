@@ -628,21 +628,14 @@ int mars_workload_queue_add_begin(struct mars_context *mars,
 }
 
 int mars_workload_queue_add_end(struct mars_context *mars,
-				uint16_t id)
+				uint16_t id,
+				int cancel)
 {
 	return change_state(mars, id, NULL,
 			    MARS_WORKLOAD_STATE_ADDING,
-			    MARS_WORKLOAD_STATE_FINISHED,
-			    NULL);
-}
-
-int mars_workload_queue_add_cancel(struct mars_context *mars,
-				   uint16_t id)
-{
-	return change_state(mars, id, NULL,
-			    MARS_WORKLOAD_STATE_ADDING,
-			    MARS_WORKLOAD_STATE_NONE,
-			    remove_workload_module);
+			    cancel ? MARS_WORKLOAD_STATE_NONE :
+				     MARS_WORKLOAD_STATE_FINISHED,
+			    cancel ? remove_workload_module : NULL);
 }
 
 int mars_workload_queue_remove_begin(struct mars_context *mars,
@@ -656,21 +649,14 @@ int mars_workload_queue_remove_begin(struct mars_context *mars,
 }
 
 int mars_workload_queue_remove_end(struct mars_context *mars,
-				   uint16_t id)
+				   uint16_t id,
+				   int cancel)
 {
 	return change_state(mars, id, NULL,
 			    MARS_WORKLOAD_STATE_REMOVING,
-			    MARS_WORKLOAD_STATE_NONE,
-			    remove_workload_module);
-}
-
-int mars_workload_queue_remove_cancel(struct mars_context *mars,
-				      uint16_t id)
-{
-	return change_state(mars, id, NULL,
-			    MARS_WORKLOAD_STATE_REMOVING,
-			    MARS_WORKLOAD_STATE_FINISHED,
-			    NULL);
+			    cancel ? MARS_WORKLOAD_STATE_FINISHED :
+				     MARS_WORKLOAD_STATE_NONE,
+			    cancel ? NULL : remove_workload_module);
 }
 
 static uint64_t set_schedule_bits(uint64_t bits, uint64_t priority)
@@ -765,21 +751,14 @@ static void update_header_bits(struct mars_context *mars, uint16_t id)
 }
 
 int mars_workload_queue_schedule_end(struct mars_context *mars,
-				     uint16_t id)
+				     uint16_t id,
+				     int cancel)
 {
 	return change_state(mars, id, NULL,
 			    MARS_WORKLOAD_STATE_SCHEDULING,
-			    MARS_WORKLOAD_STATE_READY,
-			    update_header_bits);
-}
-
-int mars_workload_queue_schedule_cancel(struct mars_context *mars,
-					uint16_t id)
-{
-	return change_state(mars, id, NULL,
-			    MARS_WORKLOAD_STATE_SCHEDULING,
-			    MARS_WORKLOAD_STATE_FINISHED,
-			    NULL);
+			    cancel ? MARS_WORKLOAD_STATE_FINISHED:
+				     MARS_WORKLOAD_STATE_READY,
+			    cancel ? NULL : update_header_bits);
 }
 
 static int is_workload_finished(uint32_t upper, void *param)
