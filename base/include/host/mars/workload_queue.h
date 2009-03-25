@@ -84,7 +84,7 @@ int mars_workload_queue_query(struct mars_context *mars,
  *
  * If workload_ea is not NULL, the ea of the workload will be returned.
  *
- * This call will lock the workload queue until the matching call to
+ * The workload adding process is not completed until the matching call to
  * \ref mars_workload_queue_add_end is made.
  * The user should make any necessary updates to the returned workload context
  * in between this begin call and the end call.
@@ -142,7 +142,7 @@ int mars_workload_queue_add_end(struct mars_context *mars,
  *
  * If workload_ea is not NULL, the ea of the workload will be returned.
  *
- * This call will lock the workload queue until the matching call to
+ * The workload removing process is not completed until the matching call to
  * \ref mars_workload_queue_remove_end is made.
  * The user should make any necessary updates to the returned workload context
  * in between this begin call and the end call.
@@ -194,7 +194,7 @@ int mars_workload_queue_remove_end(struct mars_context *mars,
  *
  * If workload_ea is not NULL, the ea of the workload will be returned.
  *
- * This call will lock the workload queue until the matching call to
+ * The workload scheduling process is not completed until the matching call to
  * \ref mars_workload_queue_schedule_end is made.
  * The user should make any necessary updates to the returned workload context
  * in between this begin call and the end call.
@@ -235,6 +235,74 @@ int mars_workload_queue_schedule_begin(struct mars_context *mars,
 int mars_workload_queue_schedule_end(struct mars_context *mars,
 				     uint16_t id,
 				     int cancel);
+
+/**
+ * \ingroup group_mars_workload_queue
+ * \brief <b>[host]</b> Begins unscheduling of specified workload.
+ *
+ * This function will begin unscheduling the workload specified.
+ * This only initiates the unscheduling of the workload.
+ * This function must be completed with a matching call to
+ * \ref mars_workload_queue_unschedule_end to guarantee the completion of the
+ * unscheduling.
+ *
+ * If workload_ea is not NULL, the ea of the workload will be returned.
+ *
+ * The workload unscheduling process is not completed until the matching call to
+ * \ref mars_workload_queue_unschedule_end is made.
+ * The user should make any necessary updates to the returned workload context
+ * in between this begin call and the end call.
+ *
+ * When a workload is unscheduled, it will be put into a finished state and any
+ * entities waiting on the workload to finish will be resumed.
+ *
+ * If a scheduled workload is unscheduled before execution, the workload will
+ * not be executed until a subsequent scheduling request is made.
+ *
+ * If the workload is currently in a waiting state, calling unschedule will
+ * finish the workload and will not be resumed from the waiting state.
+ *
+ * If the workload is currently in a running state, calling unschedule will
+ * immediately put the workload into a finished state. However, execution of the
+ * workload will only be suspended when the workload yields, waits, or finishes.
+ *
+ * \note
+ * Trying to unschedule a workload that has not yet been scheduled, or has
+ * already finished a previously scheduled execution will return an error.
+ *
+ * \param[in] mars		- address of pointer to MARS context
+ * \param[in] id		- id of workload
+ * \param[out] workload_ea	- address of pointer to workload context ea
+ * \return
+ *	MARS_SUCCESS		- workload aborted
+ * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_PARAMS	- invalid mars context or workload id specified
+ * \n	MARS_ERROR_STATE	- workload is not scheduled or has finished
+ */
+int mars_workload_queue_unschedule_begin(struct mars_context *mars,
+					 uint16_t id,
+					 uint64_t *workload_ea);
+
+/**
+ * \ingroup group_mars_workload_queue
+ * \brief <b>[host]</b> Ends unscheduling of specified workload.
+ *
+ * This function will complete an unschedule operation previously initiated with
+ * \ref mars_workload_queue_unschedule_begin.
+ * This function must be called in pair for each call to
+ * \ref mars_workload_queue_unschedule_begin to guarantee the completion of the
+ * initiated unschedule operation.
+ *
+ * \param[in] mars		- address of pointer to MARS context
+ * \param[in] id		- id of workload
+ * \return
+ *	MARS_SUCCESS		- workload unscheduling complete
+ * \n	MARS_ERROR_NULL		- null pointer specified
+ * \n	MARS_ERROR_PARAMS	- invalid mars context or workload id specified
+ * \n	MARS_ERROR_STATE	- workload unscheduling not started
+ */
+int mars_workload_queue_unschedule_end(struct mars_context *mars,
+				       uint16_t id);
 
 /**
  * \ingroup group_mars_workload_queue

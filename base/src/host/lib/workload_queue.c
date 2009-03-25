@@ -761,6 +761,62 @@ int mars_workload_queue_schedule_end(struct mars_context *mars,
 			    cancel ? NULL : update_header_bits);
 }
 
+static int unscheduling_state_bits(uint64_t bits, uint64_t param)
+{
+	(void)param;
+
+	/* check for valid state */
+	switch (MARS_BITS_GET(&bits, WORKLOAD_STATE)) {
+	case MARS_WORKLOAD_STATE_READY:
+	case MARS_WORKLOAD_STATE_RUNNING:
+	case MARS_WORKLOAD_STATE_WAITING:
+		return 1;
+	default:
+		return 0;
+	}
+}
+
+int mars_workload_queue_unschedule_begin(struct mars_context *mars,
+					 uint16_t id,
+					 uint64_t *workload_ea)
+{
+	return change_bits(mars, id, workload_ea,
+			  unscheduling_state_bits, 0,
+			  set_state_bits, MARS_WORKLOAD_STATE_UNSCHEDULING,
+			  NULL);
+}
+
+int mars_workload_queue_unschedule_end(struct mars_context *mars,
+				       uint16_t id)
+{
+	int ret;
+	int block;
+	int index;
+	uint64_t queue_ea;
+	uint64_t block_ea;
+	uint64_t bits_ea;
+
+	ret = change_state(mars, id, NULL,
+			   MARS_WORKLOAD_STATE_UNSCHEDULING,
+			   MARS_WORKLOAD_STATE_FINISHED,
+			   update_header_bits);
+	if (ret != MARS_SUCCESS)
+		return ret;
+
+	queue_ea = mars->workload_queue_ea;
+
+	block = id / MARS_WORKLOAD_PER_BLOCK;
+	index = id % MARS_WORKLOAD_PER_BLOCK;
+
+	block_ea = get_block_ea(queue_ea, block);
+	bits_ea = get_block_bits_ea(block_ea, index);
+
+	/* signal any threads possibly waiting for workload to finish */
+	mars_ea_cond_signal(bits_ea, 1);
+
+	return MARS_SUCCESS;
+}
+
 static int is_workload_finished(uint32_t upper, void *param)
 {
 	(void)param;

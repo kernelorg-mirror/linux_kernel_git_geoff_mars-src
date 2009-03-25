@@ -58,14 +58,12 @@ static struct mars_workload_queue_header queue_header;
 static struct mars_workload_queue_block queue_block;
 
 /* workload */
+static struct mars_workload_context workload_buf;
 static struct mars_workload_context workload;
 static uint16_t workload_id;
 static uint64_t workload_ea;
 static uint8_t workload_state;
 static uint8_t workload_is_cached;
-
-/* workload to schedule */
-static struct mars_workload_context schedule_workload;
 
 /* workload module */
 static struct mars_workload_module cached_workload_module;
@@ -414,6 +412,28 @@ static int workload_signal_reset(void)
 			   NULL);
 }
 
+static void begin_callback(uint16_t id)
+{
+	/* get the workload context from workload queue */
+	dma_get(&workload_buf, get_workload_ea(id),
+		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
+	dma_wait(MARS_KERNEL_DMA_TAG);
+
+	/* update queue header bits */
+	update_header_bits(id / MARS_WORKLOAD_PER_BLOCK);
+}
+
+static void end_callback(uint16_t id)
+{
+	/* put the workload context into workload queue */
+	dma_put((void *)&workload_buf, get_workload_ea(id),
+		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
+	dma_wait(MARS_KERNEL_DMA_TAG);
+
+	/* update queue header bits */
+	update_header_bits(id / MARS_WORKLOAD_PER_BLOCK);
+}
+
 static uint64_t set_schedule_bits(uint64_t bits, uint64_t priority)
 {
 	/* set the info bits inside queue block for this workload */
@@ -426,14 +446,6 @@ static uint64_t set_schedule_bits(uint64_t bits, uint64_t priority)
 	return bits;
 }
 
-static void schedule_begin_callback(uint16_t id)
-{
-	/* get the workload context from workload queue */
-	dma_get(&schedule_workload, get_workload_ea(id),
-		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
-	dma_wait(MARS_KERNEL_DMA_TAG);
-}
-
 static int workload_schedule_begin(uint16_t id, uint8_t priority,
 				   struct mars_workload_context **workload)
 {
@@ -443,26 +455,15 @@ static int workload_schedule_begin(uint16_t id, uint8_t priority,
 	ret = change_bits(id,
 			  check_state_bits, MARS_WORKLOAD_STATE_FINISHED,
 			  set_schedule_bits, priority,
-			  schedule_begin_callback);
+			  begin_callback);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
 	/* if requested set workload context pointer to return */
 	if (workload)
-		*workload = &schedule_workload;
+		*workload = &workload_buf;
 
 	return MARS_SUCCESS;
-}
-
-static void schedule_end_callback(uint16_t id)
-{
-	/* put the workload context into workload queue */
-	dma_put((void *)&schedule_workload, get_workload_ea(id),
-		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
-	dma_wait(MARS_KERNEL_DMA_TAG);
-
-	/* update queue header bits */
-	update_header_bits(id / MARS_WORKLOAD_PER_BLOCK);
 }
 
 static int workload_schedule_end(uint16_t id, int cancel)
@@ -471,7 +472,67 @@ static int workload_schedule_end(uint16_t id, int cancel)
 			    MARS_WORKLOAD_STATE_SCHEDULING,
 			    cancel ? MARS_WORKLOAD_STATE_FINISHED :
 				     MARS_WORKLOAD_STATE_READY,
-			    cancel ? NULL : schedule_end_callback);
+			    end_callback);
+}
+
+static int unscheduling_state_bits(uint64_t bits, uint64_t param)
+{
+	(void)param;
+
+	uint8_t state = MARS_BITS_GET(&bits, WORKLOAD_STATE);
+
+	return (state & (MARS_WORKLOAD_STATE_READY |
+			 MARS_WORKLOAD_STATE_RUNNING |
+			 MARS_WORKLOAD_STATE_WAITING));
+}
+
+static int workload_unschedule_begin(uint16_t id,
+				struct mars_workload_context **workload)
+{
+	int ret;
+
+	/* change bits necessary to begin unscheduling */
+	ret = change_bits(id,
+			  unscheduling_state_bits, 0,
+			  set_state_bits, MARS_WORKLOAD_STATE_UNSCHEDULING,
+			  begin_callback);
+	if (ret != MARS_SUCCESS)
+		return ret;
+
+	/* if requested set workload context pointer to return */
+	if (workload)
+		*workload = &workload_buf;
+
+	return MARS_SUCCESS;
+}
+
+static void notify_host_bits(uint64_t block_ea, int index);
+
+static int workload_unschedule_end(uint16_t id)
+{
+	int ret;
+	int block;
+	int index;
+	uint64_t block_ea;
+
+	ret = change_state(id,
+			   MARS_WORKLOAD_STATE_UNSCHEDULING,
+			   MARS_WORKLOAD_STATE_FINISHED,
+			   end_callback);
+	if (ret != MARS_SUCCESS)
+		return ret;
+
+	/* calculate block/index from id */
+	block = id / MARS_WORKLOAD_PER_BLOCK;
+	index = id % MARS_WORKLOAD_PER_BLOCK;
+
+	/* calculate block ea */
+	block_ea = get_block_ea(block);
+
+	/* notify host */
+	notify_host_bits(block_ea, index);
+
+	return MARS_SUCCESS;
 }
 
 static int host_signal_send(uint64_t watch_point_ea)
@@ -578,6 +639,8 @@ static struct mars_kernel_syscalls kernel_syscalls =
 	workload_signal_reset,
 	workload_schedule_begin,
 	workload_schedule_end,
+	workload_unschedule_begin,
+	workload_unschedule_end,
 	host_signal_send,
 	host_callback_set,
 	host_callback_reset,
@@ -807,29 +870,41 @@ static int workload_reserve(void)
 
 static void workload_release(void)
 {
+	int unscheduled;
 	int block = workload_id / MARS_WORKLOAD_PER_BLOCK;
 	int index = workload_id % MARS_WORKLOAD_PER_BLOCK;
 	uint64_t block_ea = get_block_ea(block);
-
-	/* put the workload context into workload queue */
-	dma_put(&workload, workload_ea,
-		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
-	dma_wait(MARS_KERNEL_DMA_TAG);
+	uint8_t state;
 
 	/* lock the queue block */
 	mutex_lock_get(block_ea, (struct mars_mutex *)&queue_block);
 
-	/* update current workload state in workload queue block */
-	MARS_BITS_SET(&queue_block.bits[index], WORKLOAD_STATE, workload_state);
+	/* get current state */
+	state = MARS_BITS_GET(&queue_block.bits[index], WORKLOAD_STATE);
 
-	/* update queue header bits */
-	update_header_bits(block);
+	/* if state is unscheduling or finished, it (was/will be) aborted */
+	unscheduled = state & (MARS_WORKLOAD_STATE_UNSCHEDULING |
+			       MARS_WORKLOAD_STATE_FINISHED);
+
+	if (!unscheduled) {
+		/* put the workload context into workload queue */
+		dma_put(&workload, workload_ea,
+			MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
+		dma_wait(MARS_KERNEL_DMA_TAG);
+
+		/* update current workload state in workload queue block */
+		MARS_BITS_SET(&queue_block.bits[index], WORKLOAD_STATE,
+			      workload_state);
+
+		/* update queue header bits */
+		update_header_bits(block);
+	}
 
 	/* unlock the queue block */
 	mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	/* workload state is finished so notify host */
-	if (workload_state & MARS_WORKLOAD_STATE_FINISHED)
+	if (!unscheduled && (workload_state & MARS_WORKLOAD_STATE_FINISHED))
 		notify_host_bits(block_ea, index);
 }
 

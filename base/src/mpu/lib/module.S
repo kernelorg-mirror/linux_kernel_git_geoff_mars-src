@@ -51,19 +51,21 @@
 #define workload_signal_reset		44
 #define workload_schedule_begin		48
 #define workload_schedule_end		52
-#define host_signal_send		56
-#define host_callback_set		60
-#define host_callback_reset		64
-#define mutex_lock_get			68
-#define mutex_unlock_put		72
-#define dma_get				76
-#define dma_put				80
-#define dma_wait			84
+#define workload_unschedule_begin	56
+#define workload_unschedule_end		60
+#define host_signal_send		64
+#define host_callback_set		68
+#define host_callback_reset		72
+#define mutex_lock_get			76
+#define mutex_unlock_put		80
+#define dma_get				84
+#define dma_put				88
+#define dma_wait			92
 
 /* NOTE: Value of defines must equal defines in workload_internal_types.h */
-#define WORKLOAD_EXIT_STATE_READY	0x08 /* MARS_WORKLOAD_STATE_READY */
-#define WORKLOAD_EXIT_STATE_WAITING	0x10 /* MARS_WORKLOAD_STATE_WAITING */
-#define WORKLOAD_EXIT_STATE_FINISHED	0x40 /* MARS_WORKLOAD_STATE_FINISHED */
+#define WORKLOAD_EXIT_STATE_READY	0x10 /* MARS_WORKLOAD_STATE_READY */
+#define WORKLOAD_EXIT_STATE_WAITING	0x20 /* MARS_WORKLOAD_STATE_WAITING */
+#define WORKLOAD_EXIT_STATE_FINISHED	0x80 /* MARS_WORKLOAD_STATE_FINISHED */
 
 
 .section .bss
@@ -193,9 +195,8 @@ mars_module_workload_signal_reset:
 .size	mars_module_workload_signal_reset, .-mars_module_workload_signal_reset
 
 
-/* int mars_module_workload_schedule_begin(uint16_t id,
-					   uint8_t priority,
-					   struct mars_workload_context **workload) */
+/* int mars_module_workload_schedule_begin(uint16_t id, uint8_t priority,
+				struct mars_workload_context **workload) */
 .global	mars_module_workload_schedule_begin
 .type	mars_module_workload_schedule_begin, @function
 mars_module_workload_schedule_begin:
@@ -211,6 +212,25 @@ mars_module_workload_schedule_end:
 	il	$2, workload_schedule_end
 	br	call_kernel_syscall
 .size	mars_module_workload_schedule_end, .-mars_module_workload_schedule_end
+
+
+/* int mars_module_workload_unschedule_begin(uint16_t id,
+				struct mars_workload_context **workload) */
+.global	mars_module_workload_unschedule_begin
+.type	mars_module_workload_unschedule_begin, @function
+mars_module_workload_unschedule_begin:
+	il	$2, workload_unschedule_begin
+	br	call_kernel_syscall
+.size	mars_module_workload_unschedule_begin, .-mars_module_workload_unschedule_begin
+
+
+/* int mars_module_workload_unschedule_end(uint16_t id) */
+.global	mars_module_workload_unschedule_end
+.type	mars_module_workload_unschedule_end, @function
+mars_module_workload_unschedule_end:
+	il	$2, workload_unschedule_end
+	br	call_kernel_syscall
+.size	mars_module_workload_unschedule_end, .-mars_module_workload_unschedule_end
 
 
 /* void mars_module_workload_wait(void) */

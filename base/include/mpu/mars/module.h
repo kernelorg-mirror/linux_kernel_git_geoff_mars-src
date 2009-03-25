@@ -193,7 +193,7 @@ int mars_module_workload_signal_reset(void);
  * \ref mars_module_workload_schedule_end to guarantee the completion of the
  * scheduling.
  *
- * This call will lock the workload queue until the matching call to
+ * The workload scheduling process is not complete until the matching call to
  * \ref mars_module_workload_schedule_end is made.
  * The user should make any necessary updates to the returned workload context
  * in between this begin call and the end call.
@@ -227,6 +227,65 @@ int mars_module_workload_schedule_begin(uint16_t id, uint8_t priority,
  * \n	MARS_ERROR_STATE	- workload scheduling not started
  */
 int mars_module_workload_schedule_end(uint16_t id, int cancel);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Begins unscheduling of specified workload.
+ *
+ * This function will begin unscheduling the workload specified.
+ * This only initiates the unscheduling of the workload.
+ * This function must be completed with a matching call to
+ * \ref mars_module_workload_unschedule_end to guarantee the completion of the
+ * unscheduling.
+ *
+ * The workload unscheduling process is not complete until the matching call to
+ * \ref mars_module_workload_unschedule_end is made.
+ * The user should make any necessary updates to the returned workload context
+ * in between this begin call and the end call.
+ *
+ * When a workload is unscheduled, it will be put into a finished state and any
+ * entities waiting on the workload to finish will be resumed.
+ *
+ * If a scheduled workload is unscheduled before execution, the workload will
+ * not be executed until a subsequent scheduling request is made.
+ *
+ * If the workload is currently in a waiting state, calling unschedule will
+ * finish the workload and will not be resumed from the waiting state.
+ *
+ * If the workload is currently in a running state, calling unschedule will
+ * immediately put the workload into a finished state. However, execution of the
+ * workload will only be suspended when the workload yields, waits, or finishes.
+ *
+ * \note
+ * Trying to unschedule a workload that has not yet been scheduled, or has
+ * already finished a previously scheduled execution will return an error.
+ *
+ * \param[in] id		- id of workload
+ * \param[out] workload		- address of pointer to workload context
+ * \return
+ *	MARS_SUCCESS		- workload unscheduling started
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ * \n	MARS_ERROR_STATE	- workload is not scheduled or has finished
+ */
+int mars_module_workload_unschedule_begin(uint16_t id,
+				struct mars_workload_context **workload);
+
+/**
+ * \ingroup group_mars_workload_module
+ * \brief <b>[MPU]</b> Ends unscheduling of specified workload.
+ *
+ * This function will complete an unschedule operation previously initiated with
+ * \ref mars_module_workload_unschedule_begin.
+ * This function must be called in pair for each call to
+ * \ref mars_module_workload_unschedule_begin to guarantee the completion of the
+ * initiated unschedule operation.
+ *
+ * \return
+ *	MARS_SUCCESS		- workload unscheduling complete
+ * \n	MARS_ERROR_PARAMS	- invalid workload id specified
+ * \n	MARS_ERROR_STATE	- workload unscheduling not started
+ */
+int mars_module_workload_unschedule_end(uint16_t id);
 
 /**
  * \ingroup group_mars_workload_module
