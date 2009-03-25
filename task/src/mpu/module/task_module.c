@@ -200,7 +200,7 @@ static int task_schedule(uint16_t workload_id,
 		schedule_task->args = *args;
 
 	/* end process to schedule the workload in the workload queue */
-	return mars_module_workload_schedule_end(workload_id);
+	return mars_module_workload_schedule_end(workload_id, 0);
 }
 
 static int task_wait(uint16_t workload_id, void *task_heap)

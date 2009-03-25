@@ -187,7 +187,7 @@ int mars_task_create(struct mars_context *mars,
 	/* map task ELF */
 	ret = task_map_elf(task, elf_image);
 	if (ret != MARS_SUCCESS) {
-		mars_workload_queue_add_cancel(mars, workload_id);
+		mars_workload_queue_add_end(mars, workload_id, 1);
 		return ret;
 	}
 
@@ -210,7 +210,7 @@ int mars_task_create(struct mars_context *mars,
 					 context_save_size +
 					 MARS_TASK_REGISTER_SAVE_AREA_SIZE);
 		if (!task->context_save_area_ea) {
-			mars_workload_queue_add_cancel(mars, workload_id);
+			mars_workload_queue_add_end(mars, workload_id, 1);
 			return MARS_ERROR_MEMORY;
 		}
 	} else
@@ -221,10 +221,10 @@ int mars_task_create(struct mars_context *mars,
 	mars_ea_sync();
 
 	/* end process to add the task to the workload queue */
-	ret = mars_workload_queue_add_end(mars, workload_id);
+	ret = mars_workload_queue_add_end(mars, workload_id, 0);
 	if (ret != MARS_SUCCESS) {
 		mars_ea_free(task->context_save_area_ea);
-		mars_workload_queue_add_cancel(mars, workload_id);
+		mars_workload_queue_add_end(mars, workload_id, 1);
 		return ret;
 	}
 
@@ -273,7 +273,7 @@ int mars_task_destroy(const struct mars_task_id *id)
 	mars_ea_unmap(task->data_ea, task->data_size);
 
 	/* end process to remove the task from the workload queue */
-	ret = mars_workload_queue_remove_end(mars, id->workload_id);
+	ret = mars_workload_queue_remove_end(mars, id->workload_id, 0);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
@@ -323,7 +323,7 @@ int mars_task_schedule(const struct mars_task_id *id,
 	mars_ea_sync();
 
 	/* end process to schedule the workload in the workload queue */
-	ret = mars_workload_queue_schedule_end(mars, id->workload_id);
+	ret = mars_workload_queue_schedule_end(mars, id->workload_id, 0);
 	if (ret != MARS_SUCCESS)
 		return ret;
 
