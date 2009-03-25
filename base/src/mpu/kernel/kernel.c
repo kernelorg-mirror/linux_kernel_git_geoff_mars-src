@@ -66,7 +66,6 @@ static uint8_t workload_is_cached;
 
 /* workload to schedule */
 static struct mars_workload_context schedule_workload;
-static uint16_t schedule_workload_id;
 
 /* workload module */
 static struct mars_workload_module cached_workload_module;
@@ -204,7 +203,7 @@ static void update_header_bits(int block)
 		uint8_t state = MARS_BITS_GET(bits, WORKLOAD_STATE);
 
 		/* workload state is ready so check priority */
-		if (state == MARS_WORKLOAD_STATE_READY) {
+		if (state & MARS_WORKLOAD_STATE_READY) {
 			uint8_t priority = MARS_BITS_GET(bits,
 							 WORKLOAD_PRIORITY);
 
@@ -214,7 +213,7 @@ static void update_header_bits(int block)
 
 			/* set block ready bit in header bits for block */
 			block_ready = MARS_WORKLOAD_BLOCK_READY_ON;
-		} else if (state == MARS_WORKLOAD_STATE_WAITING) {
+		} else if (state & MARS_WORKLOAD_STATE_WAITING) {
 			/* set block waiting bit in header bits for block */
 			block_waiting = MARS_WORKLOAD_BLOCK_WAITING_ON;
 		}
@@ -348,22 +347,21 @@ static int workload_query(uint16_t id, int query)
 	case MARS_WORKLOAD_QUERY_IS_CONTEXT_CACHED:
 		return (id == workload_id && workload_is_cached);
 	case MARS_WORKLOAD_QUERY_IS_INITIALIZED:
-		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) !=
-			MARS_WORKLOAD_STATE_NONE);
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE));
 	case MARS_WORKLOAD_QUERY_IS_READY:
-		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) &
 			MARS_WORKLOAD_STATE_READY);
 	case MARS_WORKLOAD_QUERY_IS_WAITING:
-		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) &
 			MARS_WORKLOAD_STATE_WAITING);
 	case MARS_WORKLOAD_QUERY_IS_RUNNING:
-		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) &
 			MARS_WORKLOAD_STATE_RUNNING);
 	case MARS_WORKLOAD_QUERY_IS_FINISHED:
-		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) ==
+		return (MARS_BITS_GET(&bits, WORKLOAD_STATE) &
 			MARS_WORKLOAD_STATE_FINISHED);
 	case MARS_WORKLOAD_QUERY_IS_SIGNAL_SET:
-		return (MARS_BITS_GET(&bits, WORKLOAD_SIGNAL) ==
+		return (MARS_BITS_GET(&bits, WORKLOAD_SIGNAL) &
 			MARS_WORKLOAD_SIGNAL_ON);
 	}
 
@@ -379,9 +377,6 @@ static uint64_t set_wait_id_bits(uint64_t bits, uint64_t id)
 
 static int workload_wait_set(uint16_t id)
 {
-	if (id == workload_id)
-		return MARS_ERROR_PARAMS;
-
 	return change_bits(workload_id,
 			   check_state_bits_not, MARS_WORKLOAD_STATE_NONE,
 			   set_wait_id_bits, id,
@@ -405,9 +400,6 @@ static uint64_t set_signal_bits(uint64_t bits, uint64_t signal)
 
 static int workload_signal_set(uint16_t id)
 {
-	if (id == workload_id)
-		return MARS_ERROR_PARAMS;
-
 	return change_bits(id,
 			   check_state_bits_not, MARS_WORKLOAD_STATE_NONE,
 			   set_signal_bits, MARS_WORKLOAD_SIGNAL_ON,
@@ -436,9 +428,6 @@ static uint64_t set_schedule_bits(uint64_t bits, uint64_t priority)
 
 static void schedule_begin_callback(uint16_t id)
 {
-	/* get id of workload to schedule */
-	schedule_workload_id = id;
-
 	/* get the workload context from workload queue */
 	dma_get(&schedule_workload, get_workload_ea(id),
 		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
@@ -449,10 +438,6 @@ static int workload_schedule_begin(uint16_t id, uint8_t priority,
 				   struct mars_workload_context **workload)
 {
 	int ret;
-
-	/* check function params */
-	if (id == workload_id)
-		return MARS_ERROR_PARAMS;
 
 	/* change bits necessary to begin scheduling */
 	ret = change_bits(id,
@@ -471,9 +456,6 @@ static int workload_schedule_begin(uint16_t id, uint8_t priority,
 
 static void schedule_end_callback(uint16_t id)
 {
-	/* get id of workload to schedule */
-	schedule_workload_id = MARS_WORKLOAD_ID_NONE;
-
 	/* put the workload context into workload queue */
 	dma_put((void *)&schedule_workload, get_workload_ea(id),
 		MARS_WORKLOAD_CONTEXT_SIZE, MARS_KERNEL_DMA_TAG);
@@ -485,9 +467,6 @@ static void schedule_end_callback(uint16_t id)
 
 static int workload_schedule_end(uint16_t id)
 {
-	if (id != schedule_workload_id)
-		return MARS_ERROR_PARAMS;
-
 	return change_state(id,
 			    MARS_WORKLOAD_STATE_SCHEDULING,
 			    MARS_WORKLOAD_STATE_READY,
@@ -496,9 +475,6 @@ static int workload_schedule_end(uint16_t id)
 
 static int workload_schedule_cancel(uint16_t id)
 {
-	if (id != schedule_workload_id)
-		return MARS_ERROR_PARAMS;
-
 	return change_state(id,
 			    MARS_WORKLOAD_STATE_SCHEDULING,
 			    MARS_WORKLOAD_STATE_FINISHED,
@@ -652,7 +628,7 @@ static int search_block(int block, int ready)
 		uint16_t counter = MARS_BITS_GET(bits, WORKLOAD_COUNTER);
 
 		/* found workload in ready state */
-		if (ready && state == MARS_WORKLOAD_STATE_READY) {
+		if (ready && (state & MARS_WORKLOAD_STATE_READY)) {
 			/* compare priority and counter with previous ones */
 			if (index < 0 || priority > max_priority ||
 			  (priority == max_priority && counter > max_counter)) {
@@ -666,7 +642,7 @@ static int search_block(int block, int ready)
 				MARS_BITS_SET(bits, WORKLOAD_COUNTER,
 					      counter + 1);
 		/* found workload in waiting state */
-		} else if (!ready && state == MARS_WORKLOAD_STATE_WAITING) {
+		} else if (!ready && (state & MARS_WORKLOAD_STATE_WAITING)) {
 			/* waiting for workload to finish so check status */
 			if (wait_id != MARS_WORKLOAD_ID_NONE) {
 				struct mars_workload_queue_block *wait_block;
@@ -697,8 +673,7 @@ static int search_block(int block, int ready)
 						      WORKLOAD_STATE);
 
 				/* check if workload is finished and reset */
-				if (wait_state ==
-				    MARS_WORKLOAD_STATE_FINISHED) {
+				if (wait_state & MARS_WORKLOAD_STATE_FINISHED) {
 					MARS_BITS_SET(bits, WORKLOAD_WAIT_ID,
 						MARS_WORKLOAD_ID_NONE);
 					MARS_BITS_SET(bits, WORKLOAD_STATE,
@@ -707,7 +682,7 @@ static int search_block(int block, int ready)
 					index = i;
 				}
 			/* waiting for signal so check signal bit and reset */
-			} else if (signal == MARS_WORKLOAD_SIGNAL_ON) {
+			} else if (signal & MARS_WORKLOAD_SIGNAL_ON) {
 				MARS_BITS_SET(bits, WORKLOAD_SIGNAL,
 					      MARS_WORKLOAD_SIGNAL_OFF);
 				MARS_BITS_SET(bits, WORKLOAD_STATE,
@@ -784,7 +759,7 @@ static int workload_reserve(void)
 	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* return exit status if exit flag is set from host */
-	if (queue_header.flag == MARS_WORKLOAD_QUEUE_FLAG_EXIT)
+	if (queue_header.flag & MARS_WORKLOAD_QUEUE_FLAG_EXIT)
 		return MARS_KERNEL_STATUS_EXIT;
 
 	/* search workload queue header for highest priority ready block that
@@ -862,7 +837,7 @@ static void workload_release(void)
 	mutex_unlock_put(block_ea, (struct mars_mutex *)&queue_block);
 
 	/* workload state is finished so notify host */
-	if (workload_state == MARS_WORKLOAD_STATE_FINISHED)
+	if (workload_state & MARS_WORKLOAD_STATE_FINISHED)
 		notify_host_bits(block_ea, index);
 }
 
@@ -989,7 +964,7 @@ static void get_params(void)
 		mfc_read_atomic_status();
 
 		/* host set the sync end flag so finish */
-		if (kernel_params.kernel_ticks.flag ==
+		if (kernel_params.kernel_ticks.flag &
 		    MARS_KERNEL_TICKS_FLAG_SYNC_END)
 			break;
 

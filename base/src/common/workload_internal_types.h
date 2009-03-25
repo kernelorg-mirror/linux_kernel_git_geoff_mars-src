@@ -46,11 +46,11 @@
 #define MARS_WORKLOAD_STATE_NONE		0x00	/* workload undefined */
 #define MARS_WORKLOAD_STATE_ADDING		0x01	/* adding now */
 #define MARS_WORKLOAD_STATE_REMOVING		0x02	/* removing now */
-#define MARS_WORKLOAD_STATE_SCHEDULING		0x03	/* scheduling now */
-#define MARS_WORKLOAD_STATE_READY		0x04	/* ready to schedule */
-#define MARS_WORKLOAD_STATE_WAITING		0x05	/* waiting for sync */
-#define MARS_WORKLOAD_STATE_RUNNING		0x06	/* currently running */
-#define MARS_WORKLOAD_STATE_FINISHED		0x07	/* not allow schedule */
+#define MARS_WORKLOAD_STATE_SCHEDULING		0x04	/* scheduling now */
+#define MARS_WORKLOAD_STATE_READY		0x08	/* ready to schedule */
+#define MARS_WORKLOAD_STATE_WAITING		0x10	/* waiting for sync */
+#define MARS_WORKLOAD_STATE_RUNNING		0x20	/* currently running */
+#define MARS_WORKLOAD_STATE_FINISHED		0x40	/* not allow schedule */
 
 #define MARS_WORKLOAD_PRIORITY_MIN		0x00	/* minimum priority */
 #define MARS_WORKLOAD_PRIORITY_MAX		0xff	/* maximum priority */
@@ -111,24 +111,24 @@
 
 /*
  * MARS workload queue block workload bits (64-bits)
- * ----------------------------------------------------------------------------
- * |[63...60]|[59....52]|[51....36]|[35...33]|[  32  ]|[31.....16]|[15......0]|
- * ----------------------------------------------------------------------------
- * |  4-bits |  8-bits  |  16-bits |  3-bits |  1-bit |  16-bits  |  16-bits  |
- * ----------------------------------------------------------------------------
- * |  STATE  | PRIORITY |  COUNTER |   PAD   | SIGNAL |  WAIT_ID  | KERNEL_ID |
- * ----------------------------------------------------------------------------
+ * ------------------------------------------------------------------
+ * |[63...57]|[56....49]|[48....33]|[  32  ]|[31.....16]|[15......0]|
+ * ------------------------------------------------------------------
+ * |  7-bits |  8-bits  |  16-bits |  1-bit |  16-bits  |  16-bits  |
+ * ------------------------------------------------------------------
+ * |  STATE  | PRIORITY |  COUNTER | SIGNAL |  WAIT_ID  | KERNEL_ID |
+ * ------------------------------------------------------------------
  */
-#define MARS_BITS_SHIFT_WORKLOAD_STATE		60
-#define MARS_BITS_SHIFT_WORKLOAD_PRIORITY	52
-#define MARS_BITS_SHIFT_WORKLOAD_COUNTER	36
+#define MARS_BITS_SHIFT_WORKLOAD_STATE		57
+#define MARS_BITS_SHIFT_WORKLOAD_PRIORITY	49
+#define MARS_BITS_SHIFT_WORKLOAD_COUNTER	33
 #define MARS_BITS_SHIFT_WORKLOAD_SIGNAL		32
 #define MARS_BITS_SHIFT_WORKLOAD_WAIT_ID	16
 #define MARS_BITS_SHIFT_WORKLOAD_KERNEL_ID	0
 
-#define MARS_BITS_MASK_WORKLOAD_STATE		0xf000000000000000ULL
-#define MARS_BITS_MASK_WORKLOAD_PRIORITY	0x0ff0000000000000ULL
-#define MARS_BITS_MASK_WORKLOAD_COUNTER		0x000ffff000000000ULL
+#define MARS_BITS_MASK_WORKLOAD_STATE		0xfe00000000000000ULL
+#define MARS_BITS_MASK_WORKLOAD_PRIORITY	0x01fe000000000000ULL
+#define MARS_BITS_MASK_WORKLOAD_COUNTER		0x0001fffe00000000ULL
 #define MARS_BITS_MASK_WORKLOAD_SIGNAL		0x0000000100000000ULL
 #define MARS_BITS_MASK_WORKLOAD_WAIT_ID		0x00000000ffff0000ULL
 #define MARS_BITS_MASK_WORKLOAD_KERNEL_ID	0x000000000000ffffULL
