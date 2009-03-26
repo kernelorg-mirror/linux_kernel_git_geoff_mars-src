@@ -172,6 +172,9 @@ int mars_task_create(struct mars_context *mars,
 	if (context_save_size > MARS_TASK_CONTEXT_SAVE_SIZE_MAX)
 		return MARS_ERROR_PARAMS;
 
+	/* invalidate id */
+	id_ret->mars_context_ea = 0;
+
 	/* begin process to add the task to the workload queue */
 	ret = mars_workload_queue_add_begin(mars, &workload_id, &workload_ea,
 					    mars_task_module_entry,
@@ -234,7 +237,7 @@ int mars_task_create(struct mars_context *mars,
 	return MARS_SUCCESS;
 }
 
-int mars_task_destroy(const struct mars_task_id *id)
+int mars_task_destroy(struct mars_task_id *id)
 {
 	int ret;
 	struct mars_context *mars;
@@ -271,6 +274,9 @@ int mars_task_destroy(const struct mars_task_id *id)
 	/* unmap task ELF */
 	mars_ea_unmap(task->text_ea, task->text_size);
 	mars_ea_unmap(task->data_ea, task->data_size);
+
+	/* invalidate id */
+	id->mars_context_ea = 0;
 
 	/* end process to remove the task from the workload queue */
 	return mars_workload_queue_remove_end(mars, id->workload_id, 0);

@@ -139,7 +139,7 @@ int mars_task_create(struct mars_context *mars,
  * \n	MARS_ERROR_PARAMS	- bad task id specified
  * \n	MARS_ERROR_STATE	- task is in an invalid state
  */
-int mars_task_destroy(const struct mars_task_id *id);
+int mars_task_destroy(struct mars_task_id *id);
 
 /**
  * \ingroup group_mars_task
