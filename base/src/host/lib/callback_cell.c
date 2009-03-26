@@ -58,8 +58,10 @@ static inline uint64_t get_workload_ea(uint64_t queue_ea, int workload_id)
 		mars_ea_get_uint64(queue_ea +
 				   offsetof(struct mars_workload_queue_header,
 				   context_ea));
+	int context_index =
+		workload_id - (workload_id / MARS_WORKLOAD_PER_BLOCK) - 1;
 
-	return context_ea + workload_id * MARS_WORKLOAD_CONTEXT_SIZE;
+	return context_ea + context_index * MARS_WORKLOAD_CONTEXT_SIZE;
 }
 
 static void callback_process(struct mars_context *mars, uint16_t workload_id)

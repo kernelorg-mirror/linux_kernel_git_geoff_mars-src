@@ -132,7 +132,10 @@ static struct mars_workload_context *get_workload(void)
 
 static uint64_t get_workload_ea(uint16_t id)
 {
-	return queue_header.context_ea + MARS_WORKLOAD_CONTEXT_SIZE * id;
+	int context_index = id - (id / MARS_WORKLOAD_PER_BLOCK) - 1;
+
+	return queue_header.context_ea +
+			context_index * MARS_WORKLOAD_CONTEXT_SIZE;
 }
 
 static struct mars_workload_context *get_workload_by_id(uint16_t id)
