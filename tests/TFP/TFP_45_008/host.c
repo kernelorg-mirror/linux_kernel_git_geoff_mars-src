@@ -45,11 +45,13 @@ static uint32_t depth_size[] =
 extern spe_program_handle_t mpu_prog;
 
 static struct mars_context *mars_ctx;
-static struct mars_task_args task_args, thread_args[Q_DEPTH];
+static struct mars_task_args task_args[Q_DEPTH], thread_args[Q_DEPTH];
 static struct mars_task_id task_id[Q_DEPTH];
 
 static uint64_t mpu_to_host[NUM_LOOP];
-static uint32_t notify[32] __attribute((aligned(128)));
+static uint32_t notify __attribute((aligned(128)));
+static uint32_t counter __attribute((aligned(128)));
+static pthread_barrier_t barrier;
 static struct queue_entry data[Q_DEPTH];
 
 static pthread_t thread[Q_DEPTH];
@@ -57,8 +59,11 @@ static void *thread_proc(void *ptr)
 {
 	int ret;
 	struct mars_task_args *task_args = (struct mars_task_args *)ptr;
-	uint32_t id = (uint32_t)task_args->type.u32[0];
-	uint32_t num = (uint32_t)task_args->type.u32[1];
+	uint32_t id = task_args->type.u32[0];
+	uint32_t num = task_args->type.u32[1];
+
+	pthread_barrier_wait(&barrier);
+	mars_test_counter_wait(&notify, 1);
 
 	ret = mars_task_queue_peek(mpu_to_host[id], &data[num]);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -74,12 +79,19 @@ int main(void)
 	int ret, i;
 	int32_t exit_code;
 	uint32_t num, count;
+	int num_mpu;
+
+	num_mpu = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_LOOP; i++) {
-		notify[0] = 0;
+		mars_test_counter_set(&notify, 0);
+		mars_test_counter_set(&counter, 0);
+
+		ret = pthread_barrier_init(&barrier, NULL, depth_size[i]);
+		MARS_TEST_ASSERT(ret == 0);
 
 		ret = mars_task_queue_create(
 			mars_ctx,
@@ -97,22 +109,27 @@ int main(void)
 				MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			task_args.type.u64[0] = mpu_to_host[i];
-			task_args.type.u64[1] = mars_ptr_to_ea(&notify);
-			task_args.type.u64[2] = (uint64_t)i;
-			ret = mars_task_schedule(&task_id[num], &task_args, 0);
+			task_args[num].type.u32[0] = i;
+			task_args[num].type.u64[1] = mpu_to_host[i];
+			task_args[num].type.u64[2] = mars_ptr_to_ea(&counter);
+			task_args[num].type.u64[3] = mars_ptr_to_ea(&notify);
+			ret = mars_task_schedule(&task_id[num], &task_args[num], 0);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 			/* create peek thread */
 			/* all threads will peek the same queue */
-			thread_args[num].type.u32[0] = (uint32_t)i;
+			thread_args[num].type.u32[0] = i;
+			thread_args[num].type.u32[1] = num;
 			pthread_create(&thread[num], NULL,
 					thread_proc, &thread_args[num]);
 		}
 
 		/* start tasks at the same time */
-		sleep(1);
-		mars_test_counter_set(&notify[0], 1);
+		if (num_mpu < depth_size[i])
+			mars_test_counter_wait(&counter, num_mpu);
+		else
+			mars_test_counter_wait(&counter, depth_size[i]);
+		mars_test_counter_set(&notify, 1);
 
 		for (num = 0; num < depth_size[i]; num++) {
 			ret = mars_task_wait(&task_id[num], &exit_code);
@@ -130,6 +147,9 @@ int main(void)
 
 		ret = mars_task_queue_destroy(mpu_to_host[i]);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = pthread_barrier_destroy(&barrier);
+		MARS_TEST_ASSERT(ret == 0);
 	}
 
 	ret = mars_context_destroy(mars_ctx);

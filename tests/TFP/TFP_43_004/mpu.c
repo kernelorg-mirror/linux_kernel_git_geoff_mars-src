@@ -31,11 +31,13 @@ int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
 	uint64_t queue_ea = task_args->type.u64[0];
+	uint64_t role = task_args->type.u64[1];
 
-	ret = mars_task_queue_try_push(queue_ea, queue_item);
+	if (role)
+		ret = mars_task_queue_try_push(queue_ea, queue_item);
+	else
+		ret = mars_task_queue_push(queue_ea, queue_item);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	mars_task_exit(0);
 
 	return 0;
 }

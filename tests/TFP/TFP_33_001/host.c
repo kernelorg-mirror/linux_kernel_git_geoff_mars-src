@@ -53,7 +53,6 @@ int main(void)
 	ret = mars_task_event_flag_set(host_to_mpu, (uint32_t)~0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	sleep(1);
 	/* clear bit and check */
 	chk_bit = 0x01;
 	for (i = 0; i < EVENT_FLAG_SIZE; i++) {

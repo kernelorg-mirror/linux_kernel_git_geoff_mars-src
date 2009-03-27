@@ -27,27 +27,23 @@
 #include <mars_test.h>
 #include "host_and_mpu.h"
 
-extern spe_program_handle_t mpu_prog;
+extern spe_program_handle_t mpu1_prog, mpu2_prog;
 
 static struct mars_context *mars;
-static struct mars_task_id task_id;
+static struct mars_task_id task1_id, task2_id;
 static struct mars_task_args task_args;
 static uint64_t queue;
-static uint64_t queue_item[2], mpu_answer __attribute__((aligned(16)));
+static uint64_t queue_item[2] __attribute__((aligned(16)));
+static uint32_t counter __attribute__((aligned(128)));
 
 int main(void)
 {
 	int i, exit_code, ret;
 
-	ret = mars_context_create(&mars, 0, 0);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	ret = mars_task_create(
-		mars,
-		&task_id,
-		"45002",
-		mpu_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+	/*
+	 * Make mars context with one usable mpu
+	 */
+	ret = mars_context_create(&mars, 1, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_queue_create(
@@ -58,17 +54,56 @@ int main(void)
 		MARS_TASK_QUEUE_MPU_TO_HOST);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	mpu_answer = 0;
-
-	task_args.type.u64[0] = queue;
-	task_args.type.u64[1] = mars_ptr_to_ea(&mpu_answer);
-	ret = mars_task_schedule(&task_id, &task_args, 0);
+	/*
+	 * Create pushing task
+	 */
+	ret = mars_task_create(
+		mars,
+		&task1_id,
+		"45002",
+		mpu1_prog.elf_image,
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	usleep(100000);
+	task_args.type.u64[0] = queue;
+	task_args.type.u64[1] = mars_ptr_to_ea(&counter);
+	ret = mars_task_schedule(&task1_id, &task_args, 0);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	mpu_answer = 1;
+	/*
+	 * Wait for QUEUE_DEPTH items of data pushed
+	 */
+	mars_test_counter_wait(&counter, 1);
 
+	/*
+	 * Tell the task to push the last item
+	 */
+	mars_test_counter_add(&counter, 1);
+
+	/*
+	 * Schedule another task and see if it will be done
+	 */
+	ret = mars_task_create(
+		mars,
+		&task2_id,
+		"45002",
+		mpu2_prog.elf_image,
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	ret = mars_task_schedule(&task2_id, &task_args, 0);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	ret = mars_task_wait(&task2_id, &exit_code);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
+
+	ret = mars_task_destroy(&task2_id);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	/*
+	 * Start pop
+	 */
 	for (i = 0; i < QUEUE_DEPTH+1; i++) {
 		ret = mars_task_queue_pop(queue, queue_item);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -76,14 +111,17 @@ int main(void)
 		MARS_TEST_ASSERT(queue_item[0] == i && queue_item[1] == i);
 	}
 
-	ret = mars_task_wait(&task_id, &exit_code);
+	/*
+	 * Wait for the pusher's exit
+	 */
+	ret = mars_task_wait(&task1_id, &exit_code);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
 
-	ret = mars_task_queue_destroy(queue);
+	ret = mars_task_destroy(&task1_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_destroy(&task_id);
+	ret = mars_task_queue_destroy(queue);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_context_destroy(mars);

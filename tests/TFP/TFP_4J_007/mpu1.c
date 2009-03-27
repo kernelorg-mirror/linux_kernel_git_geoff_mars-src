@@ -23,7 +23,6 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 struct queue_entry {
 	uint64_t val1;
@@ -33,21 +32,32 @@ static struct queue_entry data;
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
-	int ret;
+	int ret, cont, begin;
 	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
+	uint64_t counter = task_args->type.u64[2];
 	uint32_t id = (uint32_t)task_args->type.u64[1];
 
-	while (1) {
-		ret = mars_task_queue_try_peek_begin(mpu_to_mpu_ea, &data, 1);
-		if (ret == MARS_SUCCESS)
-			break;
-		else if (ret == MARS_ERROR_BUSY)
-			continue;
-		else
-			MARS_TEST_ASSERT_ERROR(ret, 0);
+	mars_test_counter_add(counter, 1);
+
+	cont = 32767;
+	while (cont) {
+		begin = 0;
+		while (!begin) {
+			ret = mars_task_queue_try_peek_begin(mpu_to_mpu_ea, &data, 1);
+			switch (ret) {
+			case MARS_SUCCESS:
+				begin = 1;
+				break;
+			case MARS_ERROR_BUSY:
+				break;
+			default:
+				MARS_TEST_ASSERT_ERROR(ret, 0);
+			}
+		}
+		ret = mars_task_queue_peek_end(mpu_to_mpu_ea, 1);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		cont --;
 	}
-	ret = mars_task_queue_peek_end(mpu_to_mpu_ea, 1);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	/* check the peeked data */
 	MARS_TEST_ASSERT_EQUAL(data.val1, id);

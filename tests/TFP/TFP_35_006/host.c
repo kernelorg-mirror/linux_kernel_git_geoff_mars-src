@@ -41,10 +41,11 @@ static struct mars_task_id task1_id[NUM_PATTERNS][EVENT_FLAG_SIZE];
 static struct mars_task_id task2_id[NUM_PATTERNS][EVENT_FLAG_SIZE];
 static struct mars_task_args task1_args, task2_args;
 static uint64_t mpu_to_mpu[NUM_PATTERNS][EVENT_FLAG_SIZE];
+static uint32_t counter __attribute__((aligned(128)));
 
 int main(void)
 {
-	int ret, i, bits;
+	int ret, i, bits, tasks;
 	uint32_t chk_bit, pat;
 	int32_t exit_code;
 
@@ -54,6 +55,8 @@ int main(void)
 	for (i = 0; i < NUM_PATTERNS; i++) {
 		/* create all wait task */
 		pat = pattern[i];
+		tasks = 0;
+		mars_test_counter_set(&counter, 0);
 		for (bits = 0; pat; bits++, pat >>= 1) {
 			if (!(pat & 0x01))
 				continue;
@@ -71,12 +74,14 @@ int main(void)
 
 			task1_args.type.u64[0] = mpu_to_mpu[i][bits];
 			task1_args.type.u64[1] = (uint64_t)pattern[i];
+			task1_args.type.u64[2] = mars_ptr_to_ea(&counter);
 			ret = mars_task_schedule(&task1_id[i][bits],
 					&task1_args, 0);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+			tasks++;
 		}
 
-		sleep(1);
+		mars_test_counter_wait(&counter, tasks);
 		chk_bit = 0x01;
 		/* set flags */
 		pat = pattern[i];

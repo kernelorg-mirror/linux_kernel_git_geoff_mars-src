@@ -37,11 +37,7 @@ static uint32_t shared_resource __attribute__((aligned(16)));
 int main(void)
 {
 	int ret;
-	int32_t exit_code;
-	uint32_t tb_freq;
-
-	ret = mars_test_get_timebase_freq(&tb_freq);
-	MARS_TEST_ASSERT_EQUAL(ret, 0);
+	int32_t exit_code = 0;
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -51,17 +47,22 @@ int main(void)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	task_args.type.u64[0] = mars_ptr_to_ea(&shared_resource);
-	task_args.type.u64[1] = tb_freq;
+
 	ret = mars_task_schedule(&task_id, &task_args, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	/* wiat MPU task to run */
+	/* wait MPU task to run */
 	mars_test_counter_wait(&shared_resource, 1);
-
+	/*
+	 * Soon after the task sets the counter as 1,
+	 * it will exit with return code MAGIC_INT32.
+	 * If the mars_task_wait() does not wait for the
+	 * task finish, it is unlikely to happen that
+	 * the return value will match with the magic number.
+	 */
 	ret = mars_task_wait(&task_id, &exit_code);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-	MARS_TEST_ASSERT_ERROR(exit_code, 0);
-	MARS_TEST_ASSERT_EQUAL(shared_resource, MAGIC_UINT32);
+	MARS_TEST_ASSERT_ERROR(exit_code, MAGIC_INT32);
 
 	ret = mars_task_destroy(&task_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);

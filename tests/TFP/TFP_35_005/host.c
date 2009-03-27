@@ -42,6 +42,7 @@ static struct mars_task_args task_args;
 static struct mars_task_args thread_args[NUM_PATTERNS][EVENT_FLAG_SIZE];
 static uint64_t mpu_to_host[NUM_PATTERNS][EVENT_FLAG_SIZE];
 static pthread_t thread[NUM_PATTERNS][EVENT_FLAG_SIZE];
+static uint32_t counter __attribute__((aligned(128)));
 
 static void *thread_proc(void *ptr)
 {
@@ -51,6 +52,7 @@ static void *thread_proc(void *ptr)
 	uint32_t bits = (uint32_t)task_args->type.u32[1];
 	uint32_t chk_bit = task_args->type.u32[2];
 
+	mars_test_counter_add(&counter, 1);
 	ret = mars_task_event_flag_wait(
 		mpu_to_host[i][bits],
 		chk_bit,
@@ -62,7 +64,7 @@ static void *thread_proc(void *ptr)
 
 int main(void)
 {
-	int ret, i, bits;
+	int ret, i, bits, threads;
 	uint32_t chk_bit, pat;
 	int32_t exit_code;
 
@@ -71,7 +73,9 @@ int main(void)
 
 	for (i = 0; i < NUM_PATTERNS; i++) {
 		/* create wait threads */
+		mars_test_counter_set(&counter, 0);
 		pat = pattern[i];
+		threads = 0;
 		for (bits = 0; pat ; bits++, pat >>= 1) {
 			if (!(pat & 0x01))
 				continue;
@@ -87,8 +91,10 @@ int main(void)
 			thread_args[i][bits].type.u32[2] = pattern[i];
 			pthread_create(&thread[i][bits], NULL,
 				thread_proc, &thread_args[i][bits]);
+			threads++;
 		}
-		sleep(1);
+
+		mars_test_counter_wait(&counter, threads);
 
 		/* run mpu task */
 		chk_bit = 0x01;

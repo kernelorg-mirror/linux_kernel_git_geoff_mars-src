@@ -35,13 +35,16 @@ static struct queue_entry data;
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
-	uint64_t mpu_to_host_ea = task_args->type.u64[0];
-	uint64_t notify_ea = task_args->type.u64[1];
-	uint32_t val = task_args->type.u64[2];
+	uint32_t val = task_args->type.u32[0];
+	uint64_t mpu_to_host_ea = task_args->type.u64[1];
+	uint64_t notify_ea = task_args->type.u64[2];
+	uint64_t tasks_ea = task_args->type.u64[3];
+
 
 	data.val1 = val;
 	data.val2 = val + TEST_DIFF;
 
+	mars_test_counter_add(tasks_ea, 1);
 	mars_test_counter_wait(notify_ea, 1);
 
 	ret = mars_task_queue_push(mpu_to_host_ea, &data);

@@ -23,25 +23,14 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
+	uint32_t pattern = task_args->type.u32[0];
+	uint64_t flag = task_args->type.u64[1];
 	int ret;
-	uint64_t mpu_to_host_ea = task_args->type.u64[0];
-	uint32_t chk_bit = (uint32_t)task_args->type.u64[1];
-	uint64_t notify_ea = task_args->type.u64[2];
 
-	if (!chk_bit) {
-		/* set all bits */
-		ret = mars_task_event_flag_set(mpu_to_host_ea, (uint32_t)~0);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		return 0;
-	}
-
-	mars_test_counter_wait(notify_ea, 1);
-
-	ret = mars_task_event_flag_clear(mpu_to_host_ea, chk_bit);
+	ret = mars_task_event_flag_set(flag, pattern);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	return 0;

@@ -33,7 +33,7 @@ extern spe_program_handle_t mpu_prog;
 static struct mars_context *mars_ctx;
 static struct mars_task_id task_id;
 static struct mars_task_args task_args;
-static uint32_t notify[32] __attribute__((aligned(128)));
+static uint32_t notify __attribute__((aligned(128)));
 
 int main(void)
 {
@@ -43,23 +43,22 @@ int main(void)
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	notify[0] = 0;
 	ret = mars_task_create(mars_ctx, &task_id, NULL,
 		mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
 
 	task_args.type.u64[0] = mars_ptr_to_ea(&notify);
 	ret = mars_task_schedule(&task_id, &task_args, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	sleep(WAIT_SEC);
-
 	/* send signal before wait */
+	mars_test_counter_wait(&notify, 1);
+
 	ret = mars_task_signal_send(&task_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	/* release wait in mpu task */
-	mars_test_counter_set(&notify[0], 1);
+	mars_test_counter_add(&notify, 1);
 
 	ret = mars_task_wait(&task_id, &exit_code);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);

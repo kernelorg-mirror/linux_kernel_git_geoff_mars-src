@@ -20,7 +20,9 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 # THE SOFTWARE.
 #
-
+#
+# Sony CONFIDENTIAL
+#
 top_srcdir = ../..
 test_objs = host.o mpu.task_eo
 

@@ -23,7 +23,6 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 #define TEST_DIFF 1
 struct queue_entry {
@@ -37,8 +36,10 @@ int mars_task_main(const struct mars_task_args *task_args)
 	int ret;
 	uint64_t host_to_mpu_ea = task_args->type.u64[0];
 	uint64_t notify_ea = task_args->type.u64[1];
+	uint64_t counter_ea = task_args->type.u64[2];
 	uint64_t val;
 
+	mars_test_counter_add(counter_ea, 1);
 	mars_test_counter_wait(notify_ea, 1);
 
 	ret = mars_task_queue_try_pop(host_to_mpu_ea, &data);

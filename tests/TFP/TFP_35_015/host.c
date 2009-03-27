@@ -65,27 +65,6 @@ int main(void)
 			MARS_TASK_EVENT_FLAG_CLEAR_MANUAL);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_create(mars_ctx, &task1_id, NULL,
-			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-		ret = mars_task_create(mars_ctx, &task2_id, NULL,
-			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-		task1_args.type.u64[0] = mpu_to_mpu_and[i];
-		task1_args.type.u64[1] = (uint64_t)pattern[i][0];
-		ret = mars_task_schedule(&task1_id, &task1_args, 0);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-		task2_args.type.u64[0] = mpu_to_mpu_or[i];
-		task2_args.type.u64[1] = (uint64_t)pattern[i][0];
-		task2_args.type.u64[2] = (uint64_t)pattern[i][1];
-		ret = mars_task_schedule(&task2_id, &task2_args, 0);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-		sleep(1);
-
 		/* set bits for AND wait condition */
 		ret = mars_task_create(mars_ctx, &task3_id, NULL,
 			mpu3_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
@@ -100,14 +79,7 @@ int main(void)
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
 
-		ret = mars_task_destroy(&task3_id);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
 		/* set bit for OR wait condition */
-		ret = mars_task_create(mars_ctx, &task3_id, NULL,
-			mpu3_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
 		task3_args.type.u64[0] = mpu_to_mpu_or[i];
 		task3_args.type.u64[1] = (uint64_t)pattern[i][1]; /* OR */
 		ret = mars_task_schedule(&task3_id, &task3_args, 0);
@@ -120,7 +92,26 @@ int main(void)
 		ret = mars_task_destroy(&task3_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+		ret = mars_task_create(mars_ctx, &task1_id, NULL,
+			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = mars_task_create(mars_ctx, &task2_id, NULL,
+			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
 		/* wait flag_wait task */
+		task1_args.type.u64[0] = mpu_to_mpu_and[i];
+		task1_args.type.u64[1] = (uint64_t)pattern[i][0];
+		ret = mars_task_schedule(&task1_id, &task1_args, 0);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		task2_args.type.u64[0] = mpu_to_mpu_or[i];
+		task2_args.type.u64[1] = (uint64_t)pattern[i][0];
+		task2_args.type.u64[2] = (uint64_t)pattern[i][1];
+		ret = mars_task_schedule(&task2_id, &task2_args, 0);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
 		ret = mars_task_wait(&task1_id, &exit_code);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);

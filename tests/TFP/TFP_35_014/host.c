@@ -21,14 +21,13 @@
  * THE SOFTWARE.
  */
 
-#include <pthread.h>
+#include <unistd.h>
 #include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
 
-#define EVENT_FLAG_SIZE 32
-
-extern spe_program_handle_t mpu_prog;
+extern spe_program_handle_t mpu1_prog;
+extern spe_program_handle_t mpu2_prog;
 #define NUM_PATTERNS 3
 static uint32_t pattern[NUM_PATTERNS][2] = {
 /*        pattern       or chk_bit   */
@@ -39,77 +38,8 @@ static uint32_t pattern[NUM_PATTERNS][2] = {
 static struct mars_context *mars_ctx;
 static struct mars_task_id task1_id, task2_id;
 static struct mars_task_args task1_args, task2_args;
-static struct mars_task_args thread1_args, thread2_args;
-static uint64_t mpu_to_host_and[NUM_PATTERNS];
-static uint64_t mpu_to_host_or[NUM_PATTERNS];
-static pthread_t thread1, thread2;
-
-static void *thread1_proc(void *ptr)
-{
-	int ret;
-	struct mars_task_args *task_args = (struct mars_task_args *)ptr;
-	uint32_t id = (uint32_t)task_args->type.u32[0];
-	uint32_t flags = task_args->type.u32[1];
-	uint32_t chk_bit;
-
-	/* wait condition AND */
-	ret = mars_task_event_flag_wait(
-		mpu_to_host_and[id],
-		flags,
-		MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	/* check if all bits are cleard */
-	chk_bit = 0x01;
-	while (flags) {
-		if (flags & 0x01) {
-			ret = mars_task_event_flag_try_wait(
-				mpu_to_host_and[id],
-				chk_bit,
-				MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
-			/* if bit == 1, try_wait returns SUCCESS */
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		}
-		flags >>= 1;
-		chk_bit <<= 1;
-	}
-
-	return NULL;
-}
-
-static void *thread2_proc(void *ptr)
-{
-	int ret;
-	struct mars_task_args *task_args = (struct mars_task_args *)ptr;
-	uint32_t id = (uint32_t)task_args->type.u32[0];
-	uint32_t flags = task_args->type.u32[1];
-	uint32_t set_flags = task_args->type.u32[2];
-	uint32_t chk_bit;
-
-	/* wait condition OR */
-	ret = mars_task_event_flag_wait(
-		mpu_to_host_or[id],
-		flags,
-		MARS_TASK_EVENT_FLAG_MASK_OR, NULL);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	/* check if all bits are cleard */
-	chk_bit = 0x01;
-	while (set_flags) {
-		if (set_flags & 0x01) {
-			ret = mars_task_event_flag_try_wait(
-				mpu_to_host_or[id],
-				chk_bit,
-				MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
-			/* if bit == 1, try_wait returns SUCCESS */
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		}
-		set_flags >>= 1;
-		chk_bit <<= 1;
-	}
-
-	return NULL;
-}
+static uint64_t host_to_mpu_and[NUM_PATTERNS];
+static uint64_t host_to_mpu_or[NUM_PATTERNS];
 
 int main(void)
 {
@@ -122,53 +52,46 @@ int main(void)
 	for (i = 0; i < NUM_PATTERNS; i++) {
 		ret = mars_task_event_flag_create(
 			mars_ctx,
-			&mpu_to_host_and[i],
-			MARS_TASK_EVENT_FLAG_MPU_TO_HOST,
+			&host_to_mpu_and[i],
+			MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
 			MARS_TASK_EVENT_FLAG_CLEAR_MANUAL);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		ret = mars_task_event_flag_create(
 			mars_ctx,
-			&mpu_to_host_or[i],
-			MARS_TASK_EVENT_FLAG_MPU_TO_HOST,
+			&host_to_mpu_or[i],
+			MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
 			MARS_TASK_EVENT_FLAG_CLEAR_MANUAL);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+		/* set bits for AND wait condition */
+		ret = mars_task_event_flag_set(host_to_mpu_and[i],
+			pattern[i][0]);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		/* set bit for OR wait condition */
+		ret = mars_task_event_flag_set(host_to_mpu_or[i],
+			pattern[i][1]);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
 		ret = mars_task_create(mars_ctx, &task1_id, NULL,
-			mpu_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		ret = mars_task_create(mars_ctx, &task2_id, NULL,
-			mpu_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		thread1_args.type.u32[0] = (uint32_t)i;
-		thread1_args.type.u32[1] = pattern[i][0];
-		pthread_create(&thread1, NULL,
-				thread1_proc, &thread1_args);
-
-		thread2_args.type.u32[0] = (uint32_t)i;
-		thread2_args.type.u32[1] = pattern[i][0]; /* wait */
-		thread2_args.type.u32[2] = pattern[i][1]; /* set */
-		pthread_create(&thread2, NULL,
-				thread2_proc, &thread2_args);
-
-		/* set flags AND condition */
-		task1_args.type.u64[0] = mpu_to_host_and[i];
+		task1_args.type.u64[0] = host_to_mpu_and[i];
 		task1_args.type.u64[1] = (uint64_t)pattern[i][0];
 		ret = mars_task_schedule(&task1_id, &task1_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		/* set flags OR conditon */
-		task2_args.type.u64[0] = mpu_to_host_or[i];
-		task2_args.type.u64[1] = (uint64_t)pattern[i][1];
+		task2_args.type.u64[0] = host_to_mpu_or[i];
+		task2_args.type.u64[1] = (uint64_t)pattern[i][0];
+		task2_args.type.u64[2] = (uint64_t)pattern[i][1];
 		ret = mars_task_schedule(&task2_id, &task2_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		pthread_join(thread1, NULL);
-		pthread_join(thread2, NULL);
 
 		ret = mars_task_wait(&task1_id, &exit_code);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -184,10 +107,10 @@ int main(void)
 		ret = mars_task_destroy(&task2_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_event_flag_destroy(mpu_to_host_and[i]);
+		ret = mars_task_event_flag_destroy(host_to_mpu_and[i]);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_event_flag_destroy(mpu_to_host_or[i]);
+		ret = mars_task_event_flag_destroy(host_to_mpu_or[i]);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 

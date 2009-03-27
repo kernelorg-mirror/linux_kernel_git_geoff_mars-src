@@ -63,7 +63,9 @@ int main(void)
 	ret = mars_task_schedule(&task_id, &task_args, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	usleep(100000);
+	ret = mars_task_wait(&task_id, &exit_code);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
 
 	ret = mars_task_queue_count(queue, &count);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -77,10 +79,6 @@ int main(void)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	MARS_TEST_ASSERT(count == QUEUE_DEPTH-1);
-
-	ret = mars_task_wait(&task_id, &exit_code);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
 
 	ret = mars_task_queue_destroy(queue);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);

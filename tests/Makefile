@@ -22,13 +22,13 @@
 #
 
 top_srcdir = .
-test_classes = TFP
+test_classes = TFP TPF
 extra_classes = TTF
 
 ifneq ($(MARS_SRC),)
-test_classes := TFI $(test_classes)
+test_classes := TFI TPI $(test_classes)
 else
-extra_classes += TFI
+extra_classes += TFI TPI
 endif
 
 include $(top_srcdir)/scripts/config.mk

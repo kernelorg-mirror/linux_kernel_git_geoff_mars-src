@@ -28,9 +28,7 @@
 
 #define TASK_MAX MARS_TASK_EVENT_FLAG_WAIT_MAX
 
-#define EVENT_FLAG_SIZE 32
 extern spe_program_handle_t mpu_prog;
-#define NUM_PATTERNS 5
 static uint32_t pattern[] = {
 	0x00000001UL,
 	0x0000CAFEUL,
@@ -38,15 +36,20 @@ static uint32_t pattern[] = {
 	0x5A5A5A5AUL,
 	0xFFFFFFFFUL
 };
+
+#define NUM_PATTERNS (sizeof(pattern)/sizeof(pattern[0]))
+#define EVENT_FLAG_SIZE (sizeof(uint32_t) * 8)
+
 static struct mars_context *mars_ctx;
 static struct mars_task_id task_id[TASK_MAX];
 static struct mars_task_args task_args;
-static uint64_t host_to_mpu[NUM_PATTERNS];
-static uint32_t shared_resource[TASK_MAX * 4] __attribute((aligned(16)));
+static uint64_t eventflag;
+static uint32_t counter __attribute((aligned(128)));
+static uint32_t unblocked __attribute((aligned(128)));
 
 int main(void)
 {
-	int ret, i, count;
+	int ret, i, task;
 	int32_t exit_code;
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
@@ -55,49 +58,52 @@ int main(void)
 	for (i = 0; i < NUM_PATTERNS; i++) {
 		ret = mars_task_event_flag_create(
 			mars_ctx,
-			&host_to_mpu[i],
+			&eventflag,
 			MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
 			MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* create mpu tasks */
-		for (count = 0; count < TASK_MAX; count++) {
-			shared_resource[count * 4] = 0;
-			ret = mars_task_create(mars_ctx, &task_id[count], NULL,
+		for (task = 0; task < TASK_MAX; task++) {
+			ret = mars_task_create(mars_ctx, &task_id[task], NULL,
 				mpu_prog.elf_image,
 				MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
-				MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			task_args.type.u64[0] = host_to_mpu[i];
-			task_args.type.u64[1] = (uint64_t)pattern[i];
-			task_args.type.u64[2] =
-				mars_ptr_to_ea(&shared_resource[count * 4]);
-
-			ret = mars_task_schedule(&task_id[count],
-				&task_args, 0);
+			task_args.type.u32[0] = pattern[i];
+			task_args.type.u64[1] = eventflag;
+			task_args.type.u64[2] = mars_ptr_to_ea(&counter);
+			task_args.type.u64[3] = mars_ptr_to_ea(&unblocked);
+			ret = mars_task_schedule(&task_id[task], &task_args, 0);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		}
+		/*
+		 * All tasks has been scheduled?
+		 */
+		mars_test_counter_wait(&counter, TASK_MAX);
 
-		sleep(1);
 		/* check if all tasks are waiting */
-		for (count = 0; count < TASK_MAX; count++)
-			MARS_TEST_ASSERT_EQUAL(shared_resource[count * 4], 0);
+		MARS_TEST_ASSERT_EQUAL(mars_test_counter_get(&unblocked), 0);
 
 		/* set event flag */
-		ret = mars_task_event_flag_set(host_to_mpu[i], pattern[i]);
+		ret = mars_task_event_flag_set(eventflag, pattern[i]);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* check if all waiting condition is satisfied */
-		for (count = 0; count < TASK_MAX; count++) {
-			ret = mars_task_wait(&task_id[count], &exit_code);
+		for (task = 0; task < TASK_MAX; task++) {
+			ret = mars_task_wait(&task_id[task], &exit_code);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-			MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
 
-			ret = mars_task_destroy(&task_id[count]);
+			ret = mars_task_destroy(&task_id[task]);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		}
-		ret = mars_task_event_flag_destroy(host_to_mpu[i]);
+		MARS_TEST_ASSERT_EQUAL(mars_test_counter_get(&unblocked), TASK_MAX);
+
+		ret = mars_task_event_flag_destroy(eventflag);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		mars_test_counter_set(&counter, 0);
+		mars_test_counter_set(&unblocked, 0);
 	}
 
 	ret = mars_context_destroy(mars_ctx);

@@ -28,26 +28,28 @@
 
 #define QUEUE_DEPTH 16
 
-extern spe_program_handle_t mpu_prog;
+extern spe_program_handle_t mpu1_prog;
+extern spe_program_handle_t mpu2_prog;
 
 static struct mars_context *mars;
-static struct mars_task_id task_id;
+static struct mars_task_id task1_id, task2_id;
 static struct mars_task_args task_args;
 static uint64_t queue;
-static uint64_t queue_item[2], mpu_answer __attribute__((aligned(16)));
+static uint64_t queue_item[2]  __attribute__((aligned(16)));
+static uint32_t notify __attribute__((aligned(16)));
 
 int main(void)
 {
 	int exit_code, ret;
 
-	ret = mars_context_create(&mars, 0, 0);
+	ret = mars_context_create(&mars, 1, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_create(
 		mars,
-		&task_id,
+		&task1_id,
 		"4B001",
-		mpu_prog.elf_image,
+		mpu1_prog.elf_image,
 		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
@@ -59,28 +61,44 @@ int main(void)
 		MARS_TASK_QUEUE_HOST_TO_MPU);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	mpu_answer = 0;
-
 	task_args.type.u64[0] = queue;
-	task_args.type.u64[1] = mars_ptr_to_ea(&mpu_answer);
-	ret = mars_task_schedule(&task_id, &task_args, 0);
+	task_args.type.u64[1] = mars_ptr_to_ea(&notify);
+	ret = mars_task_schedule(&task1_id, &task_args, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	usleep(200000);
+	mars_test_counter_wait(&notify, 1);
 
-	mpu_answer = 1;
+	/* see if the previous task is in sleep state */
+	ret = mars_task_create(
+		mars,
+		&task2_id,
+		"4B001",
+		mpu2_prog.elf_image,
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+	ret = mars_task_schedule(&task2_id, &task_args, 0);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	ret = mars_task_wait(&task2_id, &exit_code);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
+	ret = mars_task_destroy(&task2_id);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	MARS_TEST_ASSERT(mars_test_counter_get(&notify) == 1);
+
+	/* push a data */
 	ret = mars_task_queue_push(queue, queue_item);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_wait(&task_id, &exit_code);
+	ret = mars_task_wait(&task1_id, &exit_code);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
 
 	ret = mars_task_queue_destroy(queue);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_destroy(&task_id);
+	ret = mars_task_destroy(&task1_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_context_destroy(mars);

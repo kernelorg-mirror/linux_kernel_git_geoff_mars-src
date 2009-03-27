@@ -33,9 +33,9 @@ static struct queue_entry data;
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret, i;
-	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
-	uint64_t id = task_args->type.u64[1];
-	uint64_t num = task_args->type.u64[2];
+	uint64_t id = task_args->type.u32[0];
+	uint64_t num = task_args->type.u32[1];
+	uint64_t mpu_to_mpu_ea = task_args->type.u64[1];
 	uint64_t sum, sum_q;
 	uint32_t count;
 

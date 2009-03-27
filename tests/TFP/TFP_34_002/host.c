@@ -135,18 +135,6 @@ int main(void)
 	}
 
 	/* wait for flag set */
-	sleep(1);
-
-	chk_bit = 1;
-	for (i = 0; i < EVENT_FLAG_SIZE; i++) {
-		check_flag(mpu_to_host[i][0],
-				mpu_to_host[i][1], chk_bit);
-		check_flag(mpu_to_host[i][2],
-				mpu_to_host[i][3], chk_bit);
-
-		chk_bit <<= 1;
-	}
-
 	for (i = 0; i < EVENT_FLAG_SIZE; i++) {
 		ret = mars_task_wait(&task_id[i][0], &exit_code);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -161,6 +149,16 @@ int main(void)
 
 		ret = mars_task_destroy(&task_id[i][1]);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	}
+
+	chk_bit = 1;
+	for (i = 0; i < EVENT_FLAG_SIZE; i++) {
+		check_flag(mpu_to_host[i][0],
+				mpu_to_host[i][1], chk_bit);
+		check_flag(mpu_to_host[i][2],
+				mpu_to_host[i][3], chk_bit);
+
+		chk_bit <<= 1;
 	}
 
 	for (i = 0; i < EVENT_FLAG_SIZE; i++) {

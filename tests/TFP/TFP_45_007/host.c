@@ -49,8 +49,10 @@ static struct mars_task_args task_args[Q_DEPTH], thread_args[Q_DEPTH];
 static struct mars_task_id task_id[Q_DEPTH];
 
 static uint64_t host_to_mpu[NUM_LOOP];
-static uint32_t shared_resource __attribute((aligned(16)));
+static uint32_t counter __attribute((aligned(16)));
+static uint32_t notify __attribute((aligned(16)));
 static struct queue_entry data[Q_DEPTH];
+static pthread_barrier_t barrier;
 
 static pthread_t thread[Q_DEPTH];
 static void *thread_proc(void *ptr)
@@ -60,9 +62,11 @@ static void *thread_proc(void *ptr)
 	uint32_t id = (uint32_t)task_args->type.u32[0];
 	uint32_t count = (uint32_t)task_args->type.u32[1];
 
+	/* sync threads */
+	pthread_barrier_wait(&barrier);
+
 	/* wait for start */
-	while (!shared_resource)
-		usleep(100);
+	mars_test_counter_wait(&notify, 1);
 
 	data[count].val1 = id;
 	ret = mars_task_queue_push(host_to_mpu[id], &data[count]);
@@ -76,12 +80,16 @@ int main(void)
 	int ret, i;
 	int32_t exit_code;
 	uint32_t num, count;
+	int num_mpu;
+
+	num_mpu = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_LOOP; i++) {
-		shared_resource = 0;
+		mars_test_counter_set(&notify, 0);
+		mars_test_counter_set(&counter, 0);
 
 		ret = mars_task_queue_create(
 			mars_ctx,
@@ -90,6 +98,9 @@ int main(void)
 			depth_size[i],
 			MARS_TASK_QUEUE_HOST_TO_MPU);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = pthread_barrier_init(&barrier, NULL, depth_size[i]);
+		MARS_TEST_ASSERT(ret == 0);
 
 		for (num = 0; num < depth_size[i]; num++) {
 			/* create push thread */
@@ -104,16 +115,22 @@ int main(void)
 			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			task_args[num].type.u64[0] = host_to_mpu[i];
-			task_args[num].type.u64[1] = (uint64_t)i;
+			task_args[num].type.u32[0] = i;
+			task_args[num].type.u64[1] = host_to_mpu[i];
+			task_args[num].type.u64[2] = mars_ptr_to_ea(&counter);
+			task_args[num].type.u64[3] = mars_ptr_to_ea(&notify);
+
 			ret = mars_task_schedule(&task_id[num],
 					&task_args[num], 0);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		}
 
 		/* start ppe threads the same time */
-		sleep(1);
-		shared_resource = 1;
+		if (num_mpu < depth_size[i])
+			mars_test_counter_wait(&counter, num_mpu);
+		else
+			mars_test_counter_wait(&counter, depth_size[i]);
+		mars_test_counter_set(&notify, 1);
 
 		for (num = 0; num < depth_size[i]; num++) {
 			ret = mars_task_wait(&task_id[num], &exit_code);
@@ -131,6 +148,9 @@ int main(void)
 
 		ret = mars_task_queue_destroy(host_to_mpu[i]);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = pthread_barrier_destroy(&barrier);
+		MARS_TEST_ASSERT(ret == 0);
 	}
 
 	ret = mars_context_destroy(mars_ctx);

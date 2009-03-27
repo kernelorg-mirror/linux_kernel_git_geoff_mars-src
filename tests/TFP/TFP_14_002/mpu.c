@@ -23,14 +23,21 @@
 
 #include <mars/task.h>
 #include <mars_test.h>
+#include "common.h"
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
-	uint32_t tb_freq = task_args->type.u32[0];
+	uint64_t notify_ea = task_args->type.u32[0];
 
-	mars_test_sleep(tb_freq, 1);
+	/*
+	 * Say host we are running
+	 */
+	mars_test_counter_set(notify_ea, 1);
 
-	mars_task_exit(0);
+	/*
+	 * Return with a magic number
+	 */
+	mars_task_exit(MAGIC_INT32);
 
 	return 0;
 }

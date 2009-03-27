@@ -47,7 +47,7 @@ MPU_LDFLAGS = \
 	$(MPU_LIB_LDFLAGS) $(EXTRA_MPU_LDFLAGS)
 MPU_TASK_LDFLAGS = \
 	$(MPU_LDFLAGS) \
-	-Wl,-N -Wl,--section-start,.init=0x4000
+	-Wl,--section-start,.init=0x4000
 
 OPT_CFLAGS = -O3
 DEFS_CFLAGS = -DMARS_TEST_NAME=\"$(test)\"
@@ -62,27 +62,27 @@ endif
 ifneq ($(MARS_SRC),)
 	MARS_BUILD = $(MARS_SRC)
 
-	INCLUDE_CFLAGS = \
+	INCLUDE_CFLAGS += \
 		-I$(MARS_SRC)/base/include/host \
 		-I$(MARS_SRC)/base/include/common \
 		-I$(MARS_SRC)/task/include/host \
 		-I$(MARS_SRC)/task/include/common \
 		-I$(MARS_BUILD)/base/include/host
-	LIB_LDFLAGS = \
+	LIB_LDFLAGS += \
 		-L$(MARS_BUILD)/base/src/host/lib/.libs \
 		-L$(MARS_BUILD)/task/src/host/lib/.libs
 
-	MPU_INCLUDE_CFLAGS = \
+	MPU_INCLUDE_CFLAGS += \
 		-I$(MARS_SRC)/base/include/mpu \
 		-I$(MARS_SRC)/base/include/common \
 		-I$(MARS_SRC)/task/include/mpu \
 		-I$(MARS_SRC)/task/include/common \
 		-I$(MARS_BUILD)/base/include/mpu
-	MPU_LIB_LDFLAGS = \
+	MPU_LIB_LDFLAGS += \
 		-L$(MARS_BUILD)/base/src/mpu/lib/.libs \
 		-L$(MARS_BUILD)/task/src/mpu/lib/.libs
 
-	RUN_LD_LIBRARY_PATH = \
+	RUN_LD_LIBRARY_PATH += \
 		LD_LIBRARY_PATH=$(MARS_BUILD)/base/src/host/lib/.libs:$(MARS_BUILD)/task/src/host/lib/.libs
 else
 ifneq ($(MARS_PREFIX),)

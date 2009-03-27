@@ -23,37 +23,34 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 struct queue_entry {
 	uint64_t val;
 	uint64_t pad;
 };
 static struct queue_entry data;
-static uint32_t shared_resource __attribute((aligned(16)));
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret, i;
-	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
-	uint32_t num_push = (uint32_t)task_args->type.u64[1];
-	uint64_t shared_resource_ea = task_args->type.u64[2];
+	uint32_t num_push = task_args->type.u32[0];
+	uint64_t mpu_to_mpu_ea = task_args->type.u64[1];
+	uint64_t counter_ea = task_args->type.u64[2];
 
-	/* last one push should be blocked */
-	for (i = 0; i < num_push + 1; i++) {
+	for (i = 0; i < num_push; i++) {
 		ret = mars_task_queue_push_begin(mpu_to_mpu_ea, &data, 1);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
 		ret = mars_task_queue_push_end(mpu_to_mpu_ea, 1);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 
-	/* if the program reaches here, shared_resource'll be updated */
-	shared_resource = 1;
-	mfc_put(&shared_resource, shared_resource_ea,
-		sizeof(uint32_t), 0, 0, 0);
-	mfc_write_tag_mask(1 << 0);
-	mfc_read_tag_status_all();
+	mars_test_counter_add(counter_ea, 1);
+
+	/* last one push should be blocked */
+	ret = mars_task_queue_push_begin(mpu_to_mpu_ea, &data, 1);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	ret = mars_task_queue_push_end(mpu_to_mpu_ea, 1);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	return 0;
 }

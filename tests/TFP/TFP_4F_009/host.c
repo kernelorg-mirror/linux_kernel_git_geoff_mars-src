@@ -48,24 +48,29 @@ static struct mars_context *mars_ctx;
 static struct mars_task_args task1_args, task2_args;
 static struct mars_task_id task1_id[Q_DEPTH], task2_id;
 
-static uint64_t mpu_to_mpu[NUM_LOOP];
-static uint32_t notify[32] __attribute((aligned(128)));
+static uint64_t mpu_to_mpu;
+static uint32_t notify __attribute__((aligned(128)));
+static uint32_t counter __attribute__((aligned(128)));
 
 int main(void)
 {
 	int ret, i;
 	int32_t exit_code;
 	uint32_t num, count;
+	int num_mpu;
+
+	num_mpu = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_LOOP; i++) {
-		notify[0] = 0;
+		mars_test_counter_set(&notify, 0);
+		mars_test_counter_set(&counter, 0);
 
 		ret = mars_task_queue_create(
 			mars_ctx,
-			&mpu_to_mpu[i],
+			&mpu_to_mpu,
 			sizeof(struct queue_entry),
 			depth_size[i],
 			MARS_TASK_QUEUE_MPU_TO_MPU);
@@ -76,7 +81,7 @@ int main(void)
 			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		task2_args.type.u64[0] = mpu_to_mpu[i];
+		task2_args.type.u64[0] = mpu_to_mpu;
 		task2_args.type.u64[1] = (uint64_t)i;
 		ret = mars_task_schedule(&task2_id, &task2_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -85,6 +90,9 @@ int main(void)
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
 
+		task1_args.type.u64[0] = mpu_to_mpu;
+		task1_args.type.u64[1] = mars_ptr_to_ea(&notify);
+		task1_args.type.u64[3] = mars_ptr_to_ea(&counter);
 		for (num = 0; num < depth_size[i]; num++) {
 			/* create peek tasks */
 			/* all tasks will peek the same data */
@@ -92,9 +100,6 @@ int main(void)
 			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			task1_args.type.u64[0] = mpu_to_mpu[i];
-			task1_args.type.u64[1] =
-					mars_ptr_to_ea(&notify);
 			task1_args.type.u64[2] = (uint64_t)i;
 			ret = mars_task_schedule(&task1_id[num],
 				&task1_args, 0);
@@ -102,8 +107,11 @@ int main(void)
 		}
 
 		/* start peek tasks at the same time */
-		sleep(1);
-		mars_test_counter_set(&notify[0], 1);
+		if (num_mpu < depth_size[i])
+			mars_test_counter_wait(&counter, num_mpu);
+		else
+			mars_test_counter_wait(&counter, depth_size[i]);
+		mars_test_counter_set(&notify, 1);
 
 		for (num = 0; num < depth_size[i]; num++) {
 			ret = mars_task_wait(&task1_id[num], &exit_code);
@@ -117,11 +125,11 @@ int main(void)
 		ret = mars_task_destroy(&task2_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_queue_count(mpu_to_mpu[i], &count);
+		ret = mars_task_queue_count(mpu_to_mpu, &count);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		MARS_TEST_ASSERT_EQUAL(count, 1);
 
-		ret = mars_task_queue_destroy(mpu_to_mpu[i]);
+		ret = mars_task_queue_destroy(mpu_to_mpu);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 

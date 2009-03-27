@@ -21,68 +21,86 @@
  * THE SOFTWARE.
  */
 
-#include <unistd.h>
-#include <libspe2.h>
 #include <mars/task.h>
+#include <libspe2.h>
 #include <mars_test.h>
-#include "host_and_mpu.h"
 
+struct queue_entry {
+	uint64_t val;
+	uint64_t pad;
+};
+#define Q_DEPTH		(256 * 1024)
+
+#define NUM_LOOP 3
+static uint32_t depth_size[] =
+{
+	1,
+	Q_DEPTH / 2,
+	Q_DEPTH
+};
 extern spe_program_handle_t mpu_prog;
 
-static struct mars_context *mars;
-static struct mars_task_id task_id;
+static struct mars_context *mars_ctx;
 static struct mars_task_args task_args;
-static uint64_t queue;
-static uint64_t queue_item[2];
+static struct mars_task_id task_id;
+
+static uint64_t mpu_to_host[NUM_LOOP];
+static struct queue_entry data;
 
 int main(void)
 {
-	int i, exit_code, ret;
+	int ret, i;
+	int32_t exit_code;
+	uint32_t count;
+	uint64_t num, sum;
 
-	ret = mars_context_create(&mars, 0, 0);
+	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_create(
-		mars,
-		&task_id,
-		"49001",
-		mpu_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	ret = mars_task_queue_create(
-		mars,
-		&queue,
-		16,
-		QUEUE_DEPTH,
-		MARS_TASK_QUEUE_MPU_TO_HOST);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	task_args.type.u64[0] = queue;
-	ret = mars_task_schedule(&task_id, &task_args, 0);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	usleep(100000);
-
-	for (i = 0; i < QUEUE_DEPTH; i++) {
-		ret = mars_task_queue_pop(queue, queue_item);
+	for (i = 0; i < NUM_LOOP; i++) {
+		ret = mars_task_queue_create(
+			mars_ctx,
+			&mpu_to_host[i],
+			sizeof(struct queue_entry),
+			depth_size[i],
+			MARS_TASK_QUEUE_MPU_TO_HOST);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		MARS_TEST_ASSERT(queue_item[0] == i && queue_item[1] == i);
+		ret = mars_task_create(mars_ctx, &task_id, NULL,
+			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		task_args.type.u64[0] = mpu_to_host[i];
+		task_args.type.u64[1] = (uint64_t)depth_size[i];
+		ret = mars_task_schedule(&task_id, &task_args, 0);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = mars_task_wait(&task_id, &exit_code);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
+
+		sum = 0;
+		for (num = 0; num < depth_size[i]; num++) {
+			ret = mars_task_queue_pop(mpu_to_host[i], &data);
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+			sum += num;
+			MARS_TEST_ASSERT_EQUAL(data.val, sum);
+		}
+		/* no items in the queue */
+		ret = mars_task_queue_count(mpu_to_host[i], &count);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		MARS_TEST_ASSERT_EQUAL(count, 0);
+
+		ret = mars_task_destroy(&task_id);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = mars_task_queue_destroy(mpu_to_host[i]);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 
-	ret = mars_task_wait(&task_id, &exit_code);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
-
-	ret = mars_task_queue_destroy(queue);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	ret = mars_task_destroy(&task_id);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	ret = mars_context_destroy(mars);
+	ret = mars_context_destroy(mars_ctx);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	return 0;
 }
+

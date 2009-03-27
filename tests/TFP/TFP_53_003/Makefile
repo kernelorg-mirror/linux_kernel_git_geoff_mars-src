@@ -22,7 +22,7 @@
 #
 
 top_srcdir = ../..
-test_objs = host.o mpu1.task_eo mpu2.task_eo
+test_objs = host.o mpu1.task_eo mpu2.task_eo mpu3.task_eo mpu4.task_eo
 
 include $(top_srcdir)/scripts/config.mk
 include $(top_srcdir)/scripts/rules_item.mk

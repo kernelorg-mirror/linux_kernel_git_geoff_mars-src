@@ -23,13 +23,13 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
 	uint64_t notify_ea = task_args->type.u64[0];
 
+	mars_test_counter_add(notify_ea, 1);
 	mars_test_counter_wait(notify_ea, 1);
 
 	ret = mars_task_signal_try_wait();

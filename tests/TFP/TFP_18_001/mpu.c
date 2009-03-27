@@ -27,6 +27,7 @@
 #include "cmd.h"
 
 #define FAST_DMA_ALIGN	128
+#define MFC_TAG_NO	0
 
 static int32_t cmd __attribute__((aligned(FAST_DMA_ALIGN)));
 static int32_t res __attribute__((aligned(FAST_DMA_ALIGN)));
@@ -34,29 +35,65 @@ static int32_t res __attribute__((aligned(FAST_DMA_ALIGN)));
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
+	int32_t cmd_copy;
 	uint64_t cmd_ea = task_args->type.u64[0];
 	uint64_t res_ea = task_args->type.u64[1];
 
 	for (;;) {
-		mfc_get(&cmd, cmd_ea, sizeof(int32_t), 0, 0, 0);
-		mfc_write_tag_mask(1);
+		mfc_get(&cmd, cmd_ea, sizeof(int32_t), MFC_TAG_NO, 0, 0);
+		mfc_write_tag_mask(1 << MFC_TAG_NO);
 		mfc_read_tag_status_all();
 
-		if (cmd == CMD_NOP)
-			continue;
-		if (cmd == CMD_EXIT)
-			break;
-		if (cmd == CMD_YIELD) {
-			ret = mars_task_yield();
-			MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
-		} else {
-			MARS_TEST_ASSERT_EQUAL(cmd, CMD_HELLO);
-			res = 1;
-			mfc_put(&res, res_ea, sizeof(int32_t), 0, 0, 0);
-			mfc_write_tag_mask(1);
+		cmd_copy = cmd;
+		/*
+		 * clear command
+		 */
+		if (cmd != CMD_NOP) {
+			cmd = CMD_NOP;
+			mfc_put(&cmd, cmd_ea, sizeof(int32_t), MFC_TAG_NO, 0, 0);
+			mfc_write_tag_mask(1 << MFC_TAG_NO);
 			mfc_read_tag_status_all();
+			mfc_sync(MFC_TAG_NO);
+		}
+
+		switch (cmd_copy) {
+		case CMD_NOP:
+			break;
+		case CMD_EXIT:
+			goto done;
+			break;
+		case CMD_YIELD:
+			/*
+			 * OK, we will yield.
+			 */
+			ret = mars_task_yield();
+			/*
+			 * yield() should not return error except
+			 * no context save area reserved
+			 */
+			MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
+			break;
+		case CMD_HELLO:
+			/*
+			 * host asked me to say hello
+			 */
+			res = CMD_HELLO;
+			mfc_put(&res, res_ea, sizeof(int32_t), MFC_TAG_NO, 0, 0);
+			mfc_write_tag_mask(1 << MFC_TAG_NO);
+			mfc_read_tag_status_all();
+			mfc_sync(MFC_TAG_NO);
+			break;
+		default:
+			/*
+			 * the host should not issue commands except
+			 * listed above
+			 */
+			MARS_TEST_ASSERT_PRINTF(0, "unknown CMD %d\n",
+						cmd);
+			break;
 		}
 	}
 
+done:
 	return 0;
 }

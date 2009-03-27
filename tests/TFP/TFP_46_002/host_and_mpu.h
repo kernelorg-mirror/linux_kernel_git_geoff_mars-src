@@ -22,3 +22,10 @@
  */
 
 #define QUEUE_DEPTH 16
+#define QUEUE_ITEM_SIZE 16
+
+enum {
+	STATE_NONE,
+	STATE_START_PUSH,
+	STATE_PUSH_DONE,
+};

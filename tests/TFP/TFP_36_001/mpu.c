@@ -23,36 +23,17 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
-
-static uint32_t shared_resource __attribute((aligned(16)));
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
-	uint64_t host_to_mpu_ea = task_args->type.u64[0];
-	uint32_t chk_bit = (uint32_t)task_args->type.u64[1];
-	uint64_t shared_resource_ea = task_args->type.u64[2];
+	uint32_t pattern = task_args->type.u32[0];
+	uint32_t result = task_args->type.u32[1];
+	uint64_t eventflag = task_args->type.u64[1];
 
-	while (1) {
-		ret = mars_task_event_flag_try_wait(
-			host_to_mpu_ea,
-			chk_bit,
-			MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
-		if (ret == MARS_SUCCESS)
-			break;
-		else if (ret == MARS_ERROR_BUSY)
-			continue;
-		else
-			MARS_TEST_ASSERT_ERROR(ret, 0);
-	}
-
-	/* if program reaches here, shared_resource'll be updated */
-	shared_resource = 1;
-	mfc_put(&shared_resource, shared_resource_ea,
-		sizeof(uint32_t), 0, 0, 0);
-	mfc_write_tag_mask(1 << 0);
-	mfc_read_tag_status_all();
+	ret = mars_task_event_flag_try_wait(eventflag, pattern,
+					    MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
+	MARS_TEST_ASSERT_ERROR(ret, result);
 
 	return 0;
 }

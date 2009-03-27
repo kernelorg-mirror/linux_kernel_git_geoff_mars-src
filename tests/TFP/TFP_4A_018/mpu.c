@@ -30,17 +30,12 @@ int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
 	uint64_t queue_ea = task_args->type.u64[0];
-	uint32_t tb_freq = task_args->type.u64[1];
-
-	mars_test_usleep(tb_freq, 200000);
 
 	ret = mars_task_queue_try_push_begin(queue_ea, queue_item, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_queue_push_end(queue_ea, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	mars_task_exit(0);
 
 	return 0;
 }

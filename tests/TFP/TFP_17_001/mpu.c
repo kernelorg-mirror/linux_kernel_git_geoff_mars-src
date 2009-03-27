@@ -21,23 +21,29 @@
  * THE SOFTWARE.
  */
 
-#include <spu_mfcio.h>
+#include <mars_test.h>
 #include <mars/task.h>
 #include "common.h"
-
-static uint32_t shared_resource __attribute__((aligned(16)));
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	uint64_t shared_resource_ea = task_args->type.u64[0];
 
+	/*
+	 * Say the host we are running
+	 */
+	mars_test_counter_set(shared_resource_ea, 1);
+	/*
+	 * Just exit
+	 */
 	mars_task_exit(MAGIC_INT32);
 
-	shared_resource = 0;
-	mfc_put(&shared_resource,
-		shared_resource_ea, sizeof(uint32_t), 0, 0, 0);
-	mfc_write_tag_mask(1 << 0);
-	mfc_read_tag_status_all();
+	/*
+	 * Never reach here!
+	 */
+	mars_test_counter_set(shared_resource_ea, 2);
+loop:
+	goto loop;
 
 	return 0;
 }

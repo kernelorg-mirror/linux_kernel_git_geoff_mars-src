@@ -26,6 +26,7 @@
 #include <libspe2.h>
 #include <mars/task.h>
 #include <mars_test.h>
+#include "common.h"
 
 #define THREAD_COUNT 16
 
@@ -37,13 +38,18 @@ static struct mars_task_args task_args;
 static pthread_t threads[THREAD_COUNT];
 static int finished[THREAD_COUNT];
 
+static uint32_t notify __attribute((aligned(128)));
+
 void *thread_proc(void *arg)
 {
-	int exit_code, ret;
+	int exit_code =0 , ret;
 
+	/*
+	 * If the task exits, the return code should be MAGIC_INT32
+	 */
 	ret = mars_task_wait(&task_id, &exit_code);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
+	MARS_TEST_ASSERT_EQUAL(exit_code, MAGIC_INT32);
 
 	finished[mars_ptr_to_ea(arg)] = 1;
 
@@ -61,13 +67,30 @@ int main(void)
 	ret = mars_context_create(&mars, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+	/*
+	 * Create a task.
+	 */
 	ret = mars_task_create(mars, &task_id, "14002", mpu_prog.elf_image, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	task_args.type.u32[0] = tb_freq;
+	/*
+	 * Start the task before threads start.
+	 * As the state of the task that is just created and has been
+	 * never run is FINISHED,  we can not start host threads before
+	 * the task actually runs.
+	 */
+	task_args.type.u32[0] = mars_ptr_to_ea(&notify);
 	ret = mars_task_schedule(&task_id, &task_args, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+	/*
+	 * wait for the task being running
+	 */
+	mars_test_counter_wait(&notify, 1);
+
+	/*
+	 * Now start threads
+	 */
 	for (i = 0; i < THREAD_COUNT; i++) {
 		finished[i] = 0;
 
@@ -78,14 +101,20 @@ int main(void)
 			(void *)(uintptr_t)i);
 	}
 
-	sleep(2);
-
+	/*
+	 * As the task has been running and it should
+	 * exit soon after, these threads exits in short time
+	 * as well
+	 */
 	for (i = 0; i < THREAD_COUNT; i++) {
 		MARS_TEST_ASSERT(finished[i]);
 
 		pthread_join(threads[i], NULL);
 	}
 
+	/*
+	 * Clean up
+	 */
 	ret = mars_task_destroy(&task_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 

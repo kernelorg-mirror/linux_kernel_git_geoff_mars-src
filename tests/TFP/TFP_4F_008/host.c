@@ -53,6 +53,8 @@ static uint32_t shared_resource __attribute((aligned(16)));
 static struct queue_entry data[Q_DEPTH];
 
 static pthread_t thread[Q_DEPTH];
+static pthread_barrier_t barrier;
+
 static void *thread_proc(void *ptr)
 {
 	int ret;
@@ -61,8 +63,7 @@ static void *thread_proc(void *ptr)
 	uint32_t num = (uint32_t)task_args->type.u32[1];
 
 	/* wait for start */
-	while (!shared_resource)
-		usleep(100);
+	pthread_barrier_wait(&barrier);
 
 	ret = mars_task_queue_peek(mpu_to_host[id], &data[num]);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -93,6 +94,9 @@ int main(void)
 			MARS_TASK_QUEUE_MPU_TO_HOST);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+		ret = pthread_barrier_init(&barrier, NULL, depth_size[i]);
+		MARS_TEST_ASSERT_EQUAL_INT(ret, 0);
+
 		/* create push task */
 		ret = mars_task_create(mars_ctx, &task_id, NULL,
 			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
@@ -116,8 +120,6 @@ int main(void)
 					thread_proc, &thread_args[num]);
 		}
 
-		/* start ppe threads at the same time */
-		sleep(1);
 		shared_resource = 1;
 
 		ret = mars_task_destroy(&task_id);
@@ -125,6 +127,9 @@ int main(void)
 
 		for (num = 0; num < depth_size[i]; num++)
 			pthread_join(thread[num], NULL);
+
+		ret = pthread_barrier_destroy(&barrier);
+		MARS_TEST_ASSERT_EQUAL_INT(ret, 0);
 
 		ret = mars_task_queue_count(mpu_to_host[i], &count);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);

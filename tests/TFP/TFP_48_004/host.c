@@ -49,11 +49,12 @@ static struct mars_task_args task_args;
 static struct mars_task_id task_id;
 
 static uint64_t host_to_mpu[NUM_LOOP];
-static uint32_t shared_resource __attribute((aligned(16)));
-static struct queue_entry data[Q_DEPTH];
 
+static struct queue_entry data[Q_DEPTH];
 static struct mars_task_args thread_args[Q_DEPTH];
 static pthread_t thread[Q_DEPTH];
+static pthread_barrier_t barrier;
+
 static void *thread_proc(void *ptr)
 {
 	int ret;
@@ -62,8 +63,7 @@ static void *thread_proc(void *ptr)
 	uint32_t count = (uint32_t)task_args->type.u32[1];
 
 	/* wait for start */
-	while (!shared_resource)
-		usleep(100);
+	pthread_barrier_wait(&barrier);
 
 	data[count].val1 = (uint64_t)id;
 	data[count].val2 = (uint64_t)count;
@@ -83,7 +83,8 @@ int main(void)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_LOOP; i++) {
-		shared_resource = 0;
+		ret = pthread_barrier_init(&barrier, NULL, depth_size[i]);
+		MARS_TEST_ASSERT(ret == 0);
 
 		ret = mars_task_queue_create(
 			mars_ctx,
@@ -97,17 +98,14 @@ int main(void)
 		for (num = 0; num < depth_size[i]; num++) {
 			thread_args[num].type.u32[0] = (uint32_t)i;
 			thread_args[num].type.u32[1] = (uint32_t)num;
-			pthread_create(&thread[num], NULL,
-					thread_proc, &thread_args[num]);
+			ret = pthread_create(&thread[num], NULL,
+					     thread_proc, &thread_args[num]);
+			MARS_TEST_ASSERT(ret == 0);
 		}
 
 		/* create pop task */
 		ret = mars_task_create(mars_ctx, &task_id, NULL,
 			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
-
-		/* start ppe threads at the same time */
-		sleep(1);
-		shared_resource = 1;
 
 		/* check if all threads finished without fail */
 		for (num = 0; num < depth_size[i]; num++)
@@ -129,6 +127,9 @@ int main(void)
 
 		ret = mars_task_queue_destroy(host_to_mpu[i]);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = pthread_barrier_destroy(&barrier);
+		MARS_TEST_ASSERT(ret == MARS_SUCCESS);
 	}
 
 	ret = mars_context_destroy(mars_ctx);

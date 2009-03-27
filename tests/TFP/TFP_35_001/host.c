@@ -25,73 +25,139 @@
 #include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
+#include "common.h"
 
-extern spe_program_handle_t mpu_prog;
-#define NUM_PATTERNS 3
-static uint32_t pattern[NUM_PATTERNS][2] = {
-	{  8, 0x000000FFUL },
-	{ 16, 0x0000FFFFUL },
-	{ 32, 0xFFFFFFFFUL }
+extern spe_program_handle_t mpu1_prog;
+extern spe_program_handle_t mpu2_prog;
+
+static uint32_t patterns[] = {
+	0x00000001,
+	0xDEADBEEF,
+	0xFFFFFFFF,
 };
+
+#define NUM_PATTERNS (sizeof(patterns) / sizeof(patterns[0]))
+#define EVENT_FLAG_LENGTH (sizeof(uint32_t) * 8)
+
 static struct mars_context *mars_ctx;
-static struct mars_task_id task_id;
-static struct mars_task_args task_args;
-static uint64_t host_to_mpu[NUM_PATTERNS];
-static uint32_t shared_resource __attribute__((aligned(16)));
+static struct mars_task_id task1_id, task2_id;
+static struct mars_task_args task1_args;
+static uint64_t eventflag;
+static uint32_t counter __attribute__((aligned(128)));
 
 int main(void)
 {
-	int ret, i, bits;
-	uint32_t chk_bit;
+	int ret, i, j, bits;
 	int32_t exit_code;
 
-	ret = mars_context_create(&mars_ctx, 0, 0);
+	/*
+	 * Create mars context which uses just _ONE_ mpu
+	 */
+	ret = mars_context_create(&mars_ctx, 1, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_PATTERNS; i++) {
-		shared_resource = 0;
+		/*
+		 * Create an event flag
+		 */
 		ret = mars_task_event_flag_create(
 			mars_ctx,
-			&host_to_mpu[i],
+			&eventflag,
 			MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
 			MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_create(mars_ctx, &task_id, NULL,
-			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		/*
+		 * Invoke a task which will wait for the specified pattern
+		 * with AND operation
+		 */
+		ret = mars_task_create(mars_ctx, &task1_id, NULL,
+				       mpu1_prog.elf_image,
+				       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		task_args.type.u64[0] = host_to_mpu[i];
-		task_args.type.u64[1] = (uint64_t)pattern[i][1];
-		task_args.type.u64[2] = mars_ptr_to_ea(&shared_resource);
-		ret = mars_task_schedule(&task_id, &task_args, 0);
+		task1_args.type.u32[0] = patterns[i];
+		task1_args.type.u64[1] = eventflag;
+		task1_args.type.u64[2] = mars_ptr_to_ea(&counter);
+
+		ret = mars_task_schedule(&task1_id, &task1_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		chk_bit = 0x01;
-		for (bits = 0; bits < pattern[i][0] - 1; bits++) {
-			ret = mars_task_event_flag_set(
-				host_to_mpu[i], chk_bit);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-			chk_bit <<= 1;
+		/*
+		 * Wait for the schedule of the task
+		 */
+		mars_test_counter_wait(&counter, 1);
+
+		/*
+		 * Set one bit of the event flag each
+		 * and see if the task is still in waiting state
+		 * by invoking another task.
+		 */
+		bits = 0;
+		for (j = 0; j < EVENT_FLAG_LENGTH; j++) {
+			if (patterns[i] & (1 << j))
+				bits ++;
 		}
-		sleep(1);
-		/* check if mpu task doesn't returen MARS_SUCCESS */
-		MARS_TEST_ASSERT_EQUAL(shared_resource, 0);
+		if (!bits)
+			continue;
 
-		/* set last one bit */
-		ret = mars_task_event_flag_set(
-			host_to_mpu[i], chk_bit);
+		for (j = 0; j < EVENT_FLAG_LENGTH; j++) {
+			if (patterns[i] & (1 << j)) {
+				/*
+				 * Set the bit of the flag
+				 */
+				ret = mars_task_event_flag_set(eventflag,
+							       1 << j);
+				MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+				if (--bits) {
+					/*
+					 * If the task which has called wait() is in
+					 * waiting state, the new task will be scheduled
+					 * soon and exit.
+					 */
+					ret = mars_task_create(mars_ctx, &task2_id, NULL,
+							       mpu2_prog.elf_image,
+							       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+					MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+					ret = mars_task_schedule(&task2_id, NULL, 0);
+					MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+					ret = mars_task_wait(&task2_id, &exit_code);
+					MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+					MARS_TEST_ASSERT_ERROR(exit_code, MAGIC_INT32);
+					/*
+					 * See if the counter is still 1
+					 */
+					MARS_TEST_ASSERT_EQUAL_INT(mars_test_counter_get(&counter),
+								   1);
+
+					ret = mars_task_destroy(&task2_id);
+					MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+				} else {
+					/*
+					 * last bit set, so the task should be
+					 * unblocked and increment the counter
+					 * and exit.
+					 */
+					ret = mars_task_wait(&task1_id, &exit_code);
+					MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+					MARS_TEST_ASSERT_ERROR(exit_code, MAGIC_INT32);
+					MARS_TEST_ASSERT_EQUAL_INT(mars_test_counter_get(&counter),
+								   2);
+					break;
+				}
+			}
+		}
+
+		ret = mars_task_destroy(&task1_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_wait(&task_id, &exit_code);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
-
-		ret = mars_task_destroy(&task_id);
+		ret = mars_task_event_flag_destroy(eventflag);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_event_flag_destroy(host_to_mpu[i]);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		mars_test_counter_set(&counter, 0);
 	}
 
 

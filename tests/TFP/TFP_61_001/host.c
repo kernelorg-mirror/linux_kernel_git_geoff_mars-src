@@ -28,41 +28,62 @@
 
 #define WAIT_SEC 1
 
-extern spe_program_handle_t mpu_prog;
+extern spe_program_handle_t mpu1_prog;
+extern spe_program_handle_t mpu2_prog;
 
 static struct mars_context *mars_ctx;
-static struct mars_task_id task_id;
-static struct mars_task_args task_args;
-static uint32_t shared_resource __attribute__((aligned(16)));
+static struct mars_task_id task1_id, task2_id;
+static struct mars_task_args task1_args;
+static uint32_t counter __attribute__((aligned(16)));
 
 int main(void)
 {
 	int ret;
 	int32_t exit_code;
 
-	ret = mars_context_create(&mars_ctx, 0, 0);
+	ret = mars_context_create(&mars_ctx, 1, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	shared_resource = 0;
-	ret = mars_task_create(mars_ctx, &task_id, NULL,
-		mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+	ret = mars_task_create(mars_ctx, &task1_id, NULL,
+			       mpu1_prog.elf_image,
+			       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	task_args.type.u64[0] = mars_ptr_to_ea(&shared_resource);
-	ret = mars_task_schedule(&task_id, &task_args, 0);
+	task1_args.type.u64[0] = mars_ptr_to_ea(&counter);
+	ret = mars_task_schedule(&task1_id, &task1_args, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	sleep(WAIT_SEC);
-	MARS_TEST_ASSERT_EQUAL(shared_resource, 0);
-
-	ret = mars_task_signal_send(&task_id);
+	/* see if the task1 is blocked and in sleep state */
+	mars_test_counter_wait(&counter, 1);
+	ret = mars_task_create(mars_ctx, &task2_id, NULL,
+			       mpu2_prog.elf_image,
+			       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_wait(&task_id, &exit_code);
+	ret = mars_task_schedule(&task2_id, &task1_args, 0);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	ret = mars_task_wait(&task2_id, &exit_code);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
 
-	ret = mars_task_destroy(&task_id);
+	ret = mars_task_destroy(&task2_id);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	MARS_TEST_ASSERT_EQUAL_INT(mars_test_counter_get(&counter), 1);
+
+	/* send a signal */
+	ret = mars_task_signal_send(&task1_id);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	mars_test_counter_wait(&counter, 2);
+	mars_test_counter_add(&counter, 1);
+
+	ret = mars_task_wait(&task1_id, &exit_code);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
+
+	ret = mars_task_destroy(&task1_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_context_destroy(mars_ctx);

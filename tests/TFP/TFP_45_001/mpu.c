@@ -32,18 +32,11 @@ static uint64_t queue_item[2] __attribute__((aligned(16)));
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	uint64_t queue_ea = task_args->type.u64[0];
-	uint64_t mpu_answer_ea = task_args->type.u64[1];
-	uint32_t tb_freq = task_args->type.u64[2];
 	int i, ret;
 
-	mars_test_usleep(tb_freq, 100000);
-
-	mars_test_int64_put(mpu_answer_ea, 1);
-
-	for (i = 0; i < QUEUE_DEPTH+1; i++) {
+	for (i = 0; i < QUEUE_DEPTH + 1; i++) {
 		ret = mars_task_queue_pop(queue_ea, queue_item);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
 		MARS_TEST_ASSERT(queue_item[0] == i && queue_item[1] == i);
 	}
 

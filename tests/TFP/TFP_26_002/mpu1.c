@@ -23,33 +23,53 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
-
-
-static uint32_t shared_resource __attribute((aligned(16)));
+#include "common.h"
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
-	uint64_t barrier_ea = task_args->type.u64[0];
-	uint64_t shared_resource_ea = task_args->type.u64[1];
+	uint32_t iteration = task_args->type.u32[0];
+	uint64_t barrier_ea = task_args->type.u64[1];
+	uint64_t notify_ea = task_args->type.u64[2];
+	uint64_t counter_ea = task_args->type.u64[3];
 
+	/*
+	 * Tell we've started
+	 */
+	mars_test_counter_add(counter_ea, 1);
+
+	/*
+	 * Wait for the peer's ready
+	 */
+	mars_test_counter_wait(counter_ea, 2);
+
+	/*
+	 * do try_wait() repeatedly until the condition satisfied
+	 */
 	while (1) {
 		ret = mars_task_barrier_try_wait(barrier_ea);
-		if (ret == MARS_SUCCESS)
+
+		switch (ret) {
+		case MARS_ERROR_BUSY:
 			break;
-		else if (ret == MARS_ERROR_BUSY)
-			continue;
-		else
+
+		case MARS_SUCCESS:
+			/*
+			 * See if the condition is really met
+			 */
+			MARS_TEST_ASSERT_EQUAL_INT(mars_test_counter_get(notify_ea),
+						   iteration);
+			goto done;
+			break;
+
+		default:
+			/*
+			 * should not occured
+			 */
 			MARS_TEST_ASSERT_ERROR(ret, 0);
+			break;
+		}
 	}
-
-	/* if program reaches here, shared_resource'll be updated */
-	shared_resource = 1;
-	mfc_put(&shared_resource, shared_resource_ea,
-		sizeof(uint32_t), 0, 0, 0);
-	mfc_write_tag_mask(1 << 0);
-	mfc_read_tag_status_all();
-
-	return 0;
+done:
+	return MAGIC_INT32;
 }

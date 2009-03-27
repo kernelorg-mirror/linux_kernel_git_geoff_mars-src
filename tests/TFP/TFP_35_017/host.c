@@ -29,10 +29,8 @@
 
 #define TASK_MAX MARS_TASK_EVENT_FLAG_WAIT_MAX
 
-#define EVENT_FLAG_SIZE 32
-
 extern spe_program_handle_t mpu_prog;
-#define NUM_PATTERNS 5
+
 static uint32_t pattern[] = {
 	0x00000001UL,
 	0x0000CAFEUL,
@@ -40,30 +38,28 @@ static uint32_t pattern[] = {
 	0x5A5A5A5AUL,
 	0xFFFFFFFFUL
 };
+#define NUM_PATTERNS (sizeof(pattern)/sizeof(pattern[0]))
 static struct mars_context *mars_ctx;
 static struct mars_task_id task_id;
-static struct mars_task_args task_args, thread_args[TASK_MAX];
-static uint64_t mpu_to_host[NUM_PATTERNS];
-static uint32_t shared_resource[TASK_MAX] __attribute((aligned(16)));
-
+static struct mars_task_args task_args, thread_args;
+static uint64_t eventflag;
+static uint32_t counter __attribute__((aligned(128)));
+static uint32_t unblocked __attribute__((aligned(128)));
 static pthread_t thread[TASK_MAX];
 
 static void *thread_proc(void *ptr)
 {
 	int ret;
 	struct mars_task_args *task_args = (struct mars_task_args *)ptr;
-	uint32_t i = (uint32_t)task_args->type.u32[0];
-	uint32_t chk_bit = task_args->type.u32[1];
-	uint32_t count = (uint32_t)task_args->type.u32[2];
+	uint32_t pattern = task_args->type.u32[0];
 
-	ret = mars_task_event_flag_wait(
-		mpu_to_host[i],
-		chk_bit,
-		MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
+	mars_test_counter_add(&counter, 1);
+
+	ret = mars_task_event_flag_wait(eventflag, pattern,
+					MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	/* if program reaches here, shared_resource'll be updated */
-	shared_resource[count] = 1;
+	mars_test_counter_add(&unblocked, 1);
 
 	return NULL;
 }
@@ -80,50 +76,51 @@ int main(void)
 	/* use CLEAR_MANUAL sice there is no wait queue for host-side waits */
 		ret = mars_task_event_flag_create(
 			mars_ctx,
-			&mpu_to_host[i],
+			&eventflag,
 			MARS_TASK_EVENT_FLAG_MPU_TO_HOST,
 			MARS_TASK_EVENT_FLAG_CLEAR_MANUAL);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* create ppe threads */
 		for (count = 0; count < TASK_MAX; count++) {
-			shared_resource[count] = 0;
-			thread_args[count].type.u32[0] = (uint32_t)i;
-			thread_args[count].type.u32[1] = (uint32_t)pattern[i];
-			thread_args[count].type.u32[2] = (uint32_t)count;
-			pthread_create(&thread[count], NULL,
-					thread_proc, &thread_args[count]);
+			thread_args.type.u32[0] = pattern[i];
+			pthread_create(&thread[count], NULL, thread_proc,
+				       &thread_args);
 		}
 
-		sleep(1);
 		/* check if all threads are waiting */
-		for (count = 0; count < TASK_MAX; count++)
-			MARS_TEST_ASSERT_EQUAL(shared_resource[count], 0);
+		mars_test_counter_wait(&counter, TASK_MAX);
+		MARS_TEST_ASSERT_EQUAL(mars_test_counter_get(&unblocked), 0);
 
 		/* create mars task and set event flag */
 		ret = mars_task_create(mars_ctx, &task_id, NULL,
-			mpu_prog.elf_image,
-			MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+				       mpu_prog.elf_image,
+				       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		task_args.type.u64[0] = mpu_to_host[i];
-		task_args.type.u64[1] = (uint64_t)pattern[i];
+		task_args.type.u64[1] = eventflag;
+		task_args.type.u32[0] = pattern[i];
 		ret = mars_task_schedule(&task_id, &task_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		ret = mars_task_wait(&task_id, &exit_code);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
+
+		ret = mars_task_destroy(&task_id);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* check if all waiting conditon is satisfied */
 		for (count = 0; count < TASK_MAX; count++)
 			pthread_join(thread[count], NULL);
 
-		ret = mars_task_destroy(&task_id);
+		MARS_TEST_ASSERT_EQUAL(mars_test_counter_get(&unblocked), TASK_MAX);
+
+		ret = mars_task_event_flag_destroy(eventflag);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_event_flag_destroy(mpu_to_host[i]);
-		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		mars_test_counter_set(&counter, 0);
+		mars_test_counter_set(&unblocked, 0);
 	}
 
 	ret = mars_context_destroy(mars_ctx);

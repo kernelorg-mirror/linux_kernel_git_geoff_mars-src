@@ -29,13 +29,8 @@
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	uint64_t shared_resource_ea = task_args->type.u64[0];
-	uint32_t tb_freq = task_args->type.u64[1];
 
 	mars_test_counter_set(shared_resource_ea, 1);
 
-	mars_test_sleep(tb_freq, 1);
-
-	mars_test_counter_set(shared_resource_ea, MAGIC_UINT32);
-
-	return 0;
+	return MAGIC_INT32;
 }

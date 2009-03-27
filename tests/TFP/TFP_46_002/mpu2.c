@@ -32,25 +32,47 @@ static uint64_t queue_item[2] __attribute__((aligned(16)));
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	uint64_t queue_ea = task_args->type.u64[0];
-	uint64_t mpu_answer_ea = task_args->type.u64[1];
-	uint32_t tb_freq = task_args->type.u64[2];
+	uint64_t state_ea = task_args->type.u64[1];
+	uint64_t counter_ea = task_args->type.u64[2];
 	int i, ret;
 
-	uint64_t mpu_answer;
+	uint64_t tmp;
+	/*
+	 * Wait for queue being filled
+	 */
+	mars_test_counter_wait(counter_ea, QUEUE_DEPTH);
+	/*
+	 * Then the pusher should be blocked just after state goes
+	 * STATE_START_PUSH.  If something wrong, the following will
+	 * not be satisfied forever.  Then timeout detected.
+	 */
+	mars_test_counter_wait(state_ea, STATE_START_PUSH);
+	/*
+	 * If the last push of the pusher is not blocked, the state
+	 * or counter is in wrong value.
+	 * DISCLAIMER: If the last push operation takes too long time and is not
+	 * blocked, the following ASSERT may be satisfied.  If you want to
+	 * detect that, insert sleep() here.
+	 */
+	tmp = mars_test_int32_get(state_ea);
+	MARS_TEST_ASSERT_EQUAL(tmp, STATE_START_PUSH);
+	tmp = mars_test_int32_get(counter_ea);
+	MARS_TEST_ASSERT_EQUAL(tmp, QUEUE_DEPTH);
 
-	mars_test_usleep(tb_freq, 100000);
-
-	mpu_answer = mars_test_int64_get(mpu_answer_ea);
-	MARS_TEST_ASSERT_EQUAL(mpu_answer, 0);
-
-	for (i = 0; i < QUEUE_DEPTH+1; i++) {
+	/*
+	 * check the queue contents including the last item
+	 */
+	for (i = 0; i < QUEUE_DEPTH + 1; i++) {
 		ret = mars_task_queue_pop(queue_ea, queue_item);
 
 		MARS_TEST_ASSERT(queue_item[0] == i && queue_item[1] == i);
 	}
 
-	mpu_answer = mars_test_int64_get(mpu_answer_ea);
-	MARS_TEST_ASSERT(mpu_answer);
+	/*
+	 * Now queue shoud be empty. Check it
+	 */
+	ret = mars_task_queue_try_pop(queue_ea, queue_item);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_ERROR_BUSY);
 
 	mars_task_exit(0);
 

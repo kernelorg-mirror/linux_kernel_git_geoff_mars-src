@@ -30,7 +30,7 @@ struct queue_entry {
 	uint64_t val1;
 	uint64_t val2;
 };
-#define Q_DEPTH		(512)
+#define Q_DEPTH		(256)
 
 #define NUM_LOOP 5
 static uint32_t depth_size[] =
@@ -48,7 +48,8 @@ static struct mars_task_args task_args;
 static struct mars_task_id task_id[Q_DEPTH];
 
 static uint64_t mpu_to_host[NUM_LOOP];
-static uint32_t notify[32] __attribute((aligned(128)));
+static uint32_t notify __attribute((aligned(128)));
+static uint32_t counter __attribute((aligned(128)));
 static struct queue_entry data;
 
 static void check_queue(uint64_t id, uint64_t num)
@@ -80,12 +81,16 @@ int main(void)
 	int ret, i;
 	int32_t exit_code;
 	uint32_t num;
+	int num_mpu;
+
+	num_mpu = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_LOOP; i++) {
-		notify[0] = 0;
+		mars_test_counter_set(&notify, 0);
+		mars_test_counter_set(&counter, 0);
 
 		ret = mars_task_queue_create(
 			mars_ctx,
@@ -102,17 +107,21 @@ int main(void)
 				MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			task_args.type.u64[0] = mpu_to_host[i];
-			task_args.type.u64[1] = (uint64_t)i;
-			task_args.type.u64[2] = (uint64_t)num;
+			task_args.type.u32[0] = i;
+			task_args.type.u32[1] = num;
+			task_args.type.u64[1] = mpu_to_host[i];
+			task_args.type.u64[2] = mars_ptr_to_ea(&counter);
 			task_args.type.u64[3] = mars_ptr_to_ea(&notify);
 			ret = mars_task_schedule(&task_id[num], &task_args, 0);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		}
 
 		/* start mpu task at the same time */
-		sleep(1);
-		mars_test_counter_set(&notify[0], 1);
+		if (num_mpu < depth_size[i])
+			mars_test_counter_wait(&counter, num_mpu);
+		else
+			mars_test_counter_wait(&counter, depth_size[i]);
+		mars_test_counter_set(&notify, 1);
 
 		for (num = 0; num < depth_size[i]; num++) {
 			ret = mars_task_wait(&task_id[num], &exit_code);

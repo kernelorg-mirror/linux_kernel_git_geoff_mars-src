@@ -32,71 +32,88 @@ struct queue_entry {
 };
 #define Q_DEPTH		(256 * 1024)
 
-#define NUM_LOOP 3
+#define NUM_LOOP 2
 static uint32_t depth_size[] =
 {
 	1,
-	Q_DEPTH / 2,
 	Q_DEPTH
 };
-extern spe_program_handle_t mpu_prog;
+extern spe_program_handle_t mpu1_prog, mpu2_prog;
 
 static struct mars_context *mars_ctx;
 static struct mars_task_args task_args;
-static struct mars_task_id task_id;
+static struct mars_task_id task1_id, task2_id;
 
-static uint64_t mpu_to_host[NUM_LOOP];
+static uint64_t mpu_to_host;
 static struct queue_entry data;
 
-static uint32_t shared_resource __attribute((aligned(16)));
+static uint32_t counter __attribute((aligned(16)));
 
 int main(void)
 {
 	int ret, i;
 	int32_t exit_code;
 
-	ret = mars_context_create(&mars_ctx, 0, 0);
+	ret = mars_context_create(&mars_ctx, 1, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_LOOP; i++) {
-		shared_resource = 0;
+		mars_test_counter_set(&counter, 0);
 
 		ret = mars_task_queue_create(
 			mars_ctx,
-			&mpu_to_host[i],
+			&mpu_to_host,
 			sizeof(struct queue_entry),
 			depth_size[i],
 			MARS_TASK_QUEUE_MPU_TO_HOST);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* create push task */
-		ret = mars_task_create(mars_ctx, &task_id, NULL,
-			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		ret = mars_task_create(mars_ctx, &task1_id, NULL,
+			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		task_args.type.u64[0] = mpu_to_host[i];
-		task_args.type.u64[1] = (uint64_t)depth_size[i];
-		task_args.type.u64[2] = mars_ptr_to_ea(&shared_resource);
-		ret = mars_task_schedule(&task_id, &task_args, 0);
+		task_args.type.u32[0] = depth_size[i];
+		task_args.type.u64[1] = mpu_to_host;
+		task_args.type.u64[2] = mars_ptr_to_ea(&counter);
+		ret = mars_task_schedule(&task1_id, &task_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		/* check if queue push is blocked in mpu task */
-		sleep(1);
-		MARS_TEST_ASSERT_EQUAL(shared_resource, 0);
+		/*
+		 * check the task is already scheduled
+		 */
+		mars_test_counter_wait(&counter, 1);
+
+		ret = mars_task_create(mars_ctx, &task2_id, NULL,
+				       mpu2_prog.elf_image,
+				       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = mars_task_schedule(&task2_id, NULL, 0);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = mars_task_wait(&task2_id, &exit_code);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = mars_task_try_wait(&task1_id, &exit_code);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_ERROR_BUSY);
 
 		/* pop one */
-		ret = mars_task_queue_pop(mpu_to_host[i], &data);
+		ret = mars_task_queue_pop(mpu_to_host, &data);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* check if mpu task is successfly finished */
-		ret = mars_task_wait(&task_id, &exit_code);
+		ret = mars_task_wait(&task1_id, &exit_code);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
 
-		ret = mars_task_destroy(&task_id);
+		ret = mars_task_destroy(&task1_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_queue_destroy(mpu_to_host[i]);
+		ret = mars_task_destroy(&task2_id);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		ret = mars_task_queue_destroy(mpu_to_host);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 

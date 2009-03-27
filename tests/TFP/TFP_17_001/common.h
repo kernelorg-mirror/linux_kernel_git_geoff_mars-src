@@ -22,5 +22,4 @@
  */
 
 #define MAGIC_INT32	0x01234567
-#define MAGIC_UINT32	0x89ABCDEF
 

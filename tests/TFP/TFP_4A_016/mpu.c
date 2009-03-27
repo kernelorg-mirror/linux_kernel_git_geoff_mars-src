@@ -23,7 +23,6 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 struct queue_entry {
 	uint64_t val1;

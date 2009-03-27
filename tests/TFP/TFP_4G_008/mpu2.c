@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2008 Sony Computer Entertainment Inc.
+ * Copyright 2008 Sony Corporation
  *
  *
  * Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -23,7 +23,6 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 struct queue_entry {
 	uint64_t val1;
@@ -38,10 +37,10 @@ int mars_task_main(const struct mars_task_args *task_args)
 	uint64_t val = task_args->type.u64[1];
 
 	data.val1 = val;
-	ret = mars_task_queue_push_begin(mpu_to_mpu_ea, &data, 0);
+	ret = mars_task_queue_push_begin(mpu_to_mpu_ea, &data, 1);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_queue_push_end(mpu_to_mpu_ea, 0);
+	ret = mars_task_queue_push_end(mpu_to_mpu_ea, 1);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	return 0;

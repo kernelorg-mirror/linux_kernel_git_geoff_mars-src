@@ -26,82 +26,88 @@
 #include <libspe2.h>
 #include <mars_test.h>
 
-#define EVENT_FLAG_SIZE 32
-
 extern spe_program_handle_t mpu_prog;
-#define NUM_PATTERNS 3
-static uint32_t pattern[NUM_PATTERNS] = {
+
+static uint32_t pattern[] = {
 	0x000000F0UL,
 	0x0000CAFEUL,
 	0xFFFFFFFFUL
 };
+
+#define NUM_PATTERNS (sizeof(pattern)/sizeof(pattern[0]))
+#define EVENT_FLAG_SIZE (sizeof(uint32_t) * 8)
+
 static struct mars_context *mars_ctx;
-static struct mars_task_id task_id[NUM_PATTERNS][EVENT_FLAG_SIZE];
+static struct mars_task_id task_id;
 static struct mars_task_args task_args;
-static uint64_t host_to_mpu[NUM_PATTERNS][EVENT_FLAG_SIZE];
+static uint64_t eventflag;
+static uint32_t notify __attribute__((aligned(128)));
 
 int main(void)
 {
-	int ret, i, bits;
-	uint32_t chk_bit, pat;
+	int ret, i, j;
 	int32_t exit_code;
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_PATTERNS; i++) {
-		/* create all wait task */
-		pat = pattern[i];
-		for (bits = 0; pat; bits++, pat >>= 1) {
-			if (!(pat & 0x01))
+		ret = mars_task_event_flag_create(
+			mars_ctx,
+			&eventflag,
+			MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
+			MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		for (j = 0; j < EVENT_FLAG_SIZE; j++) {
+			if (!(pattern[i] & (1 << j)))
 				continue;
-			ret = mars_task_event_flag_create(
-				mars_ctx,
-				&host_to_mpu[i][bits],
-				MARS_TASK_EVENT_FLAG_HOST_TO_MPU,
-				MARS_TASK_EVENT_FLAG_CLEAR_AUTO);
+			/*
+			 * create a waiting task
+			 */
+			ret = mars_task_create(mars_ctx, &task_id,
+					       NULL, mpu_prog.elf_image,
+					       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			ret = mars_task_create(mars_ctx, &task_id[i][bits],
-				NULL, mpu_prog.elf_image,
-				MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+			task_args.type.u32[0] = pattern[i];
+			task_args.type.u32[1] = 1 << j;
+			task_args.type.u64[1] = eventflag;
+			task_args.type.u64[2] = mars_ptr_to_ea(&notify);
+
+			ret = mars_task_schedule(&task_id, &task_args, 0);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			task_args.type.u64[0] = host_to_mpu[i][bits];
-			task_args.type.u64[1] = (uint64_t)pattern[i];
-			ret = mars_task_schedule(&task_id[i][bits],
-					&task_args, 0);
+			/*
+			 * Wait for the schedule of the task
+			 */
+			mars_test_counter_wait(&notify, 1);
+
+			/*
+			 * Set one bit of the event flag
+			 */
+			ret = mars_task_event_flag_set(eventflag, 1 << j);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+			/*
+			 * continue the task
+			 */
+			mars_test_counter_add(&notify, 1);
+
+			/*
+			 * Wait for the completion of the task
+			 */
+			ret = mars_task_wait(&task_id, &exit_code);
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+			ret = mars_task_destroy(&task_id);
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+			mars_test_counter_set(&notify, 0);
 		}
 
-		sleep(1);
-		chk_bit = 0x01;
-		/* set flags */
-		pat = pattern[i];
-		for (bits = 0; pat; bits++, pat >>= 1, chk_bit <<= 1) {
-			if (!(pat & 0x01))
-				continue;
-			ret = mars_task_event_flag_set(
-				host_to_mpu[i][bits], chk_bit);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		}
-
-		/* check if all tasks done */
-		pat = pattern[i];
-		for (bits = 0; pat; bits++, pat >>= 1) {
-			if (!(pat & 0x01))
-				continue;
-			ret = mars_task_wait(&task_id[i][bits], &exit_code);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-			MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
-
-			ret = mars_task_destroy(&task_id[i][bits]);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-			ret = mars_task_event_flag_destroy(
-				host_to_mpu[i][bits]);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		}
+		ret = mars_task_event_flag_destroy(eventflag);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 
 	ret = mars_context_destroy(mars_ctx);

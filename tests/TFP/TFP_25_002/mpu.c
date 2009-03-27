@@ -23,18 +23,33 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
+#include "common.h"
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
-	int ret;
-	uint64_t barrier_ea = task_args->type.u64[0];
-	uint64_t notify_ea = task_args->type.u64[1];
+	int i, ret;
+	uint32_t notify_num = task_args->type.u32[0];
+	uint64_t barrier_ea = task_args->type.u64[1];
+	uint64_t counter_ea = task_args->type.u64[2];
 
-	mars_test_counter_wait(notify_ea, 1);
+	/*
+	 * Notify in requested times.
+	 */
+	for (i = 0; i < notify_num; i++) {
+		ret = mars_task_barrier_notify(barrier_ea);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_barrier_try_notify(barrier_ea);
-	mars_task_exit(ret);
+		mars_test_counter_add(counter_ea, 1);
+	}
 
-	return 0;
+	/*
+	 * Try notify if we didn't notify() above.
+	 * It should be going to fail with MARS_ERROR_BUSY
+	 */
+	if (!notify_num) {
+		ret = mars_task_barrier_try_notify(barrier_ea);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_ERROR_BUSY);
+	}
+
+	return MAGIC_UINT32;
 }

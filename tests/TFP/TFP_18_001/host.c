@@ -47,78 +47,138 @@ struct aligned_int {
 struct aligned_int cmd[NUM_TASK] __attribute__((aligned(FAST_DMA_ALIGN)));
 struct aligned_int res[NUM_TASK] __attribute__((aligned(FAST_DMA_ALIGN)));
 
-int is_running(int task)
-{
-	res[task].val = 0;
-	cmd[task].val = CMD_HELLO;
-
-	/* wait enough time to get reply from the MARS task */
-	usleep(100);
-
-	cmd[task].val = CMD_NOP;
-	return res[task].val;
-}
-
 int main(void)
 {
-	int i, ret, num_mpu, state[NUM_TASK], yield_target,
-		running_task, yielded_task;
+	int i, ret, num_mpu, yield_target,
+		running_tasks, changed_tasks;
+	int state[2][NUM_TASK]; /* 0: before yield request, 1:after request */
 	int32_t exit_code;
 
+	/*
+	 * Create and run more tasks than the number of actual
+	 * MPUs so that the task which would call yield() can really yield
+	 * the execution to the other task.
+	 */
 	num_mpu = spe_cpu_info_get(SPE_COUNT_PHYSICAL_SPES, -1);
 	MARS_TEST_ASSERT(num_mpu > 0);
-	MARS_TEST_ASSERT(num_mpu < NUM_TASK);
+	MARS_TEST_ASSERT_PRINTF(num_mpu < NUM_TASK, 
+				"usable MPUs are %d and should be less than %d\n",
+				num_mpu, NUM_TASK);
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
+
 
 	for (i = 0; i < NUM_TASK; i++) {
 		ret = mars_task_create(mars_ctx, &task_id[i], NULL,
 			mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 
-		cmd[i].val = CMD_NOP;
+		cmd[i].val = CMD_HELLO;
+		res[i].val = CMD_NOP;
+
 		task_args.type.u64[0] = mars_ptr_to_ea(&cmd[i].val);
 		task_args.type.u64[1] = mars_ptr_to_ea(&res[i].val);
 		ret = mars_task_schedule(&task_id[i], &task_args, 0);
+		/*
+		 * In this test, we can not continue if this
+		 * function fails.
+		 */
 		MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 	}
 
-	/* Check status of all tasks */
-	running_task = 0;
+	/*
+	 * Check the state of each tasks.  Then pick
+	 * one of running tasks up to be told to yield.
+	 * As w can assume mars_task_schedule() works as defined,
+	 * running tasks should be equal to num_mpu.
+	 * Wait until the number of running tasks reaches as num_mpu
+	 * If something goes wrong and this loop does not exit,
+	 * the test framework will detect the timeout and abort us.
+	 */
 	yield_target = 0;
-	for (i = 0; i < NUM_TASK; i++) {
-		if (is_running(i)) {
-			state[i] = TASK_STATE_RUNNING;
-			running_task++;
-			yield_target = i;
-		} else {
-			state[i] = TASK_STATE_SLEEPING;
+	do {
+		running_tasks = 0;
+		for (i = 0; i < NUM_TASK; i++) {
+			if (res[i].val == CMD_HELLO) {
+				state[0][i] = TASK_STATE_RUNNING;
+				running_tasks++;
+				yield_target = i;
+			} else 
+				state[0][i] = TASK_STATE_SLEEPING;
 		}
-	}
-	MARS_TEST_ASSERT_EQUAL(running_task, num_mpu);
+	} while (running_tasks < num_mpu);
 
-	/* Command one running task to yield */
-	cmd[yield_target].val = CMD_YIELD;
+	/*
+	 * See if MARS puts tasks runnable more than num_mpus.
+	 * This test is a bit excessive because we already assumed
+	 * mars_task_schedule() worked fine above...
+	 */
+	MARS_TEST_ASSERT_EQUAL(running_tasks, num_mpu);
 
-	/* sleep enough time to MARS task switch */
-	sleep(1);
-
-	/* Check status of all tasks again */
-	yielded_task = 0;
+	/*
+	 * clear answers
+	 */
 	for (i = 0; i < NUM_TASK; i++) {
-		if (is_running(i) && (state[i] == TASK_STATE_SLEEPING))
-			yielded_task++;
+		res[i].val = CMD_NOP;
+		cmd[i].val = CMD_NOP;
 	}
+	/*
+	 * Ask say hello again to all except the target
+	 */
+	for (i = 0; i < NUM_TASK; i++) {
+		if (i == yield_target)
+			cmd[i].val = CMD_YIELD;
+		else
+			cmd[i].val = CMD_HELLO;
+	}
+	mars_test_lwsync();
 
-	/* The task issued yield must be sleeping and
-	   only one task which have been sleeping must be running */
-	MARS_TEST_ASSERT(!is_running(yield_target));
-	MARS_TEST_ASSERT_EQUAL(yielded_task, 1);
+	/*
+	 * Wait for scheduling being occured
+	 */
+	do {
+		running_tasks = 0;
+		for (i = 0; i < NUM_TASK; i++) {
+			if (res[i].val == CMD_HELLO) {
+				state[1][i] = TASK_STATE_RUNNING;
+				running_tasks++;
+			} else
+				state[1][i] = TASK_STATE_SLEEPING;
+		}
+	} while (running_tasks < num_mpu);
+	/*
+	 * The res[yield_target] remains CMD_NOP
+	 * even if the task which calls yield(), so
+	 * if the invocation of yield() just returned without
+	 * acutuall yielding, that is, if the task is still running
+	 * after yield(), the task will be counted as sleeping.
+	 * If the above occurs, the loop above will not end.
+	 */
+	MARS_TEST_ASSERT_EQUAL(running_tasks, num_mpu);
+
+	/*
+	 * Check the result
+	 */
+
+	/*
+	 * The task issued yield should be in sleep state
+	 */
+	MARS_TEST_ASSERT(state[1][yield_target] == TASK_STATE_SLEEPING);
+	/*
+	 * One of the tasks which have been running is in sleep state
+	 */
+	changed_tasks = 0;
+	for (i = 0; i < NUM_TASK; i++) {
+		if (i != yield_target && state[0][i] != state[1][i])
+			changed_tasks++;
+	}
+	MARS_TEST_ASSERT_EQUAL(changed_tasks, 1);
 
 	/* Command all tasks to exit */
 	for (i = 0; i < NUM_TASK; i++)
 		cmd[i].val = CMD_EXIT;
+	mars_test_lwsync();
 
 	/* Join all tasks */
 	for (i = 0; i < NUM_TASK; i++) {
@@ -135,4 +195,3 @@ int main(void)
 
 	return 0;
 }
-

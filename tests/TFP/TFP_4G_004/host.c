@@ -27,23 +27,19 @@
 
 #define QUEUE_DEPTH 16
 
-extern spe_program_handle_t mpu1_prog, mpu2_prog;
+extern spe_program_handle_t mpu1_prog, mpu2_prog, mpu3_prog;
 
 static struct mars_context *mars;
-static struct mars_task_id pusher_task_id, peeker_task_id;
+static struct mars_task_id pusher_task_id, peeker_task_id, dummy_task_id;
 static struct mars_task_args task_args;
 static uint64_t queue;
-static uint64_t mpu_answer __attribute__((aligned(16)));
+static uint32_t notify __attribute__((aligned(16)));
 
 int main(void)
 {
 	int exit_code, ret;
-	uint32_t tb_freq;
 
-	ret = mars_test_get_timebase_freq(&tb_freq);
-	MARS_TEST_ASSERT_EQUAL(ret, 0);
-
-	ret = mars_context_create(&mars, 0, 0);
+	ret = mars_context_create(&mars, 1, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_create(
@@ -62,6 +58,14 @@ int main(void)
 		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+	ret = mars_task_create(
+		mars,
+		&dummy_task_id,
+		"4G004",
+		mpu3_prog.elf_image,
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
 	ret = mars_task_queue_create(
 		mars,
 		&queue,
@@ -70,15 +74,26 @@ int main(void)
 		MARS_TASK_QUEUE_MPU_TO_MPU);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	mpu_answer = 0;
-
 	task_args.type.u64[0] = queue;
-	task_args.type.u64[1] = mars_ptr_to_ea(&mpu_answer);
-	task_args.type.u64[2] = tb_freq;
-	ret = mars_task_schedule(&pusher_task_id, &task_args, 0);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	task_args.type.u64[1] = mars_ptr_to_ea(&notify);
 
 	ret = mars_task_schedule(&peeker_task_id, &task_args, 0);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	mars_test_counter_wait(&notify, 1);
+
+	/* see if another task can be run */
+	ret = mars_task_schedule(&dummy_task_id, NULL, 0);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	ret = mars_task_wait(&dummy_task_id, &exit_code);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
+
+	MARS_TEST_ASSERT_EQUAL_INT(mars_test_counter_get(&notify), 1);
+
+	/* push a data to the queue */
+	ret = mars_task_schedule(&pusher_task_id, &task_args, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_wait(&pusher_task_id, &exit_code);
@@ -96,6 +111,9 @@ int main(void)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_destroy(&peeker_task_id);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	ret = mars_task_destroy(&dummy_task_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_context_destroy(mars);

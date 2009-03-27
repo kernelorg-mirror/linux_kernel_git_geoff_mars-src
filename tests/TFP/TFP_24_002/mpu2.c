@@ -27,10 +27,13 @@
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
-	uint64_t barrier_ea = task_args->type.u64[0];
+	uint32_t count = task_args->type.u32[0];
+	uint64_t barrier_ea = task_args->type.u64[1];
 
-	ret = mars_task_barrier_notify(barrier_ea);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	for (; count; count--) {
+		ret = mars_task_barrier_notify(barrier_ea);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	}
 
 	return 0;
 }

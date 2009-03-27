@@ -21,6 +21,10 @@
  * THE SOFTWARE.
  */
 
+#include <sys/types.h>
+#include <linux/unistd.h>
+#include <errno.h>
+#include <pthread.h>
 #include <libspe2.h>
 #include <mars/task.h>
 #include <mars_test.h>
@@ -33,7 +37,72 @@ static struct mars_context *mars;
 static struct mars_task_id task_id;
 static struct mars_task_args task_args;
 static uint64_t queue;
-static uint64_t	queue_item[2], mpu_answer __attribute__((aligned(16)));
+static uint64_t	queue_item[2] __attribute__((aligned(16)));
+static uint32_t	notify __attribute__((aligned(16)));
+
+static pthread_t thread;
+static pid_t thread_pid;
+/*
+ * N O T E:
+ *  This test uses Linux specific feature, in other word, you can not
+ * run this test program on the system other than Linux.
+ */
+
+int is_thread_blocked(pid_t tid)
+{
+	FILE *tstat;
+	char path[128];
+	char buf[1024];
+	int n;
+
+	snprintf(path, sizeof(path) - 1, "/proc/%d/status", tid);
+	tstat = fopen(path, "r");
+	MARS_TEST_ASSERT(tstat != NULL);
+
+	while ((n = fscanf(tstat, "State:\t%s\n", buf)) != EOF) {
+		if (n == 1)
+			break;
+		else
+			fgetc(tstat);
+	}
+	fclose(tstat);
+
+	switch (buf[0]) {
+	case 'R': /* running */
+	case 'D': /* disk sleep */
+		return 0;
+		break;
+	case 'S': /* sleep */
+		return 1;
+		break;
+	case 'T': /* trace stopped / stopped */
+	case 'Z': /* zonbie */
+	case 'X': /* dead */
+	default:
+		MARS_TEST_ASSERT(0);
+		return 0;
+		break;
+	};
+}
+
+pid_t linux_get_thread_id(void)
+{
+	return syscall(__NR_gettid);
+};
+
+static void *thread_proc(void *ptr)
+{
+	int ret;
+
+	thread_pid = linux_get_thread_id();
+	mars_test_counter_set(&notify, 1);
+
+	/* the last one push should be blocked */
+	ret = mars_task_queue_pop(queue, queue_item);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	return NULL;
+}
 
 int main(void)
 {
@@ -46,14 +115,6 @@ int main(void)
 	ret = mars_context_create(&mars, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_create(
-		mars,
-		&task_id,
-		"4A002",
-		mpu_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
 	ret = mars_task_queue_create(
 		mars,
 		&queue,
@@ -62,22 +123,32 @@ int main(void)
 		MARS_TASK_QUEUE_MPU_TO_HOST);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	mpu_answer = 0;
+	pthread_create(&thread, NULL,
+		       thread_proc, NULL);
+
+	/* wait for the thread being blocked */
+	mars_test_counter_wait(&notify, 1);
+	while (!is_thread_blocked(thread_pid))
+		;
+
+	ret = mars_task_create(
+		mars,
+		&task_id,
+		"4A002",
+		mpu_prog.elf_image,
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	task_args.type.u64[0] = queue;
-	task_args.type.u64[1] = mars_ptr_to_ea(&mpu_answer);
-	task_args.type.u64[2] = tb_freq;
 	ret = mars_task_schedule(&task_id, &task_args, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	ret = mars_task_queue_pop(queue, queue_item);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	MARS_TEST_ASSERT(mpu_answer);
 
 	ret = mars_task_wait(&task_id, &exit_code);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
+
+	/* check if thread is finished for queue_push  */
+	pthread_join(thread, NULL);
 
 	ret = mars_task_queue_destroy(queue);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);

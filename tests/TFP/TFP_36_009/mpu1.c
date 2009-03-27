@@ -23,41 +23,26 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
+#define EVENT_FLAG_LENGTH (sizeof(uint32_t) * 8)
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
-	int ret;
-	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
-	uint32_t flags = (uint32_t)task_args->type.u64[1];
-	uint32_t chk_bit;
+	int ret, i;
+	uint32_t flags = task_args->type.u32[0];
+	uint32_t mode = task_args->type.u32[1];
+	uint64_t eventflag = task_args->type.u64[1];
 
-	/* wait condition AND */
-	while (1) {
-		ret = mars_task_event_flag_try_wait(
-			mpu_to_mpu_ea,
-			flags,
-			MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
-		if (ret == MARS_SUCCESS)
-			break;
-		else if (ret == MARS_ERROR_BUSY)
-			continue;
-		else
-			MARS_TEST_ASSERT_ERROR(ret, 0);
-	}
+	ret = mars_task_event_flag_try_wait(eventflag, flags, mode, NULL);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	/* check if all bits are cleard */
-	chk_bit = 0x01;
-	while (flags) {
-		if (flags & 0x01) {
-			ret = mars_task_event_flag_try_wait(
-				mpu_to_mpu_ea,
-				chk_bit,
-				MARS_TASK_EVENT_FLAG_MASK_OR, NULL);
-			/* if bit == 0, try_wait returns BUSY */
-			MARS_TEST_ASSERT_ERROR(ret, MARS_ERROR_BUSY);
-		}
-		flags >>= 1;
-		chk_bit <<= 1;
+	for (i = 0; i < EVENT_FLAG_LENGTH; i++) {
+		if (!(flags & (1 << i)))
+			continue;
+		ret = mars_task_event_flag_try_wait(eventflag, 1 << i,
+						    MARS_TASK_EVENT_FLAG_MASK_OR, NULL);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_ERROR_BUSY);
 	}
+
 	return 0;
 }

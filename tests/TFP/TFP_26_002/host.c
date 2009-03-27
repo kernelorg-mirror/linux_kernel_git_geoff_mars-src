@@ -25,83 +25,106 @@
 #include <mars/task.h>
 #include <libspe2.h>
 #include <mars_test.h>
-
-#define NUM_TASKS MARS_TASK_BARRIER_WAIT_MAX
+#include "common.h"
 
 extern spe_program_handle_t mpu1_prog;
 extern spe_program_handle_t mpu2_prog;
 
 static struct mars_context *mars_ctx;
-static struct mars_task_id task1_id, task_id[NUM_TASKS];
-static struct mars_task_args task1_args, task_args[NUM_TASKS];
-static uint64_t barrier[NUM_TASKS];
-static uint32_t shared_resource __attribute((aligned(16)));
+static struct mars_task_id task1_id, task2_id;
+static struct mars_task_args task_args;
+static uint64_t barrier;
 
-#define CHK_NUM 3
-static uint32_t chk_num[] = {
+static uint32_t counter __attribute((aligned(16)));
+static uint32_t notify __attribute((aligned(16)));
+
+static uint32_t barrier_wait_num[] = {
+	MARS_TASK_BARRIER_WAIT_MAX,
+	MARS_TASK_BARRIER_WAIT_MAX / 2,
 	1,
-	NUM_TASKS / 2,
-	NUM_TASKS,
 };
+
+#define ARRYSIZE(a) (sizeof(a)/sizeof(a[0]))
 
 int main(void)
 {
-	int ret, i, count;
+	int ret, i;
 	int32_t exit_code;
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	for (i = 0; i < CHK_NUM; i++) {
-		shared_resource = 0;
+	for (i = 0; i < ARRYSIZE(barrier_wait_num); i++) {
 
+		mars_test_counter_set(&counter, 0);
+		mars_test_counter_set(&notify, 0);
+
+		/*
+		 * Create a barrier with specified count of waiter
+		 */
 		ret = mars_task_barrier_create(mars_ctx,
-			&barrier[i], chk_num[i]);
+					       &barrier,
+					       barrier_wait_num[i]);
+
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		/* create wait task */
-		ret = mars_task_create(mars_ctx, &task1_id, NULL,
-			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		/*
+		 * Create a waiter task
+		 */
+		ret = mars_task_create(mars_ctx,
+				       &task1_id,
+				       NULL,
+				       mpu1_prog.elf_image,
+				       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		task1_args.type.u64[0] = barrier[i];
-		task1_args.type.u64[1] = mars_ptr_to_ea(&shared_resource);
-		ret = mars_task_schedule(
-				&task1_id, &task1_args, 0);
+		task_args.type.u32[0] = barrier_wait_num[i];
+		task_args.type.u64[1] = barrier;
+		task_args.type.u64[2] = mars_ptr_to_ea(&notify);
+		task_args.type.u64[3] = mars_ptr_to_ea(&counter);
+
+		/*
+		 * Start the task
+		 */
+		ret = mars_task_schedule(&task1_id, &task_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		sleep(1);
-		/* check if barrier_try_wait is still BUSY */
-		MARS_TEST_ASSERT_EQUAL(shared_resource, 0);
+		/*
+		 * Create a notiy task
+		 */
+		ret = mars_task_create(mars_ctx,
+				       &task2_id,
+				       NULL,
+				       mpu2_prog.elf_image,
+				       MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		/* create tasks and notify */
-		for (count = 0; count < chk_num[i]; count++) {
-			ret = mars_task_create(mars_ctx, &task_id[count], NULL,
-			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		/*
+		 * Start the task
+		 */
+		ret = mars_task_schedule(&task2_id, &task_args, 0);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			task_args[count].type.u64[0] = barrier[i];
-			ret = mars_task_schedule(
-					&task_id[count], &task_args[count], 0);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		}
-
+		/*
+		 * Wait for the completion of the tasks
+		 */
 		ret = mars_task_wait(&task1_id, &exit_code);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
+		MARS_TEST_ASSERT_ERROR(exit_code, MAGIC_INT32);
 
+		ret = mars_task_wait(&task2_id, &exit_code);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		MARS_TEST_ASSERT_ERROR(exit_code, MAGIC_INT32);
+
+		/*
+		 * Cleanup for the next iteration
+		 */
 		ret = mars_task_destroy(&task1_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		ret = mars_task_destroy(&task2_id);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		for (count = 0; count < chk_num[i]; count++) {
-			ret = mars_task_wait(&task_id[count], &exit_code);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-			MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
-
-			ret = mars_task_destroy(&task_id[count]);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		}
-		ret = mars_task_barrier_destroy(barrier[i]);
+		ret = mars_task_barrier_destroy(barrier);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 

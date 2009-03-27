@@ -28,19 +28,11 @@
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
-	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
-	uint32_t chk_bit = (uint32_t)task_args->type.u64[1];
-	uint64_t notify_ea = task_args->type.u64[2];
+	uint32_t pattern = task_args->type.u32[0];
+	uint64_t eventflag = task_args->type.u64[1];
 
-	mars_test_counter_wait(notify_ea, 2);
-
-	ret = mars_task_event_flag_wait(
-			mpu_to_mpu_ea,
-			chk_bit,
-			MARS_TASK_EVENT_FLAG_MASK_AND, NULL);
+	ret = mars_task_event_flag_set(eventflag, pattern);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	mars_test_counter_set(notify_ea, 3);
 
 	return 0;
 }

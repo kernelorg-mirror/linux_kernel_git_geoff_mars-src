@@ -40,29 +40,30 @@ static uint32_t depth_size[] =
 };
 extern spe_program_handle_t mpu1_prog;
 extern spe_program_handle_t mpu2_prog;
+extern spe_program_handle_t mpu3_prog;
 
 static struct mars_context *mars_ctx;
 static struct mars_task_args task1_args, task2_args;
-static struct mars_task_id task1_id, task2_id;
+static struct mars_task_id task1_id, task2_id, task3_id;
 
-static uint64_t mpu_to_mpu[NUM_LOOP];
+static uint64_t mpu_to_mpu;
 
-static uint32_t shared_resource __attribute((aligned(16)));
+static uint32_t notify __attribute((aligned(16)));
 
 int main(void)
 {
 	int ret, i;
 	int32_t exit_code;
 
-	ret = mars_context_create(&mars_ctx, 0, 0);
+	ret = mars_context_create(&mars_ctx, 1, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_LOOP; i++) {
-		shared_resource = 0;
+		mars_test_counter_set(&notify, 0);
 
 		ret = mars_task_queue_create(
 			mars_ctx,
-			&mpu_to_mpu[i],
+			&mpu_to_mpu,
 			sizeof(struct queue_entry),
 			depth_size[i],
 			MARS_TASK_QUEUE_MPU_TO_MPU);
@@ -73,23 +74,31 @@ int main(void)
 			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		task1_args.type.u64[0] = mpu_to_mpu[i];
-		task1_args.type.u64[1] = mars_ptr_to_ea(&shared_resource);
+		task1_args.type.u64[0] = mpu_to_mpu;
+		task1_args.type.u64[1] = mars_ptr_to_ea(&notify);
 		task1_args.type.u64[2] = (uint64_t)i;
 		ret = mars_task_schedule(&task1_id, &task1_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		/* create push task */
-		ret = mars_task_create(mars_ctx, &task2_id, NULL,
-			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		/* check if queue pop is blocked in mpu task */
+		ret = mars_task_create(mars_ctx, &task3_id, NULL,
+				       mpu3_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		ret = mars_task_schedule(&task3_id, NULL, 0);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		ret = mars_task_wait(&task3_id, &exit_code);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		MARS_TEST_ASSERT_ERROR(exit_code, MARS_SUCCESS);
+		ret = mars_task_destroy(&task3_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		/* check if queue pop is blocked in mpu task */
-		sleep(1);
-		MARS_TEST_ASSERT_EQUAL(shared_resource, 0);
+		/* create push task */
+		ret = mars_task_create(mars_ctx, &task2_id, NULL,
+				       mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		/* push one by mpu */
-		task2_args.type.u64[0] = mpu_to_mpu[i];
+		task2_args.type.u64[0] = mpu_to_mpu;
 		task2_args.type.u64[1] = (uint64_t)i;
 		ret = mars_task_schedule(&task2_id, &task2_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -109,7 +118,7 @@ int main(void)
 		ret = mars_task_destroy(&task2_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_queue_destroy(mpu_to_mpu[i]);
+		ret = mars_task_queue_destroy(mpu_to_mpu);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 

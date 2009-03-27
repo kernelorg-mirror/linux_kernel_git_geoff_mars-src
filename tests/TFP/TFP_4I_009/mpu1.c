@@ -33,18 +33,26 @@ static struct queue_entry data;
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
-	int ret;
+	int ret, cont;
 	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
 	uint32_t id = (uint32_t)task_args->type.u64[1];
+	uint64_t counter = task_args->type.u64[2];
 
-	while (1) {
+	mars_test_counter_add(counter, 1);
+
+	cont = 32767;
+	while (cont) {
 		ret = mars_task_queue_try_peek(mpu_to_mpu_ea, &data);
-		if (ret == MARS_SUCCESS)
+
+		switch (ret) {
+		case MARS_SUCCESS:
+			cont --;
 			break;
-		else if (ret == MARS_ERROR_BUSY)
-			continue;
-		else
+		case MARS_ERROR_BUSY:
+			break;
+		default:
 			MARS_TEST_ASSERT_ERROR(ret, 0);
+		}
 	}
 
 	/* check the peeked data */

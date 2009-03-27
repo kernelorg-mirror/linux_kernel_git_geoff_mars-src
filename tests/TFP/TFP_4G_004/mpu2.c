@@ -21,8 +21,6 @@
  * THE SOFTWARE.
  */
 
-#include <string.h>
-#include <spu_mfcio.h>
 #include <mars/task.h>
 #include "mars_task_test.h"
 
@@ -32,20 +30,17 @@ int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
 	uint64_t queue_ea = task_args->type.u64[0];
-	uint64_t mpu_answer_ea = task_args->type.u64[1];
+	uint64_t notify = task_args->type.u64[1];
 
-	uint64_t mpu_answer;
+	mars_test_counter_add(notify, 1);
 
 	ret = mars_task_queue_peek_begin(queue_ea, queue_item, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+	mars_test_counter_add(notify, 1);
+
 	ret = mars_task_queue_peek_end(queue_ea, 0);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	mpu_answer = mars_test_int64_get(mpu_answer_ea);
-	MARS_TEST_ASSERT(mpu_answer);
-
-	mars_task_exit(0);
 
 	return 0;
 }

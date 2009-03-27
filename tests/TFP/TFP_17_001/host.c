@@ -32,36 +32,77 @@ extern spe_program_handle_t mpu_prog;
 static struct mars_context *mars_ctx;
 static struct mars_task_id task_id;
 static struct mars_task_args task_args;
-static uint32_t shared_resource __attribute__((aligned(16))) = MAGIC_UINT32;
+static uint32_t shared_resource __attribute__((aligned(128)));
 
 int main(void)
 {
 	int ret;
 	int32_t exit_code;
+	int done;
 
 	ret = mars_context_create(&mars_ctx, 0, 0);
 	MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 
-	ret = mars_task_create(mars_ctx, &task_id, NULL,
+	/*
+	 * Create a task
+	 */
+	ret = mars_task_create(mars_ctx, &task_id, "17001",
 		mpu_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 
 	task_args.type.u64[0] = mars_ptr_to_ea(&shared_resource);
 
+	/*
+	 * Start the task
+	 */
 	ret = mars_task_schedule(&task_id, &task_args, 0);
 	MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 
-	ret = mars_task_wait(&task_id, &exit_code);
-	MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
+	/*
+	 * Wait for the task being running
+	 */
+	mars_test_counter_wait(&shared_resource, 1);
 
-	/* if exit_code != MAGIC_INT32, it means the MPU task didn't exit with
-	   mars_task_exit */
+	/*
+	 * Try to wait for the task's finish
+	 * If the task runs forever, the test framework will detect
+	 * as a timeout.
+	 */
+	done = 0;
+	exit_code = 0;
+	do {
+		ret = mars_task_try_wait(&task_id, &exit_code);
+		switch (ret) {
+		case MARS_SUCCESS:
+			/*
+			 * Most likely happened
+			 */
+			done = 1;
+			break;
+		case MARS_ERROR_BUSY:
+			/*
+			 * the task is still running
+			 */
+			break;
+		default:
+			/*
+			 * Other code should be error
+			 */
+			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+			break;
+		}
+	} while (!done);
+
+
+	/*
+	 * check the assumption
+	 */
 	MARS_TEST_ASSERT_EQUAL(exit_code, MAGIC_INT32);
+	MARS_TEST_ASSERT_EQUAL(shared_resource, 1);
 
-	sleep(1);
-
-	MARS_TEST_ASSERT_EQUAL(shared_resource, MAGIC_UINT32);
-
+	/*
+	 * clean up
+	 */
 	ret = mars_task_destroy(&task_id);
 	MARS_TEST_ASSERT_EQUAL(ret, MARS_SUCCESS);
 

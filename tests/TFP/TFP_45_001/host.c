@@ -21,6 +21,10 @@
  * THE SOFTWARE.
  */
 
+#include <sys/types.h>
+#include <linux/unistd.h>
+#include <errno.h>
+#include <pthread.h>
 #include <libspe2.h>
 #include <mars/task.h>
 #include <mars_test.h>
@@ -32,25 +36,78 @@ static struct mars_context *mars;
 static struct mars_task_id task_id;
 static struct mars_task_args task_args;
 static uint64_t queue;
-static uint64_t	queue_item[2], mpu_answer __attribute__((aligned(16)));
+static uint64_t	queue_item[2] __attribute__((aligned(16)));
+
+static pid_t thread_pid;
+static uint32_t thread_start;
+
+/*
+ * N O T E:
+ *  This test uses Linux specific feature, in other world, you can not
+ * run this test program on the system other than Linux.
+ */
+
+int is_thread_blocked(pid_t tid)
+{
+	FILE *tstat;
+	char path[128];
+	char buf[1024];
+	int n;
+
+	snprintf(path, sizeof(path) - 1, "/proc/%d/status", tid);
+	tstat = fopen(path, "r");
+	MARS_TEST_ASSERT(tstat != NULL);
+
+	while ((n = fscanf(tstat, "State:\t%s\n", buf)) != EOF) {
+		if (n == 1)
+			break;
+		else
+			fgetc(tstat);
+	}
+	fclose(tstat);
+
+	switch (buf[0]) {
+	case 'R': /* running */
+	case 'D': /* disk sleep */
+		return 0;
+		break;
+	case 'S': /* sleep */
+		return 1;
+		break;
+	case 'T': /* trace stopped / stopped */
+	case 'Z': /* zonbie */
+	case 'X': /* dead */
+	default:
+		MARS_TEST_ASSERT(0);
+		return 0;
+		break;
+	};
+}
+
+pid_t linux_get_thread_id(void)
+{
+	return syscall(__NR_gettid);
+};
+
+void * last_pusher(void *arg)
+{
+	int ret;
+
+	thread_pid = linux_get_thread_id(); /* Linux specific */
+	mars_test_counter_set(&thread_start, 1);
+
+	ret = mars_task_queue_push(queue, queue_item);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	return 0;
+}
 
 int main(void)
 {
 	int i, exit_code, ret;
-	uint32_t tb_freq;
-
-	ret = mars_test_get_timebase_freq(&tb_freq);
-	MARS_TEST_ASSERT_EQUAL(ret, 0);
+	pthread_t pusher;
 
 	ret = mars_context_create(&mars, 0, 0);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	ret = mars_task_create(
-		mars,
-		&task_id,
-		"45001",
-		mpu_prog.elf_image,
-		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_queue_create(
@@ -61,22 +118,42 @@ int main(void)
 		MARS_TASK_QUEUE_HOST_TO_MPU);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	mpu_answer = 0;
-
-	task_args.type.u64[0] = queue;
-	task_args.type.u64[1] = mars_ptr_to_ea(&mpu_answer);
-	task_args.type.u64[2] = tb_freq;
-	ret = mars_task_schedule(&task_id, &task_args, 0);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	for (i = 0; i < QUEUE_DEPTH+1; i++) {
+	/*
+	 * push QUEUE_DEPTH of data to queue
+	 */
+	for (i = 0; i < QUEUE_DEPTH; i++) {
 		queue_item[0] = queue_item[1] = i;
 
 		ret = mars_task_queue_push(queue, queue_item);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 
-	MARS_TEST_ASSERT(mpu_answer);
+	queue_item[0] = queue_item[1] = QUEUE_DEPTH;
+	ret = pthread_create(&pusher, NULL, last_pusher, NULL);
+	MARS_TEST_ASSERT_EQUAL(ret, 0);
+
+	mars_test_counter_wait(&thread_start, 1);
+	/*
+	 * Do busy waiting for the thread state being S (sleeping).
+	 * The thread should be going to be blocked in mars_task_queue_push()
+	 * so the loop should exit;
+	 */
+	while (!is_thread_blocked(thread_pid))
+		;
+	/*
+	 * Invoke the popper
+	 */
+	ret = mars_task_create(
+		mars,
+		&task_id,
+		"45001",
+		mpu_prog.elf_image,
+		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	task_args.type.u64[0] = queue;
+	ret = mars_task_schedule(&task_id, &task_args, 0);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	ret = mars_task_wait(&task_id, &exit_code);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
@@ -87,6 +164,9 @@ int main(void)
 
 	ret = mars_task_destroy(&task_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	ret = pthread_join(pusher, NULL);
+	MARS_TEST_ASSERT(ret == 0);
 
 	ret = mars_context_destroy(mars);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);

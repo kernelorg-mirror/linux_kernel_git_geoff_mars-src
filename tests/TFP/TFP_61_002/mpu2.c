@@ -32,7 +32,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	int ret;
 
 	mfc_get(&task1_id,
-		task_args->type.u64[0],
+		task_args->type.u64[1],
 		sizeof(struct mars_task_id), 0, 0, 0);
 	mfc_write_tag_mask(1 << 0);
 	mfc_read_tag_status_all();

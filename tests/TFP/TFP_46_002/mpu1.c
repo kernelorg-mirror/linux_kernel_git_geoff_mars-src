@@ -32,12 +32,17 @@ static uint64_t queue_item[2] __attribute__((aligned(16)));
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	uint64_t queue_ea = task_args->type.u64[0];
-	uint64_t mpu_answer_ea = task_args->type.u64[1];
+	uint64_t state_ea = task_args->type.u64[1];
+	uint64_t counter_ea = task_args->type.u64[2];
 	int i, ret;
 
-	for (i = 0; i < QUEUE_DEPTH+1; i++) {
+	/*
+	 *
+	 */
+	for (i = 0; i < QUEUE_DEPTH + 1; i++) {
 		queue_item[0] = queue_item[1] = i;
 
+		mars_test_counter_set(state_ea, STATE_START_PUSH);
 		ret = mars_task_queue_push_begin(
 			queue_ea,
 			queue_item,
@@ -46,9 +51,12 @@ int mars_task_main(const struct mars_task_args *task_args)
 
 		ret = mars_task_queue_push_end(queue_ea, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		mars_test_counter_set(state_ea, STATE_PUSH_DONE);
+		/*
+		 * Tell the peer how many items we've put
+		 */
+		mars_test_counter_add(counter_ea, 1);
 	}
-
-	mars_test_int64_put(mpu_answer_ea, 1);
 
 	mars_task_exit(0);
 

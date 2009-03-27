@@ -27,17 +27,16 @@
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
-	int ret;
-	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
-	uint32_t chk_bit = (uint32_t)task_args->type.u64[1];
-	uint64_t notify_ea = task_args->type.u64[2];
+	uint64_t counter_ea = task_args->type.u64[2];
 
-	mars_test_counter_wait(notify_ea, 1);
-
-	ret = mars_task_event_flag_set(mpu_to_mpu_ea, chk_bit);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	mars_test_counter_set(notify_ea, 2);
+	/*
+	 * If the call of mars_task_event_flag_wait() of the waiter task
+	 * makes task swtich, we will see the counter remains 2 because
+	 * the peer task should increment the counter AFTER the return of
+	 * the mars_task_event_flag_wait() and BEFORE exit.
+	 * If everything is expected, the counter should be 3
+	 */
+	MARS_TEST_ASSERT_EQUAL_INT(mars_test_counter_get(counter_ea), 3);
 
 	return 0;
 }

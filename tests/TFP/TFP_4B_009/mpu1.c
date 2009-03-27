@@ -23,36 +23,29 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 struct queue_entry {
 	uint64_t val;
 	uint64_t pad;
 };
 static struct queue_entry data;
-static uint32_t shared_resource __attribute((aligned(16)));
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
 	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
-	uint64_t shared_resource_ea = task_args->type.u64[1];
+	uint64_t counter_ea = task_args->type.u64[1];
 	uint64_t val = task_args->type.u64[2];
 
+	mars_test_counter_add(counter_ea, 1);
 	ret = mars_task_queue_pop_begin(mpu_to_mpu_ea, &data, 1);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	mars_test_counter_add(counter_ea, 1);
 
 	ret = mars_task_queue_pop_end(mpu_to_mpu_ea, 1);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	MARS_TEST_ASSERT_EQUAL(data.val, val);
-
-	/* if the program reaches here, shared_resource'll be updated */
-	shared_resource = 1;
-	mfc_put(&shared_resource, shared_resource_ea,
-		sizeof(uint32_t), 0, 0, 0);
-	mfc_write_tag_mask(1 << 0);
-	mfc_read_tag_status_all();
-
 	return 0;
 }

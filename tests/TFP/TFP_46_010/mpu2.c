@@ -33,11 +33,10 @@ static struct queue_entry data;
 int mars_task_main(const struct mars_task_args *task_args)
 {
 	int ret;
-	uint64_t mpu_to_mpu_ea = task_args->type.u64[0];
+	uint64_t mpu_to_mpu_ea = task_args->type.u64[1];
 
 	ret = mars_task_queue_try_pop_begin(mpu_to_mpu_ea, &data, 1);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
 	ret = mars_task_queue_pop_end(mpu_to_mpu_ea, 1);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 

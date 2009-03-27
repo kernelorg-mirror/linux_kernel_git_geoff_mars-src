@@ -46,10 +46,11 @@ extern spe_program_handle_t mpu1_prog;
 extern spe_program_handle_t mpu2_prog;
 
 static struct mars_context *mars_ctx;
-static struct mars_task_args task1_args, task2_args;
+static struct mars_task_args task_args;
 static struct mars_task_id task1_id[TASK_MAX], task2_id;
 
-static uint64_t mpu_to_mpu[NUM_LOOP];
+static uint64_t mpu_to_mpu;
+static uint32_t counter __attribute__((aligned(128)));
 
 int main(void)
 {
@@ -62,15 +63,21 @@ int main(void)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	for (i = 0; i < NUM_LOOP; i++) {
+		mars_test_counter_set(&counter, 0);
+
 		task_num = tasks[i] > spe_cnt - 1 ? spe_cnt - 1 : tasks[i];
 
 		ret = mars_task_queue_create(
 			mars_ctx,
-			&mpu_to_mpu[i],
+			&mpu_to_mpu,
 			sizeof(struct queue_entry),
 			Q_DEPTH,
 			MARS_TASK_QUEUE_MPU_TO_MPU);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+		task_args.type.u64[0] = mpu_to_mpu;
+		task_args.type.u64[1] = (uint64_t)i;
+		task_args.type.u64[2] = mars_ptr_to_ea(&counter);
 
 		for (num = 0; num < task_num; num++) {
 			/* create peek tasks */
@@ -78,14 +85,13 @@ int main(void)
 			mpu1_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-			task1_args.type.u64[0] = mpu_to_mpu[i];
-			task1_args.type.u64[1] = (uint64_t)i;
 			ret = mars_task_schedule(&task1_id[num],
-				&task1_args, 0);
+				&task_args, 0);
 			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		}
 
-		sleep(1);
+		mars_test_counter_wait(&counter, task_num);
+
 		/* check if all tasks are still running */
 		for (num = 0; num < task_num; num++) {
 			ret = mars_task_try_wait(&task1_id[num], &exit_code);
@@ -97,9 +103,7 @@ int main(void)
 			mpu2_prog.elf_image, MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		task2_args.type.u64[0] = mpu_to_mpu[i];
-		task2_args.type.u64[1] = (uint64_t)i;
-		ret = mars_task_schedule(&task2_id, &task2_args, 0);
+		ret = mars_task_schedule(&task2_id, &task_args, 0);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 		for (num = 0; num < task_num; num++) {
@@ -118,11 +122,11 @@ int main(void)
 		ret = mars_task_destroy(&task2_id);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		ret = mars_task_queue_count(mpu_to_mpu[i], &count);
+		ret = mars_task_queue_count(mpu_to_mpu, &count);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 		MARS_TEST_ASSERT_EQUAL(count, 1);
 
-		ret = mars_task_queue_destroy(mpu_to_mpu[i]);
+		ret = mars_task_queue_destroy(mpu_to_mpu);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 

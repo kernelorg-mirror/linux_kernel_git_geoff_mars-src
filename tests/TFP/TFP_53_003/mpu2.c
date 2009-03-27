@@ -23,7 +23,6 @@
 
 #include <mars/task.h>
 #include <mars_task_test.h>
-#include <spu_mfcio.h>
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
@@ -31,11 +30,10 @@ int mars_task_main(const struct mars_task_args *task_args)
 	uint64_t semaphore_ea = task_args->type.u64[0];
 	uint64_t notify_ea = task_args->type.u64[1];
 
+	mars_test_counter_add(notify_ea, 1);
 	ret = mars_task_semaphore_acquire(semaphore_ea);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_ERROR_NULL);
 
-	/* if program reaches here, shared_resource'll be updated */
-	mars_test_counter_set(notify_ea, 1);
-
+	mars_test_counter_wait(notify_ea, 2);
 	return 0;
 }

@@ -21,40 +21,31 @@
  * THE SOFTWARE.
  */
 
-#include <string.h>
 #include <mars/task.h>
-#include "mars_task_test.h"
-#include "host_and_mpu.h"
+#include <mars_task_test.h>
 
-static uint64_t queue_item[2] __attribute__((aligned(16)));
+struct queue_entry {
+	uint64_t val;
+	uint64_t pad;
+};
+static struct queue_entry data;
 
 int mars_task_main(const struct mars_task_args *task_args)
 {
-	uint64_t queue_ea = task_args->type.u64[0];
-	int i, ret;
+	int ret;
+	uint64_t mpu_to_host_ea = task_args->type.u64[0];
+	uint32_t num_push = (uint32_t)task_args->type.u64[1];
+	uint32_t i;
 
-	for (i = 0; i < QUEUE_DEPTH+1; i++) {
-		queue_item[0] = queue_item[1] = i;
-
-		if (i < QUEUE_DEPTH) {
-			ret = mars_task_queue_try_push_begin(
-				queue_ea,
-				queue_item,
-				0);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-		} else {
-			ret = mars_task_queue_try_push_begin(
-				queue_ea,
-				queue_item,
-				0);
-			MARS_TEST_ASSERT_ERROR(ret, MARS_ERROR_BUSY);
-		}
-
-		ret = mars_task_queue_push_end(queue_ea, 0);
+	for (i = 0; i < num_push; i++) {
+		data.val += i;
+		ret = mars_task_queue_push(mpu_to_host_ea, &data);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 
-	mars_task_exit(0);
+	/* try_push depth + 1 should be BUSY */
+	ret = mars_task_queue_try_push_begin(mpu_to_host_ea, &data, 1);
+	MARS_TEST_ASSERT_ERROR(ret, MARS_ERROR_BUSY);
 
 	return 0;
 }

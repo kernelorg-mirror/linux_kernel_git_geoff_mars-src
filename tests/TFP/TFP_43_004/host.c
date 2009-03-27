@@ -37,7 +37,7 @@ static uint64_t queue;
 
 int main(void)
 {
-	int exit_code, ret;
+	int exit_code, ret, role;
 	uint32_t count;
 
 	ret = mars_context_create(&mars, 0, 0);
@@ -51,37 +51,38 @@ int main(void)
 		MARS_TASK_CONTEXT_SAVE_SIZE_MAX);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_queue_create(
-		mars,
-		&queue,
-		16,
-		QUEUE_DEPTH,
-		MARS_TASK_QUEUE_MPU_TO_HOST);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	for (role = 0; role < 1; role ++) {
+		ret = mars_task_queue_create(
+			mars,
+			&queue,
+			16,
+			QUEUE_DEPTH,
+			MARS_TASK_QUEUE_MPU_TO_HOST);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_queue_count(queue, &count);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		ret = mars_task_queue_count(queue, &count);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	MARS_TEST_ASSERT(count == 0);
+		MARS_TEST_ASSERT(count == 0);
 
-	task_args.type.u64[0] = queue;
-	ret = mars_task_schedule(&task_id, &task_args, 0);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		task_args.type.u64[0] = queue;
+		task_args.type.u64[1] = role;
 
-	usleep(100000);
+		ret = mars_task_schedule(&task_id, &task_args, 0);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	mars_task_queue_count(queue, &count);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		ret = mars_task_wait(&task_id, &exit_code);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+		MARS_TEST_ASSERT_EQUAL(exit_code, 0);
 
-	MARS_TEST_ASSERT(count == 1);
+		mars_task_queue_count(queue, &count);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-	ret = mars_task_wait(&task_id, &exit_code);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-	MARS_TEST_ASSERT_EQUAL(exit_code, 0);
+		MARS_TEST_ASSERT(count == 1);
 
-	ret = mars_task_queue_destroy(queue);
-	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
+		ret = mars_task_queue_destroy(queue);
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+	}
 	ret = mars_task_destroy(&task_id);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
