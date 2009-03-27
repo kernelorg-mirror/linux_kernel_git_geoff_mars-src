@@ -28,10 +28,10 @@
 "\
 MARS Task Schedule Sample					\n\
 ------------------------					\n\
-This program shows the basic example of scheduling MARS tasks	\n\
+This program shows the basic example of scheduling MARS tasks.	\n\
 Initialiazed tasks can be scheduled from both host and MPU	\n\
 								\n\
-This program creates 2 different tasks. Once instance of	\n\
+This program creates 2 different tasks. One instance of		\n\
 the first task is created and %d instances of the second	\n\
 task is created.						\n\
 								\n\

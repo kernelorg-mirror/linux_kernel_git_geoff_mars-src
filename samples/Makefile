@@ -41,6 +41,7 @@ SUBDIRS = \
 	semaphore \
 	shared_context \
 	signal \
+	unschedule \
 	workload_module \
 	yield
 

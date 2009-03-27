@@ -101,6 +101,10 @@ explanations about each sample program are displayed when running the samples.
 |				synchronization between the host-processor main
 |				program and multiple MPU programs.
 |
+|---/unschedule			A simple example of how MARS tasks can be
+|				unscheduled from execution from both the host or
+|				from other MARS tasks.
+|
 |---/workload_module		A simple example of how to create a custom
 |				workload module.
 |
