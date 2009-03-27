@@ -184,7 +184,7 @@ int mars_task_schedule(const struct mars_task_id *id,
  *
  * If the task is currently in a running state, calling unschedule will
  * immediately put the task into a finished state. However, execution of the
- * task will only be suspended when the workload yields, waits, or finishes.
+ * task will only be suspended when the task yields, waits, or exits.
  *
  * \note
  * Trying to unschedule a task that has not yet been scheduled, or has

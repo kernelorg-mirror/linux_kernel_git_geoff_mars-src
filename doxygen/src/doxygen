@@ -4301,13 +4301,12 @@ This section will describe the MARS API.
  - Workload Model Management
   - \ref mars_workload_queue_add_begin
   - \ref mars_workload_queue_add_end
-  - \ref mars_workload_queue_add_cancel
   - \ref mars_workload_queue_remove_begin
   - \ref mars_workload_queue_remove_end
-  - \ref mars_workload_queue_remove_cancel
   - \ref mars_workload_queue_schedule_begin
   - \ref mars_workload_queue_schedule_end
-  - \ref mars_workload_queue_schedule_cancel
+  - \ref mars_workload_queue_unschedule_begin
+  - \ref mars_workload_queue_unschedule_end
   - \ref mars_workload_queue_wait
   - \ref mars_workload_queue_try_wait
   - \ref mars_workload_queue_signal_send
@@ -4362,7 +4361,8 @@ This section will describe the MARS API.
   - \ref mars_module_workload_signal_reset
   - \ref mars_module_workload_schedule_begin
   - \ref mars_module_workload_schedule_end
-  - \ref mars_module_workload_schedule_cancel
+  - \ref mars_module_workload_unschedule_begin
+  - \ref mars_module_workload_unschedule_end
   - \ref mars_module_workload_wait
   - \ref mars_module_workload_yield
   - \ref mars_module_workload_finish
@@ -4379,6 +4379,7 @@ This section will describe the MARS API.
   - \ref mars_task_exit
   - \ref mars_task_yield
   - \ref mars_task_schedule
+  - \ref mars_task_unschedule
   - \ref mars_task_wait
   - \ref mars_task_try_wait
   - \ref mars_task_call_host
