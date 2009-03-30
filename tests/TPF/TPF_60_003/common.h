@@ -25,7 +25,7 @@
 #include <mars_test.h>
 
 #define MIN_MPUS spe+1
-#define MAX_MPUS spe*2
+#define MAX_MPUS spe+8
 
 #define TEST1_ELEMENT_COUNT   4096
 

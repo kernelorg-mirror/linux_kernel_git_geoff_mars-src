@@ -30,7 +30,7 @@
 #define TEST2_ELEMENT_COUNT   4096
 #define TEST3_ELEMENT_COUNT   4096
 
-#define MAX_MPUS spe*2
+#define MAX_MPUS spe+8
 
 #define ALIGN128	__attribute__((aligned(128)))
 

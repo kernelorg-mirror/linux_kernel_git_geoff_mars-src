@@ -139,7 +139,7 @@ void test1(int mpu, pthread_t * threads, struct thread_arg_st *thread_args)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	size = TEST1_ELEMENT_COUNT * mpu;
-	sprintf(text,"single semaphore: acquire (%d mpu paris)",mpu);
+	sprintf(text,"single semaphore: acquire (%d mpu pairs)",mpu);
 	mars_test_print_statistics(acquire_ticks, size, text);
 	sprintf(text,"single semaphore: release (%d mpu pairs)",mpu);
 	mars_test_print_statistics(release_ticks, size, text);
@@ -186,9 +186,9 @@ void test2(int mpu, pthread_t * threads, struct thread_arg_st *thread_args)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	size = TEST1_ELEMENT_COUNT * mpu;
-	sprintf(text,"semaphore max_wait: acquire (%d mpu paris)",mpu);
+	sprintf(text,"semaphore max_wait: acquire (%d mpu pairs)",mpu);
 	mars_test_print_statistics(acquire_ticks, size, text);
-	sprintf(text,"semaphore max_wait: release (%d mpu paris)",mpu);
+	sprintf(text,"semaphore max_wait: release (%d mpu pairs)",mpu);
 	mars_test_print_statistics(release_ticks, size, text);
 
 	free(acquire_ticks);
