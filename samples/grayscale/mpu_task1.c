@@ -93,7 +93,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	}
 
 	remain = num;
-	chunk = num/NUM_TASKS;
+	chunk = ALIGN4_UP(num/NUM_TASKS);
 	for (i = 0; i < NUM_TASKS; i++) {
 		data.ea_event = ea_event;
 		data.ea_src   = ea_src;
