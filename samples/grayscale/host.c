@@ -52,7 +52,7 @@ event signaling completion, the main task completes execution.	\n\
 #define OUT_FILENAME	"out.ppm"
 #define PPM_MAGIC	"P6"
 
-#define NUM_TASKS	4
+#define NUM_TASKS	16
 #define QUEUE_DEPTH	4
 
 typedef struct _image_t {

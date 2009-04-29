@@ -27,7 +27,7 @@
 #include <spu_mfcio.h>
 #include <mars/task.h>
 
-#define NUM_TASKS	4
+#define NUM_TASKS	16
 
 #define ALIGN4_UP(x)	(((x) + 0x3) & ~0x3)
 

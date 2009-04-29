@@ -48,6 +48,11 @@
 #include "kernel_internal_types.h"
 #include "workload_internal_types.h"
 
+#define MARS_KERNEL_STATUS_EXIT				0x1
+#define MARS_KERNEL_STATUS_IDLE				0x2
+#define MARS_KERNEL_STATUS_BUSY				0x4
+#define MARS_KERNEL_STATUS_RETRY			0x8
+
 /* kernel */
 union mars_kernel_buffer kernel_buffer;
 static struct mars_kernel_params kernel_params;
@@ -953,26 +958,7 @@ static void workload_module_load(void)
 	spu_sync();
 }
 
-static int scheduler(void)
-{
-	int status = workload_reserve();
-
-	/* workload reserved */
-	if (status == MARS_KERNEL_STATUS_BUSY) {
-		/* load the workload module */
-		workload_module_load();
-
-		/* run workload */
-		workload_run();
-
-		/* release reservation of current workload */
-		workload_release();
-	}
-
-	return status;
-}
-
-static void scheduler_idle_wait(void)
+static void idle_wait(void)
 {
 	int mask;
 	struct mars_workload_queue_header *cur_queue_header =
@@ -1059,27 +1045,23 @@ int main(uint64_t mpu_context_id, uint64_t params_ea)
 {
 	(void)mpu_context_id;
 
-	int exit_flag = 0;
-
 	kernel_params_ea = params_ea;
 
 	get_params();
 
-	while (!exit_flag) {
-		int status = scheduler();
+	do {
+		int status = workload_reserve();
 
-		switch (status) {
-		case MARS_KERNEL_STATUS_EXIT:
-			exit_flag = 1;
-			break;
-		case MARS_KERNEL_STATUS_IDLE:
-			scheduler_idle_wait();
-			break;
-		case MARS_KERNEL_STATUS_BUSY:
-		case MARS_KERNEL_STATUS_RETRY:
+		if (status & MARS_KERNEL_STATUS_BUSY) {
+			workload_module_load();
+			workload_run();
+			workload_release();
+		} else if (status & MARS_KERNEL_STATUS_IDLE) {
+			idle_wait();
+		} else if (status & MARS_KERNEL_STATUS_EXIT) {
 			break;
 		}
-	}
+	} while (1);
 
 	host_signal_send(MARS_HOST_SIGNAL_EXIT);
 
