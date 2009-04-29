@@ -53,6 +53,10 @@
 #define MARS_KERNEL_STATUS_BUSY				0x4
 #define MARS_KERNEL_STATUS_RETRY			0x8
 
+#define MARS_KERNEL_UPDATE_HEADER_BITS_STATE		0x1
+#define MARS_KERNEL_UPDATE_HEADER_BITS_COUNTER		0x2
+#define MARS_KERNEL_UPDATE_HEADER_BITS_COUNTER_RESET	0x4
+
 /* kernel */
 union mars_kernel_buffer kernel_buffer;
 static struct mars_kernel_params kernel_params;
@@ -195,33 +199,36 @@ static uint64_t get_block_bits(uint16_t id)
 	return block_bits;
 }
 
-static void update_header_bits(int block)
+static void update_header_bits(int mode, int block)
 {
 	int index;
 	uint16_t *block_bits = &queue_header.bits[block];
 	uint8_t block_ready = MARS_WORKLOAD_BLOCK_READY_OFF;
 	uint8_t block_waiting = MARS_WORKLOAD_BLOCK_WAITING_OFF;
 	uint8_t block_priority = MARS_WORKLOAD_BLOCK_PRIORITY_MIN;
+	uint8_t block_counter = MARS_WORKLOAD_BLOCK_COUNTER_MIN;
 
-	/* search through currently locked queue block workload bits */
-	for (index = 1; index < MARS_WORKLOAD_PER_BLOCK; index++) {
-		uint64_t *bits = &queue_block.bits[index];
-		uint8_t state = MARS_BITS_GET(bits, WORKLOAD_STATE);
+	if (mode & MARS_KERNEL_UPDATE_HEADER_BITS_STATE) {
+		/* search through currently locked queue block workload bits */
+		for (index = 1; index < MARS_WORKLOAD_PER_BLOCK; index++) {
+			uint64_t *bits = &queue_block.bits[index];
+			uint8_t state = MARS_BITS_GET(bits, WORKLOAD_STATE);
 
-		/* workload state is ready so check priority */
-		if (state & MARS_WORKLOAD_STATE_READY) {
-			uint8_t priority = MARS_BITS_GET(bits,
-							 WORKLOAD_PRIORITY);
+			/* workload state is ready so check priority */
+			if (state & MARS_WORKLOAD_STATE_READY) {
+				uint8_t priority =
+					MARS_BITS_GET(bits, WORKLOAD_PRIORITY);
 
-			/* set block priority if higher then current */
-			if (priority > block_priority)
-				block_priority = priority;
+				/* set block priority if higher then current */
+				if (priority > block_priority)
+					block_priority = priority;
 
-			/* set block ready bit in header bits for block */
-			block_ready = MARS_WORKLOAD_BLOCK_READY_ON;
-		} else if (state & MARS_WORKLOAD_STATE_WAITING) {
-			/* set block waiting bit in header bits for block */
-			block_waiting = MARS_WORKLOAD_BLOCK_WAITING_ON;
+				/* set block ready bit in header bits */
+				block_ready = MARS_WORKLOAD_BLOCK_READY_ON;
+			} else if (state & MARS_WORKLOAD_STATE_WAITING) {
+				/* set block waiting bit in header bits */
+				block_waiting = MARS_WORKLOAD_BLOCK_WAITING_ON;
+			}
 		}
 	}
 
@@ -229,37 +236,28 @@ static void update_header_bits(int block)
 	mutex_lock_get(kernel_params.workload_queue_ea,
 		       (struct mars_mutex *)&queue_header);
 
-	/* set the info bits inside queue header for this queue block */
-	MARS_BITS_SET(block_bits, BLOCK_READY, block_ready);
-	MARS_BITS_SET(block_bits, BLOCK_WAITING, block_waiting);
-	MARS_BITS_SET(block_bits, BLOCK_PRIORITY, block_priority);
+	/* update header bits state */
+	if (mode & MARS_KERNEL_UPDATE_HEADER_BITS_STATE) {
+		/* set the info bits inside queue header for this queue block */
+		MARS_BITS_SET(block_bits, BLOCK_READY, block_ready);
+		MARS_BITS_SET(block_bits, BLOCK_WAITING, block_waiting);
+		MARS_BITS_SET(block_bits, BLOCK_PRIORITY, block_priority);
+	/* update header bits counter */
+	} else {
+		/* reset is not specified so increment current block counter */
+		if (mode & MARS_KERNEL_UPDATE_HEADER_BITS_COUNTER) {
+			block_counter =
+				MARS_BITS_GET(block_bits, BLOCK_COUNTER);
+			if (block_counter < MARS_WORKLOAD_BLOCK_COUNTER_MAX)
+				block_counter++;
+		}
+
+		/* set the block counter bits */
+		MARS_BITS_SET(block_bits, BLOCK_COUNTER, block_counter);
+	}
 
 	/* increment the header access value */
 	queue_header.access++;
-
-	/* unlock the queue header */
-	mutex_unlock_put(kernel_params.workload_queue_ea,
-			 (struct mars_mutex *)&queue_header);
-}
-
-static void update_header_bits_counter(int block, int reset)
-{
-	uint16_t *block_bits = &queue_header.bits[block];
-	uint8_t block_counter = MARS_WORKLOAD_BLOCK_COUNTER_MIN;
-
-	/* lock the queue header */
-	mutex_lock_get(kernel_params.workload_queue_ea,
-		       (struct mars_mutex *)&queue_header);
-
-	/* reset is not specified so increment current block counter */
-	if (!reset) {
-		block_counter = MARS_BITS_GET(block_bits, BLOCK_COUNTER);
-		if (block_counter < MARS_WORKLOAD_BLOCK_COUNTER_MAX)
-			block_counter++;
-	}
-
-	/* set the block counter bits */
-	MARS_BITS_SET(block_bits, BLOCK_COUNTER, block_counter);
 
 	/* unlock the queue header */
 	mutex_unlock_put(kernel_params.workload_queue_ea,
@@ -428,7 +426,8 @@ static void begin_callback(uint16_t id)
 	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* update queue header bits */
-	update_header_bits(id / MARS_WORKLOAD_PER_BLOCK);
+	update_header_bits(MARS_KERNEL_UPDATE_HEADER_BITS_STATE,
+			   id / MARS_WORKLOAD_PER_BLOCK);
 }
 
 static void end_callback(uint16_t id)
@@ -439,7 +438,8 @@ static void end_callback(uint16_t id)
 	dma_wait(MARS_KERNEL_DMA_TAG);
 
 	/* update queue header bits */
-	update_header_bits(id / MARS_WORKLOAD_PER_BLOCK);
+	update_header_bits(MARS_KERNEL_UPDATE_HEADER_BITS_STATE,
+			   id / MARS_WORKLOAD_PER_BLOCK);
 }
 
 static uint64_t set_schedule_bits(uint64_t bits, uint64_t priority)
@@ -783,11 +783,13 @@ static int search_block(int block, int ready)
 				      kernel_params.kernel_id);
 
 			/* reset block counter */
-			update_header_bits_counter(block, 1);
+			update_header_bits(
+				MARS_KERNEL_UPDATE_HEADER_BITS_COUNTER_RESET,
+				block);
 		}
 
 		/* update queue header bits */
-		update_header_bits(block);
+		update_header_bits(MARS_KERNEL_UPDATE_HEADER_BITS_STATE, block);
 	}
 
 	/* unlock the queue block */
@@ -845,7 +847,8 @@ static int workload_reserve(void)
 			}
 
 			/* increment block counter */
-			update_header_bits_counter(i, 0);
+			update_header_bits(
+				MARS_KERNEL_UPDATE_HEADER_BITS_COUNTER, i);
 		}
 
 		/* block is waiting so check block */
@@ -905,7 +908,7 @@ static void workload_release(void)
 			      workload_state);
 
 		/* update queue header bits */
-		update_header_bits(block);
+		update_header_bits(MARS_KERNEL_UPDATE_HEADER_BITS_STATE, block);
 	}
 
 	/* unlock the queue block */
