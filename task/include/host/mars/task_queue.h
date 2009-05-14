@@ -91,8 +91,8 @@ extern "C" {
  * \n	MARS_ERROR_NULL		- null pointer specified
  * \n	MARS_ERROR_PARAMS	- size is not multiple of 16 bytes or is greater
  *				  than 16KB maximum
- * \n	MARS_ERROR_PARAMS	- depth exceeds allowed limit
  * \n	MARS_ERROR_PARAMS	- invalid direction specified
+ * \n	MARS_ERROR_MEMORY	- not enough memory for queue buffer allocation
  */
 int mars_task_queue_create(struct mars_context *mars,
 			   uint64_t *queue_ea,

@@ -66,8 +66,8 @@ extern "C" {
  * required \ref mars_task_barrier_wait.
  *
  * If all tasks from the previous barrier cycle have not reached the
- * synchronization point and notified the barrier yet, the caller task will
- * enter a waiting state until the previous barrier cycle is released.
+ * synchronization point and notified/waited on the barrier yet, the caller task
+ * will enter a waiting state until the previous barrier cycle is released.
  *
  * \param[in] barrier_ea	- ea of initialized barrier instance
  * \return
