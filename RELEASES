@@ -2,6 +2,23 @@ RELEASES
 --------
 This file lists major changes and known major bugs or issues for each release.
 
+2009-05-28:  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v1.1.3
+	==============
+	Complete Test Suite
+
+	Major Changes
+	-------------
+	* add negative functional tests
+	* add stress tests
+	* minor bug fixes
+
+	Major Bugs
+	----------
+	* none known
+
+
 2009-03-31:  Yuji Mano <yuji.mano@am.sony.com>
 
 	Release v1.1.2
