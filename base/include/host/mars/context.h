@@ -117,6 +117,19 @@ int mars_context_create(struct mars_context **mars, uint32_t num_mpus, uint8_t s
  */
 int mars_context_destroy(struct mars_context *mars);
 
+/**
+ * \ingroup group_mars_context
+ * \brief <b>[host]</b> Returns number of MPUs allocated for MARS context.
+ *
+ * This function returns the number of MPUs allocated for the MARS context.
+ *
+ * \param[in] mars		- pointer to MARS context
+ * \return
+ *	non-zero		- number of MPUs
+ *	0			- invalid MARS context
+ */
+uint32_t mars_context_get_num_mpus(struct mars_context *mars);
+
 #if defined(__cplusplus)
 }
 #endif

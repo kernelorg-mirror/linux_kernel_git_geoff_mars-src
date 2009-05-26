@@ -380,3 +380,12 @@ error:
 
 	return ret;
 }
+
+uint32_t mars_context_get_num_mpus(struct mars_context *mars)
+{
+	/* check function params */
+	if (!mars)
+		return 0;
+
+	return mars->mpu_context_count;
+}
