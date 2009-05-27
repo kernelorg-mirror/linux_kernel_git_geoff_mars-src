@@ -37,7 +37,7 @@
 #
 
 SUBDIRS = base task
-DIST_SUBDIRS = base task doxygen samples tests
+DIST_SUBDIRS = base task doxygen samples scripts tests
 
 EXTRA_DIST = bootstrap configure.ac.in mars.spec mars.spec.in RELEASES
 
