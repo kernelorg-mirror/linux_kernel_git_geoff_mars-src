@@ -21,7 +21,7 @@
 # THE SOFTWARE.
 #
 
-.SUFFIXES: .o .mpu_eo .mpu .mpu_o .task_eo .task .task_o
+.SUFFIXES: .o .mpu_eo .mpu .mpu_o .wm_eo .wm .wm_o .task_eo .task .task_o
 .c.o:
 	$(CC) $(CFLAGS) -c -o $@ $<
 .c.mpu_o:
@@ -29,6 +29,12 @@
 .mpu_o.mpu:
 	$(MPU_CC) $(MPU_CFLAGS) -o $@ $(filter %.mpu_o %.o,$^) $(MPU_LDFLAGS)
 .mpu.mpu_eo:
+	$(EMBEDSPU) $(CFLAGS) $*_prog $< $@
+.c.wm_o:
+	$(MPU_CC) $(MPU_WM_CFLAGS) -c -o $@ $<
+.wm_o.wm:
+	$(MPU_CC) $(MPU_WM_CFLAGS) -o $@  $(filter %.wm_o %.o,$^) $(MPU_WM_LDFLAGS)
+.wm.wm_eo:
 	$(EMBEDSPU) $(CFLAGS) $*_prog $< $@
 .c.task_o:
 	$(MPU_CC) $(MPU_TASK_CFLAGS) -c -o $@ $<
@@ -60,7 +66,7 @@ desc:
 	@$(top_srcdir)/scripts/desc.sh $(test)
 
 clean:
-	-rm -f *.o *.mpu_eo *.mpu *.mpu_o *.task_o *.task *.task_eo $(test) check.log
+	-rm -f *.o *.mpu_eo *.mpu *.mpu_o *wm_o *.wm *.wm_eo *.task_o *.task *.task_eo $(test) check.log
 	-rm -f .stamp*
 
 distclean: clean

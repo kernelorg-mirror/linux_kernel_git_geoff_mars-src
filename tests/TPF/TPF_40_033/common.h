@@ -43,6 +43,6 @@ struct test_task_args_st {
 	uint64_t ticks1_ea;
 	uint64_t ticks2_ea;
 	uint32_t tb_freq;
-	uint32_t pushers_ea;
+	uint32_t pushers;
 	uint8_t pad[8];
 };

@@ -41,7 +41,7 @@ struct test_task_args_st {
 	uint64_t ticks1_ea;
 	uint64_t ticks2_ea;
 	uint64_t ticks3_ea;
-	uint32_t semaphore_count_ea;
+	uint32_t semaphore_count;
         uint32_t shared_resource_ea;
 	uint32_t tb_freq;
 	uint32_t pad[3];

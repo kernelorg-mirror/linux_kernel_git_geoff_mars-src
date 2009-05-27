@@ -22,7 +22,7 @@
 #
 
 top_srcdir = .
-test_classes = TFP TPF
+test_classes = TFP TFN TPF TST
 extra_classes = TTF
 
 ifneq ($(MARS_SRC),)

@@ -24,7 +24,6 @@
 top_srcdir = ..
 test_items = \
 	TFI_01_001 \
-	TFI_01_002 \
 	TFI_11_001 \
 	TFI_11_003 \
 	TFI_14_001 \

@@ -70,7 +70,7 @@ void *test_thread(void *arg)
 	args.semaphore_ea = semaphore;
 	args.ticks1_ea = mars_ptr_to_ea(acquire_ticks);
 	args.ticks2_ea = mars_ptr_to_ea(release_ticks);
-	args.semaphore_count_ea = mars_ptr_to_ea(&semaphore_count);
+	args.semaphore_count = semaphore_count;
 	task_args_acquire.type.u64[0] = mars_ptr_to_ea(&args);
 	task_args_release.type.u64[0] = mars_ptr_to_ea(&args);
 

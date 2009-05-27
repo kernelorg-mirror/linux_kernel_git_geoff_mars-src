@@ -29,6 +29,8 @@
 extern spe_program_handle_t mpu1_prog, mpu2_prog, mpu3_prog;
 extern spe_program_handle_t mpu4_prog, mpu5_prog, mpu6_prog;
 
+static uint32_t shared_resources[MAX_RECEIVERS] ALIGN128;
+
 /*
  * This test times the execution time of mars_task_queue_push() and
  * mars_task_queue_pop() separately using mpu1.c and mpu2.c.
@@ -53,10 +55,9 @@ void test1(uint32_t receivers)
 
 	char buf[ELEMENT_SIZE];
 
-	uint32_t sender_to_receiver = UINT32_MAX;
-	uint32_t receiver_to_sender = UINT32_MAX;
+	static uint32_t sender_to_receiver ALIGN128 = UINT32_MAX;
+	static uint32_t receiver_to_sender ALIGN128 = UINT32_MAX;
 	uint32_t start, end;
-	uint32_t shared_resources[receivers] ALIGN128;
 	char name[128];
 
 	static struct test_task_args_st args ALIGN128;
@@ -110,7 +111,7 @@ void test1(uint32_t receivers)
 	args.barrier2_ea = barrier2;
 	args.ticks1_ea = mars_ptr_to_ea(push_ticks);
 	args.ticks2_ea = mars_ptr_to_ea(pop_ticks);
-	args.receivers = mars_ptr_to_ea(&receivers);
+	args.receivers = receivers;
 	args.sender_to_receiver_ea = mars_ptr_to_ea(&sender_to_receiver);
 	args.receiver_to_sender_ea = mars_ptr_to_ea(&receiver_to_sender);
 
@@ -192,13 +193,11 @@ void test2(uint32_t receivers)
 	uint64_t barrier2;
 	char name[128];
 
-	uint32_t sender_to_receiver = UINT32_MAX;
-	uint32_t receiver_to_sender = UINT32_MAX;
-	uint32_t mpu_run = 0;
+	static uint32_t sender_to_receiver ALIGN128 = UINT32_MAX;
+	static uint32_t receiver_to_sender ALIGN128 = UINT32_MAX;
+	static uint32_t mpu_run ALIGN128 = 0;
 	uint32_t sender_time[receivers], receiver_time;
 	char buf[ELEMENT_SIZE];
-
-	uint32_t shared_resources[receivers] ALIGN128;
 
 	static struct test_task_args_st args ALIGN128;
 
@@ -247,7 +246,7 @@ void test2(uint32_t receivers)
 	args.barrier2_ea = barrier2;
 	args.ticks1_ea = mars_ptr_to_ea(ticks);
 	args.receivers = mars_ptr_to_ea(&receivers);
-	args.mpu_run = mars_ptr_to_ea(&mpu_run);
+	args.mpu_run_ea = mars_ptr_to_ea(&mpu_run);
 	args.sender_to_receiver_ea = mars_ptr_to_ea(&sender_to_receiver);
 	args.receiver_to_sender_ea = mars_ptr_to_ea(&receiver_to_sender);
 	task_args.type.u64[0] = mars_ptr_to_ea(&args);
@@ -339,9 +338,9 @@ void test3(uint32_t receivers)
 	uint64_t barrier2;
 	char name[128];
 
-	uint32_t sender_to_receiver = UINT32_MAX;
-	uint32_t receiver_to_sender = UINT32_MAX;
-	uint32_t mpu_run = 0;
+	static uint32_t sender_to_receiver ALIGN128 = UINT32_MAX;
+	static uint32_t receiver_to_sender ALIGN128 = UINT32_MAX;
+	static uint32_t mpu_run ALIGN128 = 0;
 	uint32_t sender_time[receivers], receiver_time, size;
 	char buf[ELEMENT_SIZE];
 
@@ -396,7 +395,7 @@ void test3(uint32_t receivers)
 	args.barrier2_ea = barrier2;
 	args.ticks1_ea = mars_ptr_to_ea(ticks);
 	args.receivers = mars_ptr_to_ea(&receivers);
-	args.mpu_run = mars_ptr_to_ea(&mpu_run);
+	args.mpu_run_ea = mars_ptr_to_ea(&mpu_run);
 	args.sender_to_receiver_ea = mars_ptr_to_ea(&sender_to_receiver);
 	args.receiver_to_sender_ea = mars_ptr_to_ea(&receiver_to_sender);
 	task_args.type.u64[0] = mars_ptr_to_ea(&args);

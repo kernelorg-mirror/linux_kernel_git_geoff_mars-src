@@ -39,15 +39,23 @@ MPU_CFLAGS = \
 	-I$(top_srcdir)/include/mpu \
 	-g -Wall $(OPT_CFLAGS) $(DEFS_CFLAGS) \
 	$(MPU_INCLUDE_CFLAGS) $(EXTRA_MPU_CFLAGS)
+MPU_WM_CFLAGS = \
+	$(MPU_CFLAGS)
 MPU_TASK_CFLAGS = \
 	$(MPU_CFLAGS)
 MPU_LDFLAGS = \
-	-lmars_task -lmars_base \
 	-Wl,-gc-sections \
 	$(MPU_LIB_LDFLAGS) $(EXTRA_MPU_LDFLAGS)
+MPU_WM_LDFLAGS = \
+	-lmars_base \
+	-Wl,--defsym=__stack=0x3ff0 \
+	-Wl,--section-start,.init=0x3000 \
+	-Wl,--entry,mars_module_entry -Wl,-u,mars_module_entry \
+	$(MPU_LDFLAGS)
 MPU_TASK_LDFLAGS = \
-	$(MPU_LDFLAGS) \
-	-Wl,--section-start,.init=0x4000
+	-lmars_task \
+	-Wl,--section-start,.init=0x4000 \
+	$(MPU_LDFLAGS)
 
 OPT_CFLAGS = -O3
 DEFS_CFLAGS = -DMARS_TEST_NAME=\"$(test)\"

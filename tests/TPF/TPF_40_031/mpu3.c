@@ -39,7 +39,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	mfc_write_tag_mask(1);
 	mfc_read_tag_status_all();
 
-	pushers = mars_test_int32_get(args.pushers_ea);
+	pushers = args.pushers;
 
 	for (i = 0; i < QUEUE_PREFILL; i++) {
 		ret = mars_task_queue_push(args.queue_ea, buf);

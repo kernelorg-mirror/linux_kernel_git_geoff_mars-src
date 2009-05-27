@@ -38,7 +38,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	mfc_write_tag_mask(1);
 	mfc_read_tag_status_all();
 
-	semaphore_count = mars_test_int32_get(args.semaphore_count_ea);
+	semaphore_count = args.semaphore_count;
 
 	for (i = 0; i < TEST1_ELEMENT_COUNT; i++) {
 

@@ -46,7 +46,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	mfc_write_tag_mask(1);
 	mfc_read_tag_status_all();
 
-	receivers = mars_test_int32_get(args.receivers);
+	receivers = args.receivers;
 
 	size =
 	    aligned_num(TEST3_ELEMENT_COUNT * receivers,
@@ -63,7 +63,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 
 	for (i = 0; i < TEST1_ELEMENT_COUNT; i++) {
 
-		mars_test_int32_put(args.mpu_run, 0);
+		mars_test_int32_put(args.mpu_run_ea, 0);
 
 		/* ensure receivers wait untill sender has finished pushing */
 		ret = mars_task_barrier_notify(args.barrier1_ea);

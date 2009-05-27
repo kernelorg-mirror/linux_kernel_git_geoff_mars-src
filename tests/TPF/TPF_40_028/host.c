@@ -126,7 +126,7 @@ void test1(uint32_t pushers)
 
 	args.queue_ea = queue;
 	args.shared_resource_ea = mars_ptr_to_ea(&shared_resource);
-	args.pushers_ea = mars_ptr_to_ea(&pushers);
+	args.pushers = pushers;
 	args.sender_to_receiver_ea = mars_ptr_to_ea(&sender_to_receiver);
 	args.receiver_to_sender_ea = mars_ptr_to_ea(&receiver_to_sender);
 	task_args.type.u64[0] = mars_ptr_to_ea(&args);
@@ -264,7 +264,7 @@ void test2(uint32_t pushers)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	args.queue_ea = queue;
-	args.pushers_ea = mars_ptr_to_ea(&pushers);
+	args.pushers = pushers;
 	args.shared_resource_ea = mars_ptr_to_ea(&shared_resource);
 	args.sender_to_receiver_ea = mars_ptr_to_ea(&sender_to_receiver);
 	args.receiver_to_sender_ea = mars_ptr_to_ea(&receiver_to_sender);
@@ -406,7 +406,7 @@ void test3(uint32_t pushers)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	args.queue_ea = queue;
-	args.pushers_ea = mars_ptr_to_ea(&pushers);
+	args.pushers = pushers;
 	args.shared_resource_ea = mars_ptr_to_ea(&shared_resource);
 	args.sender_to_receiver_ea = mars_ptr_to_ea(&sender_to_receiver);
 	args.receiver_to_sender_ea = mars_ptr_to_ea(&receiver_to_sender);

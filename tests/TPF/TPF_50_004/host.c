@@ -77,7 +77,7 @@ void *test_thread(void *arg)
 	args.ticks1_ea = mars_ptr_to_ea(start1_ticks);
 	args.ticks2_ea = mars_ptr_to_ea(start2_ticks);
 	args.ticks3_ea = mars_ptr_to_ea(end_ticks);
-	args.semaphore_count_ea = mars_ptr_to_ea(&semaphore_count);
+	args.semaphore_count = semaphore_count;
 	args.shared_resource_ea = mars_ptr_to_ea(&shared_resource);
 	task_args_acquire.type.u64[0] = mars_ptr_to_ea(&args);
 	task_args_release.type.u64[0] = mars_ptr_to_ea(&args);
@@ -158,19 +158,19 @@ void test1(int mpu, pthread_t * threads, struct thread_arg_st *thread_args)
 	for (i = 0; i < size; i++) {
 		ticks[i] = start2_ticks[i] - start1_ticks[i];
 	}
-	sprintf(text,"single semaphore: release (%d mpu paris)",mpu);
+	sprintf(text,"single semaphore: release (%d mpu pairs)",mpu);
 	mars_test_print_statistics(ticks, size, text);
 
 	for (i = 0; i < size; i++) {
 		ticks[i] = end_ticks[i] - start1_ticks[i];
 	}
-	sprintf(text,"single semaphore: start release - end acquire (%d mpu paris)",mpu);
+	sprintf(text,"single semaphore: start release - end acquire (%d mpu pairs)",mpu);
 	mars_test_print_statistics(ticks, size, text);
 
 	for (i = 0; i < size; i++) {
 		ticks[i] = end_ticks[i] - start2_ticks[i];
 	}
-	sprintf(text,"single semaphore: end release - end acquire (%d mpu paris)",mpu);
+	sprintf(text,"single semaphore: end release - end acquire (%d mpu pairs)",mpu);
 	mars_test_print_statistics(ticks, size, text);
 
 	free(start1_ticks);
@@ -228,19 +228,19 @@ void test2(int mpu, pthread_t * threads, struct thread_arg_st *thread_args)
 	for (i = 0; i < size; i++) {
 		ticks[i] = start2_ticks[i] - start1_ticks[i];
 	}
-	sprintf(text,"max_wait semaphore: release (%d mpu paris)",mpu);
+	sprintf(text,"max_wait semaphore: release (%d mpu pairs)",mpu);
 	mars_test_print_statistics(ticks, size, text);
 
 	for (i = 0; i < size; i++) {
 		ticks[i] = end_ticks[i] - start1_ticks[i];
 	}
-	sprintf(text,"max_wait semaphore: start release - end acquire (%d mpu paris)",mpu);
+	sprintf(text,"max_wait semaphore: start release - end acquire (%d mpu pairs)",mpu);
 	mars_test_print_statistics(ticks, size, text);
 
 	for (i = 0; i < size; i++) {
 		ticks[i] = end_ticks[i] - start2_ticks[i];
 	}
-	sprintf(text,"max_wait semaphore: end release - end acquire (%d mpu paris)",mpu);
+	sprintf(text,"max_wait semaphore: end release - end acquire (%d mpu pairs)",mpu);
 	mars_test_print_statistics(ticks, size, text);
 
 	free(start1_ticks);

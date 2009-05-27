@@ -29,6 +29,8 @@
 extern spe_program_handle_t mpu1_prog, mpu2_prog, mpu3_prog;
 extern spe_program_handle_t mpu4_prog, mpu5_prog, mpu6_prog;
 
+static uint32_t shared_resources[MAX_RECEIVERS] ALIGN128;
+
 /*
  * This test times the execution time of mars_task_queue_push() and
  * mars_task_queue_pop() separately using mpu1.c and mpu2.c.
@@ -51,7 +53,6 @@ void test1(uint32_t receivers)
 	uint64_t barrier1;
 	uint64_t barrier2;
 
-	uint32_t shared_resources[receivers] ALIGN128;
 	char name[128];
 
 	static struct test_task_args_st args ALIGN128;
@@ -106,7 +107,7 @@ void test1(uint32_t receivers)
 	args.barrier2_ea = barrier2;
 	args.ticks1_ea = mars_ptr_to_ea(push_ticks);
 	args.ticks2_ea = mars_ptr_to_ea(pop_ticks);
-	args.receivers = mars_ptr_to_ea(&receivers);
+	args.receivers = receivers;
 
 	task_args.type.u64[0] = mars_ptr_to_ea(&args);
 	ret = mars_task_schedule(&sender_task_id, &task_args, 255);
@@ -170,12 +171,10 @@ void test2(uint32_t receivers)
 	uint64_t barrier2;
 	char name[128];
 
-	uint32_t shared_resources[receivers] ALIGN128;
-
 	static struct test_task_args_st args ALIGN128;
 
 	uint32_t i, size;
-	uint32_t mpu_run;
+	static uint32_t mpu_run ALIGN128;
 
 	size = aligned_num(TEST1_ELEMENT_COUNT * receivers,
 			128) * sizeof(uint32_t);
@@ -214,8 +213,8 @@ void test2(uint32_t receivers)
 	args.barrier1_ea = barrier1;
 	args.barrier2_ea = barrier2;
 	args.ticks1_ea = mars_ptr_to_ea(ticks);
-	args.receivers = mars_ptr_to_ea(&receivers);
-	args.mpu_run = mars_ptr_to_ea(&mpu_run);
+	args.receivers = receivers;
+	args.mpu_run_ea = mars_ptr_to_ea(&mpu_run);
 	task_args.type.u64[0] = mars_ptr_to_ea(&args);
 
 	for (i = 0; i < receivers; i++) {
@@ -285,12 +284,10 @@ void test3(uint32_t receivers)
 	uint64_t barrier2;
 	char name[128];
 
-	uint32_t shared_resources[receivers] ALIGN128;
-
 	static struct test_task_args_st args ALIGN128;
 
 	uint32_t i, size;
-	uint32_t mpu_run;
+	static uint32_t mpu_run ALIGN128;
 
 	size =
 	    aligned_num(TEST1_ELEMENT_COUNT * receivers,
@@ -330,8 +327,8 @@ void test3(uint32_t receivers)
 	args.barrier1_ea = barrier1;
 	args.barrier2_ea = barrier2;
 	args.ticks1_ea = mars_ptr_to_ea(ticks);
-	args.receivers = mars_ptr_to_ea(&receivers);
-	args.mpu_run = mars_ptr_to_ea(&mpu_run);
+	args.receivers = receivers;
+	args.mpu_run_ea = mars_ptr_to_ea(&mpu_run);
 	task_args.type.u64[0] = mars_ptr_to_ea(&args);
 
 	for (i = 0; i < receivers; i++) {

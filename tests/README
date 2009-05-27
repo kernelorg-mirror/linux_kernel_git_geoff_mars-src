@@ -1,6 +1,13 @@
 MARS test suite
 
 
+* Description of tests
+
+  Just do "make desc" in each directory.
+
+  - You must do "make desc" in each individual test directory to print out
+    a description of the test case to the console.
+
 * Running tests
 
   Just do "make check" in each directory.

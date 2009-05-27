@@ -50,9 +50,9 @@ struct test_task_args_st {
 	uint64_t ticks2_ea;
 	uint64_t barrier1_ea;
 	uint64_t barrier2_ea;
+	uint64_t mpu_run_ea;
 	uint32_t tb_freq;
 	uint32_t receivers;
-	uint32_t mpu_run;
-	uint8_t pad[8];
+	uint8_t pad[4];
 };
 #endif

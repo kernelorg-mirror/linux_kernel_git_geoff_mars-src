@@ -126,7 +126,7 @@ static inline int mars_test_get_timebase_freq(uint32_t *timebase_freq)
 #define MARS_TEST_PERF_RESULT_PRINT(tag, ticks)			   \
 	do {							   \
 		uint32_t __freq;				   \
-		int64_t __ticks = (ticks);			   \
+		long long int __ticks = (ticks);			   \
 		mars_test_get_timebase_freq(&__freq);		   \
 		fprintf(stderr, MARS_TEST_NAME ": PERF: %s: %lld ticks: %f msec\n", \
 		       tag, __ticks,					\

@@ -42,7 +42,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 	mfc_read_tag_status_all();
 
 	id = atoi(mars_task_get_name());
-	receivers = mars_test_int32_get(args.receivers);
+	receivers = args.receivers;
 
 	for (i = 0; i < TEST2_ELEMENT_COUNT; i++) {
 
@@ -54,7 +54,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 
 		mpu_run = 0;
 #ifdef QUEUE_FULL
-		mars_test_int32_put(args.mpu_run, mpu_run);
+		mars_test_int32_put(args.mpu_run_ea, mpu_run);
 #endif
 
 		ret = mars_task_barrier_notify(args.barrier1_ea);
@@ -74,7 +74,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 #ifdef QUEUE_FULL
 		mars_test_int32_put(args.shared_resources_ea[id],
 				    reciever_time);
-		mars_test_int32_put(args.mpu_run, ++mpu_run);
+		mars_test_int32_put(args.mpu_run_ea, ++mpu_run);
 #endif
 
 		/* wait at barrier untill all receivers have finished poping */

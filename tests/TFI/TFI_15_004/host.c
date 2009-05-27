@@ -53,7 +53,7 @@ void *task_thread_proc(void *arg)
 	MARS_TEST_ASSERT(ret == 0);
 
 	ret = spe_context_run(spe, &entry, 0,
-		mars_ea_to_ptr(mutex), (void *)tb_freq, NULL);
+		mars_ea_to_ptr(mutex), (void *)(uintptr_t)tb_freq, NULL);
 	MARS_TEST_ASSERT(ret == 0);
 
 	ret = spe_context_destroy(spe);

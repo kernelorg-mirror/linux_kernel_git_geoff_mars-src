@@ -46,7 +46,8 @@ int mars_task_main(const struct mars_task_args *task_args)
 		0, 0, 0);
 	mfc_write_tag_mask(1);
 	mfc_read_tag_status_all();
-	receivers = mars_test_int32_get(args.receivers);
+	
+	receivers = args.receivers;
 
 	size =
 	    aligned_num(TEST1_ELEMENT_COUNT * receivers,

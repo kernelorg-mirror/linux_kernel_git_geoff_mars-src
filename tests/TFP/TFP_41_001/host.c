@@ -29,7 +29,7 @@
 #define Q_SIZE_MIN	16
 #define Q_SIZE_MAX	MARS_TASK_QUEUE_ENTRY_SIZE_MAX
 #define Q_DEPTH_MIN	1
-#define Q_DEPTH_MAX	(16 * 1024) /* XXX */
+#define Q_DEPTH_MAX	10000
 
 static struct mars_context *mars_ctx;
 

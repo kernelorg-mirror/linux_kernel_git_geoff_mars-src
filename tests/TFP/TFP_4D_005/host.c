@@ -73,7 +73,7 @@ static void *thread_proc(void *ptr)
 	val = data[num].val2 - data[num].val1;
 	MARS_TEST_ASSERT_EQUAL(val, TEST_DIFF);
 
-	return (void *)(1 << data[num].val1);
+	return (void *)(uintptr_t)(1 << data[num].val1);
 }
 
 int main(void)
@@ -132,7 +132,7 @@ int main(void)
 		chk_exit = 0;
 		for (num = 0; num < depth_size[i]; num++) {
 			pthread_join(thread[num], &p_ret);
-			chk_exit |= (uint32_t)p_ret;
+			chk_exit |= (uint32_t)(uintptr_t)p_ret;
 		}
 		MARS_TEST_ASSERT_EQUAL(chk_exit, chk_bit);
 
