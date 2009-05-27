@@ -126,7 +126,7 @@ int mars_context_destroy(struct mars_context *mars);
  * \param[in] mars		- pointer to MARS context
  * \return
  *	non-zero		- number of MPUs
- *	0			- invalid MARS context
+ * \n	0			- invalid MARS context
  */
 uint32_t mars_context_get_num_mpus(struct mars_context *mars);
 

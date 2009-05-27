@@ -4290,6 +4290,7 @@ This section will describe the MARS API.
  - Context Management
   - \ref mars_context_create
   - \ref mars_context_destroy
+  - \ref mars_context_get_num_mpus
  - Mutex Management
   - \ref mars_mutex_create
   - \ref mars_mutex_destroy
