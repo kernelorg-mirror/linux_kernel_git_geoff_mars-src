@@ -24,7 +24,6 @@
 EXTRA_LDFLAGS=-lm
 top_srcdir = ../..
 test_objs = host.o
-timeout = 120
 
 include $(top_srcdir)/scripts/config.mk
 include $(top_srcdir)/scripts/rules_item.mk

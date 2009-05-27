@@ -25,10 +25,8 @@ EXTRA_LDFLAGS=-lm
 INCLUDE_CFLAGS+= -I./
 MPU_INCLUDE_CFLAGS+= -I./
 
-
 top_srcdir = ../..
 test_objs = host.o mpu1.task_eo mpu2.task_eo mpu3.task_eo
-timeout = 120
 
 include $(top_srcdir)/scripts/config.mk
 include $(top_srcdir)/scripts/rules_item.mk

@@ -24,7 +24,7 @@
 # Usage: <NAME> <COMMAND> [<COMMAND-ARGS>]
 #
 
-TIMEOUT=${TIMEOUT:-120}
+TIMEOUT=${TIMEOUT:-600}
 
 scripts_dir="`dirname $0`"
 

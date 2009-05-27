@@ -25,7 +25,6 @@ EXTRA_LDFLAGS=-lm
 
 top_srcdir = ../..
 test_objs = host.o mpu.task_eo
-timeout = 120
 
 include $(top_srcdir)/scripts/config.mk
 include $(top_srcdir)/scripts/rules_item.mk

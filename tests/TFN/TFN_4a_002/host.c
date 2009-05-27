@@ -83,9 +83,8 @@ int init_queue_buffer(struct mars_context *mars_ctx, struct mars_task_queue_t *i
 
 int destroy_queue_buffer(struct mars_context *mars_ctx, struct mars_task_queue_t *internal_queue)
 {
-	free(mars_ea_to_ptr(internal_queue->buffer_ea));
+	mars_ea_free(mars_ea_to_ptr(internal_queue->buffer_ea));
 	return 0;
-
 }
 
 

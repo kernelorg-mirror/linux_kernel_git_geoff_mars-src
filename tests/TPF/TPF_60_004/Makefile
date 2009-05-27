@@ -27,7 +27,6 @@ MPU_INCLUDE_CFLAGS+= -I./
 
 top_srcdir = ../..
 test_objs = host.o mpu1.task_eo mpu2.task_eo
-timeout = 600
 
 include $(top_srcdir)/scripts/config.mk
 include $(top_srcdir)/scripts/rules_item.mk
