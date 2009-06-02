@@ -76,7 +76,12 @@ static inline uint32_t mars_test_counter_add(uint32_t *ptr, int32_t diff)
 	do {
 		cur = mars_test_lwarx(ptr);
 		cur += diff;
-	} while (!mars_test_stwcx(ptr, cur));
+
+		if (mars_test_stwcx(ptr, cur))
+			break;
+
+		usleep(100);
+	} while (1);
 
 	return cur;
 }
@@ -84,7 +89,7 @@ static inline uint32_t mars_test_counter_add(uint32_t *ptr, int32_t diff)
 static inline void mars_test_counter_wait(uint32_t *ptr, uint32_t val)
 {
 	while (*ptr != val)
-		usleep(1);
+		usleep(100);
 }
 
 static inline int mars_test_get_timebase_freq(uint32_t *timebase_freq)

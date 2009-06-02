@@ -39,6 +39,11 @@ uint64_t mars_ea_memalign(size_t boundary, size_t size)
 	return starve_memory ? 0 : mars_ptr_to_ea(memalign(boundary, size));
 }
 
+void mars_ea_free(uint64_t ea)
+{
+	free(mars_ea_to_ptr(ea));
+}
+
 int main(void)
 {
 	int ret;
