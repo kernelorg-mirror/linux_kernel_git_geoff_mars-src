@@ -24,7 +24,7 @@
 #include <mars/task.h>
 #include <mars_test.h>
 
-#define MIN_MPUS spe+1
+#define MIN_MPUS 1
 #define MAX_MPUS spe/2
 
 #define QUEUE_DEPTH	16
