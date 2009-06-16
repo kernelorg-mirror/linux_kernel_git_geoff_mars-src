@@ -27,7 +27,7 @@ test_objs = host.o mpu1.mpu_eo mpu2.mpu_eo
 include $(top_srcdir)/scripts/config_internal.mk
 include $(top_srcdir)/scripts/rules_item.mk
 
-mpu1.mpu mpu2.mpu: $(MARS_BUILD)/base/src/mpu/kernel/mutex.o
+mpu1.mpu mpu2.mpu: $(MARS_BUILD)/base/src/mpu/kernel/mutex.mpu_o
 
 host.o: host_and_mpu.h
 mpu1.mpu_o: host_and_mpu.h

@@ -1,6 +1,6 @@
 * Note
 
-  - This directory contains "tests for MARS internal functions".
+  - This directory contains "functional tests for MARS internal functions".
 
     o These internal tests require MARS source code and you need to
       specify MARS_SRC= option to build and/or run them. See README in
@@ -8,7 +8,8 @@
 
     o Use 'config_internal.mk' instead of 'config.mk' in Makefile.
 
-    o This directory isn't visited by top level Makefile.
+    o This directory isn't visited by top level Makefile unless MARS_SRC is
+      specified.
 
 ---
 EOF
