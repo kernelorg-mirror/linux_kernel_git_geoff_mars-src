@@ -53,6 +53,7 @@
 #define MARS_KERNEL_STATUS_BUSY				0x4
 #define MARS_KERNEL_STATUS_RETRY			0x8
 
+#define MARS_KERNEL_UPDATE_HEADER_BITS_ACCESS		0x0
 #define MARS_KERNEL_UPDATE_HEADER_BITS_STATE		0x1
 #define MARS_KERNEL_UPDATE_HEADER_BITS_COUNTER		0x2
 #define MARS_KERNEL_UPDATE_HEADER_BITS_COUNTER_RESET	0x4
@@ -243,7 +244,7 @@ static void update_header_bits(int mode, int block)
 		MARS_BITS_SET(block_bits, BLOCK_WAITING, block_waiting);
 		MARS_BITS_SET(block_bits, BLOCK_PRIORITY, block_priority);
 	/* update header bits counter */
-	} else {
+	} else if (mode) {
 		/* reset is not specified so increment current block counter */
 		if (mode & MARS_KERNEL_UPDATE_HEADER_BITS_COUNTER) {
 			block_counter =
@@ -398,6 +399,9 @@ static int workload_wait_reset(void)
 static uint64_t set_signal_bits(uint64_t bits, uint64_t signal)
 {
 	MARS_BITS_SET(&bits, WORKLOAD_SIGNAL, signal);
+
+	/* update queue header bits access in case kernel is idle */
+	update_header_bits(MARS_KERNEL_UPDATE_HEADER_BITS_ACCESS, 0);
 
 	return bits;
 }
