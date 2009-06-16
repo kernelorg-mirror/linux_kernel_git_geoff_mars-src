@@ -47,7 +47,12 @@
 #define MARS_SHARED_CONTEXT_MAX		16
 
 #ifdef HAVE_LIBSPE2
-typedef pthread_t mars_mpu_context_t;
+#include <libspe2.h>
+typedef struct {
+	pthread_t mpu_context_thread;
+	pthread_t mpu_handler_thread;
+	spe_context_ptr_t spe_context;
+} mars_mpu_context_t;
 #endif
 
 #ifdef HAVE_LIBPTHREAD

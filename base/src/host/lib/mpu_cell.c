@@ -36,7 +36,6 @@
  */
 
 #include <string.h>
-#include <libspe2.h>
 
 #include "config.h"
 
@@ -143,97 +142,66 @@ error:
 	return (void *)(uintptr_t)MARS_ERROR_INTERNAL;
 }
 
-static int handler_thread_create(pthread_t *thread, spe_context_ptr_t spe)
-{
-	int ret;
+#endif /* ENABLE_COND_WAIT_FUTEX */
 
-	ret = pthread_create(thread, NULL, mpu_handler_thread, spe);
-	if (ret)
-		return MARS_ERROR_INTERNAL;
-
-	return MARS_SUCCESS;
-}
-
-static int handler_thread_join(pthread_t thread)
-{
-	int ret;
-
-	ret = pthread_join(thread, NULL);
-	if (ret)
-		return MARS_ERROR_INTERNAL;
-
-	return MARS_SUCCESS;
-}
-
-#else /* !ENABLE_COND_WAIT_FUTEX */
-
-static int handler_thread_create(pthread_t *thread, spe_context_ptr_t spe)
-{
-	(void)thread;
-
-	return MARS_SUCCESS;
-}
-
-static int handler_thread_join(pthread_t thread)
-{
-	(void)thread;
-
-	return MARS_SUCCESS;
-}
-
-#endif /* !ENABLE_COND_WAIT_FUTEX */
+struct mars_mpu_context_thread_arg {
+	spe_context_ptr_t spe_context;
+	uint64_t params_ea;
+};
 
 static void *mpu_context_thread(void *arg)
 {
 	int ret;
 	unsigned int entry = SPE_DEFAULT_ENTRY;
-	struct mars_kernel_params *params = (struct mars_kernel_params *)arg;
-	spe_context_ptr_t spe;
 	spe_program_handle_t prog;
-	pthread_t handler_thread;
-
-	spe = spe_context_create(0, NULL);
-	if (!spe)
-		return (void *)MARS_ERROR_INTERNAL;
+	struct mars_mpu_context_thread_arg *thread_arg =
+		(struct mars_mpu_context_thread_arg *)arg;
 
 	memset(&prog, 0, sizeof(prog));
 	prog.handle_size = sizeof(prog);
 	prog.elf_image = (void *)mars_kernel_entry;
-	ret = spe_program_load(spe, &prog);
-	if (ret) {
-		spe_context_destroy(spe);
-		return (void *)MARS_ERROR_INTERNAL;
-	}
 
-	ret = handler_thread_create(&handler_thread, spe);
-	if (ret) {
-		spe_context_destroy(spe);
-		return (void *)ret;
-	}
-
-	ret = spe_context_run(spe, &entry, 0, params, NULL, NULL);
-	if (ret) {
-		spe_context_destroy(spe);
-		return (void *)MARS_ERROR_INTERNAL;
-	}
-
-	handler_thread_join(handler_thread);
-
-	ret = spe_context_destroy(spe);
+	ret = spe_program_load(thread_arg->spe_context, &prog);
 	if (ret)
-		return (void *)MARS_ERROR_INTERNAL;
+		return (void *)(uintptr_t)MARS_ERROR_INTERNAL;
 
-	return (void *)MARS_SUCCESS;
+	ret = spe_context_run(thread_arg->spe_context, &entry, 0,
+			      mars_ea_to_ptr(thread_arg->params_ea), NULL,
+			      NULL);
+	if (ret)
+		return (void *)(uintptr_t)MARS_ERROR_INTERNAL;
+
+	return (void *)(uintptr_t)MARS_SUCCESS;
 }
 
 int mars_mpu_run(mars_mpu_context_t *mpu, uint64_t params_ea)
 {
 	int ret;
+	static struct mars_mpu_context_thread_arg thread_arg;
 
-	ret = pthread_create(mpu, NULL, mpu_context_thread,
-			     (void *)(uintptr_t)params_ea);
-	if (ret)
-		return MARS_ERROR_INTERNAL;
+	mpu->spe_context = spe_context_create(0, NULL);
+	if (!mpu->spe_context)
+		return errno == ENOMEM ? MARS_ERROR_MEMORY :
+					 MARS_ERROR_INTERNAL;
+
+#ifdef ENABLE_COND_WAIT_FUTEX
+	ret = pthread_create(&mpu->mpu_handler_thread, NULL,
+			     mpu_handler_thread, mpu->spe_context);
+	if (ret) {
+		spe_context_destroy(mpu->spe_context);
+		return ret == EAGAIN ? MARS_ERROR_LIMIT : MARS_ERROR_INTERNAL;
+	}
+#endif /* ENABLE_COND_WAIT_FUTEX */
+
+	thread_arg.spe_context = mpu->spe_context;
+	thread_arg.params_ea = params_ea;
+
+	ret = pthread_create(&mpu->mpu_context_thread, NULL,
+			     mpu_context_thread, &thread_arg);
+	if (ret) {
+		spe_context_destroy(mpu->spe_context);
+		return ret == EAGAIN ? MARS_ERROR_LIMIT : MARS_ERROR_INTERNAL;
+	}
 
 	return MARS_SUCCESS;
 }
@@ -243,8 +211,16 @@ int mars_mpu_wait(mars_mpu_context_t *mpu)
 	int ret;
 	void *p_ret;
 
-	ret = pthread_join(*mpu, &p_ret);
+	ret = pthread_join(mpu->mpu_context_thread, &p_ret);
 	if (ret || p_ret)
+		return MARS_ERROR_INTERNAL;
+
+	ret = pthread_join(mpu->mpu_handler_thread, &p_ret);
+	if (ret || p_ret)
+		return MARS_ERROR_INTERNAL;
+
+	ret = spe_context_destroy(mpu->spe_context);
+	if (ret)
 		return MARS_ERROR_INTERNAL;
 
 	return MARS_SUCCESS;

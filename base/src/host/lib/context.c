@@ -293,8 +293,10 @@ done:
 error_shared_context_unlock:
 	mpu_contexts_destroy(mars);
 error_mpu_contexts_create:
+	mars_callback_queue_exit(mars);
 	mars_callback_queue_destroy(mars);
 error_callback_queue_create:
+	mars_workload_queue_exit(mars);
 	mars_workload_queue_destroy(mars);
 error_workload_queue_create:
 	mars_free(mars->mpu_contexts);

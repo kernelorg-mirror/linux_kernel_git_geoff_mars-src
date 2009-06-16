@@ -93,7 +93,7 @@ extern "C" {
  * \return
  *	MARS_SUCCESS		- successfully created MARS context
  * \n	MARS_ERROR_NULL		- null pointer specified
- * \n	MARS_ERROR_LIMIT	- no more available MPUs
+ * \n	MARS_ERROR_LIMIT	- no more available MPUs or system threads
  * \n	MARS_ERROR_PARAMS	- more MPUs requested than there are available
  * \n	MARS_ERROR_MEMORY	- not enough memory
  * \n	MARS_ERROR_INTERNAL	- some internal error occurred
