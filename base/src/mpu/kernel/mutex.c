@@ -50,7 +50,6 @@ static struct mars_mutex mutex_buffer;
 
 int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
-	int mask;
 	int state = MARS_MUTEX_STATE_NONE;
 	uint8_t id = 0;
 
@@ -63,9 +62,6 @@ int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 		return MARS_ERROR_ALIGN;
 	if ((uintptr_t)mutex & MARS_MUTEX_ALIGN_MASK)
 		return MARS_ERROR_ALIGN;
-
-	/* save event mask */
-	mask = spu_read_event_mask();
 
 	/* set event mask for the lost event */
 	spu_write_event_mask(MFC_LLR_LOST_EVENT);
@@ -100,9 +96,6 @@ int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 		}
 	}
 
-	/* restore event mask */
-	spu_write_event_mask(mask);
-
 	/* clear any remnant lost event */
 	spu_write_event_ack(MFC_LLR_LOST_EVENT);
 
@@ -111,7 +104,7 @@ int mutex_lock_get(uint64_t mutex_ea, struct mars_mutex *mutex)
 
 int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 {
-	int status, mask;
+	int status;
 
 	/* check function params */
 	if (!mutex_ea)
@@ -127,9 +120,6 @@ int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 
 	mfc_sync(0);
 
-	/* save event mask */
-	mask = spu_read_event_mask();
-
 	/* set event mask for the lost event */
 	spu_write_event_mask(MFC_LLR_LOST_EVENT);
 
@@ -144,9 +134,6 @@ int mutex_unlock_put(uint64_t mutex_ea, struct mars_mutex *mutex)
 		mfc_putllc(mutex, mutex_ea, 0, 0);
 		status = mfc_read_atomic_status() & MFC_PUTLLC_STATUS;
 	} while (status);
-
-	/* restore event mask */
-	spu_write_event_mask(mask);
 
 	/* clear any remnant lost event */
 	spu_write_event_ack(MFC_LLR_LOST_EVENT);

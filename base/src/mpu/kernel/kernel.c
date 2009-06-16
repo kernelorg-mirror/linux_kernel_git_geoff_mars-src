@@ -963,12 +963,8 @@ static void workload_module_load(void)
 
 static void idle_wait(void)
 {
-	int mask;
 	struct mars_workload_queue_header *cur_queue_header =
 		&kernel_buffer.workload_queue_header;
-
-	/* save event mask */
-	mask = spu_read_event_mask();
 
 	/* set event mask for the lost event */
 	spu_write_event_mask(MFC_LLR_LOST_EVENT);
@@ -985,20 +981,12 @@ static void idle_wait(void)
 		spu_write_event_ack(MFC_LLR_LOST_EVENT);
 	}
 
-	/* restore event mask */
-	spu_write_event_mask(mask);
-
 	/* clear any remnant lost event */
 	spu_write_event_ack(MFC_LLR_LOST_EVENT);
 }
 
 static void get_params(void)
 {
-	int mask;
-
-	/* save event mask */
-	mask = spu_read_event_mask();
-
 	/* set event mask for the lost event */
 	spu_write_event_mask(MFC_LLR_LOST_EVENT);
 
@@ -1036,9 +1024,6 @@ static void get_params(void)
 
 	/* start decrementer */
 	spu_write_decrementer(0);
-
-	/* restore event mask */
-	spu_write_event_mask(mask);
 
 	/* clear any remnant lost event */
 	spu_write_event_ack(MFC_LLR_LOST_EVENT);
