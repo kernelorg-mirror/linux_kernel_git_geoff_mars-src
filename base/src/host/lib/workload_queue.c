@@ -333,9 +333,13 @@ int mars_workload_queue_exit(struct mars_context *mars)
 
 	queue_ea = mars->workload_queue_ea;
 
+	mars_mutex_lock(queue_ea);
+
 	mars_ea_put_uint32(queue_ea +
 			   offsetof(struct mars_workload_queue_header, flag),
 			   MARS_WORKLOAD_QUEUE_FLAG_EXIT);
+
+	mars_mutex_unlock(queue_ea);
 
 	return MARS_SUCCESS;
 }
