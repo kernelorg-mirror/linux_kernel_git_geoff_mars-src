@@ -50,6 +50,7 @@ void *test_thread(void *arg)
 	struct mars_task_args task_args_send, task_args_wait;
 	static __thread struct test_task_args_st args ALIGN128;
 	uint64_t barrier;
+	uint32_t counter = UINT32_MAX;
 
 	ret = mars_task_create(mars_ctx, &task_id_send, NULL,
 			       mpu1_prog.elf_image,
@@ -68,6 +69,7 @@ void *test_thread(void *arg)
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
 	args.barrier_ea = barrier;
+	args.counter_ea = mars_ptr_to_ea(&counter);
 	args.ticks1_ea = mars_ptr_to_ea(start1_ticks);
 	args.ticks2_ea = mars_ptr_to_ea(start2_ticks);
 	args.ticks3_ea = mars_ptr_to_ea(end_ticks);

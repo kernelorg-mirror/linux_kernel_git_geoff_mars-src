@@ -42,8 +42,11 @@ int mars_task_main(const struct mars_task_args *task_args)
 		ret = mars_task_barrier_wait(args.barrier_ea);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
-		mars_task_signal_wait();
+		mars_test_counter_set(args.counter_ea, i);
+
+		ret = mars_task_signal_wait();
 		end_ticks[i] = mars_task_get_ticks();
+		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 	}
 
 	mfc_put(end_ticks, args.ticks3_ea, TEST1_ELEMENT_COUNT * 4, 0, 0, 0);

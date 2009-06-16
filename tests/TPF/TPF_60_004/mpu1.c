@@ -43,6 +43,7 @@ int mars_task_main(const struct mars_task_args *task_args)
 		ret = mars_task_barrier_wait(args.barrier_ea);
 		MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
 
+		mars_test_counter_wait(args.counter_ea, i);
 		mars_test_usleep(args.tb_freq, DELAY); /*give wait task time to block */
 
 		start1_ticks[i] = mars_task_get_ticks();

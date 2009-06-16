@@ -33,11 +33,11 @@
 
 struct test_task_args_st {
 	uint64_t barrier_ea;
+	uint64_t counter_ea;
 	uint64_t ticks1_ea;
 	uint64_t ticks2_ea;
 	uint64_t ticks3_ea;
 	struct mars_task_id task_id;
 	uint32_t tb_freq;
-	uint32_t pad[2];
 };
 
