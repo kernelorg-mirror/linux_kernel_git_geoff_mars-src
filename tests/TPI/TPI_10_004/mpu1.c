@@ -23,7 +23,6 @@
 
 #include <mars_test.h>
 #include <mars/task.h>
-#include <mars/mutex.h>
 #include <kernel_internal_types.h>
 #include "common.h"
 #include <unistd.h>

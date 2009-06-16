@@ -21,12 +21,13 @@
 # THE SOFTWARE.
 #
 
-EXTRA_LDFLAGS=-lm 
-EXTRA_MPU_LDFLAGS+=$(MARS_BUILD)/base/src/mpu/kernel/mutex.o
-MPU_INCLUDE_CFLAGS+= -I$(MARS_BUILD)/base/include/host/
-MPU_INCLUDE_CFLAGS+= -I$(MARS_BUILD)/base/src/common/
-top_srcdir = ../..
-test_objs = host.o mpu1.task_eo 
+EXTRA_LDFLAGS=-lm
 
-include $(top_srcdir)/scripts/config.mk
+top_srcdir = ../..
+test_objs = host.o mpu1.task_eo
+
+include $(top_srcdir)/scripts/config_internal.mk
 include $(top_srcdir)/scripts/rules_item.mk
+
+mpu1.task: $(MARS_BUILD)/base/src/mpu/kernel/mutex.mpu_o
+EXTRA_MPU_LDFLAGS+=$(MARS_BUILD)/base/src/mpu/kernel/mutex.mpu_o
