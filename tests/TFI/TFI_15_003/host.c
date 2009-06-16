@@ -73,20 +73,16 @@ int main(void)
 	for (i = 0; i < TASK_COUNT; i++)
 		pthread_create(&task_threads[i], NULL, task_thread_proc, NULL);
 
-	usleep(100000);
-
 	ret = mars_mutex_unlock(mutex);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
-
-	usleep(100000);
-
-	MARS_TEST_ASSERT(lock_counter == TASK_COUNT);
 
 	for (i = 0; i < TASK_COUNT; i++)
 		pthread_join(task_threads[i], NULL);
 
 	ret = mars_mutex_destroy(mutex);
 	MARS_TEST_ASSERT_ERROR(ret, MARS_SUCCESS);
+
+	MARS_TEST_ASSERT(lock_counter == TASK_COUNT);
 
 	return 0;
 }
