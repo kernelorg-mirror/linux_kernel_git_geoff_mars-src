@@ -26,7 +26,7 @@
 
 #include "mars_test.h"
 
-#define MARS_SHARED_CONTEXT_MAX		16
+#define MARS_SHARED_CONTEXT_MAX		10
 
 extern spe_program_handle_t mpu_prog;
 

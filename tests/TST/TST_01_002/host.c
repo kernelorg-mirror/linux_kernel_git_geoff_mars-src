@@ -26,7 +26,7 @@
 
 #include "mars_test.h"
 
-#define MARS_CONTEXT_COUNT	16
+#define MARS_CONTEXT_COUNT	10
 
 extern spe_program_handle_t mpu_prog;
 

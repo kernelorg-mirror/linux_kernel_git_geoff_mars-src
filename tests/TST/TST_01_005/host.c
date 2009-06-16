@@ -27,7 +27,7 @@
 
 #include "mars_test.h"
 
-#define THREAD_COUNT	16
+#define THREAD_COUNT	10
 
 static uint32_t counter_create;
 static uint32_t counter_destroy;
