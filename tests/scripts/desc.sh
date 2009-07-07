@@ -38,26 +38,22 @@ BEGIN {
 	FS=";"
 }
 $4 == "'$id'" {
-	printf("\n")
-
 	printf("Class: %s\n", $3)
 	printf("Id: %s\n", $4)
 	printf("Processor: %s\n", $7)
-	printf("Function: %s\n", $8);
+	printf("Function: %s\n", $8)
 
 	summary = $9
-	sub(/^"/, "", summary)
-	sub(/"[[:space:]]*$/, "", summary)
-	printf("Summary: %s\n", summary);
+    gsub(/"/, "", summary)
+    gsub(/\f/, "\n", summary)
+	printf("Summary: %s\n", summary)
 
 	desc = $0
 	sub(/^[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;/, "", desc)
-	sub(/^"/, "", desc)
-	sub(/"[[:space:]]*$/, "", desc)
-	gsub(/\f/, "\n", desc)
-
-	printf("Description:\n")
-	print desc | "fold -c68 -s | sed -e \"s,^,        ,\""
+    gsub(/"/, "", desc)
+    gsub(/\f/, "\n", desc)
+    printf("Description:")
+    print desc | "fold -w80 -s | sed -e \"s,^,    ,\""
 }
 ' "$list"
 done
