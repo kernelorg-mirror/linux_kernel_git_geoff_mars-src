@@ -2,6 +2,24 @@ RELEASES
 --------
 This file lists major changes and known major bugs or issues for each release.
 
+2009-07-24:  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v1.1.4
+	==============
+	Bug Fix Release
+
+	Major Changes
+	-------------
+	* kernel scheduler bug fixes
+	* host side mutex contention fixes
+	* error handling fixes
+	* test suite fixes
+
+	Major Bugs
+	----------
+	* none known
+
+
 2009-05-28:  Yuji Mano <yuji.mano@am.sony.com>
 
 	Release v1.1.3
