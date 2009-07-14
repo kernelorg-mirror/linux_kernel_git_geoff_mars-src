@@ -101,3 +101,11 @@ For example, when using the Cell SDK toolchains use options similar to these:
   ./configure \
     --libdir="/usr/lib64" \
     --with-mars-platform=cell SPU_CC=spu-gcc PPU_CC=ppu-gcc PPU_CFLAGS=-m64
+
+Note:
+	The configure options above may vary based on Linux distribution or Cell
+	toolchain.
+
+	For example, Gentoo on PS3 might use options similar to:
+
+  ./configure --with-mars-platform=cell SPU_CC=spu-elf-gcc SPU_AR=spu-elf-ar
