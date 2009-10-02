@@ -1,3 +1,5 @@
+%bcond_with numa
+
 Summary: Multicore Application Runtime System
 Name: mars
 Version: @version@
@@ -8,8 +10,15 @@ URL: ftp://ftp.infradead.org/pub/Sony-PS3/mars/
 Source0: ftp://ftp.infradead.org/pub/Sony-PS3/mars/%{version}/mars-%{version}.tar.gz
 BuildRoot: %{_tmppath}/%{name}-%{version}-%{release}-root
 
-Requires: libspe2, numactl
-BuildRequires: ppu-gcc, spu-gcc, libspe2-devel, numactl-devel, doxygen, librsvg2
+Requires: libspe2
+%if %{with numa}
+Requires: numactl
+%endif
+
+BuildRequires: ppu-gcc, spu-gcc, libspe2-devel, doxygen, librsvg2
+%if %{with numa}
+BuildRequires: numactl-devel
+%endif
 
 %define __os_install_post	/usr/lib/rpm/brp-compress
 
@@ -57,6 +66,11 @@ PPU_CFLAGS='-m32'
 PPU_CFLAGS='-m64'
 %endif
 
+ENABLE_NUMA=''
+%if %{with numa}
+ENABLE_NUMA='--enable-numa'
+%endif
+
 %define mars_configure_opts \\\
 	PPU_CC="$PPU_CC" \\\
 	PPU_CFLAGS="$PPU_CFLAGS -g -O2" \\\
@@ -65,7 +79,8 @@ PPU_CFLAGS='-m64'
 	--build=%{_build} \\\
 	--prefix=%{_prefix} \\\
 	--libdir=%{_libdir} \\\
-	--with-mars-platform=cell
+	--with-mars-platform=cell \\\
+	$ENABLE_NUMA
 
 ./configure %{mars_configure_opts}
 make
@@ -106,6 +121,9 @@ rm -rf %{buildroot}
 %{_datadir}/%{name}-%{version}/samples/*
 
 %changelog
+* Thu Oct 01 2009 Yuji Mano <yuji.mano@am.sony.com> - 1.1.4-1
+- Add '--with numa' build option.
+
 * Thu Jan 29 2009 Kazunori Asayama <asayama@sm.sony.co.jp> - 1.1.1-1
 - Add --build-id linker option.
 
