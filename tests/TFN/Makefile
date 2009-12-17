@@ -75,11 +75,11 @@ test_items = \
 	TFN_54_002 \
 	TFN_61_001 \
 	TFN_61_002 \
-	TFN_61_003
-
-
-
-
+	TFN_61_003 \
+	TFN_70_001 \
+	TFN_70_002 \
+	TFN_70_003 \
+	TFN_70_004
 
 include $(top_srcdir)/scripts/config.mk
 include $(top_srcdir)/scripts/rules_class.mk
