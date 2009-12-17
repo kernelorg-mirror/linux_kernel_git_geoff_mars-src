@@ -285,7 +285,35 @@ test_items = \
 	TFP_62_002 \
 	TFP_63_001 \
 	TFP_63_002 \
-	TFP_63_003
+	TFP_63_003 \
+	TFP_70_001 \
+	TFP_70_002 \
+	TFP_70_003 \
+	TFP_70_004 \
+	TFP_70_005 \
+	TFP_70_006 \
+	TFP_70_007 \
+	TFP_70_008 \
+	TFP_70_009 \
+	TFP_70_010 \
+	TFP_70_011 \
+	TFP_70_012 \
+	TFP_70_013 \
+	TFP_70_014 \
+	TFP_70_015 \
+	TFP_70_016 \
+	TFP_70_017 \
+	TFP_70_018 \
+	TFP_70_019 \
+	TFP_70_020 \
+	TFP_70_021 \
+	TFP_70_022 \
+	TFP_70_023 \
+	TFP_70_024 \
+	TFP_70_025 \
+	TFP_70_026 \
+	TFP_70_027 \
+	TFP_70_028
 
 include $(top_srcdir)/scripts/config.mk
 include $(top_srcdir)/scripts/rules_class.mk
