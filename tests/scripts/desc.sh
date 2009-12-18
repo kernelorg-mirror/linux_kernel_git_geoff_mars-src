@@ -28,32 +28,20 @@ scripts_dir="`dirname $0`"
 
 . "$scripts_dir"/run_functions
 
-list="$scripts_dir/tests.csv"
-
-for t in "$@"
-do
-    id="`echo $t|sed -e 's,_,,g'`"
-    awk '
+awk '
 BEGIN {
 	FS=";"
 }
-$4 == "'$id'" {
-	printf("Class: %s\n", $3)
-	printf("Id: %s\n", $4)
-	printf("Processor: %s\n", $7)
-	printf("Function: %s\n", $8)
-
-	summary = $9
-    gsub(/"/, "", summary)
-    gsub(/\f/, "\n", summary)
-	printf("Summary: %s\n", summary)
-
-	desc = $0
-	sub(/^[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;[^;]*;/, "", desc)
-    gsub(/"/, "", desc)
-    gsub(/\f/, "\n", desc)
-    printf("Description:")
-    print desc | "fold -w80 -s | sed -e \"s,^,    ,\""
+{
+	gsub(/"/, "", $0)
+	gsub(/\f/, "\n", $0)
+	if ("'$@'" == $1) {
+		print "ID:         ", $1
+		print "Class:      ", $2
+		print "Processor:  ", $3
+		print "Function:   ", $4
+		print "Description:", $5
+		print "Details:    ", $6
+	}
 }
-' "$list"
-done
+' "$scripts_dir/tests.csv"
