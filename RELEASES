@@ -2,6 +2,23 @@ RELEASES
 --------
 This file lists major changes and known major bugs or issues for each release.
 
+2010-01-12:  Yuji Mano <yuji.mano@am.sony.com>
+
+	Release v1.1.5
+	==============
+	Minor Update Release
+
+	Major Changes
+	-------------
+	* add host callback framework API test cases
+
+	Major Bugs
+	----------
+	* Fedora 12: inconsistencies between the kernel version and libnuma version
+	  may cause libnuma to fail resulting in MARS context creation error. This
+	  is not a MARS bug and needs to be fixed by the Linux distro maintainers.
+
+
 2009-07-24:  Yuji Mano <yuji.mano@am.sony.com>
 
 	Release v1.1.4
